@@ -414,7 +414,8 @@ struct PacingTests {
         // three more by the end of the second week (a walker gets there sooner: see the walking
         // test).
         #expect(player.firstBought[.dataCenter].map { (1 * 86_400...3 * 86_400).contains($0) } == true)
-        #expect(player.firstUpgrade[.immersionCooling].map { (2.5 * 86_400...5.5 * 86_400).contains($0) } == true)
+        // Immersion Cooling (34 million) about the third day, before Fiber Uplink (100 million).
+        #expect(player.firstUpgrade[.immersionCooling].map { (2 * 86_400...5.5 * 86_400).contains($0) } == true)
         #expect(player.firstPointAt.map { (3.5 * 86_400...6.5 * 86_400).contains($0) } == true)
         let tenthTier = player.firstBought[.spaceColony]
         #expect(tenthTier.map { (6 * 86_400...10 * 86_400).contains($0) } == true)

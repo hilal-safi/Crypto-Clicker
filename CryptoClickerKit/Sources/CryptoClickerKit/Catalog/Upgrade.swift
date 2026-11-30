@@ -121,9 +121,11 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .satoshisTouch: 2_500_000_000_000
         case .overclocking: 7_000
         case .liquidCooling: 800_000
-        case .fiberUplink: 50_000_000
+        // Fiber Uplink doubles production, so it comes after Immersion Cooling (×1.5), at about
+        // three times its price.
+        case .fiberUplink: 100_000_000
         case .asicChips: 500_000_000
-        case .immersionCooling: 40_000_000
+        case .immersionCooling: 34_000_000
         case .solarFarm: 5_000_000_000
         case .fusionReactor: 500_000_000_000
         case .geothermalPlant: 5_000_000_000_000
