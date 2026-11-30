@@ -123,13 +123,13 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .liquidCooling: 800_000
         // Fiber Uplink doubles production, so it comes after Immersion Cooling (×1.5), at about
         // three times its price.
-        case .fiberUplink: 100_000_000
+        case .fiberUplink: 105_000_000
         case .asicChips: 500_000_000
-        case .immersionCooling: 34_000_000
+        case .immersionCooling: 32_300_000
         case .solarFarm: 5_000_000_000
         case .fusionReactor: 500_000_000_000
         case .geothermalPlant: 5_000_000_000_000
-        case .dysonSwarm: 50_000_000_000_000
+        case .dysonSwarm: 55_000_000_000_000
         case .stepBooster: 25_000
         case .upgradedStepBooster: 2_500_000
         case .ultimateStepBooster: 2_500_000_000
@@ -161,7 +161,9 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         // later runs don't race (automatic taps and Immersion Cooling made them much faster).
         case .overclocking: .production(1.25)
         case .liquidCooling, .immersionCooling: .production(1.5)
-        case .fiberUplink, .solarFarm, .fusionReactor: .production(2)
+        case .fiberUplink, .solarFarm: .production(2)
+        // A hundred times Solar Farm's price, so a bigger step.
+        case .fusionReactor: .production(2.5)
         case .asicChips, .dysonSwarm: .production(1.5)
         case .geothermalPlant: .production(1.25)
         case .stepBooster: .steps(1.3)
@@ -171,7 +173,8 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .proofOfStride: .steps(5)
         case .bonusReward1: .miniGames(2)
         case .bonusReward2: .miniGames(1.75)
-        case .bonusReward3: .miniGames(2)
+        // All three together make mini-game rewards ten times as big: 2 × 1.75 × 20/7.
+        case .bonusReward3: .miniGames(20.0 / 7)
         }
     }
 

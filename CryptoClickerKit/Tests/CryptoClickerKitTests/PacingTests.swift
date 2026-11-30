@@ -454,12 +454,13 @@ struct PacingTests {
         print("Casual 21 days: prestiges", player.prestigeTimes.map(days), "| points", player.game.prestigePoints,
               "| Lunar Base", days(player.firstBought[.lunarBase]), "| Galactic Hashnet", days(player.firstBought[.galacticHashnet]),
               "| perks", perks.joined(separator: ", "))
-        // Without steps, about ten prestiges and eight or nine thousand points in three weeks (the
-        // arcade pays well, with the Bonus Rewards at 2× and 1.75×, and this player plays some every
-        // visit): later prestiges wait until they would nearly double production, so each is a
-        // bigger jump than the first.
-        #expect((6...12).contains(player.prestigeTimes.count))
-        #expect((4_000...14_000).contains(player.game.prestigePoints))
+        // Without steps, about fifteen prestiges and three hundred thousand points in three weeks:
+        // Fusion Reactor (×2.5) makes each later run mine far more, and more points make the next
+        // run faster still. (With it at ×2, about ten prestiges and ten thousand points.) Later
+        // prestiges wait until they would nearly double production, so each is a bigger jump
+        // than the first.
+        #expect((10...18).contains(player.prestigeTimes.count))
+        #expect((100_000...600_000).contains(player.game.prestigePoints))
         // The cheap perks come with the first prestige, the dearest ones after two weeks or more,
         // and the last miner tier within the three weeks.
         #expect(player.perksBoughtAt[.headStart].map { $0 < 11 * 86_400 } == true)

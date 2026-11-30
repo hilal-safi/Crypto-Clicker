@@ -65,9 +65,10 @@ struct IncomeBreakdownView: View {
                         }
                     }
                     if autoTaps > 0 {
-                        // Laid out like a miner: what it is, its rate and its share.
+                        // Laid out like a miner: what it is, its rate and its share. The detail is
+                        // kept as short as a miner's, so the rate and share fit beside it.
                         ShareRow(title: String(localized: "Automatic taps"),
-                                 detail: String(localized: "\(CoinFormat.rate(game.autoTapsPerSecond)) a second, each worth \(CoinFormat.percent(game.autoTapStrength)) of a tap"),
+                                 detail: String(localized: "\(CoinFormat.rate(game.autoTapsPerSecond))/s · \(CoinFormat.percent(game.autoTapStrength)) of a tap"),
                                  rate: rate(autoTaps), share: idle > 0 ? autoTaps / idle : 0) {
                             Image(systemName: "hand.tap.fill")
                                 .font(.title3)
