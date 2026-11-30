@@ -35,7 +35,7 @@ struct BackupView: View {
 
         var name: String {
             switch self {
-            case .folder: String(localized: "the backup folder")
+            case .folder: String(localized: "folder")
             case .iCloud: String(localized: "iCloud")
             }
         }
@@ -58,7 +58,7 @@ struct BackupView: View {
             } header: {
                 Text("Save File")
             } footer: {
-                SettingsNote("Export a save file to keep a copy yourself or move your game to another iPhone, and import one to carry on from it. Importing replaces the game on this iPhone.")
+                SettingsNote("Export a copy to keep or to move to another iPhone. Importing replaces your game.")
             }
         }
         .navigationTitle("Backup")
@@ -87,7 +87,7 @@ struct BackupView: View {
             Button("Replace It", role: .destructive) { replace(destination) }
             Button("Cancel", role: .cancel) {}
         } message: { destination in
-            Text("The backup in \(destination.name) is replaced by the game on this iPhone. It's kept first as a snapshot on this iPhone, where you can still restore it.")
+            Text("This game replaces the \(destination.name) backup. The old copy is kept as a snapshot.")
         }
         .alert("Couldn't open that save", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button("OK", role: .cancel) {}
@@ -111,7 +111,7 @@ struct BackupView: View {
         } header: {
             Text("On This iPhone")
         } footer: {
-            SettingsNote("Your game is copied every ten minutes or so while you play and whenever you leave the app, with a copy a day for the last week, and kept as a snapshot before a restore or a reset replaces it. They're in the Files app, under On My iPhone › Crypto Clicker, and your iPhone's own backup includes them.")
+            SettingsNote("Backed up every 10 minutes and when you leave the app. Keeps 3 daily, 3 weekly, 3 monthly and 3 yearly copies, plus a snapshot before a restore or reset. Find them in Files › On My iPhone › Crypto Clicker.")
         }
     }
 
@@ -137,11 +137,11 @@ struct BackupView: View {
             if backup.isAvailable && backsUpToICloud {
                 switch backup.status {
                 case .tooLarge(let size):
-                    Problem("Your game is too big for iCloud's backup (\(size.formatted(.byteCount(style: .file)))), so it isn't backed up there. The backups on this iPhone and in a folder have no limit.")
+                    Problem("Too big for iCloud (\(size.formatted(.byteCount(style: .file)))). The other backups have no limit.")
                 case .full:
-                    Problem("iCloud's storage for Crypto Clicker is full, so the latest backup wasn't kept. The backups on this iPhone and in a folder still are.")
+                    Problem("iCloud storage is full, so the last backup wasn't saved.")
                 case .failed(let reason):
-                    Problem("The last backup to iCloud didn't go through: \(reason)")
+                    Problem("The last iCloud backup failed: \(reason)")
                 case .none, .backedUp, .conflict:
                     EmptyView()
                 }
@@ -150,8 +150,8 @@ struct BackupView: View {
             Text("iCloud")
         } footer: {
             SettingsNote(backup.isAvailable
-                ? "A copy of your game goes to iCloud every ten minutes or so while you play, and when you leave the app. A new iPhone can carry on from it. It only ever replaces an earlier copy of this game: a copy further on, or of another game, stays until you choose."
-                : "iCloud backup needs iCloud turned on for this app and an iPhone signed in to iCloud. The backups on this iPhone and in a folder work without it.")
+                ? "Backed up every 10 minutes and when you leave the app. A copy that's further on, or of another game, is never replaced unless you choose."
+                : "Needs iCloud turned on for this app. The other backups work without it.")
         }
     }
 
@@ -184,7 +184,7 @@ struct BackupView: View {
         } header: {
             Text("Backup Folder")
         } footer: {
-            SettingsNote("Pick a folder in Files, such as one in iCloud Drive, and your game is backed up there too, so a new iPhone can carry on from it: install Crypto Clicker, pick the same folder here and restore. A backup only ever replaces an earlier copy of this game: a copy further on, or of another game, stays until you choose.")
+            SettingsNote("Also back up to a folder in Files, such as iCloud Drive. On a new iPhone, pick the same folder and restore.")
         }
     }
 
@@ -203,53 +203,63 @@ struct BackupView: View {
             } header: {
                 Text("Restore")
             } footer: {
-                SettingsNote("Tap a backup to carry on from it. Restoring replaces the game on this iPhone.")
+                SettingsNote("Tap a backup to restore it. Your current game is kept as a snapshot.")
             }
         }
     }
 
     // MARK: Actions
 
+    /// Reads the backups again (off the main thread: a folder in iCloud Drive can be slow).
     private func reload() {
-        entries = store.backups.entries()
-        folderConflict = store.backups.folderConflict(with: store.game)
-        redraws += 1
+        Task {
+            let backups = store.backups
+            entries = await backups.entries()
+            folderConflict = await backups.folderConflict(with: store.game)
+            redraws += 1
+        }
     }
 
     private func place(of entry: GameBackups.Entry) -> String {
         switch entry.place {
-        case .folder: String(localized: "Backup folder")
-        case .latest: String(localized: "Latest on this iPhone")
-        case .daily: String(localized: "Daily copy")
-        case .snapshot(.restore): String(localized: "Before a restore")
-        case .snapshot(.reset): String(localized: "Before a reset")
-        case .snapshot(.folderCopy): String(localized: "Folder copy, replaced")
-        case .snapshot(.iCloudCopy): String(localized: "iCloud copy, replaced")
+        case .folder: String(localized: "Folder")
+        case .kept(.daily): String(localized: "Daily")
+        case .kept(.weekly): String(localized: "Weekly")
+        case .kept(.monthly): String(localized: "Monthly")
+        case .kept(.yearly): String(localized: "Yearly")
+        case .snapshot(.restore): String(localized: "Before restore")
+        case .snapshot(.reset): String(localized: "Before reset")
+        case .snapshot(.folderCopy): String(localized: "Old folder copy")
+        case .snapshot(.iCloudCopy): String(localized: "Old iCloud copy")
         }
     }
 
     /// Replaces the backup in `destination` with the game here, keeping it as a snapshot first.
     private func replace(_ destination: Destination) {
-        switch destination {
-        case .folder: store.backups.replaceFolderCopy(with: store.game)
-        case .iCloud: store.cloudBackup.replace(with: store.game, keepingCopyIn: store.backups)
+        Task {
+            switch destination {
+            case .folder: store.backups.replaceFolderCopy(with: store.game)
+            case .iCloud: await store.cloudBackup.replace(with: store.game, keepingCopyIn: store.backups)
+            }
+            reload()
         }
-        reload()
     }
 
     private func restoreFromICloud() {
         do {
-            pending = PendingCopy(game: try store.cloudBackup.restore(), source: "the iCloud backup")
+            pending = PendingCopy(game: try store.cloudBackup.restore())
         } catch {
             problem = Self.explanation(of: error)
         }
     }
 
     private func restore(_ entry: GameBackups.Entry) {
-        do {
-            pending = PendingCopy(game: try store.backups.game(in: entry), source: "this backup")
-        } catch {
-            problem = Self.explanation(of: error)
+        Task {
+            do {
+                pending = PendingCopy(game: try await store.backups.game(in: entry))
+            } catch {
+                problem = Self.explanation(of: error)
+            }
         }
     }
 
@@ -265,7 +275,7 @@ struct BackupView: View {
             }
             let isScoped = url.startAccessingSecurityScopedResource()
             defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
-            pending = PendingCopy(game: try SaveTransfer.game(from: Data(contentsOf: url)), source: "this save file")
+            pending = PendingCopy(game: try SaveTransfer.game(from: Data(contentsOf: url)))
         } catch {
             problem = Self.explanation(of: error)
         }
@@ -330,16 +340,15 @@ private struct ConflictNote: View {
     let copy: SaveTransfer.Header
 
     var body: some View {
-        let prestiges = copy.prestiges == 1 ? "1 prestige" : "\(CoinFormat.grouped(copy.prestiges)) prestiges"
-        let holds = "\(CoinFormat.short(copy.lifetimeCoins)) coins mined, \(prestiges), last backed up \(copy.savedAt.formatted(date: .abbreviated, time: .shortened))"
+        let holds = "\(CoinFormat.short(copy.lifetimeCoins)) coins mined, \(copy.savedAt.formatted(date: .abbreviated, time: .omitted))"
         Label {
             switch conflict {
             case .furtherOn:
-                Text("The backup in \(place) is of this game but further on (\(holds)): it was played on another device, or after the copy this game was restored from. It isn't replaced, so nothing is lost: restore it to carry on from there, or replace it with the game here.")
+                Text("The \(place) backup is further on (\(holds)). Restore it, or replace it with this game.")
             case .otherGame:
-                Text("The backup in \(place) is of another game (\(holds)): one from another device, or the game here before a reset or a restore. It isn't replaced by this one unless you choose to.")
+                Text("The \(place) backup is a different game (\(holds)). It's kept unless you replace it.")
             case .newerVersion:
-                Text("The backup in \(place) was made by a newer version of Crypto Clicker (\(holds)). Update the app to restore it. It isn't replaced unless you choose to.")
+                Text("The \(place) backup is from a newer version (\(holds)). Update the app to restore it.")
             }
         } icon: {
             Image(systemName: "exclamationmark.triangle.fill")
@@ -367,13 +376,11 @@ private struct Problem: View {
 /// A copy of a game waiting to replace the one here, with what it holds.
 private struct PendingCopy {
     let game: GameState
-    /// Where it's from: "this backup", "the iCloud backup", "this save file".
-    let source: String
 
     var message: String {
         let summary = SaveTransfer.Summary(of: game)
         let prestiges = summary.prestiges == 1 ? "1 prestige" : "\(CoinFormat.grouped(summary.prestiges)) prestiges"
-        return "The game in \(source) was last played \(summary.savedAt.formatted(date: .abbreviated, time: .shortened)): \(CoinFormat.short(summary.lifetimeCoins)) coins mined, \(prestiges). It replaces the game on this iPhone, which is kept first as a snapshot in the backups on this iPhone."
+        return "Last played \(summary.savedAt.formatted(date: .abbreviated, time: .shortened)): \(CoinFormat.short(summary.lifetimeCoins)) coins mined, \(prestiges). It replaces your current game, which is kept as a snapshot."
     }
 }
 

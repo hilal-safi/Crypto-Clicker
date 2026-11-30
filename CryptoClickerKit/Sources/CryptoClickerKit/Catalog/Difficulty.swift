@@ -24,6 +24,16 @@ public enum Difficulty: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
+    /// What everything bought with coins costs (miners, Mk upgrades, upgrades, power-ups, Offline
+    /// Mining and the arcade's games) against Normal: 20% less on Easy, 20% more on Hard.
+    public var costMultiplier: Double {
+        switch self {
+        case .easy: 0.8
+        case .normal: 1
+        case .hard: 1.2
+        }
+    }
+
     public var prestigeMultiplier: Double {
         switch self {
         case .easy: 0.5
@@ -34,9 +44,9 @@ public enum Difficulty: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var summary: String {
         switch self {
-        case .easy: localized("Miners produce 50% more; prestiges earn half the points.")
+        case .easy: localized("Miners produce 50% more and everything costs 20% less; prestiges earn half the points.")
         case .normal: localized("The standard balance.")
-        case .hard: localized("Miners produce 40% less; prestiges earn 50% more points.")
+        case .hard: localized("Miners produce 40% less and everything costs 20% more; prestiges earn 50% more points.")
         }
     }
 }

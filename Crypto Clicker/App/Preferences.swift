@@ -55,6 +55,8 @@ enum Preferences {
     static let howToPlaySeenKey = "howToPlaySeen"
     /// The income chart's range in Statistics (an `IncomeRange` raw value).
     static let incomeChartRangeKey = "incomeChartRange"
+    /// Whether the income chart's coin axis is logarithmic (on unless turned off) or linear.
+    static let incomeChartLogKey = "incomeChartLog"
     /// The Arcade's favorite games, pinned to the top (`MiniGame` raw values, comma-separated).
     static let favoriteGamesKey = "favoriteGames"
     /// The games opened most recently in the Arcade, newest first (`MiniGame` raw values,

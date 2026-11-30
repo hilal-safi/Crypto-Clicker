@@ -99,12 +99,20 @@ extension GameState {
             paid.append(pay(daily.quests[index].reward, income: rewardIncome(for: daily.quests[index]), at: now))
         }
         daily.dayIncome = rewardIncome
+        daily.daysIssued = daily.daysIssued.addingCount(1)
         daily.quests = makeQuests(for: today, canWalk: canWalk)
         daily.questDay = today
         return paid
     }
 
     // MARK: Reward caps
+
+    /// The share of the usual reward today's quests and challenge pay: less on the first two days
+    /// of dailies (`Tuning.earlyDailyShares`), then in full.
+    public var earlyDailyShare: Double {
+        let day = daily.daysIssued - 1
+        return Tuning.earlyDailyShares.indices.contains(day) ? Tuning.earlyDailyShares[day] : 1
+    }
 
     /// Income when today's quests were issued, which the day's coin rewards grow from.
     var dayStartIncome: Double { daily.dayIncome ?? rewardIncome }
@@ -214,16 +222,18 @@ extension GameState {
     }
 
     /// The first quest pays 10 minutes of income, the second 20, and the third 30 minutes'
-    /// worth of coins or tokens, or a Bull Run.
+    /// worth of coins or tokens, or a Bull Run; on the first two days of dailies, their share of
+    /// that (`earlyDailyShare`), with coins in place of a Bull Run.
     func questReward<R: RandomNumberGenerator>(slot: Int, using rng: inout R) -> QuestReward {
+        let share = earlyDailyShare
         switch slot {
-        case 0: return .coins(seconds: 600)
-        case 1: return .coins(seconds: 1_200)
+        case 0: return .coins(seconds: 600 * share)
+        case 1: return .coins(seconds: 1_200 * share)
         default:
             let roll = Double.random(in: 0..<1, using: &rng)
-            if roll < 0.25 { return .bullRun }
-            if roll < 0.6, let tokens = tokenReward(worth: 1_800 * rewardIncome) { return tokens }
-            return .coins(seconds: 1_800)
+            if roll < 0.25 && share >= 1 { return .bullRun }
+            if roll < 0.6, let tokens = tokenReward(worth: 1_800 * share * rewardIncome) { return tokens }
+            return .coins(seconds: 1_800 * share)
         }
     }
 
@@ -280,12 +290,13 @@ extension GameState {
         }
     }
 
-    /// The share of a streak day's reward paid the first time it's claimed: half for the first day
-    /// 1 and two thirds for the first day 2, so the start of the game doesn't race. Once a streak has
-    /// reached that day, it pays in full, also after a broken streak starts again.
+    /// The share of a streak day's reward paid the first time it's claimed: 60% for the first day
+    /// 1 and 80% for the first day 2 (`Tuning.earlyDailyShares`), so the start of the game doesn't
+    /// race. Once a streak has reached that day, it pays in full, also after a broken streak
+    /// starts again.
     public func firstClaimShare(day streak: Int) -> Double {
-        guard streak <= 2, stats.longestStreak < streak else { return 1 }
-        return Tuning.firstStreakDayShares[max(0, streak - 1)]
+        guard streak >= 1, streak <= Tuning.earlyDailyShares.count, stats.longestStreak < streak else { return 1 }
+        return Tuning.earlyDailyShares[streak - 1]
     }
 
     /// Pays today's daily reward and extends the streak (or starts a new one).
@@ -402,7 +413,7 @@ extension GameState {
     /// `Tuning.weeklyChallengeGoal`th.
     private mutating func payChallenge(day: String) -> ChallengeReward {
         stats.challengesCompleted += 1
-        let coins = payDailyCoins(seconds: Tuning.challengeRewardSeconds)
+        let coins = payDailyCoins(seconds: Tuning.challengeRewardSeconds * earlyDailyShare)
         let week = StepDay.weekKey(of: day)
         if daily.challengeWeek != week {
             daily.challengeWeek = week
@@ -415,9 +426,9 @@ extension GameState {
     }
 
     /// Coins completing a challenge pays now (it grows with income, up to the day's cap; Lucky
-    /// Streak doubles it).
+    /// Streak doubles it; less on the first two days of dailies).
     public var challengeReward: Double {
-        Self.wholeCoins(Tuning.challengeRewardSeconds * challengeRewardIncome * dailyRewardMultiplier, minimum: 1)
+        Self.wholeCoins(Tuning.challengeRewardSeconds * earlyDailyShare * challengeRewardIncome * dailyRewardMultiplier, minimum: 1)
     }
 
     /// Coins the week's bonus pays now.

@@ -14,6 +14,11 @@ struct Toast: Identifiable, Equatable {
     /// The numbers the player watches (per second, per tap, per step) as they are now, when the
     /// toast changed them.
     var gains: [Gain] = []
+    /// Seconds it stays up: an achievement, with the new numbers to read, stays twice as long.
+    var lifetime: TimeInterval = Toast.shortLifetime
+
+    static let shortLifetime: TimeInterval = 2.5
+    static let achievementLifetime: TimeInterval = 5
 
     struct Gain: Identifiable, Equatable {
         let title: String
@@ -486,8 +491,11 @@ final class GameStore {
 
     /// Runs one game action (after crediting income up to now, when on screen) and announces
     /// new achievements. In the background there is no clock to save later, so it saves at once.
+    /// A `quiet` action (a tap on the coin, several a second) updates the balance at once but the
+    /// rest of the screen no more than once a second, like the clock, so tapping fast doesn't
+    /// redraw every screen on every tap. Anything it unlocks is announced at once all the same.
     @discardableResult
-    func perform<Result>(_ action: (inout GameState, Date) -> Result) -> Result {
+    func perform<Result>(quiet: Bool = false, _ action: (inout GameState, Date) -> Result) -> Result {
         let now = Date.now
         if isInForeground { catchUp(to: now) }
         let challengeWasComplete = state.daily.challenge?.isComplete ?? true
@@ -497,7 +505,7 @@ final class GameStore {
         // Arcade XP and the weekly variety goal, for whatever games the action finished.
         let award = state.awardArcadeProgress(since: arcade, today: StepDay.key(for: now))
         lastArcadeAward = award
-        publish(at: now)
+        publish(at: now, ticking: quiet)
         hasUnsavedChanges = true
         if !challengeWasComplete, game.daily.challenge?.isComplete == true { announceChallenge() }
         announceAchievements()

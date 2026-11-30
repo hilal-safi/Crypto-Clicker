@@ -13,7 +13,7 @@ extension GameStore {
         if comboStreak == 1 { comboRecordBefore = state.stats.bestCombo }
         lastTapAt = now
         let streak = comboStreak
-        return perform { game, now in game.tap(at: now, combo: streak) }
+        return perform(quiet: true) { game, now in game.tap(at: now, combo: streak) }
     }
 
     // Every Shop purchase shows the purchase popup (see `notePurchase`).

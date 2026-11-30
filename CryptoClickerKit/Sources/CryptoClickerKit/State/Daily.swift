@@ -278,11 +278,15 @@ public struct DailyProgress: Codable, Equatable, Sendable {
     /// `Tuning.dailyRewardDayCap` times (the daily reward, ready all day, up to
     /// `Tuning.dailyRewardClaimCap` times). `nil` before the first quests.
     public internal(set) var dayIncome: Double?
+    /// How many days quests have been issued, today's included: the first two pay less
+    /// (`Tuning.earlyDailyShares`).
+    public internal(set) var daysIssued = 0
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case firstDay, questDay, quests, streak, lastRewardDay, challenge, challengeWeek, challengesThisWeek, dayIncome
+        case daysIssued
     }
 
     public init(from decoder: Decoder) throws {
@@ -299,6 +303,9 @@ public struct DailyProgress: Codable, Equatable, Sendable {
         challengesThisWeek = max(0, c.value(.challengesThisWeek, default: 0))
         let income: Double? = c.value(.dayIncome, default: nil)
         dayIncome = income.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        // A save from before this was counted: past its first days if it has had any dailies.
+        let hadDailies = questDay != nil || lastRewardDay != nil || challenge != nil
+        daysIssued = max(0, c.value(.daysIssued, default: hadDailies ? Tuning.earlyDailyShares.count + 1 : 0))
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -312,6 +319,7 @@ public struct DailyProgress: Codable, Equatable, Sendable {
         try c.encodeIfPresent(challengeWeek, forKey: .challengeWeek)
         try c.encode(challengesThisWeek, forKey: .challengesThisWeek)
         try c.encodeIfPresent(dayIncome, forKey: .dayIncome)
+        try c.encode(daysIssued, forKey: .daysIssued)
     }
 }
 

@@ -91,8 +91,9 @@ struct ArcadeView: View {
     private func row(_ miniGame: MiniGame, in game: GameState) -> some View {
         let isUnlocked = game.isUnlocked(miniGame)
         let isFavorite = ArcadeLists.games(in: favoriteList).contains(miniGame)
-        return MiniGameRow(miniGame: miniGame, isUnlocked: isUnlocked,
-                           canAfford: miniGame.unlockCost <= game.coins, record: game.record(for: miniGame),
+        let price = game.unlockPrice(miniGame)
+        return MiniGameRow(miniGame: miniGame, isUnlocked: isUnlocked, price: price,
+                           canAfford: price <= game.coins, record: game.record(for: miniGame),
                            isNew: isUnlocked && !game.hasPlayed(miniGame), isFavorite: isFavorite,
                            toggleFavorite: { toggleFavorite(miniGame) }, showStats: { statsGame = miniGame })
     }
@@ -334,6 +335,8 @@ extension MiniGame {
 struct MiniGameRow: View {
     let miniGame: MiniGame
     let isUnlocked: Bool
+    /// What unlocking it costs in this game.
+    let price: Double
     let canAfford: Bool
     let record: [RecordFact]
     /// Unlocked and never played.
@@ -445,7 +448,7 @@ struct MiniGameRow: View {
                     VStack(spacing: 1) {
                         Image(systemName: canAfford ? "lock.open.fill" : "lock.fill")
                             .font(.footnote.weight(.bold))
-                        Text(CoinFormat.cost(miniGame.unlockCost))
+                        Text(CoinFormat.cost(price))
                             .font(.subheadline.weight(.bold).monospacedDigit())
                     }
                     .frame(minWidth: 72)
@@ -453,7 +456,7 @@ struct MiniGameRow: View {
                 .priceButtonStyle(canAfford: canAfford, tint: Theme.arcadeButton)
                 .fixedSize()
                 .sensoryFeedback(.warning, trigger: refusals) { _, _ in haptics }
-                .accessibilityLabel("Unlock \(miniGame.name) for \(CoinFormat.cost(miniGame.unlockCost)) coins")
+                .accessibilityLabel("Unlock \(miniGame.name) for \(CoinFormat.cost(price)) coins")
             }
         }
     }

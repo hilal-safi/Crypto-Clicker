@@ -273,8 +273,9 @@ extension GameState {
 
     @discardableResult
     public mutating func buy(_ upgrade: UpgradeID) -> Bool {
-        guard !upgrades.contains(upgrade), isRevealed(upgrade), upgrade.cost <= coins else { return false }
-        spend(upgrade.cost)
+        let price = upgradePrice(upgrade)
+        guard !upgrades.contains(upgrade), isRevealed(upgrade), price <= coins else { return false }
+        spend(price)
         upgrades.insert(upgrade)
         stats.maxUpgrades = max(stats.maxUpgrades, upgrades.count)
         return true
@@ -294,11 +295,11 @@ extension GameState {
 
     // MARK: Power-ups
 
-    /// The next level's price, or `nil` at the last level.
+    /// The next level's price (moved by the difficulty), or `nil` at the last level.
     public func powerUpPrice(_ powerUp: PowerUpID) -> Double? {
         let level = powerUpLevel(powerUp)
         guard level < powerUp.maxLevel else { return nil }
-        return powerUp.shopPrice(afterLevel: level)
+        return Self.wholePrice(powerUp.shopPrice(afterLevel: level) * difficulty.costMultiplier)
     }
 
     /// Whether the Shop shows a power-up: once lifetime coins reach a tenth of its first level's

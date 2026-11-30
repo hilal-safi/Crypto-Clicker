@@ -69,15 +69,16 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         self == .comboOverdrive ? .comboBooster : nil
     }
 
-    /// What the Shop charges for the level after `level`: the list price with the pace and the
-    /// Shop's premium, less 10% (the tapping power-ups were cut to help tapping keep up). Offline
-    /// Efficiency's prices are the Shop's own, as listed.
+    /// What the Shop charges for the level after `level` on Normal: the list price with the pace
+    /// and the Shop's premium, less 19% (the tapping power-ups were cut by 10% twice to help tapping
+    /// keep up). Offline Efficiency's prices are the Shop's own, as listed. The game's difficulty
+    /// moves both (`GameState.powerUpPrice`).
     public func shopPrice(afterLevel level: Int) -> Double {
         if self == .offlineEfficiency { return listPrice(afterLevel: level) }
         return Tuning.shopPrice(listPrice(afterLevel: level), adjustedBy: Self.priceAdjustment)
     }
 
-    static let priceAdjustment = 0.9
+    static let priceAdjustment = 0.81
 
     /// The list price of the level after `level` (so `0` is the first level's), before the pace
     /// and the Shop's premium (see `Tuning.shopPrice`).

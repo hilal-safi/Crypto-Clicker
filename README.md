@@ -54,7 +54,7 @@ No real cryptocurrency, no ads, no purchases.
   Mythic, and Style looks for the coin and two kinds for every game (one look at each rank from 2 to
   48, many sooner with a game's achievement). Goals shows what to aim for next (tap one to go
   there), also from the flag beside the tokens on the Mine tab, and Statistics charts your income
-  and keeps every record, this run against your best.
+  (on a logarithmic or linear scale) and keeps every record, this run against your best.
 - **Steps.** Steps from Apple Health on iPhone and Apple Watch pay a small share of income (a coin
   at least), multiplied by six step boosters, the biggest of them (Proof of Stride, ×5) late in a
   run. The first day's steps are paid the next day, a coin each. Tap the steps card to see what a
@@ -63,8 +63,10 @@ No real cryptocurrency, no ads, no purchases.
   the Lock Screen, in the Dynamic Island, and in CarPlay and the watch's Smart Stack, with a
   countdown and a bar that fill as the miners earn), and a Siri shortcut for your balance.
 - **Backup.** Settings, Backup and Save Files. The game is copied every ten minutes or so while
-  playing and whenever the app is left, with a copy a day for the last week, in the app's folder in
-  the Files app (which the iPhone's own backup includes): no account or capability needed. Pick a
+  playing and whenever the app is left, in the app's folder in the Files app (which the iPhone's own
+  backup includes): the latest copy of each of the last three days and the first of each of the
+  last three weeks, months and years, twelve at most, plus the last three snapshots. No account or
+  capability needed. Pick a
   folder in Files, iCloud Drive included, to keep a copy there too and carry on from it on another
   iPhone. Where the app has the iCloud capability, it also backs up to iCloud's key-value storage,
   and the Backup page says when a backup there fails (too big, iCloud full). A backup in the folder

@@ -40,7 +40,7 @@ enum GuideTip: String, CaseIterable {
         case .tapCoin: "Tap the coin to mine your first coins."
         case .buyMiner: "You can afford a Chromebook. Miners earn coins for you every second."
         case .combo: "Tap quickly to build a combo: up to twice the coins per tap."
-        case .offlineMining: "Miners keep earning for six minutes after you leave, at a share of your income that Offline Efficiency raises. Offline Mining lengthens the time."
+        case .offlineMining: "Miners earn for six minutes after you leave. Offline Mining makes it longer."
         case .howToPlay: "How to Play is in the Settings tab, with the full rules for every game."
         case .daily: "A daily reward is waiting. Claim one every day to build a streak, and check the day's quests."
         case .tokens: "Casino games are played with tokens from the Shop. Their prices move every five minutes, but they're the game's own, not real crypto."

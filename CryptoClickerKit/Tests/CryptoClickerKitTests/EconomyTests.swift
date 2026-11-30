@@ -169,6 +169,39 @@ struct ProductionTests {
         #expect(approx(state.baseProduction, 20 * 0.5 * 0.6))
     }
 
+    /// Everything bought with coins costs 20% less on Easy and 20% more on Hard; what miners make
+    /// and what prestiges pay move as before.
+    @Test func difficultyScalesPrices() throws {
+        var normal = GameState.make(coins: 1e15, miners: [.server: 20])
+        normal.stats.lifetimeCoins = 1e15
+        normal.stats.runCoins = 1e15
+        for difficulty in [Difficulty.easy, .hard] {
+            var game = normal
+            game.difficulty = difficulty
+            let factor = difficulty.costMultiplier
+            #expect(factor == (difficulty == .easy ? 0.8 : 1.2))
+            #expect(abs(game.price(of: .server, quantity: 5) - normal.price(of: .server, quantity: 5) * factor) <= 1)
+            #expect(abs(game.unitPrice(.gpuRig, index: 0) - normal.unitPrice(.gpuRig, index: 0) * factor) <= 1)
+            #expect(game.upgradePrice(.overclocking) == GameState.wholePrice(UpgradeID.overclocking.cost * factor))
+            #expect(game.price(of: .upgrade(.overclocking)) == game.upgradePrice(.overclocking))
+            #expect(game.unlockPrice(.snake) == GameState.wholePrice(MiniGame.snake.unlockCost * factor))
+            let powerUp = try #require(game.powerUpPrice(.comboBooster))
+            #expect(powerUp == GameState.wholePrice(PowerUpID.comboBooster.shopPrice(afterLevel: 0) * factor))
+            let offline = try #require(game.offlineMiningPrice)
+            #expect(offline == GameState.wholePrice(GameState.offlineMiningShopPrice(level: 1) * factor))
+            let mk = try #require(game.availableMinerUpgrade(.server))
+            let normalMk = try #require(normal.availableMinerUpgrade(.server))
+            #expect(abs(mk.price - normalMk.price * factor) <= 1)
+            // Buying charges the price shown.
+            let before = game.coins
+            #expect(game.buy(.upgrade(.overclocking)) == true)
+            #expect(game.coins == before - game.upgradePrice(.overclocking))
+            #expect(game.unlock(.snake) == true)
+        }
+        #expect(Difficulty.normal.costMultiplier == 1)
+        #expect(Difficulty.easy.prestigeMultiplier == 0.5 && Difficulty.hard.prestigeMultiplier == 1.5)
+    }
+
     @Test func ratePerUnitIsTheMarginalRateBeforeMilestones() {
         let state = GameState.make(miners: [.server: 30])
         #expect(approx(state.ratePerUnit(of: .server), 35 * 2))
@@ -182,23 +215,23 @@ struct ProductionTests {
 
     @Test func tapUpgradesAddFlatValueAndAShareOfProduction() {
         let state = GameState.make(miners: minersEarning(20), upgrades: [.coinClicker, .upgradedClicker, .mechanicalKeyboard])
-        // Production 20/s; taps earn 1 + 1 flat and 20% of a second's production: 2 + 4 = 6 coins.
-        #expect(state.tapValue(at: t0) == 6)
+        // Production 20/s; taps earn 1 + 1 flat and 35% of a second's production: 2 + 7 = 9 coins.
+        #expect(state.tapValue(at: t0) == 9)
         let quarter = GameState.make(miners: minersEarning(8), upgrades: [.upgradedClicker])
-        // 1 + 8% of 8 is 1.64, which pays a whole 2 coins.
+        // 1 + 15% of 8 is 2.2, which pays a whole 2 coins.
         #expect(quarter.tapValue(at: t0) == 2)
     }
 
-    @Test func tapUpgradesAddUpToAWholeSecondOfProduction() {
+    @Test func tapUpgradesAddUpToMoreThanASecondOfProduction() {
         let tapping = UpgradeID.allCases.filter {
             if case .tapPercent = $0.effect { return true }
             return false
         }
         #expect(tapping == [.upgradedClicker, .mechanicalKeyboard, .neuralInterface, .hapticEngine, .satoshisTouch])
         let state = GameState.make(miners: [.server: 100], upgrades: Set(tapping))
-        #expect(approx(state.tapShare, 1))
-        // Late in the game a single tap is worth a whole second of mining.
-        #expect(state.tapValue(at: t0) == (1 + state.baseProduction).rounded())
+        #expect(approx(state.tapShare, 1.15))
+        // Late in the game a single tap is worth more than a second of mining.
+        #expect(state.tapValue(at: t0) == (1 + 1.15 * state.baseProduction).rounded())
     }
 
     @Test func tapsAreAlwaysWholeCoins() {
@@ -216,10 +249,10 @@ struct ProductionTests {
     @Test func autoTapsCountAsIdleIncome() {
         let state = GameState.make(miners: minersEarning(20), upgrades: [.automatedClicker, .roboticFinger, .upgradedClicker])
         #expect(state.autoTapsPerSecond == 2)
-        // A tap is 1 + 10% of 20 = 3 coins, and an automatic tap earns half of that.
+        // A tap is 1 + 15% of 20 = 4 coins, and an automatic tap earns half of that.
         #expect(Tuning.autoTapStrength == 0.5)
-        #expect(approx(state.idleIncome(at: t0), 20 + 2 * 0.5 * 3))
-        #expect(approx(state.baseIdleIncome, 20 + 2 * 0.5 * 3))
+        #expect(approx(state.idleIncome(at: t0), 20 + 2 * 0.5 * 4))
+        #expect(approx(state.baseIdleIncome, 20 + 2 * 0.5 * 4))
     }
 
     @Test func incomeRatesMatchIdleIncomeWithAndWithoutBoost() {
@@ -483,8 +516,8 @@ struct ProductionTests {
     @Test func multipliersStackMultiplicatively() {
         let state = GameState.make(upgrades: [.stepBooster, .upgradedStepBooster, .ultimateStepBooster, .proofOfStride, .megaStepBooster,
                                               .gigaStepBooster, .bonusReward1, .bonusReward2, .bonusReward3])
-        #expect(state.stepMultiplier == 168.75) // 1.25 × 1.5 × 2 × 3 × 3 × 5
-        #expect(state.miniGameMultiplier == 3.75)
+        #expect(approx(state.stepMultiplier, 187.2)) // 1.3 × 1.6 × 2 × 3 × 3 × 5
+        #expect(state.miniGameMultiplier == 7) // 2 × 1.75 × 2
     }
 }
 

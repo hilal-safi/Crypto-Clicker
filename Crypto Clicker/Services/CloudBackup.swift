@@ -117,10 +117,10 @@ final class CloudBackup {
 
     /// Replaces the backup in iCloud with `game`, as the player chose, after keeping the copy
     /// there as a snapshot in `backups`. Leaves it if that can't be done.
-    func replace(with game: GameState, keepingCopyIn backups: GameBackups) {
+    func replace(with game: GameState, keepingCopyIn backups: GameBackups) async {
         if let data = store.data(forKey: Self.gameKey) {
             guard let json = try? (data as NSData).decompressed(using: .lzfse) as Data,
-                  backups.keep(json, before: .iCloudCopy) else {
+                  await backups.keep(json, before: .iCloudCopy) else {
                 status = .failed(String(localized: "The copy in iCloud couldn't be kept first, so it wasn't replaced."))
                 return
             }

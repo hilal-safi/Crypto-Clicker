@@ -129,14 +129,18 @@ private struct MarketGuide: View {
         .rowCard()
     }
 
+    /// One point, its icon in a column of its own width so every line of text starts in line.
     private func point(_ symbol: String, _ text: String) -> some View {
-        Label {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.gain)
+                .frame(width: 24)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: symbol)
-                .foregroundStyle(Theme.gain)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

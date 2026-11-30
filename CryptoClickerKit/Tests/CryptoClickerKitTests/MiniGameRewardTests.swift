@@ -114,9 +114,9 @@ struct MiniGameRewardTests {
 
     @Test func bonusRewardUpgradesMultiplyMiniGames() {
         let game = earner(upgrades: [.bonusReward1, .bonusReward2])
-        #expect(game.miniGameMultiplier == 1.875)
-        #expect(game.blackjackBonus(bet: 1, token: .dogecoin) == 938) // The 500-coin cap × 1.875, 937.5 paid as a whole coin.
-        #expect(game.blackjackBonus(bet: 1, token: .shibaInu) == 788) // 420 × 1.875 = 787.5.
+        #expect(game.miniGameMultiplier == 3.5) // × 2 × 1.75
+        #expect(game.blackjackBonus(bet: 1, token: .dogecoin) == 1_750) // The 500-coin cap × 3.5.
+        #expect(game.blackjackBonus(bet: 1, token: .shibaInu) == 1_470) // 420 × 3.5.
     }
 
     @Test func tetrisPaysByScoreWithABonusForANewBest() {

@@ -27,7 +27,7 @@ public enum UpgradeCategory: String, CaseIterable, Sendable {
 /// a tenth of their price, so the list grows as the player does.
 ///
 /// Tapping upgrades keep taps worth having all game long: each makes every tap also earn a share
-/// of a second's production, adding up to a whole second's worth per tap at the end.
+/// of a second's production, adding up to 115% of a second's worth per tap at the end.
 /// (Offline earnings used to be upgrades here; they are now the Offline Mining power-up.)
 public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
     case coinClicker, upgradedClicker, automatedClicker, mechanicalKeyboard, roboticFinger, neuralInterface
@@ -147,9 +147,9 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
     public var effect: UpgradeEffect {
         switch self {
         case .coinClicker: .tapFlat(1)
-        case .upgradedClicker: .tapPercent(0.08)
+        case .upgradedClicker: .tapPercent(0.15)
         case .automatedClicker: .autoTaps(1)
-        case .mechanicalKeyboard: .tapPercent(0.12)
+        case .mechanicalKeyboard: .tapPercent(0.2)
         case .roboticFinger: .autoTaps(1)
         case .neuralInterface: .tapPercent(0.20)
         case .hapticEngine: .tapPercent(0.25)
@@ -162,13 +162,13 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .fiberUplink, .solarFarm, .fusionReactor: .production(2)
         case .asicChips, .dysonSwarm: .production(1.5)
         case .geothermalPlant: .production(1.25)
-        case .stepBooster: .steps(1.25)
-        case .upgradedStepBooster: .steps(1.5)
+        case .stepBooster: .steps(1.3)
+        case .upgradedStepBooster: .steps(1.6)
         case .ultimateStepBooster: .steps(2)
         case .gigaStepBooster, .megaStepBooster: .steps(3)
         case .proofOfStride: .steps(5)
-        case .bonusReward1: .miniGames(1.25)
-        case .bonusReward2: .miniGames(1.5)
+        case .bonusReward1: .miniGames(2)
+        case .bonusReward2: .miniGames(1.75)
         case .bonusReward3: .miniGames(2)
         }
     }

@@ -117,7 +117,7 @@ extension GameStore {
             show(Toast(icon: earned.achievement.emoji ?? "🏆",
                        title: "\(earned.achievement.name) · \(earned.tierName)",
                        message: "Achievement unlocked · +\(CoinFormat.percent(game.productionPerAchievementTier)) production\(xp)",
-                       gains: index == tiers.count - 1 ? gains : []))
+                       gains: index == tiers.count - 1 ? gains : [], lifetime: Toast.achievementLifetime))
         }
     }
 

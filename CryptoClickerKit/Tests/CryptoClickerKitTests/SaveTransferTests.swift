@@ -169,3 +169,51 @@ struct SaveTransferTests {
         #expect(summary.savedAt == game.lastUpdate)
     }
 }
+
+@Suite("Backup rotation")
+struct BackupRotationTests {
+    @Test func eachPeriodHasAFileNamedForIt() {
+        // Monday 30 November 2026.
+        #expect(BackupRotation.fileName(.daily, day: "2026-11-30") == "Daily 2026-11-30.json")
+        #expect(BackupRotation.fileName(.weekly, day: "2026-12-03") == "Weekly 2026-11-30.json")
+        #expect(BackupRotation.fileName(.monthly, day: "2026-12-03") == "Monthly 2026-12.json")
+        #expect(BackupRotation.fileName(.yearly, day: "2026-12-03") == "Yearly 2026.json")
+        #expect(BackupRotation.period(ofFileName: "Weekly 2026-11-30.json") == .weekly)
+        #expect(BackupRotation.period(ofFileName: "Latest.json") == nil)
+        #expect(BackupRotation.period(ofFileName: "Daily notes.txt") == nil)
+        // A day keeps its latest copy; a week, month and year their first.
+        #expect(BackupRotation.overwrites(.daily))
+        #expect(!BackupRotation.overwrites(.weekly) && !BackupRotation.overwrites(.yearly))
+    }
+
+    /// A backup every day for four years: never more than three of each period, twelve in all.
+    @Test func atMostTwelveAreKept() throws {
+        var names: Set<String> = []
+        let calendar = StepDay.calendar(in: try #require(TimeZone(identifier: "UTC")))
+        var date = try #require(calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)))
+        for _ in 0..<(4 * 365) {
+            let day = StepDay.key(for: date, in: try #require(TimeZone(identifier: "UTC")))
+            for period in BackupRotation.Period.allCases {
+                names.insert(BackupRotation.fileName(period, day: day))
+            }
+            names.subtract(BackupRotation.surplus(in: Array(names)))
+            #expect(names.count <= 12)
+            date = try #require(calendar.date(byAdding: .day, value: 1, to: date))
+        }
+        let last = StepDay.key(for: calendar.date(byAdding: .day, value: -1, to: date)!, in: try #require(TimeZone(identifier: "UTC")))
+        #expect(last == "2029-12-30")
+        #expect(names == ["Daily 2029-12-30.json", "Daily 2029-12-29.json", "Daily 2029-12-28.json",
+                          "Weekly 2029-12-24.json", "Weekly 2029-12-17.json", "Weekly 2029-12-10.json",
+                          "Monthly 2029-12.json", "Monthly 2029-11.json", "Monthly 2029-10.json",
+                          "Yearly 2029.json", "Yearly 2028.json", "Yearly 2027.json"])
+    }
+
+    @Test func copiesFromBeforeAreRenamedOrCleared() {
+        #expect(BackupRotation.renamedFromBefore("2026-11-24.json") == "Daily 2026-11-24.json")
+        #expect(BackupRotation.renamedFromBefore("Latest.json") == nil)
+        #expect(BackupRotation.renamedFromBefore("2026-11-24 copy.json") == nil)
+        #expect(BackupRotation.renamedFromBefore("Daily 2026-11-24.json") == nil)
+        // The old latest copy goes (today's daily copy has taken its place); anything else stays.
+        #expect(BackupRotation.surplus(in: ["Latest.json", "Daily 2026-11-30.json", "notes.txt"]) == ["Latest.json"])
+    }
+}

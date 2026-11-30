@@ -31,7 +31,7 @@ extension GameState {
         case .minerUpgrade(let miner):
             availableMinerUpgrade(miner)?.price
         case .upgrade(let upgrade):
-            isRevealed(upgrade) && !upgrades.contains(upgrade) ? upgrade.cost : nil
+            isRevealed(upgrade) && !upgrades.contains(upgrade) ? upgradePrice(upgrade) : nil
         }
     }
 

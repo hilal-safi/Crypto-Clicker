@@ -243,7 +243,7 @@ private struct StepInfoBubble: View {
                 .font(.footnote)
                 .fixedSize(horizontal: false, vertical: true)
             if let next, case .steps(let factor) = next.effect {
-                Text("Next: \(next.name), \(CoinFormat.multiplier(factor)), for \(CoinFormat.short(next.cost)) coins in the Shop.")
+                Text("Next: \(next.name), \(CoinFormat.multiplier(factor)), for \(CoinFormat.short(game.upgradePrice(next))) coins in the Shop.")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.subtext)
                     .fixedSize(horizontal: false, vertical: true)

@@ -36,7 +36,7 @@ struct NotificationStack: View {
                     .onTapGesture { store.dismiss(toast) }
                     .task(id: toast.id) {
                         do {
-                            try await Task.sleep(for: .seconds(2.5))
+                            try await Task.sleep(for: .seconds(toast.lifetime))
                             store.dismiss(toast)
                         } catch {}
                     }

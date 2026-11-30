@@ -360,9 +360,11 @@ public enum Tuning {
     public static let dailyRewardClaimCap = 2.0
     /// The login streak's rewards repeat after this many days.
     public static let streakCycle = 7
-    /// The very first streak day 1 and day 2 pay these shares of their usual reward (half, then two
-    /// thirds); from the first day 3 on, every day pays in full, even after a streak breaks.
-    public static let firstStreakDayShares = [0.5, 2.0 / 3]
+    /// The first two days of dailies (the game's second and third days) pay these shares of the
+    /// usual rewards, so the start of the game doesn't race: the login reward (the very first
+    /// streak day 1 and day 2), the quests and the daily challenge. From then on, everything pays
+    /// in full, even after a streak breaks.
+    public static let earlyDailyShares = [0.6, 0.8]
     /// Income history for the Statistics chart: a sample every minute while the game is open, so
     /// the chart has a shape from the first minutes of a game...
     public static let incomeSampleInterval: TimeInterval = 60

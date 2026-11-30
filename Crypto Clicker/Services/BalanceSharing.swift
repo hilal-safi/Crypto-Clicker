@@ -9,6 +9,9 @@ import CryptoClickerKit
 final class BalanceSharing {
     private var lastWidgetReload = Date.distantPast
     private var lastActivityUpdate = Date.distantPast
+    /// A Live Activity was started since the app last opened: if the player swipes it away, it
+    /// isn't started again until the app next opens.
+    private var startedThisVisit = false
 
     /// Shares `snapshot`. `force` (the app opening or going to the background) updates everything
     /// at once; otherwise the widgets reload at most every five minutes and the Live Activity
@@ -36,15 +39,18 @@ final class BalanceSharing {
         let content = ActivityContent(state: snapshot, staleDate: snapshot.miningEndsAt)
         if Activity<MiningActivityAttributes>.activities.contains(where: { $0.activityState == .active }) {
             // The update can finish after the app has gone to the background, so it asks for time.
-            let task = UIApplication.shared.beginBackgroundTask(withName: "Update the Live Activity")
+            let time = BackgroundTime("Update the Live Activity")
             Task {
                 await Self.update(with: content)
-                UIApplication.shared.endBackgroundTask(task)
+                time.end()
             }
-        } else if UIApplication.shared.applicationState == .active {
-            // A new one can only start while the app is in front. If it can't (Live Activities
-            // turned off for the app, say), the widgets still have the balance.
-            _ = try? Activity.request(attributes: MiningActivityAttributes(), content: content)
+        } else if UIApplication.shared.applicationState == .active && (force || !startedThisVisit) {
+            // A new one can only start while the app is in front, once a visit: one the player
+            // swiped away stays away while they play. If it can't start (Live Activities turned
+            // off for the app, say), the widgets still have the balance.
+            if (try? Activity.request(attributes: MiningActivityAttributes(), content: content)) != nil {
+                startedThisVisit = true
+            }
         }
     }
 

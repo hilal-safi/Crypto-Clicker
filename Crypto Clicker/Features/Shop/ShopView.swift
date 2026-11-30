@@ -180,7 +180,8 @@ struct ShopView: View {
                 .rowCard()
         }
         ForEach(available) { upgrade in
-            UpgradeRow(upgrade: upgrade, canAfford: upgrade.cost <= game.coins, gain: gainText(of: upgrade, in: game))
+            UpgradeRow(upgrade: upgrade, price: game.upgradePrice(upgrade), canAfford: game.upgradePrice(upgrade) <= game.coins,
+                       gain: gainText(of: upgrade, in: game))
         }
         if !purchased.isEmpty {
             DisclosureGroup(isExpanded: $showsPurchased) {
@@ -238,7 +239,7 @@ struct ShopView: View {
     private func gainText(of upgrade: UpgradeID, in game: GameState) -> String? {
         let income = game.baseIdleIncome
         let gain = game.incomeGain(of: upgrade)
-        if income > 0, gain > 0, let payback = GameState.payback(price: upgrade.cost, gain: gain) {
+        if income > 0, gain > 0, let payback = GameState.payback(price: game.upgradePrice(upgrade), gain: gain) {
             return "\(PaybackLine.shareText(gain / income)) income · pays for itself in \(CoinFormat.duration(payback))"
         }
         let tap = game.baseTapValue

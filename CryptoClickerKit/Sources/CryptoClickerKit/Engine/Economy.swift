@@ -31,15 +31,26 @@ extension GameState {
         if upgrades.contains(upgrade) { return true }
         if upgrade.category == .steps && !areStepsUnlocked { return false }
         if upgrade.category == .miniGames && unlockedGames.isEmpty { return false }
-        return stats.runCoins >= upgrade.cost * 0.1
+        return stats.runCoins >= upgradePrice(upgrade) * 0.1
     }
 
     public func isUnlocked(_ game: MiniGame) -> Bool { unlockedGames.contains(game) }
 
     // MARK: Prices
 
-    /// Miner prices after perks: Bulk Discount takes 10% off.
-    var minerPriceFactor: Double { hasPerk(.bulkDiscount) ? 0.9 : 1 }
+    /// Miner prices after perks and difficulty: Bulk Discount takes 10% off, and Easy and Hard
+    /// move them (`Difficulty.costMultiplier`).
+    var minerPriceFactor: Double { (hasPerk(.bulkDiscount) ? 0.9 : 1) * difficulty.costMultiplier }
+
+    /// What an upgrade costs in this game (its catalog cost, moved by the difficulty).
+    public func upgradePrice(_ upgrade: UpgradeID) -> Double {
+        Self.wholePrice(upgrade.cost * difficulty.costMultiplier)
+    }
+
+    /// What unlocking a game in the Arcade costs in this game (moved by the difficulty).
+    public func unlockPrice(_ game: MiniGame) -> Double {
+        Self.wholePrice(game.unlockCost * difficulty.costMultiplier)
+    }
 
     /// Price of the unit at position `index` (0 is the first unit), in whole coins.
     public func unitPrice(_ miner: MinerID, index: Int) -> Double {
@@ -541,7 +552,7 @@ extension GameState {
     /// sets it, with the pace but not the Shop's premium.
     public var offlineMiningPrice: Double? {
         guard offlineMiningLevel < Tuning.offlineMiningMaxLevel else { return nil }
-        return Self.offlineMiningShopPrice(level: offlineMiningLevel + 1)
+        return Self.wholePrice(Self.offlineMiningShopPrice(level: offlineMiningLevel + 1) * difficulty.costMultiplier)
     }
 
     // MARK: Airdrops

@@ -188,7 +188,7 @@ private struct HowToChapter: Identifiable {
             "On the Mine tab, the flag beside your tokens fills as the closest goal nears: tap it for your next goals.",
         ]),
         HowToTopic("chart.bar.xaxis", "Statistics", "Settings › Statistics keeps every record.", [
-            "Chart your income over the last day, week or month, or all time.",
+            "Chart your income over the last day, week or month, or all time, on a logarithmic or linear scale.",
             "This run against your best run and your best income, and your steps this week against your best week.",
             "Your Journey lists when each first happened, and how long after you started.",
         ]),
@@ -196,7 +196,7 @@ private struct HowToChapter: Identifiable {
             "Every point adds 5% production for good, and points buy permanent perks.",
             "The Shop suggests your first prestige once it would make you at least half as fast again, and later ones once they would make you nearly twice as fast.",
             "Your first prestige reveals three new miners.",
-            "Hard earns half as many points again, and Easy half as many: pick in Settings.",
+            "Hard earns half as many points again, and Easy half as many: pick in Settings. Everything costs 20% more on Hard and 20% less on Easy.",
         ]),
         HowToTopic("clock.arrow.circlepath", "Run History", "History on the Prestige card compares every run.", [
             "How long each run took, what it mined, the points it earned, and your records: the fastest, the most points, the most coins and the highest income.",
@@ -218,7 +218,7 @@ private struct HowToChapter: Identifiable {
             "Or add Check My Coins in the Shortcuts app.",
         ]),
         HowToTopic("clock.arrow.circlepath", "Backup", "Settings › Backup and Save Files keeps your game safe.", [
-            "Your game is copied every ten minutes or so while you play and whenever you leave, with a copy a day for the last week. The copies are in the Files app, under On My iPhone › Crypto Clicker, and your iPhone's own backup includes them.",
+            "Your game is backed up every 10 minutes and when you leave. This iPhone keeps 3 daily, 3 weekly, 3 monthly and 3 yearly copies, in Files › On My iPhone › Crypto Clicker.",
             "Pick a folder in Files, such as one in iCloud Drive, and your game is backed up there too. A new iPhone can pick the same folder and carry on from it.",
             "Where iCloud is available, your game also backs up to iCloud as you play.",
             "A backup in a folder or iCloud only replaces an earlier copy of the same game. If one is further on (played on another device) or of another game (from before a reset, say), it stays, and the Backup page lets you restore it or replace it.",

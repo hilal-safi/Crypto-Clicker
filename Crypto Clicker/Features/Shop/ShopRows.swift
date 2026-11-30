@@ -440,6 +440,8 @@ struct LockedMinerRow: View {
 
 struct UpgradeRow: View {
     let upgrade: UpgradeID
+    /// What it costs in this game.
+    let price: Double
     let canAfford: Bool
     /// What it adds, worked out for this game: "+12% income · pays for itself in 4m".
     var gain: String? = nil
@@ -476,7 +478,7 @@ struct UpgradeRow: View {
             Button {
                 if store.buy(upgrade) { purchases += 1 } else { refusals += 1 }
             } label: {
-                Text(CoinFormat.cost(upgrade.cost))
+                Text(CoinFormat.cost(price))
                     .font(.subheadline.weight(.bold).monospacedDigit())
                     .frame(minWidth: 72)
             }
@@ -484,7 +486,7 @@ struct UpgradeRow: View {
             .fixedSize()
             .sensoryFeedback(.success, trigger: purchases) { _, _ in haptics }
             .sensoryFeedback(.warning, trigger: refusals) { _, _ in haptics }
-            .accessibilityLabel("Buy \(upgrade.name) for \(CoinFormat.cost(upgrade.cost)) coins")
+            .accessibilityLabel("Buy \(upgrade.name) for \(CoinFormat.cost(price)) coins")
         }
         .rowCard()
     }

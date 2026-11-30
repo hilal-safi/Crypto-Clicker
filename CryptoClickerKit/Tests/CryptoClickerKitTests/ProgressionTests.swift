@@ -379,14 +379,14 @@ struct ComboTests {
         #expect(game.isRevealed(.comboBooster) && game.isRevealed(.quickCombos))
         #expect(!game.isRevealed(.comboOverdrive)) // Not until Combo Booster is at its last level.
         let first = try #require(game.powerUpPrice(.comboBooster))
-        // The tapping power-ups cost 10% less than the Shop's usual price.
-        #expect(first == Tuning.shopPrice(Tuning.comboBoosterBaseCost, adjustedBy: 0.9))
-        #expect(approx(first, Tuning.shopPrice(Tuning.comboBoosterBaseCost) * 0.9, tolerance: 1e-4))
+        // The tapping power-ups cost 19% less than the Shop's usual price (10% off, twice).
+        #expect(first == Tuning.shopPrice(Tuning.comboBoosterBaseCost, adjustedBy: 0.81))
+        #expect(approx(first, Tuning.shopPrice(Tuning.comboBoosterBaseCost) * 0.81, tolerance: 1e-4))
         let bought = game.buyPowerUp(.comboBooster)
         #expect(bought)
         #expect(game.powerUpLevel(.comboBooster) == 1 && game.comboMaxMultiplier == 2.5)
         #expect(game.coins == 1e15 - first)
-        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterBaseCost * Tuning.comboBoosterCostGrowth, adjustedBy: 0.9))
+        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterBaseCost * Tuning.comboBoosterCostGrowth, adjustedBy: 0.81))
         while game.buyPowerUp(.comboBooster) {}
         #expect(game.powerUpLevel(.comboBooster) == 6 && game.powerUpPrice(.comboBooster) == nil)
         #expect(game.isRevealed(.comboOverdrive))
@@ -431,7 +431,7 @@ struct ComboTests {
         #expect(game.comboWindow == Tuning.comboWindow)
         #expect(game.isRevealed(.comboKeeper))
         let first = try #require(game.powerUpPrice(.comboKeeper))
-        #expect(first == Tuning.shopPrice(Tuning.comboKeeperBaseCost, adjustedBy: 0.9))
+        #expect(first == Tuning.shopPrice(Tuning.comboKeeperBaseCost, adjustedBy: 0.81))
         let bought = game.buyPowerUp(.comboKeeper)
         #expect(bought)
         #expect(approx(game.comboWindow, 0.8))

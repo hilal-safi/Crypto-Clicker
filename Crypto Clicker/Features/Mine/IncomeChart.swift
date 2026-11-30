@@ -39,17 +39,18 @@ enum IncomeRange: String, CaseIterable, Identifiable {
 }
 
 /// Income over time with a Day, Week, Month or All range. The time axis writes what suits the span
-/// it shows (minutes in the first hours of a game, then hours, weekdays, dates and months), and the
-/// coin axis switches to steps of ten once income has grown a hundredfold, so early and late income
-/// both stay visible.
+/// it shows (minutes in the first hours of a game, then hours, weekdays, dates and months). The
+/// coin axis is logarithmic, in steps of ten so early and late income both stay visible, or linear,
+/// as the player picks.
 struct IncomeChartCard: View {
     let samples: [IncomeSample]
     /// Right now, so the line always reaches the present.
     let current: IncomeSample
     @AppStorage(Preferences.incomeChartRangeKey) private var range = IncomeRange.day
+    @AppStorage(Preferences.incomeChartLogKey) private var isLogarithmic = true
 
     var body: some View {
-        let data = IncomeChartData(samples: samples, current: current, range: range)
+        let data = IncomeChartData(samples: samples, current: current, range: range, logarithmic: isLogarithmic)
         VStack(alignment: .leading, spacing: 14) {
             Picker("Range", selection: $range) {
                 ForEach(IncomeRange.allCases) { Text($0.title).tag($0) }
@@ -61,12 +62,16 @@ struct IncomeChartCard: View {
                     .frame(height: 210)
                     .accessibilityLabel("Income chart, \(range.title)")
                     .accessibilityValue("From \(CoinFormat.rate(data.points.first?.income ?? 0)) to \(CoinFormat.rate(current.income)) coins per second, best \(CoinFormat.rate(data.peak))")
-                if let multiple = data.logStepMultiple {
-                    Label("The scale grows \(multiple) times per line, so early and late income both show.",
-                          systemImage: "chart.line.uptrend.xyaxis")
-                        .font(.subheadline)
-                        .foregroundStyle(.subtext)
+                Toggle(isOn: $isLogarithmic) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Logarithmic Scale")
+                            .font(.subheadline.weight(.semibold))
+                        Text(data.logStepMultiple.map { "Each line is \($0)× the one below." } ?? "Each line adds the same amount.")
+                            .font(.footnote)
+                            .foregroundStyle(.subtext)
+                    }
                 }
+                .tint(Theme.accent)
             } else {
                 emptyState(hasIncome: current.income > 0)
             }
@@ -121,7 +126,8 @@ struct IncomeChartData {
     let end: Date
     /// The best income in the range.
     let peak: Double
-    /// The coin axis: from `bottom` to `top`, logarithmic when `logTicks` isn't empty.
+    /// The coin axis: from `bottom` to `top`, logarithmic when `logTicks` isn't empty (when asked
+    /// for and there's income to scale).
     let bottom: Double
     let top: Double
     /// The coin axis's lines on a log scale (empty on a linear one).
@@ -130,7 +136,7 @@ struct IncomeChartData {
     /// The chart needs a minute of history and some income to draw anything worth seeing.
     static let minimumSpan: TimeInterval = 60
 
-    init(samples: [IncomeSample], current: IncomeSample, range: IncomeRange) {
+    init(samples: [IncomeSample], current: IncomeSample, range: IncomeRange, logarithmic: Bool = true) {
         let end = current.date
         let cutoff = range.span.map { end.addingTimeInterval(-$0) }
         var points = samples.filter { sample in
@@ -144,7 +150,7 @@ struct IncomeChartData {
         points.append(current)
         let peak = points.map(\.income).max() ?? 0
         let lowest = points.map(\.income).filter { $0 > 0 }.min() ?? 0
-        let scale = Self.scale(lowest: lowest, peak: peak)
+        let scale = Self.scale(lowest: lowest, peak: peak, logarithmic: logarithmic)
         if !scale.ticks.isEmpty {
             // A log scale can't show zero: those points (the very start, a reset) are left out.
             points = points.filter { $0.income > 0 }
@@ -158,10 +164,10 @@ struct IncomeChartData {
         logTicks = scale.ticks
     }
 
-    /// A linear axis from zero while income stays within a hundredfold; past that, a log axis
-    /// from the power of ten below the lowest income, with about four lines.
-    private static func scale(lowest: Double, peak: Double) -> (bottom: Double, top: Double, ticks: [Double]) {
-        guard lowest > 0, peak / lowest > 100 else {
+    /// A log axis from the power of ten below the lowest income, with about four lines; or a
+    /// linear one from zero when that's asked for (or there's no income to scale yet).
+    private static func scale(lowest: Double, peak: Double, logarithmic: Bool) -> (bottom: Double, top: Double, ticks: [Double]) {
+        guard logarithmic, lowest > 0, peak > 0 else {
             return (0, peak > 0 ? peak * 1.15 : 1, [])
         }
         let low = log10(lowest).rounded(.down)

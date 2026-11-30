@@ -6,8 +6,9 @@ import Foundation
 extension GameState {
     @discardableResult
     public mutating func unlock(_ game: MiniGame) -> Bool {
-        guard !unlockedGames.contains(game), game.unlockCost <= coins else { return false }
-        spend(game.unlockCost)
+        let price = unlockPrice(game)
+        guard !unlockedGames.contains(game), price <= coins else { return false }
+        spend(price)
         unlockedGames.insert(game)
         if journey.games[game] == nil { journey.games[game] = lastUpdate }
         return true

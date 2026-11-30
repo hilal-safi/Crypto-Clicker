@@ -77,8 +77,9 @@ extension GameState {
     private var upgradeGoal: Goal? {
         let offered = UpgradeID.allCases.filter { !upgrades.contains($0) && isRevealed($0) && $0.category != .steps }
         guard let upgrade = offered.min(by: { $0.cost < $1.cost }) else { return nil }
-        return Goal(.upgrade, localized("Buy \(upgrade.name)"), localized("\(CoinFormat.short(upgrade.cost)) coins in the Shop"),
-                    progress: coins / upgrade.cost)
+        let price = upgradePrice(upgrade)
+        return Goal(.upgrade, localized("Buy \(upgrade.name)"), localized("\(CoinFormat.short(price)) coins in the Shop"),
+                    progress: coins / price)
     }
 
     /// The cheapest game still locked.
@@ -86,8 +87,9 @@ extension GameState {
         guard let game = MiniGame.allCases.filter({ !isUnlocked($0) }).min(by: { $0.unlockCost < $1.unlockCost }) else {
             return nil
         }
-        return Goal(.game, localized("Unlock \(game.name)"), localized("\(CoinFormat.short(game.unlockCost)) coins in the Arcade"),
-                    progress: coins / game.unlockCost)
+        let price = unlockPrice(game)
+        return Goal(.game, localized("Unlock \(game.name)"), localized("\(CoinFormat.short(price)) coins in the Arcade"),
+                    progress: coins / price)
     }
 
     /// The achievement closest to its next star. The arcade's wait until there's a game to play
