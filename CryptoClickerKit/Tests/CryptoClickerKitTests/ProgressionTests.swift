@@ -602,8 +602,17 @@ struct AchievementTests {
             #expect(Set(achievement.thresholds).count == 4)
             #expect((achievement.emoji == nil) != (achievement.imageName == nil))
         }
-        #expect(all.first { $0.id == "upgrader" }?.thresholds.last == 26) // Every upgrade.
+        // Every upgrade but the step boosters, which a device without Apple Health doesn't offer.
+        #expect(all.first { $0.id == "upgrader" }?.thresholds.last == 20)
         #expect(UpgradeID.allCases.count == 26)
+        // Fleets need fewer of the dearer tiers: what a long game owns (see `fleetThresholds`).
+        #expect(all.first { $0.id == "own-chromebook" }?.thresholds == [25, 100, 250, 450])
+        #expect(all.first { $0.id == "own-galacticHashnet" }?.thresholds == [25, 40, 130, 210])
+        let fleets = MinerID.allCases.compactMap { miner in all.first { $0.id == "own-\(miner.rawValue)" } }
+        #expect(fleets.count == MinerID.allCases.count)
+        for (lower, higher) in zip(fleets, fleets.dropFirst()) {
+            #expect(zip(lower.thresholds, higher.thresholds).allSatisfy { $0 >= $1 })
+        }
         #expect(all.first { $0.id == "own-spaceColony" }?.detail == "Own Space Mining Colonies at once")
         // Every coin finish can be unlocked.
         #expect(CoinFinish.allCases.allSatisfy { $0.starsNeeded <= AchievementCatalog.tierCount })

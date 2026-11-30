@@ -87,18 +87,30 @@ public enum AchievementCatalog {
         Achievement(id: "daily-stride", name: localized("Daily Stride"), detail: localized("Steps walked in a single day"), emoji: "🏃", imageName: nil,
                     metric: .bestDaySteps, thresholds: [5_000, 10_000, 20_000, 30_000]),
         Achievement(id: "collector", name: localized("Collector"), detail: localized("Own miners at once"), emoji: "🧰", imageName: nil,
-                    metric: .totalMiners, thresholds: [50, 250, 1_000, 5_000]),
+                    metric: .totalMiners, thresholds: [50, 250, 1_000, 4_000]),
         Achievement(id: "upgrader", name: localized("Upgrader"), detail: localized("Own upgrades at once"), emoji: "🔧", imageName: nil,
-                    metric: .upgrades, thresholds: [5, 10, 15, Double(UpgradeID.allCases.count)]),
+                    metric: .upgrades, thresholds: [5, 10, 15, Double(UpgradeID.allCases.filter { $0.category != .steps }.count)]),
         Achievement(id: "engineer", name: localized("Engineer"), detail: localized("Buy miner Mk upgrades"), emoji: "🛠️", imageName: nil,
-                    metric: .minerUpgrades, thresholds: [5, 25, 100, 500]),
+                    metric: .minerUpgrades, thresholds: [5, 25, 100, 400]),
         Achievement(id: "combo-king", name: localized("Combo King"), detail: localized("Quick taps in a row"), emoji: "🔥", imageName: nil,
                     metric: .bestCombo, thresholds: [100, 300, 1_500, 2_000]),
     ]
 
-    private static let miners: [Achievement] = MinerID.allCases.map { miner in
+    /// Each tier costs about fifteen times the one before, and a unit 15% more than the last, so
+    /// a long game owns about twenty fewer of each tier than the one below it: after ten weeks, a
+    /// simulated player has about 430 Chromebooks and 200 Galactic Hashnets, and adds only a few
+    /// a week. So the counts come down a tier at a time, to Mythic at 450 Chromebooks and 210
+    /// Galactic Hashnets, each a long game's worth.
+    private static let miners: [Achievement] = MinerID.allCases.enumerated().map { index, miner in
         Achievement(id: "own-\(miner.rawValue)", name: localized("\(miner.name) Fleet"), detail: localized("Own \(miner.pluralName) at once"),
-                    emoji: miner.emoji, imageName: nil, metric: .miner(miner), thresholds: [25, 100, 250, 500])
+                    emoji: miner.emoji, imageName: nil, metric: .miner(miner), thresholds: fleetThresholds(tier: index))
+    }
+
+    /// Bronze, silver, gold and mythic counts for the miner `tier` places up the ladder.
+    static func fleetThresholds(tier: Int) -> [Double] {
+        let tier = Double(max(0, tier))
+        func rounded(_ value: Double, to step: Double) -> Double { (value / step).rounded() * step }
+        return [25, rounded(100 - 5 * tier, to: 5), rounded(250 - 10 * tier, to: 10), rounded(450 - 20 * tier, to: 10)]
     }
 
     private static let games: [Achievement] = [
