@@ -49,7 +49,7 @@ No real cryptocurrency, no ads, no purchases.
   | Pump and Dump | Tap coins as they list, on a 3×3, 4×4 or 5×5 board |
   | Token Swap | Match-three with 30 levels in two chapters, a daily puzzle, random levels and Classic |
 
-- **Progress.** 71 achievements with four tiers (each star adds 1% production) in seven
+- **Progress.** 72 achievements with four tiers (each star adds 1% production) in seven
   collections, Hard-mode badges for Hash Smash and Scam Invaders among them, an Arcade Rank up to
   Mythic, and Style looks for the coin and two kinds for every game (one look at each rank from 2 to
   48, many sooner with a game's achievement). Goals shows what to aim for next (tap one to go

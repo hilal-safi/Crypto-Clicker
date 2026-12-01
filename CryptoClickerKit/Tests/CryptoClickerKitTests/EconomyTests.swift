@@ -517,7 +517,7 @@ struct ProductionTests {
         let state = GameState.make(upgrades: [.stepBooster, .upgradedStepBooster, .ultimateStepBooster, .proofOfStride, .megaStepBooster,
                                               .gigaStepBooster, .bonusReward1, .bonusReward2, .bonusReward3])
         #expect(approx(state.stepMultiplier, 187.2)) // 1.3 × 1.6 × 2 × 3 × 3 × 5
-        #expect(approx(state.miniGameMultiplier, 10)) // 2 × 1.75 × 20/7
+        #expect(approx(state.miniGameMultiplier, 10.5)) // 2 × 1.75 × 3
     }
 }
 

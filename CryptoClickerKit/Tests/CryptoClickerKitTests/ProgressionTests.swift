@@ -592,9 +592,9 @@ struct AchievementTests {
         let all = AchievementCatalog.all
         // 66 with SafeMoon's "Exchanged" achievement, 68 with Big Run and Speedrunner (prestige
         // records, from version 2), and 71 with Buy Low, Sell High and the two Hard-mode badges.
-        #expect(all.count == 71)
+        #expect(all.count == 72)
         #expect(Set(all.map(\.id)).count == all.count)
-        #expect(AchievementCatalog.tierCount == 284)
+        #expect(AchievementCatalog.tierCount == 288)
         #expect(all.contains { $0.id == "token-safeMoon" })
         for achievement in all {
             #expect(achievement.thresholds.count == 4)

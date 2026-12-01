@@ -76,6 +76,10 @@ public enum AchievementCatalog {
                     metric: .lifetimeCoins, thresholds: [1e3, 1e6, 1e9, 1e11]),
         Achievement(id: "tycoon", name: localized("Tycoon"), detail: localized("Mine coins over all time"), emoji: "🏦", imageName: nil,
                     metric: .lifetimeCoins, thresholds: [1e12, 1e15, 1e18, 1e21]),
+        // For the long game, where Tycoon leaves off: a simulated player mines about 1e27 coins in
+        // three weeks, 1e28 in four and 1e30 in about ten.
+        Achievement(id: "magnate", name: localized("Crypto Magnate"), detail: localized("Mine coins over all time"), emoji: "👑", imageName: nil,
+                    metric: .lifetimeCoins, thresholds: [1e24, 1e26, 1e28, 1e30]),
         Achievement(id: "hashrate", name: localized("Hash Rate"), detail: localized("Reach an income per second"), emoji: "⚡", imageName: nil,
                     metric: .peakIncome, thresholds: [100, 1e6, 1e10, 1e14]),
         Achievement(id: "tapper", name: localized("Tapper"), detail: localized("Tap the coin"), emoji: "👆", imageName: nil,

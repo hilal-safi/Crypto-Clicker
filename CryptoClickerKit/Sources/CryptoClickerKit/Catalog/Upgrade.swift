@@ -173,8 +173,8 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .proofOfStride: .steps(5)
         case .bonusReward1: .miniGames(2)
         case .bonusReward2: .miniGames(1.75)
-        // All three together make mini-game rewards ten times as big: 2 × 1.75 × 20/7.
-        case .bonusReward3: .miniGames(20.0 / 7)
+        // All three together make mini-game rewards 10.5 times as big: 2 × 1.75 × 3.
+        case .bonusReward3: .miniGames(3)
         }
     }
 
