@@ -86,7 +86,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Shop")
         } footer: {
-            SettingsNote("Added miners include the three that normally wait for the first prestige. Mk upgrades appear at 25, 50, 100, 200 and 400 of a miner.")
+            SettingsNote("Added miners include the three that normally wait for the first prestige. Mk upgrades appear at 20, 50, 80, 100, 150, 200, 300, 400 and 500 of a miner.")
         }
 
         Section {

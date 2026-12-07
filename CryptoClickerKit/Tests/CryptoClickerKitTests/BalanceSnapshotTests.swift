@@ -42,31 +42,32 @@ struct BalanceSnapshotTests {
             #expect(approx(snapshot.coins(at: at(seconds)), played.coins), "\(seconds) s")
         }
         for level in [3, 62] {
-            for efficiency in [0, 8, 18] {
+            for efficiency in [0, 1, 18, 38] {
                 var mining = game
                 mining.offlineMiningLevel = level
                 mining.powerUps[.offlineEfficiency] = efficiency
                 let snapshot = mining.balanceSnapshot()
                 #expect(snapshot.offlineCap == mining.offlineCap)
-                #expect(approx(snapshot.offlineEfficiency, Double(10 + 5 * efficiency) / 100))
+                #expect(approx(snapshot.offlineEfficiency, (5 + 2.5 * Double(efficiency)) / 100))
                 mining.advance(to: at(30 * 3_600))
                 #expect(approx(snapshot.coinsWhenMiningEnds, mining.coins), "level \(level), efficiency \(efficiency)")
             }
         }
     }
 
-    @Test func theShareReadsAsAWholePercent() {
-        func percent(_ share: Double) -> Int {
-            BalanceSnapshot(coins: 0, income: 1, offlineCap: 0, offlineEfficiency: share, anchor: t0).offlineEfficiencyPercent
+    @Test func theShareReadsAsAPercent() {
+        func percent(_ share: Double) -> String {
+            BalanceSnapshot(coins: 0, income: 1, offlineCap: 0, offlineEfficiency: share, anchor: t0).offlineEfficiencyText
         }
-        #expect(percent(0.1) == 10)
-        #expect(percent(0.3) == 30)
-        #expect(percent(0.8) == 80)
-        #expect(percent(1) == 100)
-        #expect(percent(7) == 100)
-        #expect(percent(-1) == 0)
+        #expect(percent(0.05) == "5%")
+        #expect(percent(0.075) == "7.5%")
+        #expect(percent(0.125) == "12.5%")
+        #expect(percent(0.8) == "80%")
+        #expect(percent(1) == "100%")
+        #expect(percent(7) == "100%")
+        #expect(percent(-1) == "0%")
         // A snapshot from before time away paid a share is all of it.
-        #expect(BalanceSnapshot(coins: 0, income: 1, offlineCap: 0, anchor: t0).offlineEfficiencyPercent == 100)
+        #expect(BalanceSnapshot(coins: 0, income: 1, offlineCap: 0, anchor: t0).offlineEfficiencyText == "100%")
     }
 
     @Test func theBalanceGrowsAtTheEfficiencyShareOnceTheTimeIsAway() {

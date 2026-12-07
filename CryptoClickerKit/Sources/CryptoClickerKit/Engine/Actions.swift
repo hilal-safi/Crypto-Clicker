@@ -261,7 +261,7 @@ extension GameState {
         return true
     }
 
-    /// Buys the miner's next Mk upgrade, which doubles its output for the rest of the run.
+    /// Buys the miner's next Mk upgrade, which triples its output for the rest of the run.
     @discardableResult
     public mutating func buyMinerUpgrade(_ miner: MinerID) -> Bool {
         guard let next = availableMinerUpgrade(miner), next.price <= coins else { return false }
@@ -303,10 +303,9 @@ extension GameState {
     }
 
     /// Whether the Shop shows a power-up: once lifetime coins reach a tenth of its first level's
-    /// price, and for Combo Overdrive once Combo Booster is at its last level.
+    /// price.
     public func isRevealed(_ powerUp: PowerUpID) -> Bool {
-        if let required = powerUp.requires, powerUpLevel(required) < required.maxLevel { return false }
-        return powerUpLevel(powerUp) > 0 || stats.lifetimeCoins >= powerUp.shopPrice(afterLevel: 0) * 0.1
+        powerUpLevel(powerUp) > 0 || stats.lifetimeCoins >= powerUp.shopPrice(afterLevel: 0) * 0.1
     }
 
     /// Buys a power-up's next level.

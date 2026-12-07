@@ -22,9 +22,11 @@ struct IncomeBreakdownView: View {
         let idle = game.idleIncome(at: now)
         let autoTaps = max(0, idle - production)
         let boost = game.activeBoost(at: now)
-        let miners = MinerID.allCases
-            .filter { game.owned($0) > 0 }
-            .sorted { game.rate(of: $0) > game.rate(of: $1) }
+        // The miners and the automatic taps, biggest share first.
+        let sources = (MinerID.allCases.filter { game.owned($0) > 0 }
+            .map { IncomeSource.miner($0, rate: game.rate(of: $0) * (boost?.multiplier ?? 1)) }
+            + (autoTaps > 0 ? [IncomeSource.autoTaps(rate: autoTaps)] : []))
+            .sorted { $0.rate > $1.rate }
         return NavigationStack {
             List {
                 Section {
@@ -51,34 +53,35 @@ struct IncomeBreakdownView: View {
                 }
 
                 Section {
-                    if miners.isEmpty {
+                    if !sources.contains(where: \.isMiner) {
                         Text("Buy a miner in the Shop and it shows up here.")
                             .foregroundStyle(.subtext)
                     }
-                    ForEach(miners) { miner in
-                        let minerRate = game.rate(of: miner) * (boost?.multiplier ?? 1)
-                        ShareRow(title: "\(miner.name) ×\(CoinFormat.grouped(game.owned(miner)))",
-                                 detail: boosts(of: miner, in: game), rate: rate(minerRate),
-                                 share: idle > 0 ? minerRate / idle : 0) {
-                            Text(miner.emoji)
-                                .font(.title3)
-                        }
-                    }
-                    if autoTaps > 0 {
-                        // Laid out like a miner: what it is, its rate and its share. The detail is
-                        // kept as short as a miner's, so the rate and share fit beside it.
-                        ShareRow(title: String(localized: "Automatic taps"),
-                                 detail: String(localized: "\(CoinFormat.rate(game.autoTapsPerSecond))/s · \(CoinFormat.percent(game.autoTapStrength)) of a tap"),
-                                 rate: rate(autoTaps), share: idle > 0 ? autoTaps / idle : 0) {
-                            Image(systemName: "hand.tap.fill")
-                                .font(.title3)
-                                .foregroundStyle(Theme.accent)
+                    ForEach(sources) { source in
+                        switch source {
+                        case .miner(let miner, let minerRate):
+                            ShareRow(title: "\(miner.name) ×\(CoinFormat.grouped(game.owned(miner)))",
+                                     detail: boosts(of: miner, in: game), rate: rate(minerRate),
+                                     share: idle > 0 ? minerRate / idle : 0) {
+                                Text(miner.emoji)
+                                    .font(.title3)
+                            }
+                        case .autoTaps(let tapsRate):
+                            // Laid out like a miner: what it is, its rate and its share. The detail
+                            // is kept as short as a miner's, so the rate and share fit beside it.
+                            ShareRow(title: String(localized: "Automatic taps"),
+                                     detail: String(localized: "\(CoinFormat.rate(game.autoTapsPerSecond))/s · \(CoinFormat.percent(game.autoTapStrength)) of a tap"),
+                                     rate: rate(tapsRate), share: idle > 0 ? tapsRate / idle : 0) {
+                                Image(systemName: "hand.tap.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(Theme.accent)
+                            }
                         }
                     }
                 } header: {
                     Text("Earned every second")
                 } footer: {
-                    SettingsNote("Milestones (25, 50, 100… owned) and Mk upgrades each double a miner; late in the game Legacy lifts the oldest. Shares include any Bull Run.")
+                    SettingsNote("Milestones (25, 50, 100… owned) double a miner and Mk upgrades triple it; late in the game Legacy lifts the oldest. Shares include any Bull Run.")
                 }
 
                 Section {
@@ -121,7 +124,7 @@ struct IncomeBreakdownView: View {
                 }
 
                 Section("Other ways coins arrive") {
-                    row("While away", "Up to \(CoinFormat.duration(game.timeAwayLimit)) at \(Tuning.offlineEfficiencyPercent(level: game.powerUpLevel(.offlineEfficiency)))% · \(amount(game.baseIdleIncome * game.paidAwaySeconds(game.timeAwayLimit)))")
+                    row("While away", "Up to \(CoinFormat.duration(game.timeAwayLimit)) at \(CoinFormat.percent(game.offlineEfficiency)) · \(amount(game.baseIdleIncome * game.paidAwaySeconds(game.timeAwayLimit)))")
                     if game.steps.isConnected {
                         let today = StepDay.key(for: now)
                         row("Each step", game.stepsPaidNextDay(today: today)
@@ -166,5 +169,29 @@ struct IncomeBreakdownView: View {
         let legacy = game.legacyMultiplier(miner)
         if legacy > 1 { parts.append("Legacy \(CoinFormat.multiplier(legacy))") }
         return parts.joined(separator: " · ")
+    }
+}
+
+/// Something the income page lists under what's earned every second: a miner or the automatic
+/// taps, with its coins per second (including any Bull Run), so they sort together by share.
+private enum IncomeSource: Identifiable {
+    case miner(MinerID, rate: Double)
+    case autoTaps(rate: Double)
+
+    var id: String {
+        switch self {
+        case .miner(let miner, _): miner.rawValue
+        case .autoTaps: "autoTaps"
+        }
+    }
+
+    var rate: Double {
+        switch self {
+        case .miner(_, let rate), .autoTaps(let rate): rate
+        }
+    }
+
+    var isMiner: Bool {
+        if case .miner = self { true } else { false }
     }
 }

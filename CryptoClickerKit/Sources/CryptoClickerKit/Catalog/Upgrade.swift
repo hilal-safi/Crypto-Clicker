@@ -102,8 +102,20 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 
     /// The price: the list price, raised by the game's pace and the Shop's premium (see
-    /// `Tuning.shopPrice`).
-    public var cost: Double { Tuning.shopPrice(listCost) }
+    /// `Tuning.shopPrice`), then by `priceRaise`.
+    public var cost: Double { Tuning.shopPrice(listCost) * priceRaise }
+
+    /// How many times the Shop's usual price the upgrades bought around a million coins cost, so
+    /// the climb from there takes longer: Bonus Reward I and Robotic Finger twice, Mechanical
+    /// Keyboard and Upgraded Step Booster five times, Liquid Cooling ten times. 1 for the rest.
+    public var priceRaise: Double {
+        switch self {
+        case .bonusReward1, .roboticFinger: 2
+        case .mechanicalKeyboard, .upgradedStepBooster: 5
+        case .liquidCooling: 10
+        default: 1
+        }
+    }
 
     /// Whether it adds coins per second or per tap (step and mini-game upgrades raise other rewards).
     public var addsCoins: Bool { category == .tapping || category == .production }

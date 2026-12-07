@@ -137,7 +137,7 @@ struct WatchSyncTests {
     @Test func aSnapshotSentFromTheBackgroundProjectsFromTheGameClock() {
         var game = GameState.make(miners: minersEarning(20)) // 20 coins per second.
         game.setOfflineMining(hours: 2)
-        game.powerUps[.offlineEfficiency] = 8 // Half of the income.
+        game.powerUps[.offlineEfficiency] = 18 // Half of the income.
         game.coins = 1_000
         // The phone app went to the background at t0 and is woken by the watch 3 hours later.
         let snapshot = game.watchSnapshot(at: at(3 * 3_600))
@@ -167,7 +167,7 @@ struct WatchSyncTests {
         #expect(approx(snapshot.projectedCoins(at: at(5 * 3_600)), away.coins))
 
         for level in [3, 62] {
-            for efficiency in [0, 8, 18] {
+            for efficiency in [0, 1, 18, 38] {
                 var mining = game
                 mining.offlineMiningLevel = level
                 mining.powerUps[.offlineEfficiency] = efficiency
@@ -190,7 +190,7 @@ struct WatchSyncTests {
         #expect(snapshot.boostEndsAt == nil)
         #expect(snapshot.tapValue == 2)
         #expect(snapshot.offlineCap == 0)
-        #expect(snapshot.offlineEfficiency == 0.1)
+        #expect(snapshot.offlineEfficiency == 0.05)
         #expect(snapshot.stepsConnected)
         #expect(snapshot.stepsToday == 321)
         #expect(snapshot.stepsDay == "2026-10-24")

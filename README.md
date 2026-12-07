@@ -8,15 +8,15 @@ No real cryptocurrency, no ads, no purchases.
 
 - **Mining.** Tap for coins and build quick-tap combos, then buy 13 miners from a Chromebook to a
   Galactic Hashnet. Each unit costs 15% more (the first three GPU Rigs and Servers less, so the
-  opening reaches them in about ten minutes and half an hour), milestones and Mk upgrades double
-  output, and the Shop marks the best value and shows what each miner and upgrade adds to your
+  opening reaches them in about ten minutes and half an hour), milestones double output and Mk
+  upgrades triple it, and the Shop marks the best value and shows what each miner and upgrade adds to your
   income and how soon it pays for itself (a miner's in the pop-up from its icon). A new tier or a
   milestone gets a celebration with the income it adds, and shortcuts jump between the Shop's
   sections.
 - **Upgrades and power-ups.** 26 one-time upgrades, combo power-ups, and Offline Mining, which keeps
-  miners earning while the app is closed, from six minutes (what you start with) up to three days over 160 levels. Time
-  away pays a tenth of your income, and Offline Efficiency adds 5% per level (18 levels) up
-  to all of it.
+  miners earning while the app is closed, from six minutes (what you start with) up to three days over 202 levels
+  (a quarter hour a level up to a day). Time away pays 5% of your income, and Offline Efficiency
+  adds 2.5% per level (38 levels) up to all of it.
 - **Prestige.** After 15 billion coins mined, start a new run for points that add 5% production each
   and buy permanent perks. Run History compares every run (how long it took, what it mined, the
   points it earned), and prestige milestones at 1, 5, 10, 25 and 50 prestiges unlock five coin

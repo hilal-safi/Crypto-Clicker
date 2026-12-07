@@ -164,8 +164,6 @@ struct ShopView: View {
                 let price = game.powerUpPrice(powerUp)
                 PowerUpRow(powerUp: powerUp, level: game.powerUpLevel(powerUp), price: price,
                            canAfford: price.map { $0 <= game.coins } ?? false)
-            } else if let required = powerUp.requires, game.powerUpLevel(required) > 0 {
-                LockedPowerUpRow(powerUp: powerUp, required: required)
             }
         }
 

@@ -252,7 +252,7 @@ private struct MiningRate: View {
         HStack(spacing: 6) {
             Label(WidgetStyle.rate(snapshot.income), systemImage: "bolt.fill")
             Text(verbatim: "·")
-            Text("\(snapshot.offlineEfficiencyPercent)% while away")
+            Text("\(snapshot.offlineEfficiencyText) while away")
             if let boostEndsAt = snapshot.boostEndsAt, boostEndsAt > snapshot.anchor {
                 Spacer(minLength: 4)
                 Label {

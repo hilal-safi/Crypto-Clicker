@@ -315,7 +315,7 @@ struct Callout: Shape {
     }
 }
 
-/// A miner's next Mk upgrade: doubles that miner's output for the rest of the run.
+/// A miner's next Mk upgrade: triples that miner's output for the rest of the run.
 struct MinerUpgradeOffer: View {
     let miner: MinerID
     let level: Int
@@ -338,7 +338,7 @@ struct MinerUpgradeOffer: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                Text("Doubles what your \(miner.pluralName) mine")
+                Text("Triples what your \(miner.pluralName) mine")
                     .font(.subheadline)
                     .foregroundStyle(.subtext)
                     .fixedSize(horizontal: false, vertical: true)
@@ -493,7 +493,8 @@ struct UpgradeRow: View {
 }
 
 /// The Offline Mining power-up, laid out like the combo power-ups: a header with its level and
-/// price, what it does, then the time away it pays for now and at the next level.
+/// price, what it does, a bar from six minutes to three days, then the time away it pays for now
+/// and at the next level.
 struct OfflineMiningRow: View {
     let level: Int
     let price: Double?
@@ -527,6 +528,8 @@ struct OfflineMiningRow: View {
                 .font(.subheadline)
                 .foregroundStyle(.subtext)
                 .fixedSize(horizontal: false, vertical: true)
+            RangeBar(title: "Time away paid", value: max(cap, Tuning.baseAwayTime), range: Self.range,
+                     format: CoinFormat.duration, color: .indigo)
             NowAndNext(title: "Time away paid", now: CoinFormat.duration(max(cap, Tuning.baseAwayTime)),
                        next: price != nil ? CoinFormat.duration(nextCap) : nil, color: .indigo)
         }
@@ -535,10 +538,14 @@ struct OfflineMiningRow: View {
         .sensoryFeedback(.success, trigger: purchases) { _, _ in haptics }
         .sensoryFeedback(.warning, trigger: refusals) { _, _ in haptics }
     }
+
+    /// From the six minutes the game starts with to three days.
+    private static let range = Tuning.baseAwayTime...GameState.offlineCap(level: Tuning.offlineMiningMaxLevel)
 }
 
-/// A combo power-up: a header with its name, level and price, what it does, its level as a bar of
-/// pips across the card, then what it gives now and at the next level. Kept when you prestige.
+/// A power-up: a header with its name, level and price, what it does, its level across the card
+/// (a pip a level, or for Offline Efficiency one bar from 5% to 100%), then what it gives now and at
+/// the next level. Kept when you prestige.
 struct PowerUpRow: View {
     let powerUp: PowerUpID
     let level: Int
@@ -573,6 +580,9 @@ struct PowerUpRow: View {
                 .fixedSize(horizontal: false, vertical: true)
             if powerUp.showsLevelPips {
                 LevelPips(level: level, maxLevel: powerUp.maxLevel, color: powerUp.color)
+            } else {
+                RangeBar(title: powerUp.valueName, value: Double(level), range: 0...Double(powerUp.maxLevel),
+                         format: { powerUp.value(atLevel: Int($0)) }, color: powerUp.color)
             }
             NowAndNext(title: powerUp.valueName, now: powerUp.value(atLevel: level),
                        next: price != nil ? powerUp.value(atLevel: level + 1) : nil, color: powerUp.color)
@@ -582,37 +592,6 @@ struct PowerUpRow: View {
         .sensoryFeedback(.success, trigger: purchases) { _, _ in haptics }
         .sensoryFeedback(.warning, trigger: refusals) { _, _ in haptics }
         .accessibilityElement(children: .contain)
-    }
-}
-
-/// A power-up still locked behind another, saying what opens it.
-struct LockedPowerUpRow: View {
-    let powerUp: PowerUpID
-    let required: PowerUpID
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PowerUpHeader(title: powerUp.name, subtitle: "Locked") {
-                Image(systemName: "lock.fill")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(powerUp.color)
-                    .frame(width: 46, height: 46)
-                    .background(powerUp.color.opacity(0.15), in: .circle)
-            } action: {
-                EmptyView()
-            }
-            Text(powerUp.summary)
-                .font(.subheadline)
-                .foregroundStyle(.subtext)
-                .fixedSize(horizontal: false, vertical: true)
-            Label("Opens when \(required.name) reaches level \(required.maxLevel)", systemImage: "lock.open.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(powerUp.color)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .rowCard()
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -719,6 +698,44 @@ private struct MaxedBadge: View {
     }
 }
 
+/// How far a power-up has come as one bar across the card, filled in proportion from its lowest
+/// value to its highest, with both written under its ends: "6m ... 3d", "5% ... 100%".
+struct RangeBar: View {
+    let title: String
+    let value: Double
+    let range: ClosedRange<Double>
+    let format: (Double) -> String
+    let color: Color
+
+    var body: some View {
+        let span = range.upperBound - range.lowerBound
+        let fraction = span > 0 ? min(max((value - range.lowerBound) / span, 0), 1) : 1
+        VStack(spacing: 5) {
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(color.opacity(0.2))
+                    // Never thinner than its height once it has started, so the first step shows.
+                    Capsule()
+                        .fill(color.gradient)
+                        .frame(width: fraction > 0 ? max(proxy.size.height, proxy.size.width * fraction) : 0)
+                }
+            }
+            .frame(height: 8)
+            HStack {
+                Text(format(range.lowerBound))
+                Spacer(minLength: 8)
+                Text(format(range.upperBound))
+            }
+            .font(.caption.weight(.semibold).monospacedDigit())
+            .foregroundStyle(.subtext)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue("\(format(value)), from \(format(range.lowerBound)) up to \(format(range.upperBound))")
+    }
+}
+
 /// A power-up's level as a bar of pips across the card: filled up to the level reached.
 struct LevelPips: View {
     let level: Int
@@ -743,7 +760,6 @@ extension PowerUpID {
     var color: Color {
         switch self {
         case .comboBooster: Color(red: 0.95, green: 0.30, blue: 0.10)
-        case .comboOverdrive: Color(red: 0.62, green: 0.25, blue: 0.95)
         case .quickCombos: Color(red: 0.05, green: 0.62, blue: 0.62)
         case .comboKeeper: Color(red: 0.18, green: 0.48, blue: 0.95)
         case .offlineEfficiency: Color(red: 0.36, green: 0.34, blue: 0.84)

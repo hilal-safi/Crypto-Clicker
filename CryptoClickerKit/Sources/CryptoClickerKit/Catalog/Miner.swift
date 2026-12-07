@@ -135,8 +135,13 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
     /// Mine Center about a third, the Robot Assistant to the Quantum Computer under a quarter, and
     /// the Space Mining Colony and beyond 60%. The first hours play as before, but the days from
     /// the Data Center to the first prestige take about twice as long, and reaching the tenth tier
-    /// is a big step up again.
+    /// is a big step up again. From the Server up, `Tuning.minerRateBoost` is on top.
     public var baseRate: Double {
+        tier >= MinerID.server.tier ? listedRate * Tuning.minerRateBoost : listedRate
+    }
+
+    /// Coins per second from one unit as listed, before `Tuning.minerRateBoost`.
+    var listedRate: Double {
         switch self {
         case .chromebook: 0.25
         case .desktop: 2

@@ -125,7 +125,7 @@ struct SaveTests {
 
     @Test func offlineUpgradesFromEarlierVersionsBecomeOfflineMiningLevels() throws {
         // Cloud Backup gave 4 hours, Server Lease 8 and the Always-On Rig a day.
-        #expect(try decode(#"{"upgrades": ["coinClicker", "cloudBackup"]}"#).offlineMiningLevel == 24)
+        #expect(try decode(#"{"upgrades": ["coinClicker", "cloudBackup"]}"#).offlineMiningLevel == 26)
         #expect(try decode(#"{"upgrades": ["cloudBackup", "serverLease"]}"#).offlineCap == 8 * 3_600)
         let rig = try decode(#"{"upgrades": ["alwaysOnRig", "overclocking"]}"#)
         #expect(rig.offlineCap == 24 * 3_600)
@@ -142,7 +142,7 @@ struct SaveTests {
         #expect(try decode(#"{"version": 5, "offlineMiningLevel": 1}"#).offlineCap == 30 * 60)
         #expect(try decode(#"{"version": 5, "offlineMiningLevel": 2}"#).offlineMiningLevel == 14)
         #expect(try decode(#"{"version": 5, "offlineMiningLevel": 20}"#).offlineCap == 10 * 3_600)
-        #expect(try decode(#"{"version": 5, "offlineMiningLevel": 48}"#).offlineMiningLevel == 64)
+        #expect(try decode(#"{"version": 5, "offlineMiningLevel": 48}"#).offlineMiningLevel == 106)
         #expect(try decode(#"{"version": 5, "offlineMiningLevel": 50}"#).offlineCap == 26 * 3_600)
         #expect(try decode(#"{"version": 5, "offlineMiningLevel": 96}"#).offlineMiningLevel == Tuning.offlineMiningMaxLevel)
         // Version 6's levels were five minutes to an hour, then half an hour.
@@ -180,10 +180,10 @@ struct SaveTests {
         #expect(try decode(#"{"version": 10, "offlineMiningLevel": 2}"#).offlineMiningLevel == 1)
         #expect(try decode(#"{"version": 10, "offlineMiningLevel": 16}"#).offlineMiningLevel == 15) // 75 minutes.
         // Offline Efficiency was in levels of 10% before version 11: the same share is twice the level.
-        #expect(try decode(#"{"version": 10, "powerUps": {"offlineEfficiency": 4}}"#).powerUpLevel(.offlineEfficiency) == 8)
+        #expect(try decode(#"{"version": 10, "powerUps": {"offlineEfficiency": 4}}"#).powerUpLevel(.offlineEfficiency) == 18)
         #expect(try decode(#"{"version": 10, "powerUps": {"offlineEfficiency": 4}}"#).offlineEfficiency == 0.5)
         #expect(try decode(#"{"version": 9, "powerUps": {"offlineEfficiency": 9}}"#).offlineEfficiency == 1)
-        // From version 11 on, a level is saved as it is.
+        // Versions 11 and 12 had the same levels up to 3 hours, then half an hour a level.
         #expect(try decode(#"{"version": 11, "offlineMiningLevel": 20}"#).offlineMiningLevel == 20)
         #expect(try decode(#"{"version": 11, "powerUps": {"offlineEfficiency": 4}}"#).offlineEfficiency == 0.3)
         // A save from before Offline Efficiency has none of it: a tenth of the income.
@@ -192,6 +192,48 @@ struct SaveTests {
         game.offlineMiningLevel = 7
         let saved = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(game))
         #expect(saved.offlineMiningLevel == 7)
+    }
+
+    @Test func version12GamesKeepTheirTimeAwayShareAndCombo() throws {
+        // Offline Mining went half an hour a level from 3 hours: the same time away is a later
+        // level now that it goes a quarter hour a level to a day.
+        let v12 = { (level: Int) in try decode(#"{"version": 12, "offlineMiningLevel": \#(level)}"#) }
+        #expect(try v12(1).offlineCap == 7 * 60)
+        #expect(try v12(22).offlineMiningLevel == 22) // 3 hours: the same level.
+        #expect(try v12(23).offlineMiningLevel == 24) // 3.5 hours.
+        #expect(try v12(23).offlineCap == 3.5 * 3_600)
+        #expect(try v12(36).offlineMiningLevel == 50) // 10 hours.
+        #expect(try v12(64).offlineMiningLevel == 106) // A day.
+        #expect(try v12(65).offlineCap == 24.5 * 3_600)
+        #expect(try v12(160).offlineMiningLevel == Tuning.offlineMiningMaxLevel) // Three days.
+        for level in 0...160 {
+            #expect(try v12(level).offlineCap == GameState.version12OfflineCap(level: level), "level \(level)")
+        }
+        // Offline Efficiency was 10% and 5% a level; the same share is twice the level and two more.
+        #expect(try decode(#"{"version": 12}"#).powerUpLevel(.offlineEfficiency) == 2)
+        #expect(try decode(#"{"version": 12}"#).offlineEfficiency == 0.1)
+        for level in 0...18 {
+            let game = try decode(#"{"version": 12, "powerUps": {"offlineEfficiency": \#(level)}}"#)
+            #expect(game.powerUpLevel(.offlineEfficiency) == 2 * level + 2)
+            #expect(approx(game.offlineEfficiency, Double(10 + 5 * level) / 100), "level \(level)")
+        }
+        // Combo Overdrive's levels carry on Combo Booster's.
+        let combo = try decode(#"{"version": 12, "powerUps": {"comboBooster": 6, "comboOverdrive": 3, "quickCombos": 2}}"#)
+        #expect(combo.powerUpLevel(.comboBooster) == 9)
+        #expect(combo.comboMaxMultiplier == 8)
+        #expect(combo.powerUpLevel(.quickCombos) == 2)
+        #expect(try decode(#"{"version": 12, "powerUps": {"comboBooster": 6, "comboOverdrive": 5}}"#).comboMaxMultiplier == 10)
+        #expect(try decode(#"{"version": 12, "powerUps": {"comboBooster": 4}}"#).powerUpLevel(.comboBooster) == 4)
+        // Saved again, it reads back as it is.
+        let resaved = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(combo))
+        #expect(resaved.powerUps == combo.powerUps)
+        #expect(resaved.offlineMiningLevel == combo.offlineMiningLevel)
+        // From version 13 on, levels are saved as they are.
+        #expect(try decode(#"{"version": 13, "offlineMiningLevel": 23}"#).offlineCap == 3.25 * 3_600)
+        #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 3}}"#).offlineEfficiency == 0.125)
+        #expect(try decode(#"{"version": 13}"#).offlineEfficiency == 0.05)
+        #expect(try decode(#"{"version": 13, "powerUps": {"comboBooster": 11, "comboOverdrive": 5}}"#).powerUpLevel(.comboBooster) == 11)
+        #expect(GameState.saveVersion == 13)
     }
 
     @Test func corruptFieldsFallBackToDefaults() throws {

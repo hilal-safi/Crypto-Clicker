@@ -82,8 +82,7 @@ private struct HowToChapter: Identifiable {
             "The flame under the coin shows your biggest combo.",
         ]),
         HowToTopic("bolt.fill", "Combo power-ups", "Bought in levels in Shop › Power-ups, and kept when you prestige.", [
-            "Combo Booster: the biggest combo grows ×0.5 a level, up to ×5.",
-            "Combo Overdrive: then ×1 a level, up to ×10.",
+            "Combo Booster: the biggest combo grows ×0.5 a level up to ×5, then ×1 a level up to ×10 (11 levels).",
             "Quick Combos: each ×0.1 comes 50% faster a level, up to four times as fast.",
             "Combo Keeper: a combo waits 0.2 seconds longer for your next tap a level, from 0.6 up to 2.2 seconds.",
             "The Combo Master perk doubles that speed and lifts the biggest combo to at least ×3.",
@@ -98,7 +97,7 @@ private struct HowToChapter: Identifiable {
         HowToTopic("arrow.up.right.circle.fill", "Milestones and Mk upgrades", "The more of a miner you own, the more each one mines.", [
             "Owning every 25 of a miner up to 250, every 50 up to 1,000 and every 100 after that doubles its output each time.",
             "At 20, 50, 80, 100, 150, 200, 300, 400 and 500 owned, a Mk upgrade (Mk II to Mk X) appears in the Shop.",
-            "Each Mk upgrade doubles that miner again for the rest of the run.",
+            "Each Mk upgrade triples that miner for the rest of the run.",
             "Legacy, late in the game: each miner you own 100 of makes every miner four or more tiers older earn ×5.",
         ]),
         HowToTopic("sparkles", "Upgrades", "One-time purchases in the Shop.", [
@@ -109,8 +108,8 @@ private struct HowToChapter: Identifiable {
         ]),
         HowToTopic("moon.zzz.fill", "Offline Mining", "Keeps your miners earning while the app is closed.", [
             "Without it, miners stop a minute after you leave.",
-            "You start with six minutes of time away. The first level adds a minute, then each adds a minute up to 10 minutes, 5 minutes up to an hour, 15 minutes up to 3 hours, and half an hour up to three days. Every level costs more than the last.",
-            "Time away pays a tenth of your income. Offline Efficiency, also in Power-ups, adds 5% for each of its 18 levels, up to all of it.",
+            "You start with six minutes of time away. The first level adds a minute, then each adds a minute up to 10 minutes, 5 minutes up to an hour, 15 minutes up to a day, and half an hour up to three days. Every level costs more than the last.",
+            "Time away pays 5% of your income. Offline Efficiency, also in Power-ups, adds 2.5% for each of its 38 levels, up to all of it.",
             "Both are power-ups, so they stay when you prestige.",
         ]),
     ])

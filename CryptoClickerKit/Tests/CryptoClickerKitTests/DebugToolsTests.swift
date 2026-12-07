@@ -62,7 +62,7 @@ struct DebugToolsTests {
         var game = GameState.make()
         game.debugAddOfflineMining(hours: 4)
         #expect(game.offlineCap == 4 * 3_600)
-        #expect(game.offlineMiningLevel == 24) // 22 levels to 3 hours, then two half hours.
+        #expect(game.offlineMiningLevel == 26) // 22 levels to 3 hours, then four quarter hours.
         game.debugAddOfflineMining(hours: 4)
         #expect(game.offlineCap == 8 * 3_600)
         game.debugAddOfflineMining(hours: -7.5)
@@ -81,9 +81,9 @@ struct DebugToolsTests {
         let result = game.advance(to: t0)
         let report = try #require(result)
         #expect(report.elapsed == 3_600)
-        // A tenth of the income, without Offline Efficiency.
-        #expect(approx(game.coins, 20 * 3_600 * 0.1))
-        #expect(approx(report.efficiency, 0.1))
+        // 5% of the income, without Offline Efficiency.
+        #expect(approx(game.coins, 20 * 3_600 * 0.05))
+        #expect(approx(report.efficiency, 0.05))
     }
 
     @Test func rewindingKeepsABullRunToTheTimeItHadLeft() throws {

@@ -2,26 +2,27 @@ import Foundation
 
 /// Power-ups bought in levels with coins and kept through prestiges, like Offline Mining (which
 /// keeps its own rules: see `GameState.offlineMiningLevel`). Offline Efficiency raises the share
-/// of the income that time away pays, from a tenth to all of it, in 18 levels of 5%; it comes first so
-/// the Shop lists it right under Offline Mining. The other four build up the coin's combo: Combo
-/// Booster and then Combo Overdrive raise the biggest combo from ×2 to ×10, Quick Combos makes
+/// of the income that time away pays, from 5% to all of it, in 38 levels of 2.5%; it comes first
+/// so the Shop lists it right under Offline Mining. The other three build up the coin's combo:
+/// Combo Booster raises the biggest combo from ×2 to ×10 (half a step a level for six levels, then
+/// a whole one for five: it took in Combo Overdrive, which did those five), Quick Combos makes
 /// each step of a combo come sooner, up to four times as fast, and Combo Keeper gives more time
 /// between taps before a combo ends, up to twice as long.
 public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
-    case offlineEfficiency, comboBooster, comboOverdrive, quickCombos, comboKeeper
+    case offlineEfficiency, comboBooster, quickCombos, comboKeeper
 
     public var id: String { rawValue }
 
     /// Whether this power-up builds up the coin's combo (every one but Offline Efficiency).
     public var isCombo: Bool { self != .offlineEfficiency }
 
-    /// Whether the Shop draws a bar per level: not for Offline Efficiency, which has too many.
+    /// Whether the Shop draws a bar per level: not for Offline Efficiency, which has too many and
+    /// shows one bar from 5% to 100% instead.
     public var showsLevelPips: Bool { self != .offlineEfficiency }
 
     public var name: String {
         switch self {
         case .comboBooster: localized("Combo Booster")
-        case .comboOverdrive: localized("Combo Overdrive")
         case .quickCombos: localized("Quick Combos")
         case .comboKeeper: localized("Combo Keeper")
         case .offlineEfficiency: localized("Offline Efficiency")
@@ -32,7 +33,6 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     public var symbol: String {
         switch self {
         case .comboBooster: "flame.fill"
-        case .comboOverdrive: "bolt.fill"
         case .quickCombos: "hare.fill"
         case .comboKeeper: "timer"
         case .offlineEfficiency: "gauge.with.dots.needle.67percent"
@@ -43,8 +43,6 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         switch self {
         case .comboBooster:
             localized("Raises the biggest combo, up to ×\(CoinFormat.compact(Self.boosterTop)).")
-        case .comboOverdrive:
-            localized("Raises the biggest combo further, up to ×\(CoinFormat.compact(Tuning.comboTopMultiplier)).")
         case .quickCombos:
             localized("Combos build faster, up to \(CoinFormat.compact(Self.quickTop))× as fast.")
         case .comboKeeper:
@@ -56,17 +54,11 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var maxLevel: Int {
         switch self {
-        case .comboBooster: 6
-        case .comboOverdrive: 5
+        case .comboBooster: Tuning.comboBoosterLevels + Tuning.comboBoosterTopLevels
         case .quickCombos: 6
         case .comboKeeper: 8
         case .offlineEfficiency: Tuning.offlineEfficiencyPrices.count
         }
-    }
-
-    /// The power-up that must reach its last level before this one appears.
-    public var requires: PowerUpID? {
-        self == .comboOverdrive ? .comboBooster : nil
     }
 
     /// What the Shop charges for the level after `level` on Normal: the list price with the pace
@@ -85,8 +77,10 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     public func listPrice(afterLevel level: Int) -> Double {
         let level = Double(max(0, level))
         return switch self {
-        case .comboBooster: Tuning.comboBoosterBaseCost * pow(Tuning.comboBoosterCostGrowth, level)
-        case .comboOverdrive: Tuning.comboOverdriveBaseCost * pow(Tuning.comboOverdriveCostGrowth, level)
+        // Its first six levels, then the five that were Combo Overdrive's, at the same prices.
+        case .comboBooster: level < Double(Tuning.comboBoosterLevels)
+            ? Tuning.comboBoosterBaseCost * pow(Tuning.comboBoosterCostGrowth, level)
+            : Tuning.comboBoosterTopBaseCost * pow(Tuning.comboBoosterTopCostGrowth, level - Double(Tuning.comboBoosterLevels))
         case .quickCombos: Tuning.quickCombosBaseCost * pow(Tuning.quickCombosCostGrowth, level)
         case .comboKeeper: Tuning.comboKeeperBaseCost * pow(Tuning.comboKeeperCostGrowth, level)
         case .offlineEfficiency:
@@ -100,9 +94,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         let level = Double(min(max(0, level), maxLevel))
         return switch self {
         case .comboBooster:
-            localized("Biggest combo ×\(CoinFormat.compact(Tuning.comboMaxMultiplier + level * Tuning.comboBoosterStep))")
-        case .comboOverdrive:
-            localized("Biggest combo ×\(CoinFormat.compact(Self.boosterTop + level * Tuning.comboOverdriveStep))")
+            localized("Biggest combo ×\(CoinFormat.compact(Self.biggestCombo(boosterLevel: Int(level))))")
         case .quickCombos:
             localized("Combos build \(CoinFormat.compact(1 + level * Tuning.quickComboStep))× as fast")
         case .comboKeeper:
@@ -117,8 +109,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     public func value(atLevel level: Int) -> String {
         let level = Double(min(max(0, level), maxLevel))
         return switch self {
-        case .comboBooster: "×\(CoinFormat.compact(Tuning.comboMaxMultiplier + level * Tuning.comboBoosterStep))"
-        case .comboOverdrive: "×\(CoinFormat.compact(Self.boosterTop + level * Tuning.comboOverdriveStep))"
+        case .comboBooster: "×\(CoinFormat.compact(Self.biggestCombo(boosterLevel: Int(level))))"
         case .quickCombos: localized("\(CoinFormat.compact(1 + level * Tuning.quickComboStep))× as fast")
         case .comboKeeper: Self.seconds(Self.keeperWindow(level: level))
         case .offlineEfficiency: Self.percent(level: level)
@@ -128,16 +119,16 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     /// What `value(atLevel:)` measures, for the Shop: "Biggest combo".
     public var valueName: String {
         switch self {
-        case .comboBooster, .comboOverdrive: localized("Biggest combo")
+        case .comboBooster: localized("Biggest combo")
         case .quickCombos: localized("Combo speed")
         case .comboKeeper: localized("Time between taps")
         case .offlineEfficiency: localized("Income while away")
         }
     }
 
-    /// The share of the income that time away pays at Offline Efficiency's `level`: "10%", "30%".
+    /// The share of the income that time away pays at Offline Efficiency's `level`: "5%", "12.5%".
     static func percent(level: Double) -> String {
-        "\(Tuning.offlineEfficiencyPercent(level: Int(level)))%"
+        CoinFormat.percent(Tuning.offlineEfficiencyPercent(level: Int(level)) / 100)
     }
 
     /// A short time in seconds: "0.6s", "1.2s", "0.84s".
@@ -155,9 +146,18 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         Tuning.comboWindow + level * Tuning.comboKeeperStep
     }
 
-    /// The biggest combo with Combo Booster at its last level.
+    /// The biggest combo with Combo Booster at its last level: ×10.
     static var boosterTop: Double {
-        Tuning.comboMaxMultiplier + Double(PowerUpID.comboBooster.maxLevel) * Tuning.comboBoosterStep
+        biggestCombo(boosterLevel: PowerUpID.comboBooster.maxLevel)
+    }
+
+    /// The biggest combo with Combo Booster at `level` (before Combo Master): ×2, half a step a
+    /// level to ×5 at the sixth, then a whole one a level to ×10 at the eleventh.
+    public static func biggestCombo(boosterLevel level: Int) -> Double {
+        let level = min(max(0, level), PowerUpID.comboBooster.maxLevel)
+        return Tuning.comboMaxMultiplier
+            + Double(min(level, Tuning.comboBoosterLevels)) * Tuning.comboBoosterStep
+            + Double(max(0, level - Tuning.comboBoosterLevels)) * Tuning.comboBoosterTopStep
     }
 
     /// How fast combos build with Quick Combos at its last level.

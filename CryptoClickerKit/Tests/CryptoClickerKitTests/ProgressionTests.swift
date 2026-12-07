@@ -278,7 +278,7 @@ struct PerkTests {
 
 @Suite("Miner Mk upgrades")
 struct MinerUpgradeTests {
-    @Test func upgradesAppearAtOwnedCountsAndDoubleTheMiner() {
+    @Test func upgradesAppearAtOwnedCountsAndTripleTheMiner() {
         var game = GameState.make(coins: 1e9, miners: [.desktop: 19])
         #expect(game.availableMinerUpgrade(.desktop) == nil)
         game.miners[.desktop] = 20
@@ -288,7 +288,8 @@ struct MinerUpgradeTests {
         let rate = game.rate(of: .desktop)
         #expect(game.buyMinerUpgrade(.desktop) == true)
         #expect(game.minerUpgradeLevel(.desktop) == 1)
-        #expect(game.rate(of: .desktop) == rate * 2)
+        #expect(game.rate(of: .desktop) == rate * 3)
+        #expect(Tuning.minerUpgradeMultiplier == 3)
         #expect(game.stats.minerUpgradesBought == 1)
         #expect(game.availableMinerUpgrade(.desktop) == nil) // Mk III needs 50.
         game.miners[.desktop] = 50
@@ -303,7 +304,7 @@ struct MinerUpgradeTests {
         while game.buyMinerUpgrade(.chromebook) { bought += 1 }
         #expect(bought == 9)
         #expect(game.availableMinerUpgrade(.chromebook) == nil)
-        #expect(game.rate(of: .chromebook) == 600 * MinerID.chromebook.baseRate * GameState.milestoneMultiplier(owned: 600) * 512)
+        #expect(game.rate(of: .chromebook) == 600 * MinerID.chromebook.baseRate * GameState.milestoneMultiplier(owned: 600) * 19_683) // 3^9
         #expect(MinerID.gpuRig.upgradeName(level: 0) == "GPU Rig Mk II")
         #expect(MinerID.gpuRig.upgradeName(level: 4) == "GPU Rig Mk VI")
         #expect(MinerID.gpuRig.upgradeName(level: 8) == "GPU Rig Mk X")
@@ -352,9 +353,11 @@ struct ComboTests {
     @Test func comboPowerUpsRaiseTheTopToTenAndBuildUpToFourTimesFaster() {
         var game = GameState.make()
         game.powerUps = [.comboBooster: 6]
-        #expect(game.comboMaxMultiplier == 5)
-        game.powerUps[.comboOverdrive] = 5
-        #expect(game.comboMaxMultiplier == 10)
+        #expect(game.comboMaxMultiplier == 5) // Half a step a level to ×5...
+        game.powerUps[.comboBooster] = 7
+        #expect(game.comboMaxMultiplier == 6) // ...then a whole one...
+        game.powerUps[.comboBooster] = 11
+        #expect(game.comboMaxMultiplier == 10) // ...to ×10 at the 11th.
         #expect(game.comboMultiplier(streak: 397) == 10) // 90 steps × 4.4 taps, plus the first.
         #expect(game.comboMultiplier(streak: 396) == 9.9)
         game.powerUps[.quickCombos] = 6
@@ -369,7 +372,9 @@ struct ComboTests {
         // Levels beyond the last count as the last.
         game.powerUps = [.comboBooster: 99]
         game.perks = []
-        #expect(game.comboMaxMultiplier == 5)
+        #expect(game.comboMaxMultiplier == 10)
+        #expect(PowerUpID.comboBooster.maxLevel == 11)
+        #expect((0...11).map { PowerUpID.biggestCombo(boosterLevel: $0) } == [2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10])
     }
 
     @Test func powerUpsAreBoughtLevelByLevelAndKeptThroughPrestiges() throws {
@@ -377,7 +382,6 @@ struct ComboTests {
         #expect(!game.isRevealed(.comboBooster) && !game.isRevealed(.quickCombos))
         game.stats.lifetimeCoins = 1e15
         #expect(game.isRevealed(.comboBooster) && game.isRevealed(.quickCombos))
-        #expect(!game.isRevealed(.comboOverdrive)) // Not until Combo Booster is at its last level.
         let first = try #require(game.powerUpPrice(.comboBooster))
         // The tapping power-ups cost 19% less than the Shop's usual price (10% off, twice).
         #expect(first == Tuning.shopPrice(Tuning.comboBoosterBaseCost, adjustedBy: 0.81))
@@ -387,10 +391,18 @@ struct ComboTests {
         #expect(game.powerUpLevel(.comboBooster) == 1 && game.comboMaxMultiplier == 2.5)
         #expect(game.coins == 1e15 - first)
         #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterBaseCost * Tuning.comboBoosterCostGrowth, adjustedBy: 0.81))
+        while game.powerUpLevel(.comboBooster) < 6 && game.buyPowerUp(.comboBooster) {}
+        #expect(game.powerUpLevel(.comboBooster) == 6 && game.comboMaxMultiplier == 5)
+        // Its last five levels (Combo Overdrive's, before the two were one) cost what those did:
+        // from 10 billion (list), ten times more each.
+        let seventh = try #require(game.powerUpPrice(.comboBooster))
+        #expect(seventh == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost, adjustedBy: 0.81))
+        #expect(seventh == 14_201_649_000)
+        let seventhBought = game.buyPowerUp(.comboBooster)
+        #expect(seventhBought && game.comboMaxMultiplier == 6)
+        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost * 10, adjustedBy: 0.81))
         while game.buyPowerUp(.comboBooster) {}
-        #expect(game.powerUpLevel(.comboBooster) == 6 && game.powerUpPrice(.comboBooster) == nil)
-        #expect(game.isRevealed(.comboOverdrive))
-        while game.buyPowerUp(.comboOverdrive) {}
+        #expect(game.powerUpLevel(.comboBooster) == 11 && game.powerUpPrice(.comboBooster) == nil)
         while game.buyPowerUp(.quickCombos) {}
         #expect(game.comboMaxMultiplier == 10 && game.comboSpeed == 4)
         #expect(game.stats.powerUpLevelsBought == 17)
@@ -408,11 +420,11 @@ struct ComboTests {
 
     @Test func powerUpTextReadsTheirEffects() {
         #expect(PowerUpID.comboBooster.effect(atLevel: 3) == "Biggest combo ×3.5")
-        #expect(PowerUpID.comboOverdrive.effect(atLevel: 5) == "Biggest combo ×10")
+        #expect(PowerUpID.comboBooster.effect(atLevel: 7) == "Biggest combo ×6")
+        #expect(PowerUpID.comboBooster.effect(atLevel: 11) == "Biggest combo ×10")
         #expect(PowerUpID.quickCombos.effect(atLevel: 2) == "Combos build 2× as fast")
         #expect(PowerUpID.comboKeeper.effect(atLevel: 2) == "Combos wait 1s between taps")
-        #expect(PowerUpID.comboBooster.summary.contains("×5"))
-        #expect(PowerUpID.comboOverdrive.summary.contains("×10"))
+        #expect(PowerUpID.comboBooster.summary.contains("×10"))
         #expect(PowerUpID.quickCombos.summary.contains("4×"))
         #expect(PowerUpID.comboKeeper.summary.contains("2.2s"))
         // The Shop's Now and Next show the value alone.

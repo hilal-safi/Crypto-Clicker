@@ -45,11 +45,17 @@ public enum Tuning {
     public static let legacyTierGap = 4
     public static let legacyUnits = 100
 
+    // MARK: Miner output
+    /// Every miner from the Server up mines this much more than its listed rate: a little back for
+    /// the slower climb past a million coins (Offline Mining, Offline Efficiency and the dearer
+    /// upgrades around there). The first three tiers, before the climb slows, are as they were.
+    public static let minerRateBoost = 1.1
+
     // MARK: Miner Mk upgrades
     /// Owning this many of a miner reveals its next Mk upgrade (Mk II to Mk X)...
     public static let minerUpgradeThresholds = [20, 50, 80, 100, 150, 200, 300, 400, 500]
-    /// ...which multiplies that miner's output by this much...
-    public static let minerUpgradeMultiplier = 2.0
+    /// ...which multiplies that miner's output by this much (it doubled it before version 13)...
+    public static let minerUpgradeMultiplier = 3.0
     /// ...and costs about this many units of the miner at the count that reveals it.
     public static let minerUpgradeUnits = 10.0
 
@@ -67,16 +73,18 @@ public enum Tuning {
     public static let comboTapsPerStep = 4.4
     /// The biggest combo multiplier without power-ups...
     public static let comboMaxMultiplier = 2.0
-    /// ...and with every level of Combo Booster and Combo Overdrive, the most it can be.
+    /// ...and with every level of Combo Booster, the most it can be.
     public static let comboTopMultiplier = 10.0
     /// Combo Master's combos reach at least this.
     public static let comboMasterMultiplier = 3.0
 
     // MARK: Combo power-ups
-    /// Each Combo Booster level raises the biggest combo by this much...
+    /// Combo Booster's first six levels raise the biggest combo by half a step each (×2 to ×5)...
+    public static let comboBoosterLevels = 6
     public static let comboBoosterStep = 0.5
-    /// ...and each Combo Overdrive level by this much.
-    public static let comboOverdriveStep = 1.0
+    /// ...and its last five (Combo Overdrive's, before the two were one) by a whole step (to ×10).
+    public static let comboBoosterTopLevels = 5
+    public static let comboBoosterTopStep = 1.0
     /// Each Quick Combos level makes combos build this much faster (0.5 is 50%).
     public static let quickComboStep = 0.5
     /// Each Combo Keeper level gives this many more seconds between taps before a combo ends, so
@@ -84,12 +92,13 @@ public enum Tuning {
     public static let comboKeeperStep: TimeInterval = 0.2
     /// First-level list prices, and how much dearer each level is than the one before. Someone who
     /// keeps playing gets the first Combo Booster in under an hour and Quick Combos within the first
-    /// hour and a half; both reach their last levels around the first prestige, and Overdrive over
-    /// the runs after it (power-ups are kept when you prestige).
+    /// hour and a half; both reach their sixth levels around the first prestige, and Combo
+    /// Booster's last five over the runs after it (power-ups are kept when you prestige), from 10
+    /// billion (list) and ten times dearer each.
     public static let comboBoosterBaseCost = 40_000.0
     public static let comboBoosterCostGrowth = 8.0
-    public static let comboOverdriveBaseCost = 1e10
-    public static let comboOverdriveCostGrowth = 10.0
+    public static let comboBoosterTopBaseCost = 1e10
+    public static let comboBoosterTopCostGrowth = 10.0
     public static let quickCombosBaseCost = 100_000.0
     public static let quickCombosCostGrowth = 10.0
     /// Combo Keeper helps those who tap a little slower; its first level comes in the first hour or
@@ -104,27 +113,39 @@ public enum Tuning {
     /// minutes (`baseAwayTime`) are paid (at that share).
     public static let awayThreshold: TimeInterval = 60
     /// How long time away is paid from the start of the game, before any Offline Mining: six
-    /// minutes (at the share of the income that Offline Efficiency sets, a tenth to begin with).
+    /// minutes (at the share of the income that Offline Efficiency sets, 5% to begin with).
     public static let baseAwayTime: TimeInterval = 6 * 60
 
     // MARK: Offline Mining
-    /// Without Offline Mining, time away pays for `baseAwayTime`. The table behind the levels
-    /// starts from a minute (`awayThreshold`): each of its levels adds `step` more until the limit
-    /// reaches `upTo`, then the next stage's. It adds a minute a level (two in all for the table's
-    /// first), then a minute at a time to 10 minutes, 5 minutes to an hour, 15 minutes to 3 hours,
-    /// then half an hour up to three days.
+    /// Without Offline Mining, time away pays for `baseAwayTime` (six minutes). Each level adds
+    /// `step` more until the limit reaches `upTo`, then the next stage's: a minute a level to 10
+    /// minutes, 5 minutes to an hour, 15 minutes to a day, then half an hour up to three days.
     public static let offlineMiningStages: [(upTo: TimeInterval, step: TimeInterval)] = [
+        (10 * 60, 60), (3_600, 5 * 60), (24 * 3_600, 15 * 60), (72 * 3_600, 30 * 60),
+    ]
+    /// The level that reaches three days: 4 + 10 + 92 + 96.
+    public static let offlineMiningMaxLevel = 202
+
+    // The price curve. Offline Mining's prices are read off the curve its levels had when they went
+    // up half an hour at a time from 3 hours (before version 2.0's second update): a level costs
+    // what the curve charged for its limit, and a quarter hour between two of the curve's half
+    // hours costs midway between them (in proportion). So every limit costs what it did, and the
+    // quarter hours from 3 hours to a day are new levels in between. The curve's own table, below,
+    // is listed by its levels.
+
+    /// The curve's table: from a minute (`awayThreshold`), a minute a level to 10 minutes, 5 minutes
+    /// to an hour, 15 minutes to 3 hours, then half an hour up to three days.
+    public static let offlineMiningPriceStages: [(upTo: TimeInterval, step: TimeInterval)] = [
         (10 * 60, 60), (3_600, 5 * 60), (3 * 3_600, 15 * 60), (72 * 3_600, 30 * 60),
     ]
     /// Levels in that table, which the prices below are listed by: 9 + 10 + 8 + 138.
     static let offlineMiningTableLevels = 165
     /// The table's first five levels (2, 3, 4, 5 and 6 minutes) are not for sale: six minutes is
-    /// what the game starts with (`baseAwayTime`), so the Shop's first Offline Mining level is the
-    /// table's sixth, seven minutes away, and every level after it pays the same time and costs the
-    /// same as before (less `offlineMiningPriceCut`).
+    /// what the game starts with (`baseAwayTime`), so the curve's first level for sale is the
+    /// table's sixth, seven minutes away.
     public static let offlineMiningSkippedLevels = 5
-    /// The level that reaches three days: 4 + 10 + 8 + 138.
-    public static let offlineMiningMaxLevel = offlineMiningTableLevels - offlineMiningSkippedLevels
+    /// The levels of the curve for sale (its own first is seven minutes, the Shop's first).
+    static let offlineMiningCurveLevels = offlineMiningTableLevels - offlineMiningSkippedLevels
     /// What the Shop charges for each Offline Mining level, as a share of the table's price: 10% off.
     public static let offlineMiningPriceCut = 0.9
     /// The first Offline Mining level costs exactly this...
@@ -175,24 +196,30 @@ public enum Tuning {
     // MARK: Offline Efficiency
     /// Time away pays this share of the income, in percent (a gap shorter than `awayThreshold`
     /// is live play and pays in full)...
-    public static let offlineEfficiencyBasePercent = 10
+    public static let offlineEfficiencyBasePercent = 5.0
     /// ...and each level of the Offline Efficiency power-up adds this many points, up to all of it
-    /// at the 18th.
-    public static let offlineEfficiencyStepPercent = 5
-    /// The Shop's price for each level of Offline Efficiency, in coins, from 15,000 for the first
-    /// (15% of the income) to 1.2 quadrillion for the 18th (all of it). The even levels are set
-    /// prices and the odd ones in between sit about midway on the climb. These are the Shop's
+    /// at the 38th.
+    public static let offlineEfficiencyStepPercent = 2.5
+    /// The Shop's price for each level of Offline Efficiency, in coins, from 4,000 for the first
+    /// (7.5% of the income) to 1.2 quadrillion for the 38th (all of it). From the fourth (15%) every
+    /// whole five percent costs what it did when the levels were 5% each, and the level between
+    /// two of them costs about midway (in proportion), rounded to two figures; the first three
+    /// (7.5%, 10% and 12.5%) are new, below where the old levels began. These are the Shop's
     /// prices: the pace and the Shop's premium don't apply.
     public static let offlineEfficiencyPrices: [Double] = [
-        15_000, 75_000, 250_000, 3_000_000, 8_500_000, 25_000_000,
-        110_000_000, 500_000_000, 1_500_000_000, 5_000_000_000, 20_000_000_000, 85_000_000_000,
-        290_000_000_000, 1_000_000_000_000, 7_500_000_000_000, 56_000_000_000_000,
-        340_000_000_000_000, 1_200_000_000_000_000,
+        4_000, 8_000, 11_000, 15_000, 34_000, 75_000,
+        140_000, 250_000, 870_000, 3_000_000, 5_000_000, 8_500_000,
+        15_000_000, 25_000_000, 52_000_000, 110_000_000, 230_000_000, 500_000_000,
+        870_000_000, 1_500_000_000, 2_700_000_000, 5_000_000_000, 10_000_000_000, 20_000_000_000,
+        41_000_000_000, 85_000_000_000, 160_000_000_000, 290_000_000_000, 540_000_000_000, 1_000_000_000_000,
+        2_700_000_000_000, 7_500_000_000_000, 20_000_000_000_000, 56_000_000_000_000, 140_000_000_000_000, 340_000_000_000_000,
+        640_000_000_000_000, 1_200_000_000_000_000,
     ]
 
-    /// What share of the income time away pays at `level` of Offline Efficiency, in percent.
-    public static func offlineEfficiencyPercent(level: Int) -> Int {
-        min(100, offlineEfficiencyBasePercent + max(0, level) * offlineEfficiencyStepPercent)
+    /// What share of the income time away pays at `level` of Offline Efficiency, in percent: 5,
+    /// 7.5, 10... 100.
+    public static func offlineEfficiencyPercent(level: Int) -> Double {
+        min(100, offlineEfficiencyBasePercent + Double(max(0, level)) * offlineEfficiencyStepPercent)
     }
 
     /// The seconds of income at the full rate that `away` seconds pay: all of them for a gap

@@ -32,7 +32,7 @@ enum WidgetStyle {
     static func activityLabel(_ snapshot: BalanceSnapshot, stopped: Bool) -> String {
         stopped
             ? "\(CoinFormat.short(snapshot.coinsWhenMiningEnds)) coins waiting. The miners are resting until you open the game."
-            : "\(CoinFormat.short(snapshot.coins)) coins when you left, \(CoinFormat.short(snapshot.coinsWhenMiningEnds)) when the miners stop. Earning \(CoinFormat.rate(snapshot.income)) a second at \(snapshot.offlineEfficiencyPercent) percent while you're away."
+            : "\(CoinFormat.short(snapshot.coins)) coins when you left, \(CoinFormat.short(snapshot.coinsWhenMiningEnds)) when the miners stop. Earning \(CoinFormat.rate(snapshot.income)) a second at \(snapshot.offlineEfficiencyText) while you're away."
     }
 
     /// The balance and what it's doing, for VoiceOver.
