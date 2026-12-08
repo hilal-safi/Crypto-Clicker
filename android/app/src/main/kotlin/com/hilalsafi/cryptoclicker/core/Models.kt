@@ -1538,6 +1538,7 @@ data class Starts(
     val brickBreaker: BrickBreakerStart,
     val invaders: InvadersStart,
     val bubbleBlaster: BubbleStart,
+    val tokenSwap: TokenSwapStart,
 ) {
     companion object {
         fun from(o: JsonObject) = Starts(
@@ -1548,6 +1549,7 @@ data class Starts(
             brickBreaker = BrickBreakerStart.from(o.obj("brickBreaker")),
             invaders = InvadersStart.from(o.obj("invaders")),
             bubbleBlaster = BubbleStart.from(o.obj("bubbleBlaster")),
+            tokenSwap = TokenSwapStart.from(o.obj("tokenSwap")),
         )
     }
 }
@@ -1764,6 +1766,85 @@ data class BubbleStart(
             todaysDetail = o.string("todaysDetail"),
             speeds = o.list("speeds", Choice::from),
             aims = o.list("aims", Choice::from),
+        )
+    }
+}
+
+/** Token Swap's hub: Levels, the daily puzzle, random levels and Classic, and the levels page. */
+data class TokenSwapStart(
+    val levels: String,
+    val levelsDetail: String,
+    val levelsNote: String,
+    val nextLevel: Int,
+    val allWon: Boolean,
+    val daily: String,
+    val dailyDetail: String,
+    val dailyNote: String?,
+    val dailyWon: Boolean,
+    val random: String,
+    /** What a random level pays, by difficulty (in the order of `difficulties`). */
+    val randomDetails: List<String>,
+    val difficulties: List<Choice>,
+    val classic: String,
+    val classicDetail: String,
+    /** "12 of 108 stars", and the chapters' levels. */
+    val stars: String,
+    val chapters: List<SwapChapter>,
+) {
+    companion object {
+        fun from(o: JsonObject) = TokenSwapStart(
+            levels = o.string("levels"),
+            levelsDetail = o.string("levelsDetail"),
+            levelsNote = o.string("levelsNote"),
+            nextLevel = o.int("nextLevel"),
+            allWon = o.bool("allWon"),
+            daily = o.string("daily"),
+            dailyDetail = o.string("dailyDetail"),
+            dailyNote = o.stringOrNull("dailyNote"),
+            dailyWon = o.bool("dailyWon"),
+            random = o.string("random"),
+            randomDetails = o.strings("randomDetails"),
+            difficulties = o.list("difficulties", Choice::from),
+            classic = o.string("classic"),
+            classicDetail = o.string("classicDetail"),
+            stars = o.string("stars"),
+            chapters = o.list("chapters", SwapChapter::from),
+        )
+    }
+}
+
+data class SwapChapter(
+    val title: String,
+    val detail: String,
+    val levels: List<SwapLevelTile>,
+) {
+    companion object {
+        fun from(o: JsonObject) = SwapChapter(
+            title = o.string("title"),
+            detail = o.string("detail"),
+            levels = o.list("levels", SwapLevelTile::from),
+        )
+    }
+}
+
+/** A level on the levels page: its number, name and difficulty, and the stars earned. */
+data class SwapLevelTile(
+    val id: Int,
+    val name: String,
+    /** easy, medium or hard */
+    val difficulty: String,
+    val difficultyName: String,
+    val stars: Int,
+    val isOpen: Boolean,
+) {
+    companion object {
+        fun from(o: JsonObject) = SwapLevelTile(
+            id = o.int("id"),
+            name = o.string("name"),
+            difficulty = o.string("difficulty"),
+            difficultyName = o.string("difficultyName"),
+            stars = o.int("stars"),
+            isOpen = o.bool("isOpen"),
         )
     }
 }
@@ -2843,6 +2924,7 @@ data class Play(
     val brickBreaker: BrickFrame?,
     val invaders: InvadersFrame?,
     val bubbleBlaster: BubbleFrame?,
+    val tokenSwap: TokenSwapFrame?,
 ) {
     companion object {
         fun from(o: JsonObject) = Play(
@@ -2858,6 +2940,7 @@ data class Play(
             brickBreaker = o.objOrNull("brickBreaker")?.let(BrickFrame::from),
             invaders = o.objOrNull("invaders")?.let(InvadersFrame::from),
             bubbleBlaster = o.objOrNull("bubbleBlaster")?.let(BubbleFrame::from),
+            tokenSwap = o.objOrNull("tokenSwap")?.let(TokenSwapFrame::from),
         )
     }
 }
@@ -4511,6 +4594,251 @@ data class BubbleShot(
             y = o.double("y"),
             color = o.int("color"),
             special = o.stringOrNull("special"),
+        )
+    }
+}
+
+data class TokenSwapFrame(
+    val state: ArcadeState,
+    val title: String,
+    val readyTitle: String,
+    val isClassic: Boolean,
+    val intro: SwapIntro?,
+    val outcome: SwapOutcome?,
+    val tiles: List<SwapTile>,
+    val cells: List<SwapCell>,
+    /** The tokens' ids in kind order, for their pictures. */
+    val tokens: List<String>,
+    val isResolving: Boolean,
+    val score: Int,
+    /** The wave on screen while more are coming, for the chain counter; 0 between moves. */
+    val chain: Int,
+    val timeLeft: Double,
+    val timeText: String,
+    val roundLength: Double,
+    val movesLeft: Int,
+    val starScores: List<Int>,
+    val goals: List<SwapGoal>,
+    /** The move pointed out after a few idle seconds: row, column, row, column. */
+    val hint: List<Int>,
+    val wave: SwapWave?,
+    /** Swaps made, and swaps refused (not a move), for the app's animations and haptics. */
+    val swaps: Int,
+    val refusals: Int,
+    val accessibility: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = TokenSwapFrame(
+            state = ArcadeState.from(o.obj("state")),
+            title = o.string("title"),
+            readyTitle = o.string("readyTitle"),
+            isClassic = o.bool("isClassic"),
+            intro = o.objOrNull("intro")?.let(SwapIntro::from),
+            outcome = o.objOrNull("outcome")?.let(SwapOutcome::from),
+            tiles = o.list("tiles", SwapTile::from),
+            cells = o.list("cells", SwapCell::from),
+            tokens = o.strings("tokens"),
+            isResolving = o.bool("isResolving"),
+            score = o.int("score"),
+            chain = o.int("chain"),
+            timeLeft = o.double("timeLeft"),
+            timeText = o.string("timeText"),
+            roundLength = o.double("roundLength"),
+            movesLeft = o.int("movesLeft"),
+            starScores = o.ints("starScores"),
+            goals = o.list("goals", SwapGoal::from),
+            hint = o.ints("hint"),
+            wave = o.objOrNull("wave")?.let(SwapWave::from),
+            swaps = o.int("swaps"),
+            refusals = o.int("refusals"),
+            accessibility = o.string("accessibility"),
+        )
+    }
+}
+
+/** The start card of a level, the daily puzzle or a random level. */
+data class SwapIntro(
+    val name: String,
+    /** The level's best stars so far (levels only). */
+    val stars: Int,
+    val goals: List<SwapGoal>,
+    val moves: String,
+    val difficulty: String,
+    val difficultyName: String,
+    val tip: String,
+    val reward: String,
+    val isRandom: Boolean,
+) {
+    companion object {
+        fun from(o: JsonObject) = SwapIntro(
+            name = o.string("name"),
+            stars = o.int("stars"),
+            goals = o.list("goals", SwapGoal::from),
+            moves = o.string("moves"),
+            difficulty = o.string("difficulty"),
+            difficultyName = o.string("difficultyName"),
+            tip = o.string("tip"),
+            reward = o.string("reward"),
+            isRandom = o.bool("isRandom"),
+        )
+    }
+}
+
+/** A goal, and how far it has come. */
+data class SwapGoal(
+    val description: String,
+    val target: Int,
+    val done: Int,
+    val isScore: Boolean,
+    /** token (with `token`, its id), gold, ice, chain, crate, rocket, bomb, propeller, colorClear, special or score */
+    val icon: String,
+    val token: String?,
+) {
+    companion object {
+        fun from(o: JsonObject) = SwapGoal(
+            description = o.string("description"),
+            target = o.int("target"),
+            done = o.int("done"),
+            isScore = o.bool("isScore"),
+            icon = o.string("icon"),
+            token = o.stringOrNull("token"),
+        )
+    }
+}
+
+/** How a level, the daily puzzle or a random level ended. */
+data class SwapOutcome(
+    val won: Boolean,
+    val title: String,
+    val button: String,
+    /** What the button does: next (the next level), another (a new random level) or start. */
+    val action: String,
+    val stars: Int,
+    val score: String,
+    val bonusLine: String?,
+    val isNewBest: Boolean,
+    /** "New star", "Today's reward" or "You earned", with the coins; or a note when it paid none. */
+    val coinsLabel: String?,
+    val coins: String?,
+    val note: String?,
+    /** The goals' progress, shown when it was lost. */
+    val goals: List<SwapGoal>,
+    val xp: XP?,
+    /** The secondary buttons: Replay, and Levels or Done; a random level has Retry and Done. */
+    val replay: Boolean,
+    val leave: String,
+    val isRandom: Boolean,
+) {
+    companion object {
+        fun from(o: JsonObject) = SwapOutcome(
+            won = o.bool("won"),
+            title = o.string("title"),
+            button = o.string("button"),
+            action = o.string("action"),
+            stars = o.int("stars"),
+            score = o.string("score"),
+            bonusLine = o.stringOrNull("bonusLine"),
+            isNewBest = o.bool("isNewBest"),
+            coinsLabel = o.stringOrNull("coinsLabel"),
+            coins = o.stringOrNull("coins"),
+            note = o.stringOrNull("note"),
+            goals = o.list("goals", SwapGoal::from),
+            xp = o.objOrNull("xp")?.let(XP::from),
+            replay = o.bool("replay"),
+            leave = o.string("leave"),
+            isRandom = o.bool("isRandom"),
+        )
+    }
+}
+
+/** A tile on the board: its identity (so the app can slide it from cell to cell), where it is, and what it is. A Color Clear and a gold bar have no kind. */
+data class SwapTile(
+    val id: Int,
+    val row: Int,
+    val column: Int,
+    val kind: Int?,
+    /** rocketAcross, rocketDown, bomb, propeller or colorClear */
+    val power: String?,
+    val isGold: Boolean,
+) {
+    companion object {
+        fun from(o: JsonObject) = SwapTile(
+            id = o.int("id"),
+            row = o.int("row"),
+            column = o.int("column"),
+            kind = o.intOrNull("kind"),
+            power = o.stringOrNull("power"),
+            isGold = o.bool("isGold"),
+        )
+    }
+}
+
+/** A cell with an obstacle: ice over its tile (1 or 2 layers), a chain, or a crate (1 to 3 layers). */
+data class SwapCell(
+    val row: Int,
+    val column: Int,
+    val ice: Int,
+    val chained: Boolean,
+    val crate: Int,
+) {
+    companion object {
+        fun from(o: JsonObject) = SwapCell(
+            row = o.int("row"),
+            column = o.int("column"),
+            ice = o.int("ice"),
+            chained = o.bool("chained"),
+            crate = o.int("crate"),
+        )
+    }
+}
+
+/** One wave of clearing, numbered within the game, for the board's effects and floating points. */
+data class SwapWave(
+    val number: Int,
+    val chain: Int,
+    val points: Int,
+    val cleared: List<Int>,
+    val blasts: List<SwapBlast>,
+    val made: List<Int>,
+    val obstacles: List<Int>,
+    val gold: List<Int>,
+) {
+    companion object {
+        fun from(o: JsonObject) = SwapWave(
+            number = o.int("number"),
+            chain = o.int("chain"),
+            points = o.int("points"),
+            cleared = o.ints("cleared"),
+            blasts = o.list("blasts", SwapBlast::from),
+            made = o.ints("made"),
+            obstacles = o.ints("obstacles"),
+            gold = o.ints("gold"),
+        )
+    }
+}
+
+/** A special going off in a wave. */
+data class SwapBlast(
+    val power: String,
+    val row: Int,
+    val column: Int,
+    /** Where a propeller landed. */
+    val target: List<Int>?,
+    /** Rows (or columns) either side a rocket also cleared, and how far a bomb reached. */
+    val band: Int,
+    val radius: Int,
+    /** Every cell it reached, row, column, row, column… */
+    val reach: List<Int>,
+) {
+    companion object {
+        fun from(o: JsonObject) = SwapBlast(
+            power = o.string("power"),
+            row = o.int("row"),
+            column = o.int("column"),
+            target = o.intsOrNull("target"),
+            band = o.int("band"),
+            radius = o.int("radius"),
+            reach = o.ints("reach"),
         )
     }
 }

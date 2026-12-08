@@ -97,6 +97,7 @@ import com.hilalsafi.cryptoclicker.ui.WantViews
 import com.hilalsafi.cryptoclicker.ui.arcade.games.BubbleSpecialBadge
 import com.hilalsafi.cryptoclicker.ui.arcade.games.InvadersGuidePicture
 import com.hilalsafi.cryptoclicker.ui.arcade.games.PumpPiece
+import com.hilalsafi.cryptoclicker.ui.arcade.games.TokenSwapGuidePicture
 import com.hilalsafi.cryptoclicker.ui.arcade.games.bubbleGuideLook
 import com.hilalsafi.cryptoclicker.ui.arcade.games.invadersGuideLook
 import com.hilalsafi.cryptoclicker.ui.design.AppSheet
@@ -374,6 +375,7 @@ fun GuideItemIcon(gameId: String, itemId: String, symbol: String, tint: Color, s
         Box(Modifier.size(size), contentAlignment = Alignment.Center) { BubbleSpecialBadge(look, size * 0.92f) }
         return
     }
+    if (itemId.startsWith("swap.") && TokenSwapGuidePicture(itemId, size)) return
     Box(Modifier.size(size).clip(CircleShape).background(Brush.verticalGradient(listOf(lerp(tint, Color.White, 0.15f), tint))), contentAlignment = Alignment.Center) {
         Symbol(symbol, tint = Color.White, size = size * 0.42f)
     }

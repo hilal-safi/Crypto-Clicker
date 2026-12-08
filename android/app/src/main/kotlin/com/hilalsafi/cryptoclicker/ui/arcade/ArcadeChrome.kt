@@ -216,6 +216,8 @@ fun ArcadePlayPage(
     overTop: @Composable ColumnScope.() -> Unit = {},
     /** A card of the game's own over the board while it plays (Pump and Dump's cleared round). */
     panel: (@Composable () -> Unit)? = null,
+    /** A card of the game's own in place of the start and game-over cards (Token Swap's levels). */
+    card: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val guide = rememberGuide(game)
@@ -255,7 +257,9 @@ fun ArcadePlayPage(
             if (state != null && !isPlaying) {
                 Overlay(dims = true) {
                     val over = state.over
-                    if (over != null) {
+                    if (card != null) {
+                        card()
+                    } else if (over != null) {
                         GamePanel(over.title, "Play Again", start) {
                             overTop()
                             GameOverSummary(over)

@@ -1,23 +1,8 @@
 package com.hilalsafi.cryptoclicker.ui.arcade
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Construction
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.hilalsafi.cryptoclicker.ui.LocalPrefs
 import com.hilalsafi.cryptoclicker.ui.Navigator
 import com.hilalsafi.cryptoclicker.ui.arcade.casino.BlackjackScreen
@@ -38,8 +23,9 @@ import com.hilalsafi.cryptoclicker.ui.arcade.games.SnakePlayScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.SnakeStartScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.TetrisPlayScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.TetrisStartScreen
-import com.hilalsafi.cryptoclicker.ui.design.Type
-import com.hilalsafi.cryptoclicker.ui.theme.Palette
+import com.hilalsafi.cryptoclicker.ui.arcade.games.TokenSwapLevelsScreen
+import com.hilalsafi.cryptoclicker.ui.arcade.games.TokenSwapPlayScreen
+import com.hilalsafi.cryptoclicker.ui.arcade.games.TokenSwapStartScreen
 
 /**
  * A page pushed in the Arcade: "game/<id>" opens a game's screen, and "play/<id>/<mode>" opens it
@@ -67,23 +53,11 @@ fun GameRoute(route: String, navigator: Navigator, contentPadding: PaddingValues
         "brickBreaker" -> if (mode != null) BrickBreakerPlayScreen(mode, back) else BrickBreakerStartScreen(back, bottom) { navigator.push("play/brickBreaker/$it") }
         "invaders" -> if (mode != null) InvadersPlayScreen(mode, back) else InvadersStartScreen(back, bottom) { navigator.push("play/invaders/$it") }
         "bubbleBlaster" -> if (mode != null) BubblePlayScreen(mode, back) else BubbleStartScreen(back, bottom) { navigator.push("play/bubbleBlaster/$it") }
-        else -> UnfinishedGame(back)
-    }
-}
-
-/** A game whose Android screen isn't built yet. */
-@Composable
-private fun UnfinishedGame(onBack: () -> Unit) {
-    GameScaffold(title = "Arcade", onBack = onBack, helpGame = null, background = {
-        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-            drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Palette.arcade.copy(alpha = 0.6f), Color.Black)))
+        "tokenSwap" -> when (mode) {
+            null -> TokenSwapStartScreen(back, bottom) { navigator.push("play/tokenSwap/$it") }
+            "levels" -> TokenSwapLevelsScreen(back, bottom) { navigator.push("play/tokenSwap/level.$it") }
+            else -> TokenSwapPlayScreen(mode, back)
         }
-    }) {
-        Box(Modifier.weight(1f).padding(32.dp), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(Icons.Rounded.Construction, null, tint = Color.White, modifier = Modifier.size(48.dp))
-                Text("This game is on its way to Android.", style = Type.headline, color = Color.White, textAlign = TextAlign.Center)
-            }
-        }
+        else -> LaunchedEffect(route) { navigator.pop() }
     }
 }

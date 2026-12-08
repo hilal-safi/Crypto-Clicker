@@ -95,6 +95,44 @@ extension BridgeTests {
         #expect(Bridge.session?.game.stats.pumpDumpBestRound == 1)
     }
 
+    @Test func playsTokenSwap() throws {
+        let harness = Harness()
+        try harness.start()
+        var swap = try frame(harness.send(["cmd": "play.open", "id": "tokenSwap", "options": ["mode": "classic"]]), "tokenSwap")
+        #expect(swap["isClassic"] as? Bool == true)
+        swap = try frame(harness.send(["cmd": "play.start"]), "tokenSwap")
+        #expect(try swap.objects("tiles").count == 64)
+        // Tokens that aren't neighbors don't swap.
+        swap = try frame(harness.send(["cmd": "play.swap", "options": ["from": "0,0", "to": "5,5"]]), "tokenSwap")
+        #expect(swap["refusals"] as? Int == 1)
+        #expect(swap["swaps"] as? Int == 0)
+        // After six idle seconds a move is pointed out: make it, and clear wave after wave.
+        for _ in 0..<35 { swap = try frame(harness.send(["cmd": "play.clock", "seconds": 0.2]), "tokenSwap") }
+        let hint = try #require(swap["hint"] as? [Int])
+        #expect(hint.count == 4)
+        swap = try frame(harness.send(["cmd": "play.swap", "options": ["from": "\(hint[0]),\(hint[1])", "to": "\(hint[2]),\(hint[3])"]]), "tokenSwap")
+        #expect(swap["swaps"] as? Int == 1)
+        #expect(swap["isResolving"] as? Bool == true)
+        var steps = 0
+        while swap["isResolving"] as? Bool == true, steps < 60 {
+            swap = try frame(harness.send(["cmd": "play.step"]), "tokenSwap")
+            steps += 1
+        }
+        #expect(steps >= 1)
+        #expect(swap["isResolving"] as? Bool == false)
+        #expect((swap["score"] as? Int ?? 0) > 0)
+        #expect((try swap.object("wave")["number"] as? Int ?? 0) >= 1)
+        swap = try frame(harness.send(["cmd": "play.end"]), "tokenSwap")
+        #expect(try swap.object("state").object("over").string("title") == "Time's Up")
+        // A level waits on its start card with its goals, then plays with its moves.
+        var level = try frame(harness.send(["cmd": "play.open", "id": "tokenSwap", "options": ["mode": "level.1"]]), "tokenSwap")
+        #expect(level.string("title") == "Level 1")
+        #expect(try level.object("intro").string("name")?.isEmpty == false)
+        level = try frame(harness.send(["cmd": "play.start"]), "tokenSwap")
+        #expect((level["movesLeft"] as? Int ?? 0) > 0)
+        #expect(try !level.objects("goals").isEmpty)
+    }
+
     @Test func playsBubbleMarket() throws {
         let harness = Harness()
         try harness.start()

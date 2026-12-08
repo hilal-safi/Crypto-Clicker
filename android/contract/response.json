@@ -882,6 +882,46 @@
         ],
         "todays": "text",
         "todaysDetail": "text"
+      },
+      "tokenSwap": {
+        "allWon": true,
+        "chapters": [
+          {
+            "detail": "text",
+            "levels": [
+              {
+                "difficulty": "text",
+                "difficultyName": "text",
+                "id": 1,
+                "isOpen": true,
+                "name": "text",
+                "stars": 1
+              }
+            ],
+            "title": "text"
+          }
+        ],
+        "classic": "text",
+        "classicDetail": "text",
+        "daily": "text",
+        "dailyDetail": "text",
+        "dailyNote": "text",
+        "dailyWon": true,
+        "difficulties": [
+          {
+            "id": "text",
+            "name": "text"
+          }
+        ],
+        "levels": "text",
+        "levelsDetail": "text",
+        "levelsNote": "text",
+        "nextLevel": 1,
+        "random": "text",
+        "randomDetails": [
+          "text"
+        ],
+        "stars": "text"
       }
     },
     "stats": {
@@ -2378,6 +2418,163 @@
       },
       "title": "text",
       "width": 1
+    },
+    "tokenSwap": {
+      "accessibility": "text",
+      "cells": [
+        {
+          "chained": true,
+          "column": 1,
+          "crate": 1,
+          "ice": 1,
+          "row": 1
+        }
+      ],
+      "chain": 1,
+      "goals": [
+        {
+          "description": "text",
+          "done": 1,
+          "icon": "text",
+          "isScore": true,
+          "target": 1,
+          "token": "text"
+        }
+      ],
+      "hint": [
+        1
+      ],
+      "intro": {
+        "difficulty": "text",
+        "difficultyName": "text",
+        "goals": [
+          {
+            "description": "text",
+            "done": 1,
+            "icon": "text",
+            "isScore": true,
+            "target": 1,
+            "token": "text"
+          }
+        ],
+        "isRandom": true,
+        "moves": "text",
+        "name": "text",
+        "reward": "text",
+        "stars": 1,
+        "tip": "text"
+      },
+      "isClassic": true,
+      "isResolving": true,
+      "movesLeft": 1,
+      "outcome": {
+        "action": "text",
+        "bonusLine": "text",
+        "button": "text",
+        "coins": "text",
+        "coinsLabel": "text",
+        "goals": [
+          {
+            "description": "text",
+            "done": 1,
+            "icon": "text",
+            "isScore": true,
+            "target": 1,
+            "token": "text"
+          }
+        ],
+        "isNewBest": true,
+        "isRandom": true,
+        "leave": "text",
+        "note": "text",
+        "replay": true,
+        "score": "text",
+        "stars": 1,
+        "title": "text",
+        "won": true,
+        "xp": {
+          "capReached": true,
+          "parts": "text",
+          "text": "text"
+        }
+      },
+      "readyTitle": "text",
+      "refusals": 1,
+      "roundLength": 1.5,
+      "score": 1,
+      "starScores": [
+        1
+      ],
+      "state": {
+        "best": 1,
+        "over": {
+          "bestLine": "text",
+          "challenge": "text",
+          "details": [
+            "text"
+          ],
+          "isNewBest": true,
+          "reward": "text",
+          "score": "text",
+          "title": "text",
+          "xp": {
+            "capReached": true,
+            "parts": "text",
+            "text": "text"
+          }
+        },
+        "phase": "text",
+        "run": 1
+      },
+      "swaps": 1,
+      "tiles": [
+        {
+          "column": 1,
+          "id": 1,
+          "isGold": true,
+          "kind": 1,
+          "power": "text",
+          "row": 1
+        }
+      ],
+      "timeLeft": 1.5,
+      "timeText": "text",
+      "title": "text",
+      "tokens": [
+        "text"
+      ],
+      "wave": {
+        "blasts": [
+          {
+            "band": 1,
+            "column": 1,
+            "power": "text",
+            "radius": 1,
+            "reach": [
+              1
+            ],
+            "row": 1,
+            "target": [
+              1
+            ]
+          }
+        ],
+        "chain": 1,
+        "cleared": [
+          1
+        ],
+        "gold": [
+          1
+        ],
+        "made": [
+          1
+        ],
+        "number": 1,
+        "obstacles": [
+          1
+        ],
+        "points": 1
+      }
     }
   },
   "reminders": [

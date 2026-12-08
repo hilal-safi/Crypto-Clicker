@@ -43,9 +43,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hilalsafi.cryptoclicker.R
+import com.hilalsafi.cryptoclicker.core.SwapTile
 import com.hilalsafi.cryptoclicker.ui.LocalGame
 import com.hilalsafi.cryptoclicker.ui.WantViews
 import com.hilalsafi.cryptoclicker.ui.arcade.games.MergeTileFace
+import com.hilalsafi.cryptoclicker.ui.arcade.games.SwapTilePicture
 import com.hilalsafi.cryptoclicker.ui.arcade.games.bubbleColor
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawBall
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawBubbleFinish
@@ -53,6 +55,7 @@ import com.hilalsafi.cryptoclicker.ui.arcade.games.drawPaddle
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawShip
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawShot
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawTetrisBlock
+import com.hilalsafi.cryptoclicker.ui.arcade.games.swapBoardColors
 import com.hilalsafi.cryptoclicker.ui.design.CoinIcon
 import com.hilalsafi.cryptoclicker.ui.design.Emoji
 import com.hilalsafi.cryptoclicker.ui.design.tokenDrawable
@@ -531,6 +534,22 @@ fun CosmeticPreview(slot: String, look: String, modifier: Modifier = Modifier) {
             "bubbles" -> Canvas(Modifier.size(48.dp).clip(shape).background(Color(0.05f, 0.07f, 0.18f))) {
                 listOf(0.3f to 0.38f, 0.7f to 0.38f, 0.5f to 0.72f).forEachIndexed { index, (x, y) ->
                     drawBubbleFinish(look, bubbleColor(index * 2 + 1), Offset(size.width * x, size.height * y), size.width * 0.19f)
+                }
+            }
+            // Two tokens on their backing, and the board's squares (iOS: SwapTilesPreview and the board's preview).
+            "swapTiles" -> Row(Modifier.size(52.dp, 48.dp), horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
+                SwapTilePicture(SwapTile(0, 0, 0, 0, null, false), 24.dp, look)
+                SwapTilePicture(SwapTile(2, 0, 0, 2, null, false), 24.dp, look)
+            }
+            "swapBoard" -> {
+                val (fill, checker, rim) = swapBoardColors(look, arcadeTint("tokenSwap"))
+                Canvas(Modifier.size(48.dp).clip(shape).background(fill).border(1.dp, rim, shape)) {
+                    val cell = size.width / 4
+                    for (row in 0 until 4) {
+                        for (column in 0 until 4) {
+                            if ((row + column) % 2 == 0) drawRect(checker.copy(alpha = minOf(1f, checker.alpha * 2)), Offset(column * cell, row * cell), Size(cell, cell))
+                        }
+                    }
                 }
             }
             // Four miners: 2, 64, 512 and 2,048.

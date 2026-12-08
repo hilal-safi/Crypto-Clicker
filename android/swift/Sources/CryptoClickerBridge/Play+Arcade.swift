@@ -59,6 +59,7 @@ struct StartsView: Encodable {
     let brickBreaker: BrickBreakerStartView
     let invaders: InvadersStartView
     let bubbleBlaster: BubbleStartView
+    let tokenSwap: TokenSwapStartView
 }
 
 extension GameSession {
@@ -73,7 +74,8 @@ extension GameSession {
                 arenas: SnakeGame.Arena.allCases.map { SnakeArenaView(id: $0.rawValue, name: $0.name, walls: flat($0.walls)) },
                 speeds: GameSpeed.allCases.map { ChoiceView(id: $0.rawValue, name: $0.name) }),
             merge2048: merge2048StartView, pumpDump: pumpDumpStartView, tetris: tetrisStartView,
-            brickBreaker: brickBreakerStartView, invaders: invadersStartView, bubbleBlaster: bubbleStartView)
+            brickBreaker: brickBreakerStartView, invaders: invadersStartView, bubbleBlaster: bubbleStartView,
+            tokenSwap: tokenSwapStartView)
     }
 }
 
