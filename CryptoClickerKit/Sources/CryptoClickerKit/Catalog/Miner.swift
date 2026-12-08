@@ -77,8 +77,11 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 
     /// Price of the first unit: the list price, raised by the game's pace and the Shop's premium
-    /// (see `Tuning.shopPrice`), then this miner's own adjustment. Mk upgrades follow it.
-    public var baseCost: Double { Tuning.shopPrice(listCost, adjustedBy: priceAdjustment) }
+    /// (see `Tuning.shopPrice`), then this miner's own adjustment and, from the Server up,
+    /// `Tuning.minerPriceRaise`. Mk upgrades follow it.
+    public var baseCost: Double {
+        Tuning.shopPrice(listCost, adjustedBy: priceAdjustment * (tier >= MinerID.server.tier ? Tuning.minerPriceRaise : 1))
+    }
 
     /// A miner tuned on its own: the first two a little cheaper so the opening flows, the GPU Rig,
     /// the Server and the Data Center dearer so the first two days don't race ahead.

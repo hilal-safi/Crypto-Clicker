@@ -102,8 +102,8 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 
     /// The price: the list price, raised by the game's pace and the Shop's premium (see
-    /// `Tuning.shopPrice`), then by `priceRaise`.
-    public var cost: Double { Tuning.shopPrice(listCost) * priceRaise }
+    /// `Tuning.shopPrice`), then by `priceRaise` and `Tuning.upgradePriceRaise`, in whole coins.
+    public var cost: Double { Tuning.whole(Tuning.shopPrice(listCost) * priceRaise * Tuning.upgradePriceRaise) }
 
     /// How many times the Shop's usual price the upgrades bought around a million coins cost, so
     /// the climb from there takes longer: Bonus Reward I and Robotic Finger twice, Mechanical

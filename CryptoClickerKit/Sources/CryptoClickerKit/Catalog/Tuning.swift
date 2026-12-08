@@ -45,6 +45,14 @@ public enum Tuning {
     public static let legacyTierGap = 4
     public static let legacyUnits = 100
 
+    // MARK: Prices
+    /// Every miner from the Server up (the ones the first half hour doesn't reach) costs this much
+    /// more than its Shop price, and its Mk upgrades with it, as they're priced off the miner...
+    public static let minerPriceRaise = 1.1
+    /// ...and every upgrade this much more, so with Mk upgrades tripling a miner the first prestige
+    /// still comes on about the sixth day (a casual player's, walking or not; see `PacingTests`).
+    public static let upgradePriceRaise = 1.25
+
     // MARK: Miner output
     /// Every miner from the Server up mines this much more than its listed rate: a little back for
     /// the slower climb past a million coins (Offline Mining, Offline Efficiency and the dearer
@@ -296,10 +304,13 @@ public enum Tuning {
         whole(listPrice * priceScale(forListPrice: listPrice) * shopPremium(forListPrice: listPrice) * adjustment)
     }
 
-    /// Rounds a price up to a whole coin, ignoring floating-point noise just above a whole number.
+    /// Rounds a price up to a whole coin, ignoring floating-point noise either side of a whole
+    /// number (which grows with the price: 96,430,950,000.00002 is 96,430,950,000).
     static func whole(_ price: Double) -> Double {
         guard price.isFinite, price < 0x1p52 else { return price } // Larger doubles are already whole.
-        return max(0, (price - 1e-6).rounded(.up))
+        let nearest = price.rounded()
+        let isNoise = abs(price - nearest) <= max(1e-6, price * 1e-14)
+        return max(0, isNoise ? nearest : price.rounded(.up))
     }
 
     // MARK: Prestige

@@ -207,6 +207,26 @@ struct ProductionTests {
         #expect(approx(state.ratePerUnit(of: .server), 38.5 * 2))
     }
 
+    @Test func minersFromTheServerUpAndEveryUpgradeCostMore() {
+        #expect(Tuning.minerPriceRaise == 1.1 && Tuning.upgradePriceRaise == 1.25)
+        // The first three tiers cost their Shop price; from the Server up, 10% more.
+        for miner in MinerID.allCases {
+            let raise = miner.tier >= MinerID.server.tier ? 1.1 : 1
+            #expect(miner.baseCost == Tuning.shopPrice(miner.listCost, adjustedBy: miner.priceAdjustment * raise), "\(miner.name)")
+        }
+        #expect(MinerID.chromebook.baseCost == 82)
+        // Every upgrade costs a quarter more, on top of the raise for those around a million coins.
+        for upgrade in UpgradeID.allCases {
+            #expect(upgrade.cost == Tuning.whole(Tuning.shopPrice(upgrade.listCost) * upgrade.priceRaise * 1.25), "\(upgrade)")
+        }
+        #expect(UpgradeID.bonusReward1.priceRaise == 2 && UpgradeID.mechanicalKeyboard.priceRaise == 5)
+        #expect(UpgradeID.liquidCooling.priceRaise == 10 && UpgradeID.upgradedStepBooster.priceRaise == 5)
+        #expect(UpgradeID.roboticFinger.priceRaise == 2 && UpgradeID.fusionReactor.priceRaise == 1)
+        // So the ladder around a million coins still climbs, below Immersion Cooling.
+        let ladder: [UpgradeID] = [.bonusReward1, .mechanicalKeyboard, .liquidCooling, .upgradedStepBooster, .roboticFinger, .immersionCooling]
+        #expect(zip(ladder, ladder.dropFirst()).allSatisfy { $0.cost < $1.cost })
+    }
+
     @Test func minersFromTheServerUpMineATenthMore() {
         #expect(Tuning.minerRateBoost == 1.1)
         // The first three tiers mine what they're listed at...
