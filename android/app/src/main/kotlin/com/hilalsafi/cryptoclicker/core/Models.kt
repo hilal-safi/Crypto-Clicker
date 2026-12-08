@@ -1534,12 +1534,14 @@ data class Starts(
     val snake: SnakeStart,
     val merge2048: Merge2048Start,
     val pumpDump: PumpDumpStart,
+    val tetris: TetrisStart,
 ) {
     companion object {
         fun from(o: JsonObject) = Starts(
             snake = SnakeStart.from(o.obj("snake")),
             merge2048 = Merge2048Start.from(o.obj("merge2048")),
             pumpDump = PumpDumpStart.from(o.obj("pumpDump")),
+            tetris = TetrisStart.from(o.obj("tetris")),
         )
     }
 }
@@ -1641,6 +1643,29 @@ data class PumpBoard(
             name = o.string("name"),
             side = o.int("side"),
             best = o.int("best"),
+        )
+    }
+}
+
+/** Block Chain's start screen: its three ways to play and the speeds. */
+data class TetrisStart(
+    val endless: String,
+    val endlessDetail: String,
+    val rush: String,
+    val rushDetail: String,
+    val todays: String,
+    val todaysDetail: String,
+    val speeds: List<Choice>,
+) {
+    companion object {
+        fun from(o: JsonObject) = TetrisStart(
+            endless = o.string("endless"),
+            endlessDetail = o.string("endlessDetail"),
+            rush = o.string("rush"),
+            rushDetail = o.string("rushDetail"),
+            todays = o.string("todays"),
+            todaysDetail = o.string("todaysDetail"),
+            speeds = o.list("speeds", Choice::from),
         )
     }
 }
@@ -2716,6 +2741,7 @@ data class Play(
     val snake: SnakeFrame?,
     val merge2048: Merge2048Frame?,
     val pumpDump: PumpDumpFrame?,
+    val tetris: TetrisFrame?,
 ) {
     companion object {
         fun from(o: JsonObject) = Play(
@@ -2727,6 +2753,7 @@ data class Play(
             snake = o.objOrNull("snake")?.let(SnakeFrame::from),
             merge2048 = o.objOrNull("merge2048")?.let(Merge2048Frame::from),
             pumpDump = o.objOrNull("pumpDump")?.let(PumpDumpFrame::from),
+            tetris = o.objOrNull("tetris")?.let(TetrisFrame::from),
         )
     }
 }
@@ -3709,6 +3736,107 @@ data class PumpCleared(
             total = o.string("total"),
             nextGoal = o.string("nextGoal"),
             nextBonus = o.string("nextBonus"),
+        )
+    }
+}
+
+data class TetrisFrame(
+    val state: ArcadeState,
+    /** "Block Chain", "Block Rush" or "Today's Pieces". */
+    val title: String,
+    val introNote: String?,
+    val introDetail: String,
+    val isSprint: Boolean,
+    val width: Int,
+    val height: Int,
+    /** The well, row by row from the top: 0 empty, 1 to 7 a settled piece, 8 a gas block. */
+    val board: List<Int>,
+    val piece: TetrisPiece?,
+    /** Where the piece will land, x, y, x, y… */
+    val ghost: List<Int>,
+    /** The next three pieces, and the held one. */
+    val queue: List<Int>,
+    val held: Int?,
+    val canHold: Boolean,
+    val score: Int,
+    val lines: Int,
+    val level: Int,
+    val linesLeft: Int,
+    /** The Block Rush clock, and the best to show beside the score. */
+    val elapsed: String,
+    val best: String?,
+    val gauges: List<TetrisGauge>,
+    /** Rows just cleared, and the banner for a combo, four rows, a gas spike or a new level, each with a number that changes for each new one. */
+    val flashRows: List<Int>,
+    val lockID: Int,
+    val banner: String?,
+    /** Counters the app watches for haptics. */
+    val hardDrops: Int,
+    val gasSpikes: Int,
+    val isComplete: Boolean,
+) {
+    companion object {
+        fun from(o: JsonObject) = TetrisFrame(
+            state = ArcadeState.from(o.obj("state")),
+            title = o.string("title"),
+            introNote = o.stringOrNull("introNote"),
+            introDetail = o.string("introDetail"),
+            isSprint = o.bool("isSprint"),
+            width = o.int("width"),
+            height = o.int("height"),
+            board = o.ints("board"),
+            piece = o.objOrNull("piece")?.let(TetrisPiece::from),
+            ghost = o.ints("ghost"),
+            queue = o.ints("queue"),
+            held = o.intOrNull("held"),
+            canHold = o.bool("canHold"),
+            score = o.int("score"),
+            lines = o.int("lines"),
+            level = o.int("level"),
+            linesLeft = o.int("linesLeft"),
+            elapsed = o.string("elapsed"),
+            best = o.stringOrNull("best"),
+            gauges = o.list("gauges", TetrisGauge::from),
+            flashRows = o.ints("flashRows"),
+            lockID = o.int("lockID"),
+            banner = o.stringOrNull("banner"),
+            hardDrops = o.int("hardDrops"),
+            gasSpikes = o.int("gasSpikes"),
+            isComplete = o.bool("isComplete"),
+        )
+    }
+}
+
+/** The falling piece: its kind (1 to 7) and its cells, x, y, x, y… */
+data class TetrisPiece(
+    val kind: Int,
+    val cells: List<Int>,
+) {
+    companion object {
+        fun from(o: JsonObject) = TetrisPiece(
+            kind = o.int("kind"),
+            cells = o.ints("cells"),
+        )
+    }
+}
+
+/** One of the gauges between the score and the well (iOS: GaugeReading). */
+data class TetrisGauge(
+    /** gas, level, rows or clock */
+    val id: String,
+    val text: String,
+    val short: String,
+    val progress: Double,
+    /** gas, danger, cyan or gold */
+    val tint: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = TetrisGauge(
+            id = o.string("id"),
+            text = o.string("text"),
+            short = o.string("short"),
+            progress = o.double("progress"),
+            tint = o.string("tint"),
         )
     }
 }

@@ -30,6 +30,8 @@ import com.hilalsafi.cryptoclicker.ui.arcade.games.PumpDumpPlayScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.PumpDumpStartScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.SnakePlayScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.SnakeStartScreen
+import com.hilalsafi.cryptoclicker.ui.arcade.games.TetrisPlayScreen
+import com.hilalsafi.cryptoclicker.ui.arcade.games.TetrisStartScreen
 import com.hilalsafi.cryptoclicker.ui.design.Type
 import com.hilalsafi.cryptoclicker.ui.theme.Palette
 
@@ -55,6 +57,7 @@ fun GameRoute(route: String, navigator: Navigator, contentPadding: PaddingValues
         "snake" -> if (mode != null) SnakePlayScreen(mode, back) else SnakeStartScreen(back, bottom) { navigator.push("play/snake/$it") }
         "merge2048" -> if (mode != null) Merge2048PlayScreen(mode, back) else Merge2048StartScreen(back, bottom) { navigator.push("play/merge2048/$it") }
         "pumpDump" -> if (mode != null) PumpDumpPlayScreen(mode, back) else PumpDumpStartScreen(back, bottom) { navigator.push("play/pumpDump/$it") }
+        "tetris" -> if (mode != null) TetrisPlayScreen(mode, back) else TetrisStartScreen(back, bottom) { navigator.push("play/tetris/$it") }
         else -> UnfinishedGame(back)
     }
 }

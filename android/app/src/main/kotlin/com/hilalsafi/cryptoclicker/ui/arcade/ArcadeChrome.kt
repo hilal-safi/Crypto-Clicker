@@ -8,6 +8,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,8 +64,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -91,6 +99,8 @@ import com.hilalsafi.cryptoclicker.ui.theme.CryptoClickerTheme
 import com.hilalsafi.cryptoclicker.ui.theme.Palette
 import com.hilalsafi.cryptoclicker.ui.theme.gameColors
 import com.hilalsafi.cryptoclicker.ui.theme.glassCard
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 // The arcade games' shared chrome (iOS: GameChrome.swift): the start screen with its mode cards,
 // the play page with its start, game-over and pause cards, the score bar and the side columns.
@@ -452,14 +462,44 @@ fun GameStat(title: String, value: String) {
 
 /** A round glass game control (iOS: ArcadeButton). */
 @Composable
-fun RoundGameButton(label: String, icon: ImageVector, size: Dp = 58.dp, enabled: Boolean = true, onClick: () -> Unit) {
+fun RoundGameButton(label: String, icon: ImageVector, size: Dp = 58.dp, enabled: Boolean = true, repeats: Boolean = false, onClick: () -> Unit) {
+    val action by rememberUpdatedState(onClick)
+    val scope = rememberCoroutineScope()
     Box(
         Modifier
             .size(size)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = if (enabled) 0.16f else 0.08f))
             .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
-            .clickable(enabled = enabled, onClick = onClick)
+            .then(
+                if (repeats) {
+                    // Held down, it acts again and again (iOS: buttonRepeatBehavior), for moving a
+                    // piece across the well.
+                    Modifier
+                        .pointerInput(enabled) {
+                            if (!enabled) return@pointerInput
+                            awaitEachGesture {
+                                awaitFirstDown()
+                                action()
+                                val repeat = scope.launch {
+                                    delay(300)
+                                    while (true) {
+                                        action()
+                                        delay(70)
+                                    }
+                                }
+                                waitForUpOrCancellation()
+                                repeat.cancel()
+                            }
+                        }
+                        .semantics {
+                            role = Role.Button
+                            if (enabled) onClick(label) { action(); true } else disabled()
+                        }
+                } else {
+                    Modifier.clickable(enabled = enabled, onClick = onClick)
+                },
+            )
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

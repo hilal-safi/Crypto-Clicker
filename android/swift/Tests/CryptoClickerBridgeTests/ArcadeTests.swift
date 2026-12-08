@@ -87,12 +87,40 @@ extension BridgeTests {
         let hole = try #require(listed)
         pump = try frame(harness.send(["cmd": "play.tap", "quantity": hole]), "pumpDump")
         #expect(try pump.objects("marks").count == 1)
-        #expect(pump["timeLeft"] as? Int ?? 30 < 30)
+        #expect((pump["time"] as? Double ?? 0) > 0)
         // Leaving pays the run.
         pump = try frame(harness.send(["cmd": "play.end"]), "pumpDump")
         #expect(try pump.object("state").string("phase") == "over")
         #expect(try pump.object("state").object("over").string("title") == "Run Over")
         #expect(Bridge.session?.game.stats.pumpDumpBestRound == 1)
+    }
+
+    @Test func playsBlockChain() throws {
+        let harness = Harness()
+        try harness.start()
+        var tetris = try frame(harness.send(["cmd": "play.open", "id": "tetris", "options": ["mode": "sprint", "speed": "normal"]]), "tetris")
+        #expect(tetris.string("title") == "Block Rush")
+        #expect(tetris["isSprint"] as? Bool == true)
+        tetris = try frame(harness.send(["cmd": "play.start"]), "tetris")
+        #expect(tetris["width"] as? Int == TetrisGame.width)
+        #expect((tetris["board"] as? [Int])?.count == TetrisGame.width * (tetris["height"] as? Int ?? 0))
+        #expect((tetris["queue"] as? [Int])?.count == 3)
+        let piece = try tetris.object("piece")
+        #expect((piece["cells"] as? [Int])?.count == 8)
+        // A force drop settles the piece at its ghost and brings the next one.
+        let ghost = try #require(tetris["ghost"] as? [Int])
+        tetris = try frame(harness.send(["cmd": "play.hard"]), "tetris")
+        #expect(tetris["hardDrops"] as? Int == 1)
+        let board = try #require(tetris["board"] as? [Int])
+        for index in stride(from: 0, to: ghost.count, by: 2) {
+            #expect(board[ghost[index + 1] * TetrisGame.width + ghost[index]] == piece["kind"] as? Int)
+        }
+        // The clock runs the Block Rush timer.
+        let clock = tetris.string("elapsed")
+        for _ in 0..<10 { tetris = try frame(harness.send(["cmd": "play.clock", "seconds": 0.2]), "tetris") }
+        #expect(tetris.string("elapsed") != clock)
+        tetris = try frame(harness.send(["cmd": "play.end"]), "tetris")
+        #expect(try tetris.object("state").object("over").string("title") == "Topped Out")
     }
 
     @Test func playsHashChain() throws {

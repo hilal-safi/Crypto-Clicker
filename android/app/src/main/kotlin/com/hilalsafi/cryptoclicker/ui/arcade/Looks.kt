@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,6 +42,7 @@ import com.hilalsafi.cryptoclicker.R
 import com.hilalsafi.cryptoclicker.ui.LocalGame
 import com.hilalsafi.cryptoclicker.ui.WantViews
 import com.hilalsafi.cryptoclicker.ui.arcade.games.MergeTileFace
+import com.hilalsafi.cryptoclicker.ui.arcade.games.drawTetrisBlock
 import com.hilalsafi.cryptoclicker.ui.design.CoinIcon
 import com.hilalsafi.cryptoclicker.ui.design.Emoji
 import com.hilalsafi.cryptoclicker.ui.design.tokenDrawable
@@ -476,6 +478,17 @@ fun CosmeticPreview(slot: String, look: String, modifier: Modifier = Modifier) {
                         val at = size.width * step / 4
                         drawLine(grid, Offset(at, 0f), Offset(at, size.height), 0.8.dp.toPx())
                         drawLine(grid, Offset(0f, at), Offset(size.width, at), 0.8.dp.toPx())
+                    }
+                }
+            }
+            // Four pieces in the skin: I, T, L and O.
+            "tetris" -> {
+                val measurer = rememberTextMeasurer()
+                Canvas(Modifier.size(48.dp)) {
+                    val cell = size.width / 3
+                    listOf(0 to 1, 1 to 1, 2 to 1, 1 to 0).zip(listOf(1, 3, 7, 2)).forEach { (spot, kind) ->
+                        val frame = androidx.compose.ui.geometry.Rect(Offset(spot.first * cell, spot.second * cell + cell / 2), Size(cell, cell))
+                        drawTetrisBlock(kind, frame, cell, look, measurer)
                     }
                 }
             }

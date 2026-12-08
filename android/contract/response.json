@@ -807,6 +807,20 @@
             "name": "text"
           }
         ]
+      },
+      "tetris": {
+        "endless": "text",
+        "endlessDetail": "text",
+        "rush": "text",
+        "rushDetail": "text",
+        "speeds": [
+          {
+            "id": "text",
+            "name": "text"
+          }
+        ],
+        "todays": "text",
+        "todaysDetail": "text"
       }
     },
     "stats": {
@@ -1902,6 +1916,75 @@
       "walls": [
         1
       ],
+      "width": 1
+    },
+    "tetris": {
+      "banner": "text",
+      "best": "text",
+      "board": [
+        1
+      ],
+      "canHold": true,
+      "elapsed": "text",
+      "flashRows": [
+        1
+      ],
+      "gasSpikes": 1,
+      "gauges": [
+        {
+          "id": "text",
+          "progress": 1.5,
+          "short": "text",
+          "text": "text",
+          "tint": "text"
+        }
+      ],
+      "ghost": [
+        1
+      ],
+      "hardDrops": 1,
+      "height": 1,
+      "held": 1,
+      "introDetail": "text",
+      "introNote": "text",
+      "isComplete": true,
+      "isSprint": true,
+      "level": 1,
+      "lines": 1,
+      "linesLeft": 1,
+      "lockID": 1,
+      "piece": {
+        "cells": [
+          1
+        ],
+        "kind": 1
+      },
+      "queue": [
+        1
+      ],
+      "score": 1,
+      "state": {
+        "best": 1,
+        "over": {
+          "bestLine": "text",
+          "challenge": "text",
+          "details": [
+            "text"
+          ],
+          "isNewBest": true,
+          "reward": "text",
+          "score": "text",
+          "title": "text",
+          "xp": {
+            "capReached": true,
+            "parts": "text",
+            "text": "text"
+          }
+        },
+        "phase": "text",
+        "run": 1
+      },
+      "title": "text",
       "width": 1
     }
   },
