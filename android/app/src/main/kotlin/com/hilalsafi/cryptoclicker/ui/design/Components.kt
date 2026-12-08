@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -330,6 +331,10 @@ fun LineRow(line: Line) {
             if (emoji != null) Emoji(emoji, 20.sp) else Symbol(line.symbol ?: "circle", tint = gameColors.accent, size = 22.dp)
         }
         "text" -> Text(line.title, style = Type.body, color = gameColors.subtext)
+        "date", "dateTime" -> {
+            val context = LocalContext.current
+            ValueRow(line.title, line.date?.let { dateText(context, it, time = line.kind == "dateTime") }.orEmpty(), line.detail, line.bold)
+        }
         else -> ValueRow(line.title, line.value.orEmpty(), line.detail, line.bold)
     }
 }

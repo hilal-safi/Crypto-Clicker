@@ -89,6 +89,15 @@ extension GameSession {
         debugChange { game, _ in game.debugRewind(seconds) }
     }
 
+    /// Every look in Style and every star, and the prestiges the coin finishes need (iOS: Unlock
+    /// Every Look).
+    func debugUnlockEveryLook() {
+        debugReachArcadeRank(Self.legendRank)
+        debugEarnAllAchievements()
+        let needed = (CoinFinish.prestigeMilestones.max() ?? 0) - state.stats.prestiges
+        if needed > 0 { debugCountPrestiges(needed) }
+    }
+
     func debugChange(_ change: (inout GameState, Date) -> Void) {
         perform(change)
         save()

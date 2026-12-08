@@ -10,13 +10,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.hilalsafi.cryptoclicker.core.GameController
 import com.hilalsafi.cryptoclicker.core.NativeEngine
 import com.hilalsafi.cryptoclicker.services.Backups
+import com.hilalsafi.cryptoclicker.services.BalanceWidget
+import com.hilalsafi.cryptoclicker.services.Reminders
 import com.hilalsafi.cryptoclicker.services.StepCounter
 import com.hilalsafi.cryptoclicker.ui.AppPrefs
-import java.io.File
-import java.util.TimeZone
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.io.File
+import java.util.TimeZone
 
 /**
  * Owns the one game for the whole process, so it outlives screen rotations. The game's clock runs
@@ -51,17 +53,27 @@ class CryptoClickerApp : Application() {
         )
         game.start()
         backups = Backups(this, game, prefs)
+        Reminders.createChannel(this)
         // The game writes amounts in the form the Numbers setting picks: ask again when it changes.
         prefs.onChange { key -> if (key == prefs.exactNumbers.key) game.refresh() }
 
         val process = ProcessLifecycleOwner.get()
         process.lifecycle.addObserver(LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_START -> game.enterForeground()
+                Lifecycle.Event.ON_START -> {
+                    game.enterForeground()
+                    // Reminders only arrive while the game is closed.
+                    Reminders.clear(this)
+                }
                 Lifecycle.Event.ON_STOP -> {
                     game.enterBackground()
-                    // The backup folder gets a copy as the app leaves, after the game's own backup.
-                    process.lifecycleScope.launch { backups.syncFolder() }
+                    process.lifecycleScope.launch {
+                        // The widget and the reminders follow the balance the game left; the
+                        // backup folder gets a copy after the game's own backup.
+                        game.widget(prefs.coinFinish.value)?.let { BalanceWidget.share(this@CryptoClickerApp, it) }
+                        Reminders.replace(this@CryptoClickerApp, game.reminders(prefs.notifyMiners.value, prefs.notifyDaily.value))
+                        backups.syncFolder()
+                    }
                 }
                 else -> Unit
             }

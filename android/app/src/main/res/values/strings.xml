@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Crypto Clicker</string>
+
+    <!-- The Balance widget (iOS: BalanceWidget). -->
+    <string name="widget_name">Balance</string>
+    <string name="widget_description">Your coins as your miners earn them, and what they make a second.</string>
+    <string name="widget_title">Crypto Clicker</string>
+    <string name="widget_left">left</string>
+    <string name="widget_sample_balance">1.23B</string>
+    <string name="widget_sample_rate">+4.56M/s</string>
+    <string name="widget_sample_detail">67.9B when the miners stop</string>
 </resources>

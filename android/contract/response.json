@@ -135,6 +135,40 @@
       },
       "problem": "text"
     },
+    "coinLooks": {
+      "finishIntro": "text",
+      "finishes": [
+        {
+          "detail": "text",
+          "id": "text",
+          "isUnlocked": true,
+          "name": "text",
+          "requirement": "text"
+        }
+      ],
+      "prestiges": 1,
+      "rimIntro": "text",
+      "rims": [
+        {
+          "detail": "text",
+          "id": "text",
+          "isUnlocked": true,
+          "name": "text",
+          "requirement": "text"
+        }
+      ],
+      "stars": 1,
+      "tapEffectIntro": "text",
+      "tapEffects": [
+        {
+          "detail": "text",
+          "id": "text",
+          "isUnlocked": true,
+          "name": "text",
+          "requirement": "text"
+        }
+      ]
+    },
     "daily": {
       "challenge": {
         "canPlay": true,
@@ -262,6 +296,32 @@
         ]
       }
     ],
+    "howToPlay": {
+      "chapters": [
+        {
+          "title": "text",
+          "topics": [
+            {
+              "icon": "text",
+              "points": [
+                "text"
+              ],
+              "summary": "text",
+              "title": "text"
+            }
+          ]
+        }
+      ],
+      "games": [
+        {
+          "icon": "text",
+          "id": "text",
+          "name": "text"
+        }
+      ],
+      "gamesFooter": "text",
+      "intro": "text"
+    },
     "income": {
       "bullRun": "text",
       "headline": "text",
@@ -272,6 +332,7 @@
           "lines": [
             {
               "bold": true,
+              "date": 1.5,
               "detail": "text",
               "emoji": "text",
               "kind": "text",
@@ -284,6 +345,18 @@
         }
       ],
       "subline": "text"
+    },
+    "journey": {
+      "entries": [
+        {
+          "after": "text",
+          "date": 1.5,
+          "icon": "text",
+          "id": "text",
+          "title": "text"
+        }
+      ],
+      "footer": "text"
     },
     "looks": [
       "text"
@@ -449,6 +522,7 @@
       "current": [
         {
           "bold": true,
+          "date": 1.5,
           "detail": "text",
           "emoji": "text",
           "kind": "text",
@@ -473,6 +547,7 @@
       "records": [
         {
           "bold": true,
+          "date": 1.5,
           "detail": "text",
           "emoji": "text",
           "kind": "text",
@@ -496,6 +571,38 @@
       ],
       "runsEmpty": "text",
       "runsFooter": "text"
+    },
+    "settings": {
+      "difficulties": [
+        {
+          "id": "text",
+          "isSelected": true,
+          "mining": "text",
+          "name": "text",
+          "prestige": "text"
+        }
+      ],
+      "difficultyNote": "text",
+      "steps": {
+        "footer": "text",
+        "lastSync": 1.5,
+        "lines": [
+          {
+            "bold": true,
+            "date": 1.5,
+            "detail": "text",
+            "emoji": "text",
+            "kind": "text",
+            "share": 1.5,
+            "symbol": "text",
+            "title": "text",
+            "value": "text"
+          }
+        ],
+        "lockedTitle": "text",
+        "lockedValue": "text",
+        "state": "text"
+      }
     },
     "shop": {
       "lockedMiner": {
@@ -586,6 +693,7 @@
               "lines": [
                 {
                   "bold": true,
+                  "date": 1.5,
                   "detail": "text",
                   "emoji": "text",
                   "kind": "text",
@@ -670,6 +778,269 @@
         ]
       }
     },
+    "stats": {
+      "airdropLog": [
+        {
+          "caught": true,
+          "date": 1.5,
+          "emoji": "text",
+          "result": "text",
+          "title": "text"
+        }
+      ],
+      "airdrops": {
+        "counts": "text",
+        "earned": "text",
+        "items": [
+          {
+            "title": "text",
+            "value": "text"
+          }
+        ]
+      },
+      "allTime": [
+        {
+          "bold": true,
+          "date": 1.5,
+          "detail": "text",
+          "emoji": "text",
+          "kind": "text",
+          "share": 1.5,
+          "symbol": "text",
+          "title": "text",
+          "value": "text"
+        }
+      ],
+      "arcade": [
+        {
+          "color": "text",
+          "headlineTitle": "text",
+          "headlineValue": "text",
+          "icon": "text",
+          "id": "text",
+          "items": [
+            {
+              "title": "text",
+              "value": "text"
+            }
+          ],
+          "name": "text",
+          "note": "text",
+          "plays": "text",
+          "textColorDark": "text",
+          "timesPlayed": 1
+        }
+      ],
+      "arcadeRank": {
+        "fraction": 1.5,
+        "items": [
+          {
+            "title": "text",
+            "value": "text"
+          }
+        ],
+        "rank": 1,
+        "title": "text",
+        "toNext": "text"
+      },
+      "arcadeUnplayed": [
+        {
+          "icon": "text",
+          "name": "text"
+        }
+      ],
+      "casino": [
+        {
+          "color": "text",
+          "headlineTitle": "text",
+          "headlineValue": "text",
+          "icon": "text",
+          "id": "text",
+          "items": [
+            {
+              "title": "text",
+              "value": "text"
+            }
+          ],
+          "name": "text",
+          "note": "text",
+          "plays": "text",
+          "textColorDark": "text",
+          "timesPlayed": 1
+        }
+      ],
+      "casinoUnplayed": [
+        {
+          "icon": "text",
+          "name": "text"
+        }
+      ],
+      "daily": [
+        {
+          "bold": true,
+          "date": 1.5,
+          "detail": "text",
+          "emoji": "text",
+          "kind": "text",
+          "share": 1.5,
+          "symbol": "text",
+          "title": "text",
+          "value": "text"
+        }
+      ],
+      "income": {
+        "current": "text",
+        "hasIncome": true,
+        "ranges": [
+          {
+            "accessibility": "text",
+            "bottom": 1.5,
+            "end": 1.5,
+            "id": "text",
+            "isDrawable": true,
+            "isLog": true,
+            "logNote": "text",
+            "peak": "text",
+            "peakTitle": "text",
+            "points": [
+              1.5
+            ],
+            "start": 1.5,
+            "ticks": [
+              {
+                "label": "text",
+                "value": 1.5
+              }
+            ],
+            "title": "text",
+            "top": 1.5
+          }
+        ]
+      },
+      "marketFooter": "text",
+      "miners": [
+        {
+          "emoji": "text",
+          "id": "text",
+          "mk": "text",
+          "name": "text",
+          "owned": "text",
+          "rate": "text",
+          "share": 1.5,
+          "shareText": "text"
+        }
+      ],
+      "movers": [
+        {
+          "change": "text",
+          "isUp": true,
+          "ticker": "text",
+          "title": "text",
+          "token": "text"
+        }
+      ],
+      "prestige": [
+        {
+          "bold": true,
+          "date": 1.5,
+          "detail": "text",
+          "emoji": "text",
+          "kind": "text",
+          "share": 1.5,
+          "symbol": "text",
+          "title": "text",
+          "value": "text"
+        }
+      ],
+      "rightNow": [
+        {
+          "bold": true,
+          "date": 1.5,
+          "detail": "text",
+          "emoji": "text",
+          "kind": "text",
+          "share": 1.5,
+          "symbol": "text",
+          "title": "text",
+          "value": "text"
+        }
+      ],
+      "sources": [
+        {
+          "bold": true,
+          "date": 1.5,
+          "detail": "text",
+          "emoji": "text",
+          "kind": "text",
+          "share": 1.5,
+          "symbol": "text",
+          "title": "text",
+          "value": "text"
+        }
+      ],
+      "steps": [
+        {
+          "bold": true,
+          "date": 1.5,
+          "detail": "text",
+          "emoji": "text",
+          "kind": "text",
+          "share": 1.5,
+          "symbol": "text",
+          "title": "text",
+          "value": "text"
+        }
+      ],
+      "tapping": [
+        {
+          "bold": true,
+          "date": 1.5,
+          "detail": "text",
+          "emoji": "text",
+          "kind": "text",
+          "share": 1.5,
+          "symbol": "text",
+          "title": "text",
+          "value": "text"
+        }
+      ],
+      "thisRun": [
+        {
+          "bold": true,
+          "date": 1.5,
+          "detail": "text",
+          "emoji": "text",
+          "kind": "text",
+          "share": 1.5,
+          "symbol": "text",
+          "title": "text",
+          "value": "text"
+        }
+      ],
+      "tokens": [
+        {
+          "change": "text",
+          "cost": "text",
+          "counts": "text",
+          "id": "text",
+          "isUp": true,
+          "name": "text",
+          "price": "text",
+          "ticker": "text",
+          "worth": "text"
+        }
+      ],
+      "wallet": {
+        "detail": "text",
+        "items": [
+          {
+            "title": "text",
+            "value": "text"
+          }
+        ],
+        "value": "text"
+      }
+    },
     "stepWindowDays": 1,
     "stepsConnected": true,
     "style": {
@@ -690,6 +1061,38 @@
           "name": "text"
         }
       ]
+    },
+    "testingTools": {
+      "balance": "text",
+      "dayIncome": "text",
+      "eachTap": "text",
+      "eventsFooter": "text",
+      "games": [
+        "text"
+      ],
+      "hasEveryGame": true,
+      "hasEveryLook": true,
+      "hasEveryStar": true,
+      "hasEveryUpgrade": true,
+      "hasIncome": true,
+      "hasLegendRank": true,
+      "hourIncome": "text",
+      "income": "text",
+      "legendRank": 1,
+      "legendTitle": "text",
+      "lifetimeCoins": "text",
+      "looksFooter": "text",
+      "offlineMax": "text",
+      "offlineMaxed": true,
+      "offlineOff": true,
+      "offlineTitle": "text",
+      "offlineValue": "text",
+      "points": "text",
+      "prestigeReady": "text",
+      "questsDone": true,
+      "stepsFooter": "text",
+      "stepsUnlocked": true,
+      "taps": "text"
     },
     "tokens": {
       "dayChange": "text",
@@ -1329,11 +1732,22 @@
     }
   ],
   "widget": {
+    "anchor": 1.5,
     "balance": "text",
     "balanceExact": "text",
     "balanceWhenMiningEnds": "text",
+    "finish": "text",
     "isMining": true,
     "miningEndsAt": 1.5,
+    "moments": [
+      {
+        "accessibility": "text",
+        "at": 1.5,
+        "balance": "text",
+        "isMining": true,
+        "rate": "text"
+      }
+    ],
     "rate": "text",
     "snapshot": "text"
   }

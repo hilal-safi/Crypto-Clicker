@@ -222,6 +222,9 @@ class GameController(
     suspend fun reminders(notifyMiners: Boolean, notifyDaily: Boolean): List<Reminder> =
         call("reminders", mapOf("notifyMiners" to notifyMiners, "notifyDaily" to notifyDaily))?.reminders.orEmpty()
 
+    /** The balance to share with the home screen widget, the coin in [finish] (call as the app leaves). */
+    suspend fun widget(finish: String): Widget? = call("widget", mapOf("id" to finish))?.widget
+
     /** Health Connect's daily totals for the sync window (each day's start in seconds, and its steps). */
     fun creditSteps(days: List<Pair<Long, Long>>) = command("creditSteps", mapOf(
         "days" to days.map { (start, steps) -> mapOf("start" to start.toDouble(), "steps" to steps.coerceAtMost(Int.MAX_VALUE.toLong())) },

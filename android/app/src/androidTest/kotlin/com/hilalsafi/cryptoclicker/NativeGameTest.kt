@@ -23,7 +23,7 @@ class NativeGameTest {
     private val engine = NativeEngine()
 
     private companion object {
-        val ALL_VIEWS = listOf("shop", "tokens", "perks", "mine", "income", "goals", "daily", "achievements", "arcade", "gameCards", "guides", "style", "looks", "starts", "nextGoals", "runHistory", "backup")
+        val ALL_VIEWS = listOf("shop", "tokens", "perks", "mine", "income", "goals", "daily", "achievements", "arcade", "gameCards", "guides", "style", "looks", "starts", "nextGoals", "runHistory", "backup", "settings", "stats", "journey", "howToPlay", "coinLooks", "testingTools")
     }
 
     private fun call(vararg request: Pair<String, Any?>): Response {

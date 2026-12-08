@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The miners resting, on the Balance widget (iOS: moon.zzz.fill). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#B3FFFFFF"
+        android:pathData="M9.94,3.24A9,9 0,1 0,20.76 14.06A8,8 0,0 1,9.94 3.24Z" />
+</vector>

@@ -113,6 +113,23 @@ struct WidgetView: Encodable {
     let balanceWhenMiningEnds: String
     /// The snapshot itself, to keep for later projections (JSON).
     let snapshot: String
+    /// The coin's finish, and when the game clock stopped (seconds since 1970): the miners' time
+    /// away counts from then until `miningEndsAt`.
+    let finish: String
+    let anchor: Double
+    /// What the widget shows from now until the miners stop, about every five minutes (iOS: the
+    /// widget's timeline), so it grows while the game is closed.
+    let moments: [WidgetMomentView]
+}
+
+/// One moment on the widget's timeline (iOS: BalanceEntry).
+struct WidgetMomentView: Encodable {
+    let at: Double
+    let balance: String
+    /// "+12.3/s", or "Miners resting".
+    let rate: String
+    let isMining: Bool
+    let accessibility: String
 }
 
 /// What a command returned, apart from the game it changed.
@@ -386,7 +403,8 @@ extension Bridge {
                 ReminderView(id: $0.id.rawValue, at: $0.date.timeIntervalSince1970, title: $0.title, body: $0.body)
             })
         case "widget":
-            let finish = request.id.flatMap(CoinFinish.init(rawValue:)) ?? .gold
+            // A finish that's locked again (after a reset) shows as the gold it falls back to.
+            let finish = request.id.flatMap(CoinFinish.init(rawValue:)).flatMap { session.state.isUnlocked($0) ? $0 : nil } ?? .gold
             return Outcome(widget: widgetView(session.balanceSnapshot(finish: finish), at: session.now))
         default:
             return nil
@@ -429,12 +447,22 @@ extension Bridge {
         let coins = snapshot.coins(at: now)
         let income = snapshot.income(at: now)
         let encoded = (try? JSONEncoder().encode(snapshot)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        let moments = snapshot.timelineDates(from: now).map { date -> WidgetMomentView in
+            let mining = snapshot.isMining(at: date)
+            let balance = CoinFormat.short(snapshot.coins(at: date))
+            return WidgetMomentView(
+                at: date.timeIntervalSince1970, balance: balance,
+                rate: mining ? "+\(CoinFormat.rate(snapshot.income(at: date)))/s" : "Miners resting", isMining: mining,
+                accessibility: mining ? "\(balance) coins, earning \(CoinFormat.rate(snapshot.income(at: date))) a second"
+                    : "\(balance) coins. The miners are resting until you open the game.")
+        }
         return WidgetView(balance: CoinFormat.short(coins), balanceExact: CoinFormat.exact(coins),
                           rate: snapshot.isMining(at: now) ? "+\(CoinFormat.rate(income))/s" : "Mining stopped",
                           isMining: snapshot.isMining(at: now),
                           miningEndsAt: snapshot.miningEndsAt.timeIntervalSince1970,
                           balanceWhenMiningEnds: CoinFormat.short(snapshot.coinsWhenMiningEnds),
-                          snapshot: encoded)
+                          snapshot: encoded, finish: snapshot.finish.rawValue, anchor: snapshot.anchor.timeIntervalSince1970,
+                          moments: moments)
     }
 
     #if DEBUG
@@ -469,6 +497,8 @@ extension Bridge {
             session.debugAddPrestigePoints(request.quantity ?? 1)
         case "debugCountPrestiges":
             session.debugCountPrestiges(request.quantity ?? 5)
+        case "debugUnlockEveryLook":
+            session.debugUnlockEveryLook()
         case "debugCompleteQuests":
             session.debugCompleteQuests()
         case "debugResetDaily":

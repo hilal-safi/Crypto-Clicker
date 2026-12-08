@@ -72,6 +72,7 @@ import androidx.compose.material.icons.rounded.Mouse
 import androidx.compose.material.icons.rounded.MoveToInbox
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.NorthEast
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Palette
@@ -104,6 +105,7 @@ import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.TouchApp
@@ -251,6 +253,15 @@ object Symbols {
         "fanblades" to Icons.Rounded.Toys,
         "fuelpump" to Icons.Rounded.LocalGasStation,
         "gauge.with.dots.needle.33percent" to Icons.Rounded.Speed,
+        "gauge.with.dots.needle.0percent" to Icons.Rounded.Speed,
+        "gauge.with.dots.needle.50percent" to Icons.Rounded.Speed,
+        "gauge.with.dots.needle.100percent" to Icons.Rounded.Speed,
+        "chart.bar.xaxis" to Icons.Rounded.BarChart,
+        "rectangle.stack" to Icons.Rounded.Widgets,
+        "number.square" to Icons.Rounded.Tag,
+        "number" to Icons.Rounded.Tag,
+        "circle.dashed" to Icons.Rounded.RadioButtonUnchecked,
+        "bell" to Icons.Rounded.Notifications,
         "gauge.with.dots.needle.67percent" to Icons.Rounded.Speed,
         "square.stack.3d.up" to Icons.Rounded.Layers,
         "speedometer" to Icons.Rounded.Speed,

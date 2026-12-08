@@ -4,9 +4,9 @@ import Testing
 import CryptoClickerKit
 
 /// Version 2's additions: backups and save files, saves from a newer version, the run history,
-/// purchase celebrations, the market's records and the goals.
-@Suite(.serialized)
-struct V2Tests {
+/// purchase celebrations, the market's records and the goals. In the bridge's one serialized
+/// suite, since the bridge keeps one game for the process.
+extension BridgeTests {
     @Test func backsUpAsTheAppLeavesAndRestoresACopy() throws {
         let harness = Harness()
         try harness.start()

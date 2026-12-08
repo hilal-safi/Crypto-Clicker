@@ -153,6 +153,14 @@ data class GameView(
     val nextGoals: NextGoals?,
     val runHistory: RunHistory?,
     val backup: BackupPage?,
+    /** Settings and its pages: "settings", "stats", "journey", "howToPlay" and "coinLooks". */
+    val settings: SettingsPage?,
+    val stats: StatsPage?,
+    val journey: JourneyPage?,
+    val howToPlay: HowToPlayPage?,
+    val coinLooks: CoinLooks?,
+    /** Only in builds with the Testing Tools. */
+    val testingTools: TestingToolsPage?,
 ) {
     companion object {
         fun from(o: JsonObject) = GameView(
@@ -184,6 +192,12 @@ data class GameView(
             nextGoals = o.objOrNull("nextGoals")?.let(NextGoals::from),
             runHistory = o.objOrNull("runHistory")?.let(RunHistory::from),
             backup = o.objOrNull("backup")?.let(BackupPage::from),
+            settings = o.objOrNull("settings")?.let(SettingsPage::from),
+            stats = o.objOrNull("stats")?.let(StatsPage::from),
+            journey = o.objOrNull("journey")?.let(JourneyPage::from),
+            howToPlay = o.objOrNull("howToPlay")?.let(HowToPlayPage::from),
+            coinLooks = o.objOrNull("coinLooks")?.let(CoinLooks::from),
+            testingTools = o.objOrNull("testingTools")?.let(TestingToolsPage::from),
         )
     }
 }
@@ -524,6 +538,8 @@ data class Line(
     val symbol: String?,
     /** For "share", from 0 to 1. */
     val share: Double?,
+    /** For "date" and "dateTime": seconds since 1970, written by the app in the phone's language. */
+    val date: Double?,
 ) {
     companion object {
         fun from(o: JsonObject) = Line(
@@ -535,6 +551,7 @@ data class Line(
             emoji = o.stringOrNull("emoji"),
             symbol = o.stringOrNull("symbol"),
             share = o.doubleOrNull("share"),
+            date = o.doubleOrNull("date"),
         )
     }
 }
@@ -2012,6 +2029,554 @@ data class PendingCopy(
     }
 }
 
+/** What Settings shows from the game (view "settings"; iOS: SettingsView): the difficulties and the steps. */
+data class SettingsPage(
+    val difficulties: List<Difficulty>,
+    /** "This run keeps Easy's prestige points until you prestige.", while that's so. */
+    val difficultyNote: String?,
+    val steps: StepSettings,
+) {
+    companion object {
+        fun from(o: JsonObject) = SettingsPage(
+            difficulties = o.list("difficulties", Difficulty::from),
+            difficultyNote = o.stringOrNull("difficultyNote"),
+            steps = StepSettings.from(o.obj("steps")),
+        )
+    }
+}
+
+/** One difficulty (iOS: DifficultyRow): what it does to mining and prestige points. */
+data class Difficulty(
+    val id: String,
+    val name: String,
+    /** "×1.5", "×0.5" */
+    val mining: String,
+    val prestige: String,
+    val isSelected: Boolean,
+) {
+    companion object {
+        fun from(o: JsonObject) = Difficulty(
+            id = o.string("id"),
+            name = o.string("name"),
+            mining = o.string("mining"),
+            prestige = o.string("prestige"),
+            isSelected = o.bool("isSelected"),
+        )
+    }
+}
+
+/** Settings › Health Connect (iOS: the Apple Health section). */
+data class StepSettings(
+    /** "unavailable" (no Health Connect), "locked" (before 2,000 taps), "connected" or "off". */
+    val state: String,
+    /** "Unlocks after 2,000 taps" and "1,234 to go", while locked. */
+    val lockedTitle: String?,
+    val lockedValue: String?,
+    /** While connected: what a step pays, today's steps and what they pay tomorrow, steps walked. */
+    val lines: List<Line>,
+    /** When steps were last read (seconds since 1970). */
+    val lastSync: Double?,
+    val footer: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = StepSettings(
+            state = o.string("state"),
+            lockedTitle = o.stringOrNull("lockedTitle"),
+            lockedValue = o.stringOrNull("lockedValue"),
+            lines = o.list("lines", Line::from),
+            lastSync = o.doubleOrNull("lastSync"),
+            footer = o.string("footer"),
+        )
+    }
+}
+
+/** Settings › Statistics (view "stats"; iOS: StatsPage): lifetime statistics under a chart of income over time. Amounts follow the Numbers setting. */
+data class StatsPage(
+    val income: IncomeChart,
+    val rightNow: List<Line>,
+    val thisRun: List<Line>,
+    val miners: List<MinerStat>,
+    val prestige: List<Line>,
+    val allTime: List<Line>,
+    val sources: List<Line>,
+    val tapping: List<Line>,
+    val airdrops: AirdropSummary,
+    /** The latest airdrops, newest first. */
+    val airdropLog: List<AirdropLog>,
+    val daily: List<Line>,
+    val steps: List<Line>,
+    val wallet: WalletStat,
+    /** The tokens held that have done best and worst against what they cost, with two or more. */
+    val movers: List<TokenMove>,
+    val tokens: List<TokenStat>,
+    val marketFooter: String?,
+    val casino: List<GameCard>,
+    val casinoUnplayed: List<UnplayedGame>,
+    val arcadeRank: ArcadeRankStat,
+    val arcade: List<GameCard>,
+    val arcadeUnplayed: List<UnplayedGame>,
+) {
+    companion object {
+        fun from(o: JsonObject) = StatsPage(
+            income = IncomeChart.from(o.obj("income")),
+            rightNow = o.list("rightNow", Line::from),
+            thisRun = o.list("thisRun", Line::from),
+            miners = o.list("miners", MinerStat::from),
+            prestige = o.list("prestige", Line::from),
+            allTime = o.list("allTime", Line::from),
+            sources = o.list("sources", Line::from),
+            tapping = o.list("tapping", Line::from),
+            airdrops = AirdropSummary.from(o.obj("airdrops")),
+            airdropLog = o.list("airdropLog", AirdropLog::from),
+            daily = o.list("daily", Line::from),
+            steps = o.list("steps", Line::from),
+            wallet = WalletStat.from(o.obj("wallet")),
+            movers = o.list("movers", TokenMove::from),
+            tokens = o.list("tokens", TokenStat::from),
+            marketFooter = o.stringOrNull("marketFooter"),
+            casino = o.list("casino", GameCard::from),
+            casinoUnplayed = o.list("casinoUnplayed", UnplayedGame::from),
+            arcadeRank = ArcadeRankStat.from(o.obj("arcadeRank")),
+            arcade = o.list("arcade", GameCard::from),
+            arcadeUnplayed = o.list("arcadeUnplayed", UnplayedGame::from),
+        )
+    }
+}
+
+/** The income chart (iOS: IncomeChartCard), for each of its ranges. */
+data class IncomeChart(
+    /** "12.3K/s", right now. */
+    val current: String,
+    val hasIncome: Boolean,
+    /** Day, Week, Month and All. */
+    val ranges: List<IncomeRange>,
+) {
+    companion object {
+        fun from(o: JsonObject) = IncomeChart(
+            current = o.string("current"),
+            hasIncome = o.bool("hasIncome"),
+            ranges = o.list("ranges", IncomeRange::from),
+        )
+    }
+}
+
+/** One range of the income chart (iOS: IncomeChartData). */
+data class IncomeRange(
+    /** "day", "week", "month" or "all" */
+    val id: String,
+    val title: String,
+    /** "Best in 24 hours" and the best income then. */
+    val peakTitle: String,
+    val peak: String,
+    /** The chart needs a minute of history and some income to draw anything worth seeing. */
+    val isDrawable: Boolean,
+    /** Seconds since 1970 and coins a second, in pairs, oldest first, ending now. */
+    val points: List<Double>,
+    val start: Double,
+    val end: Double,
+    /** The coin axis, from `bottom` to `top`: logarithmic with `isLog`, with a line at each tick. */
+    val bottom: Double,
+    val top: Double,
+    val isLog: Boolean,
+    val ticks: List<ChartTick>,
+    /** "The scale grows 10 times per line, so early and late income both show." */
+    val logNote: String?,
+    val accessibility: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = IncomeRange(
+            id = o.string("id"),
+            title = o.string("title"),
+            peakTitle = o.string("peakTitle"),
+            peak = o.string("peak"),
+            isDrawable = o.bool("isDrawable"),
+            points = o.doubles("points"),
+            start = o.double("start"),
+            end = o.double("end"),
+            bottom = o.double("bottom"),
+            top = o.double("top"),
+            isLog = o.bool("isLog"),
+            ticks = o.list("ticks", ChartTick::from),
+            logNote = o.stringOrNull("logNote"),
+            accessibility = o.string("accessibility"),
+        )
+    }
+}
+
+/** A miner tier (iOS: MinerStatRow). */
+data class MinerStat(
+    val id: String,
+    val emoji: String,
+    val name: String,
+    /** "Mk III", once a Mk upgrade is bought. */
+    val mk: String?,
+    /** "12 owned · most 25" */
+    val owned: String,
+    /** "1.2K/s" and its share of what the miners mine. */
+    val rate: String,
+    val share: Double,
+    val shareText: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = MinerStat(
+            id = o.string("id"),
+            emoji = o.string("emoji"),
+            name = o.string("name"),
+            mk = o.stringOrNull("mk"),
+            owned = o.string("owned"),
+            rate = o.string("rate"),
+            share = o.double("share"),
+            shareText = o.string("shareText"),
+        )
+    }
+}
+
+/** Airdrops at a glance (iOS: AirdropSummary). */
+data class AirdropSummary(
+    /** "12 caught · 3 missed" */
+    val counts: String,
+    val earned: String,
+    val items: List<StatTile>,
+) {
+    companion object {
+        fun from(o: JsonObject) = AirdropSummary(
+            counts = o.string("counts"),
+            earned = o.string("earned"),
+            items = o.list("items", StatTile::from),
+        )
+    }
+}
+
+/** One airdrop in the history (iOS: AirdropLogRow). */
+data class AirdropLog(
+    val emoji: String,
+    val title: String,
+    val caught: Boolean,
+    /** When it fell (seconds since 1970). */
+    val date: Double,
+    /** "+12.3K", "×7 boost" or "Missed" */
+    val result: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = AirdropLog(
+            emoji = o.string("emoji"),
+            title = o.string("title"),
+            caught = o.bool("caught"),
+            date = o.double("date"),
+            result = o.string("result"),
+        )
+    }
+}
+
+/** What the tokens held are worth (iOS: WalletCard). */
+data class WalletStat(
+    val value: String,
+    val detail: String,
+    val items: List<StatTile>,
+) {
+    companion object {
+        fun from(o: JsonObject) = WalletStat(
+            value = o.string("value"),
+            detail = o.string("detail"),
+            items = o.list("items", StatTile::from),
+        )
+    }
+}
+
+/** A token held that's done best or worst against what it cost (iOS: PortfolioMoversRow). */
+data class TokenMove(
+    /** "Best" or "Worst" */
+    val title: String,
+    val token: String,
+    val ticker: String,
+    /** "▲ 12%" */
+    val change: String,
+    val isUp: Boolean,
+) {
+    companion object {
+        fun from(o: JsonObject) = TokenMove(
+            title = o.string("title"),
+            token = o.string("token"),
+            ticker = o.string("ticker"),
+            change = o.string("change"),
+            isUp = o.bool("isUp"),
+        )
+    }
+}
+
+/** One token (iOS: TokenStatRow). */
+data class TokenStat(
+    val id: String,
+    val name: String,
+    val ticker: String,
+    /** "12 held · 40 bought" */
+    val counts: String,
+    /** "10 bought at 1.2K each ·" or "Cost 1.2K each ·", and how today's price compares. */
+    val cost: String?,
+    val change: String?,
+    val isUp: Boolean,
+    val worth: String,
+    /** "1.2K each" */
+    val price: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = TokenStat(
+            id = o.string("id"),
+            name = o.string("name"),
+            ticker = o.string("ticker"),
+            counts = o.string("counts"),
+            cost = o.stringOrNull("cost"),
+            change = o.stringOrNull("change"),
+            isUp = o.bool("isUp"),
+            worth = o.string("worth"),
+            price = o.string("price"),
+        )
+    }
+}
+
+/** The games not played yet, as a line of their icons (iOS: UnplayedGamesRow). */
+data class UnplayedGame(
+    val icon: String,
+    val name: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = UnplayedGame(
+            icon = o.string("icon"),
+            name = o.string("name"),
+        )
+    }
+}
+
+/** Arcade Rank over the arcade's totals (iOS: ArcadeRankStats). */
+data class ArcadeRankStat(
+    val rank: Int,
+    val title: String,
+    val fraction: Double,
+    /** "120 XP to Rank 5" */
+    val toNext: String,
+    val items: List<StatTile>,
+) {
+    companion object {
+        fun from(o: JsonObject) = ArcadeRankStat(
+            rank = o.int("rank"),
+            title = o.string("title"),
+            fraction = o.double("fraction"),
+            toNext = o.string("toNext"),
+            items = o.list("items", StatTile::from),
+        )
+    }
+}
+
+/** Every first in this game, oldest first (view "journey"; iOS: JourneyView). */
+data class JourneyPage(
+    val entries: List<JourneyEntry>,
+    val footer: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = JourneyPage(
+            entries = o.list("entries", JourneyEntry::from),
+            footer = o.string("footer"),
+        )
+    }
+}
+
+data class JourneyEntry(
+    val id: String,
+    val icon: String,
+    val title: String,
+    /** When it happened (seconds since 1970), and "after 2h 4m" from the start. */
+    val date: Double,
+    val after: String?,
+) {
+    companion object {
+        fun from(o: JsonObject) = JourneyEntry(
+            id = o.string("id"),
+            icon = o.string("icon"),
+            title = o.string("title"),
+            date = o.double("date"),
+            after = o.stringOrNull("after"),
+        )
+    }
+}
+
+/** A guide to every system in the game, then the full rules of each mini-game (view "howToPlay"; iOS: HowToPlayView). */
+data class HowToPlayPage(
+    val intro: String,
+    val chapters: List<HowToChapter>,
+    /** Every game, for its rules. */
+    val games: List<UnplayedGameID>,
+    val gamesFooter: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = HowToPlayPage(
+            intro = o.string("intro"),
+            chapters = o.list("chapters", HowToChapter::from),
+            games = o.list("games", UnplayedGameID::from),
+            gamesFooter = o.string("gamesFooter"),
+        )
+    }
+}
+
+data class HowToChapter(
+    val title: String,
+    val topics: List<HowToTopic>,
+) {
+    companion object {
+        fun from(o: JsonObject) = HowToChapter(
+            title = o.string("title"),
+            topics = o.list("topics", HowToTopic::from),
+        )
+    }
+}
+
+/** A topic: its icon (an SF Symbol) and name, a line saying what it is, then its points. */
+data class HowToTopic(
+    val icon: String,
+    val title: String,
+    val summary: String,
+    val points: List<String>,
+) {
+    companion object {
+        fun from(o: JsonObject) = HowToTopic(
+            icon = o.string("icon"),
+            title = o.string("title"),
+            summary = o.string("summary"),
+            points = o.strings("points"),
+        )
+    }
+}
+
+/** A game in a list: its id, icon and name. */
+data class UnplayedGameID(
+    val id: String,
+    val icon: String,
+    val name: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = UnplayedGameID(
+            id = o.string("id"),
+            icon = o.string("icon"),
+            name = o.string("name"),
+        )
+    }
+}
+
+/** The coin's looks and what unlocks them (view "coinLooks"; iOS: the coin look pickers). */
+data class CoinLooks(
+    val stars: Int,
+    val prestiges: Int,
+    val finishIntro: String,
+    val rimIntro: String,
+    val tapEffectIntro: String,
+    val finishes: List<CoinLook>,
+    val rims: List<CoinLook>,
+    val tapEffects: List<CoinLook>,
+) {
+    companion object {
+        fun from(o: JsonObject) = CoinLooks(
+            stars = o.int("stars"),
+            prestiges = o.int("prestiges"),
+            finishIntro = o.string("finishIntro"),
+            rimIntro = o.string("rimIntro"),
+            tapEffectIntro = o.string("tapEffectIntro"),
+            finishes = o.list("finishes", CoinLook::from),
+            rims = o.list("rims", CoinLook::from),
+            tapEffects = o.list("tapEffects", CoinLook::from),
+        )
+    }
+}
+
+data class CoinLook(
+    val id: String,
+    val name: String,
+    /** What it is, for rims and tap effects. */
+    val detail: String?,
+    val isUnlocked: Boolean,
+    /** What unlocks it: "15 stars", or "5 prestiges". */
+    val requirement: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = CoinLook(
+            id = o.string("id"),
+            name = o.string("name"),
+            detail = o.stringOrNull("detail"),
+            isUnlocked = o.bool("isUnlocked"),
+            requirement = o.string("requirement"),
+        )
+    }
+}
+
+/** What the Testing Tools show about the game (view "testingTools"; iOS: TestingToolsView), in builds with the Testing Tools only. */
+data class TestingToolsPage(
+    val balance: String,
+    /** "12.3K per second" */
+    val income: String,
+    val hasIncome: Boolean,
+    val eachTap: String,
+    val lifetimeCoins: String,
+    /** "+3 points ready" or "Not yet" */
+    val prestigeReady: String,
+    /** "+1.2M": an hour and a day of income. */
+    val hourIncome: String,
+    val dayIncome: String,
+    val hasEveryUpgrade: Boolean,
+    /** "12 to spend · 40 earned" */
+    val points: String,
+    val questsDone: Boolean,
+    /** "Level 3" and "10m" (or "Off"), with what Max It Out reaches. */
+    val offlineTitle: String,
+    val offlineValue: String,
+    val offlineMax: String,
+    val offlineMaxed: Boolean,
+    val offlineOff: Boolean,
+    val legendRank: Int,
+    val legendTitle: String,
+    val hasLegendRank: Boolean,
+    val hasEveryStar: Boolean,
+    val hasEveryLook: Boolean,
+    val looksFooter: String,
+    val hasEveryGame: Boolean,
+    val taps: String,
+    val stepsUnlocked: Boolean,
+    val stepsFooter: String,
+    val eventsFooter: String,
+    /** Every game, to show each one's How to Play again. */
+    val games: List<String>,
+) {
+    companion object {
+        fun from(o: JsonObject) = TestingToolsPage(
+            balance = o.string("balance"),
+            income = o.string("income"),
+            hasIncome = o.bool("hasIncome"),
+            eachTap = o.string("eachTap"),
+            lifetimeCoins = o.string("lifetimeCoins"),
+            prestigeReady = o.string("prestigeReady"),
+            hourIncome = o.string("hourIncome"),
+            dayIncome = o.string("dayIncome"),
+            hasEveryUpgrade = o.bool("hasEveryUpgrade"),
+            points = o.string("points"),
+            questsDone = o.bool("questsDone"),
+            offlineTitle = o.string("offlineTitle"),
+            offlineValue = o.string("offlineValue"),
+            offlineMax = o.string("offlineMax"),
+            offlineMaxed = o.bool("offlineMaxed"),
+            offlineOff = o.bool("offlineOff"),
+            legendRank = o.int("legendRank"),
+            legendTitle = o.string("legendTitle"),
+            hasLegendRank = o.bool("hasLegendRank"),
+            hasEveryStar = o.bool("hasEveryStar"),
+            hasEveryLook = o.bool("hasEveryLook"),
+            looksFooter = o.string("looksFooter"),
+            hasEveryGame = o.bool("hasEveryGame"),
+            taps = o.string("taps"),
+            stepsUnlocked = o.bool("stepsUnlocked"),
+            stepsFooter = o.string("stepsFooter"),
+            eventsFooter = o.string("eventsFooter"),
+            games = o.strings("games"),
+        )
+    }
+}
+
 /** A short message at the top of the screen: an achievement, a quest paid, a bet returned. */
 data class Toast(
     val id: Int,
@@ -2835,6 +3400,11 @@ data class Widget(
     val balanceWhenMiningEnds: String,
     /** The snapshot itself, to keep for later projections (JSON). */
     val snapshot: String,
+    /** The coin's finish, and when the game clock stopped (seconds since 1970): the miners' time away counts from then until `miningEndsAt`. */
+    val finish: String,
+    val anchor: Double,
+    /** What the widget shows from now until the miners stop, about every five minutes (iOS: the widget's timeline), so it grows while the game is closed. */
+    val moments: List<WidgetMoment>,
 ) {
     companion object {
         fun from(o: JsonObject) = Widget(
@@ -2845,6 +3415,29 @@ data class Widget(
             miningEndsAt = o.double("miningEndsAt"),
             balanceWhenMiningEnds = o.string("balanceWhenMiningEnds"),
             snapshot = o.string("snapshot"),
+            finish = o.string("finish"),
+            anchor = o.double("anchor"),
+            moments = o.list("moments", WidgetMoment::from),
+        )
+    }
+}
+
+/** One moment on the widget's timeline (iOS: BalanceEntry). */
+data class WidgetMoment(
+    val at: Double,
+    val balance: String,
+    /** "+12.3/s", or "Miners resting". */
+    val rate: String,
+    val isMining: Boolean,
+    val accessibility: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = WidgetMoment(
+            at = o.double("at"),
+            balance = o.string("balance"),
+            rate = o.string("rate"),
+            isMining = o.bool("isMining"),
+            accessibility = o.string("accessibility"),
         )
     }
 }

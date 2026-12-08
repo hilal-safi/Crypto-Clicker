@@ -67,11 +67,12 @@ fun finishGlow(finish: String): Color = when (finish) {
 }
 
 /**
- * The colour filter that turns the gold coin into a finish, as the iOS app's hue, saturation,
- * brightness and contrast adjustments (in the same order). [holographicDegrees] is the shimmer's
+ * The colour matrix (4×5, offsets out of 255, as Android's ColorMatrix) that turns the gold coin
+ * into a finish, as the iOS app's hue, saturation, brightness and contrast adjustments (in the
+ * same order). [holographicDegrees] is the shimmer's
  * point on the colour wheel; for Aurora, its drift from green (115) to violet (235).
  */
-fun finishFilter(finish: String, holographicDegrees: Float = 150f, auroraDegrees: Float = 135f): ColorFilter? = when (finish) {
+fun finishMatrix(finish: String, holographicDegrees: Float = 150f, auroraDegrees: Float = 135f): FloatArray? = when (finish) {
     "silver" -> chain(saturation(0f), brightness(0.06f), contrast(1.15f))
     "roseGold" -> chain(hue(-30f), saturation(0.75f), brightness(0.03f))
     "emerald" -> chain(hue(95f), saturation(1.1f))
@@ -88,6 +89,10 @@ fun finishFilter(finish: String, holographicDegrees: Float = 150f, auroraDegrees
     "aurora" -> chain(hue(auroraDegrees), saturation(1.45f), brightness(0.02f), contrast(1.15f))
     else -> null
 }
+
+/** [finishMatrix] as a filter for drawing the coin. */
+fun finishFilter(finish: String, holographicDegrees: Float = 150f, auroraDegrees: Float = 135f): ColorFilter? =
+    finishMatrix(finish, holographicDegrees, auroraDegrees)?.let { ColorFilter.colorMatrix(ColorMatrix(it)) }
 
 /**
  * The coin in a finish. Holographic shimmers through every hue, and Aurora drifts from green
@@ -162,10 +167,10 @@ private fun then(first: FloatArray, second: FloatArray): FloatArray {
     return result
 }
 
-private fun chain(vararg steps: FloatArray): ColorFilter {
+private fun chain(vararg steps: FloatArray): FloatArray {
     var matrix = identity()
     for (step in steps) matrix = then(matrix, step)
-    return ColorFilter.colorMatrix(ColorMatrix(matrix))
+    return matrix
 }
 
 // MARK: - The rim

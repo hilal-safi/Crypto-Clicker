@@ -144,19 +144,21 @@ struct LineView: Encodable {
     let symbol: String?
     /// For "share", from 0 to 1.
     let share: Double?
+    /// For "date" and "dateTime": seconds since 1970, written by the app in the phone's language.
+    let date: Double?
 
     static func value(_ title: String, _ value: String, detail: String? = nil, bold: Bool = false) -> LineView {
-        LineView(kind: "value", title: title, value: value, detail: detail, bold: bold, emoji: nil, symbol: nil, share: nil)
+        LineView(kind: "value", title: title, value: value, detail: detail, bold: bold, emoji: nil, symbol: nil, share: nil, date: nil)
     }
 
     static func share(_ title: String, detail: String, rate: String, share: Double, emoji: String? = nil,
                       symbol: String? = nil) -> LineView {
         LineView(kind: "share", title: title, value: rate, detail: detail, bold: false, emoji: emoji, symbol: symbol,
-                 share: clamped(share))
+                 share: clamped(share), date: nil)
     }
 
     static func text(_ text: String) -> LineView {
-        LineView(kind: "text", title: text, value: nil, detail: nil, bold: false, emoji: nil, symbol: nil, share: nil)
+        LineView(kind: "text", title: text, value: nil, detail: nil, bold: false, emoji: nil, symbol: nil, share: nil, date: nil)
     }
 }
 

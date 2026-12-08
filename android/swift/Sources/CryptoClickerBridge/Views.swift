@@ -94,6 +94,14 @@ struct GameView: Encodable {
     let nextGoals: NextGoalsView?
     let runHistory: RunHistoryView?
     let backup: BackupPageView?
+    /// Settings and its pages: "settings", "stats", "journey", "howToPlay" and "coinLooks".
+    let settings: SettingsPageView?
+    let stats: StatsPageView?
+    let journey: JourneyPageView?
+    let howToPlay: HowToPlayPageView?
+    let coinLooks: CoinLooksView?
+    /// Only in builds with the Testing Tools.
+    let testingTools: TestingToolsPageView?
 }
 
 /// A falling airdrop: catch it before it goes for coins or a Bull Run. A rare whale is bigger,
@@ -260,7 +268,13 @@ extension GameSession {
                  income: views.contains("income") ? incomeView : nil,
                  nextGoals: views.contains("nextGoals") ? nextGoalsView : nil,
                  runHistory: views.contains("runHistory") ? runHistoryView : nil,
-                 backup: views.contains("backup") ? backupPageView : nil)
+                 backup: views.contains("backup") ? backupPageView : nil,
+                 settings: views.contains("settings") ? settingsPageView : nil,
+                 stats: views.contains("stats") ? statsPageView : nil,
+                 journey: views.contains("journey") ? journeyPageView : nil,
+                 howToPlay: views.contains("howToPlay") ? howToPlayPageView : nil,
+                 coinLooks: views.contains("coinLooks") ? coinLooksView : nil,
+                 testingTools: debugTools && views.contains("testingTools") ? testingToolsView : nil)
     }
 
     var airdropView: AirdropView? {

@@ -67,6 +67,7 @@ import com.hilalsafi.cryptoclicker.ui.root.BalanceBar
 import com.hilalsafi.cryptoclicker.ui.root.BullRunFire
 import com.hilalsafi.cryptoclicker.ui.root.NotificationStack
 import com.hilalsafi.cryptoclicker.ui.root.WelcomeBackSheet
+import com.hilalsafi.cryptoclicker.ui.settings.SettingsScreen
 import com.hilalsafi.cryptoclicker.ui.shop.ShopScreen
 import com.hilalsafi.cryptoclicker.ui.theme.Palette
 import com.hilalsafi.cryptoclicker.ui.theme.gameColors
@@ -198,18 +199,7 @@ private fun Root() {
                         requests.challenge = game ?: ""
                         tab = AppTab.Arcade
                     }, openGoal = ::showGoal)
-                    AppTab.Settings -> {
-                        val appearance by prefs.appearance.state()
-                        val haptics by prefs.haptics.state()
-                        SettingsScreen(
-                            appearance = appearance, exact = exact, haptics = haptics, debugTools = current.debugTools,
-                            contentPadding = padding,
-                            onAppearanceChange = prefs.appearance::set,
-                            onExactChange = prefs.exactNumbers::set,
-                            onHapticsChange = prefs.haptics::set,
-                            game = game,
-                        )
-                    }
+                    AppTab.Settings -> SettingsScreen(padding, requests)
                 }
             }
         }
