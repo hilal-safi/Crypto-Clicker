@@ -94,8 +94,10 @@ import com.hilalsafi.cryptoclicker.core.XP
 import com.hilalsafi.cryptoclicker.ui.LocalGame
 import com.hilalsafi.cryptoclicker.ui.LocalPrefs
 import com.hilalsafi.cryptoclicker.ui.WantViews
+import com.hilalsafi.cryptoclicker.ui.arcade.games.BubbleSpecialBadge
 import com.hilalsafi.cryptoclicker.ui.arcade.games.InvadersGuidePicture
 import com.hilalsafi.cryptoclicker.ui.arcade.games.PumpPiece
+import com.hilalsafi.cryptoclicker.ui.arcade.games.bubbleGuideLook
 import com.hilalsafi.cryptoclicker.ui.arcade.games.invadersGuideLook
 import com.hilalsafi.cryptoclicker.ui.design.AppSheet
 import com.hilalsafi.cryptoclicker.ui.design.CoinIcon
@@ -366,6 +368,10 @@ fun GuideItemIcon(gameId: String, itemId: String, symbol: String, tint: Color, s
     }
     invadersGuideLook(itemId)?.let { look ->
         InvadersGuidePicture(look, size)
+        return
+    }
+    bubbleGuideLook(itemId)?.let { look ->
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) { BubbleSpecialBadge(look, size * 0.92f) }
         return
     }
     Box(Modifier.size(size).clip(CircleShape).background(Brush.verticalGradient(listOf(lerp(tint, Color.White, 0.15f), tint))), contentAlignment = Alignment.Center) {

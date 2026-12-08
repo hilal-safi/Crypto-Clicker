@@ -95,6 +95,41 @@ extension BridgeTests {
         #expect(Bridge.session?.game.stats.pumpDumpBestRound == 1)
     }
 
+    @Test func playsBubbleMarket() throws {
+        let harness = Harness()
+        try harness.start()
+        let options = ["mode": "todays", "speed": "normal", "aim": "full"]
+        var bubble = try frame(harness.send(["cmd": "play.open", "id": "bubbleBlaster", "options": options]), "bubbleBlaster")
+        #expect(bubble.string("title") == "Today's Market")
+        // Today's market starts the same every time.
+        func layout(_ frame: [String: Any]) throws -> [String] {
+            try frame.objects("bubbles").map { "\($0["x"] ?? 0),\($0["y"] ?? 0),\($0["color"] ?? 0)" }
+        }
+        bubble = try frame(harness.send(["cmd": "play.start"]), "bubbleBlaster")
+        let first = try layout(bubble)
+        #expect(!first.isEmpty)
+        bubble = try frame(harness.send(["cmd": "play.start"]), "bubbleBlaster")
+        #expect(try layout(bubble) == first)
+        // Aiming shows the guide and where the bubble will stick.
+        bubble = try frame(harness.send(["cmd": "play.aim", "amount": Double.pi / 2]), "bubbleBlaster")
+        #expect((bubble["guide"] as? [Double])?.count ?? 0 >= 4)
+        #expect(bubble["landing"] as? [Double] != nil)
+        // A swap trades the loaded and next bubbles.
+        let loaded = bubble["current"] as? Int, next = bubble["next"] as? Int
+        bubble = try frame(harness.send(["cmd": "play.swap"]), "bubbleBlaster")
+        #expect(bubble["current"] as? Int == next)
+        #expect(bubble["next"] as? Int == loaded)
+        // Firing sends it up, puts the guide away, and the clock flies it until it sticks.
+        bubble = try frame(harness.send(["cmd": "play.fire", "amount": Double.pi / 2]), "bubbleBlaster")
+        #expect(bubble["shot"] != nil)
+        #expect(bubble["shots"] as? Int == 1)
+        #expect((bubble["guide"] as? [Double])?.isEmpty == true)
+        for _ in 0..<40 { bubble = try frame(harness.send(["cmd": "play.frame", "seconds": 0.05]), "bubbleBlaster") }
+        #expect(bubble["shot"] == nil)
+        bubble = try frame(harness.send(["cmd": "play.end"]), "bubbleBlaster")
+        #expect(try bubble.object("state").object("over").string("title") == "Market Crashed")
+    }
+
     @Test func playsScamInvaders() throws {
         let harness = Harness()
         try harness.start()

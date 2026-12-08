@@ -1537,6 +1537,7 @@ data class Starts(
     val tetris: TetrisStart,
     val brickBreaker: BrickBreakerStart,
     val invaders: InvadersStart,
+    val bubbleBlaster: BubbleStart,
 ) {
     companion object {
         fun from(o: JsonObject) = Starts(
@@ -1546,6 +1547,7 @@ data class Starts(
             tetris = TetrisStart.from(o.obj("tetris")),
             brickBreaker = BrickBreakerStart.from(o.obj("brickBreaker")),
             invaders = InvadersStart.from(o.obj("invaders")),
+            bubbleBlaster = BubbleStart.from(o.obj("bubbleBlaster")),
         )
     }
 }
@@ -1736,6 +1738,32 @@ data class InvadersStart(
             summaries = o.strings("summaries"),
             hits = o.ints("hits"),
             startPaySlope = o.double("startPaySlope"),
+        )
+    }
+}
+
+/** Bubble Market's start screen: its three ways to play, and the settings' choices. */
+data class BubbleStart(
+    val waves: String,
+    val wavesDetail: String,
+    val flash: String,
+    val flashDetail: String,
+    val todays: String,
+    val todaysDetail: String,
+    val speeds: List<Choice>,
+    /** The aiming guide: the full path, or only up to the first bounce. */
+    val aims: List<Choice>,
+) {
+    companion object {
+        fun from(o: JsonObject) = BubbleStart(
+            waves = o.string("waves"),
+            wavesDetail = o.string("wavesDetail"),
+            flash = o.string("flash"),
+            flashDetail = o.string("flashDetail"),
+            todays = o.string("todays"),
+            todaysDetail = o.string("todaysDetail"),
+            speeds = o.list("speeds", Choice::from),
+            aims = o.list("aims", Choice::from),
         )
     }
 }
@@ -2814,6 +2842,7 @@ data class Play(
     val tetris: TetrisFrame?,
     val brickBreaker: BrickFrame?,
     val invaders: InvadersFrame?,
+    val bubbleBlaster: BubbleFrame?,
 ) {
     companion object {
         fun from(o: JsonObject) = Play(
@@ -2828,6 +2857,7 @@ data class Play(
             tetris = o.objOrNull("tetris")?.let(TetrisFrame::from),
             brickBreaker = o.objOrNull("brickBreaker")?.let(BrickFrame::from),
             invaders = o.objOrNull("invaders")?.let(InvadersFrame::from),
+            bubbleBlaster = o.objOrNull("bubbleBlaster")?.let(BubbleFrame::from),
         )
     }
 }
@@ -4355,6 +4385,132 @@ data class InvadersEvent(
             points = o.int("points"),
             detail = o.stringOrNull("detail"),
             isGolden = o.bool("isGolden"),
+        )
+    }
+}
+
+data class BubbleFrame(
+    val state: ArcadeState,
+    /** "Bubble Market", "Flash Market" or "Today's Market". */
+    val title: String,
+    val introDetail: String,
+    /** waves or flash */
+    val mode: String,
+    /** The field in bubble units, where the launcher and the next bubble sit, and the crash line. */
+    val width: Double,
+    val height: Double,
+    val launcher: List<Double>,
+    val nextSpot: List<Double>,
+    val crashY: Double,
+    val bubbles: List<Bubble>,
+    val shot: BubbleShot?,
+    val current: Int,
+    val currentSpecial: String?,
+    val next: Int,
+    val nextSpecial: String?,
+    val isOver: Boolean,
+    /** The aiming guide while the finger aims: the path, x, y, x, y… up to the third bounce, and where the bubble will stick. */
+    val guide: List<Double>,
+    val landing: List<Double>?,
+    val score: Int,
+    val wave: Int,
+    /** Flash Market's clock ("1:42"), red under ten seconds, and when its next row comes ("5s"). */
+    val timeLeft: String,
+    val timeLow: Boolean,
+    val rowIn: String,
+    /** Waves: the misses left before a new row. */
+    val newRowIn: Int,
+    /** The streak, what the next pop is worth ("1.3"), and the special it's working toward. */
+    val streak: Int,
+    val nextMultiplier: String,
+    val nextSpecialEarned: String,
+    val nextSpecialName: String,
+    val shotsToSpecial: Int,
+    /** What the last shot cleared (numbered by `clears`), and where its Flash Crash went off. */
+    val cleared: List<Bubble>,
+    val clears: Int,
+    val bomb: List<Double>?,
+    val bombRadius: Double,
+    /** Counters the app watches: shots fired, and specials earned with the last one's name. */
+    val shots: Int,
+    val specialsEarned: Int,
+    val lastEarned: String?,
+    val accessibility: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = BubbleFrame(
+            state = ArcadeState.from(o.obj("state")),
+            title = o.string("title"),
+            introDetail = o.string("introDetail"),
+            mode = o.string("mode"),
+            width = o.double("width"),
+            height = o.double("height"),
+            launcher = o.doubles("launcher"),
+            nextSpot = o.doubles("nextSpot"),
+            crashY = o.double("crashY"),
+            bubbles = o.list("bubbles", Bubble::from),
+            shot = o.objOrNull("shot")?.let(BubbleShot::from),
+            current = o.int("current"),
+            currentSpecial = o.stringOrNull("currentSpecial"),
+            next = o.int("next"),
+            nextSpecial = o.stringOrNull("nextSpecial"),
+            isOver = o.bool("isOver"),
+            guide = o.doubles("guide"),
+            landing = o.doublesOrNull("landing"),
+            score = o.int("score"),
+            wave = o.int("wave"),
+            timeLeft = o.string("timeLeft"),
+            timeLow = o.bool("timeLow"),
+            rowIn = o.string("rowIn"),
+            newRowIn = o.int("newRowIn"),
+            streak = o.int("streak"),
+            nextMultiplier = o.string("nextMultiplier"),
+            nextSpecialEarned = o.string("nextSpecialEarned"),
+            nextSpecialName = o.string("nextSpecialName"),
+            shotsToSpecial = o.int("shotsToSpecial"),
+            cleared = o.list("cleared", Bubble::from),
+            clears = o.int("clears"),
+            bomb = o.doublesOrNull("bomb"),
+            bombRadius = o.double("bombRadius"),
+            shots = o.int("shots"),
+            specialsEarned = o.int("specialsEarned"),
+            lastEarned = o.stringOrNull("lastEarned"),
+            accessibility = o.string("accessibility"),
+        )
+    }
+}
+
+/** A bubble in the field, a flying one, or one just cleared: where (bubble units), its colour (1 to 6) and whether it's a gold bonus bubble. */
+data class Bubble(
+    val x: Double,
+    val y: Double,
+    val color: Int,
+    val isBonus: Boolean,
+) {
+    companion object {
+        fun from(o: JsonObject) = Bubble(
+            x = o.double("x"),
+            y = o.double("y"),
+            color = o.int("color"),
+            isBonus = o.bool("isBonus"),
+        )
+    }
+}
+
+/** The bubble in flight. */
+data class BubbleShot(
+    val x: Double,
+    val y: Double,
+    val color: Int,
+    /** rainbow (a Stablecoin) or bomb (a Flash Crash) */
+    val special: String?,
+) {
+    companion object {
+        fun from(o: JsonObject) = BubbleShot(
+            x = o.double("x"),
+            y = o.double("y"),
+            color = o.int("color"),
+            special = o.stringOrNull("special"),
         )
     }
 }

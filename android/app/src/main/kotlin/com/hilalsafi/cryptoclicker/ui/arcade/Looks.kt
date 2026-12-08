@@ -46,7 +46,9 @@ import com.hilalsafi.cryptoclicker.R
 import com.hilalsafi.cryptoclicker.ui.LocalGame
 import com.hilalsafi.cryptoclicker.ui.WantViews
 import com.hilalsafi.cryptoclicker.ui.arcade.games.MergeTileFace
+import com.hilalsafi.cryptoclicker.ui.arcade.games.bubbleColor
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawBall
+import com.hilalsafi.cryptoclicker.ui.arcade.games.drawBubbleFinish
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawPaddle
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawShip
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawShot
@@ -523,6 +525,12 @@ fun CosmeticPreview(slot: String, look: String, modifier: Modifier = Modifier) {
             "shots" -> Canvas(Modifier.size(48.dp).clip(shape).background(Color(0.03f, 0.02f, 0.09f))) {
                 listOf(0.3f, 0.5f, 0.7f).forEachIndexed { index, x ->
                     drawShot(look, Offset(size.width * x, size.height * (0.2f + 0.18f * (index % 2)) + 7.dp.toPx()), 4.dp.toPx(), 14.dp.toPx())
+                }
+            }
+            // Three bubbles in the finish (iOS: BubblesPreview).
+            "bubbles" -> Canvas(Modifier.size(48.dp).clip(shape).background(Color(0.05f, 0.07f, 0.18f))) {
+                listOf(0.3f to 0.38f, 0.7f to 0.38f, 0.5f to 0.72f).forEachIndexed { index, (x, y) ->
+                    drawBubbleFinish(look, bubbleColor(index * 2 + 1), Offset(size.width * x, size.height * y), size.width * 0.19f)
                 }
             }
             // Four miners: 2, 64, 512 and 2,048.
