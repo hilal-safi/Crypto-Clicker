@@ -1,6 +1,7 @@
 package com.hilalsafi.cryptoclicker.ui.arcade
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -32,14 +33,17 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hilalsafi.cryptoclicker.R
 import com.hilalsafi.cryptoclicker.ui.LocalGame
 import com.hilalsafi.cryptoclicker.ui.WantViews
 import com.hilalsafi.cryptoclicker.ui.arcade.games.MergeTileFace
 import com.hilalsafi.cryptoclicker.ui.design.CoinIcon
 import com.hilalsafi.cryptoclicker.ui.design.Emoji
+import com.hilalsafi.cryptoclicker.ui.design.tokenDrawable
 import com.hilalsafi.cryptoclicker.ui.theme.Palette
 import kotlin.math.max
 import kotlin.random.Random
@@ -203,6 +207,22 @@ object Looks {
         value == 1_024 -> rgb(0.72, 0.35, 0.00) to Color.White
         value == 2_048 -> Palette.gold to rgb(0.33, 0.18, 0.00)
         else -> rgb(0.13, 0.11, 0.20) to Palette.gold
+    }
+
+    /** A Pump and Dump listing slot's fill, its rim while a coin is listed, and its LISTED sign (iOS: pumpSlotColors). */
+    data class PumpSlot(val fill: Color, val rim: Color, val listed: Color)
+
+    fun pumpSlot(look: String): PumpSlot = when (look) {
+        "pumpNeon" -> PumpSlot(rgb(0.04, 0.02, 0.1), rgb(1.0, 0.3, 0.85), Palette.cyan)
+        "pumpGold" -> PumpSlot(rgb(0.16, 0.1, 0.03), Palette.gold, Palette.gold)
+        else -> PumpSlot(rgb(0.05, 0.09, 0.16), Palette.green, Palette.green)
+    }
+
+    /** The picture Pump and Dump's coins show (iOS: pumpCoinImage). */
+    fun pumpCoin(look: String): Int = when (look) {
+        "pumpCoinsEthereum" -> tokenDrawable("ethereum")
+        "pumpCoinsDogecoin" -> tokenDrawable("dogecoin")
+        else -> R.drawable.coin_small
     }
 
     /** A Hash Chain block in a skin: bright at the head ([shade] 0), deeper toward the tail (1). */
@@ -467,6 +487,29 @@ fun CosmeticPreview(slot: String, look: String, modifier: Modifier = Modifier) {
                         pair.forEach { value -> MergeTileFace(value, look, 22.dp, showsValue = false) }
                     }
                 }
+            }
+            // Four slots, two listed, one with a coin.
+            "pumpBoard" -> Column(Modifier.size(48.dp), verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                val slot = Looks.pumpSlot(look)
+                for (row in 0 until 2) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        for (column in 0 until 2) {
+                            Box(
+                                Modifier.size(21.dp).clip(RoundedCornerShape(4.dp)).background(slot.fill)
+                                    .border(1.2.dp, if (row == column) slot.rim else Color.White.copy(alpha = 0.15f), RoundedCornerShape(4.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (row == 0 && column == 0) {
+                                    Image(painterResource(R.drawable.coin_small), null, Modifier.padding(3.dp).fillMaxSize())
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            "pumpCoins" -> Box(Modifier.size(48.dp).clip(shape).background(Color(0.05f, 0.09f, 0.16f)).padding(9.dp)) {
+                Image(painterResource(Looks.pumpCoin(look)), null, Modifier.fillMaxSize())
             }
             "tetrisBoard", "mergeBoard", "bubbleBoard" -> {
                 val board = Looks.boardLook(look)

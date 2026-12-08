@@ -204,6 +204,8 @@ fun ArcadePlayPage(
     intro: @Composable ColumnScope.() -> Unit,
     /** Shown on the game-over card above what the game earned (a daily puzzle's stars). */
     overTop: @Composable ColumnScope.() -> Unit = {},
+    /** A card of the game's own over the board while it plays (Pump and Dump's cleared round). */
+    panel: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val guide = rememberGuide(game)
@@ -233,7 +235,9 @@ fun ArcadePlayPage(
                 Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
                 if (showsControlHint && guide != null) ControlHint(guide.controlHint, Modifier.padding(top = 10.dp))
             }
-            if (isPaused && isPlaying) {
+            if (panel != null && isPlaying) {
+                Overlay(dims = true) { panel() }
+            } else if (isPaused && isPlaying) {
                 Overlay(dims = false) {
                     PausedCard(guide, resume = { setPaused(false) }, showRules = { showsRules = true })
                 }

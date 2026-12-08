@@ -68,6 +68,33 @@ extension BridgeTests {
         #expect(Bridge.session?.game.stats.merge2048Games == 1)
     }
 
+    @Test func playsAPumpAndDumpRun() throws {
+        let harness = Harness()
+        try harness.start()
+        var pump = try frame(harness.send(["cmd": "play.open", "id": "pumpDump", "options": ["board": "4", "speed": "normal"]]), "pumpDump")
+        #expect(pump.string("readyTitle") == "4×4 Board")
+        #expect(pump["side"] as? Int == 4)
+        pump = try frame(harness.send(["cmd": "play.start"]), "pumpDump")
+        #expect(pump["isRunning"] as? Bool == true)
+        #expect(try pump.objects("holes").count == 16)
+        // A few seconds of the round, a tenth at a time: coins list.
+        var listed: Int?
+        for _ in 0..<40 {
+            pump = try frame(harness.send(["cmd": "play.advance", "seconds": 0.1]), "pumpDump")
+            listed = try pump.objects("holes").firstIndex { $0["target"] != nil }
+            if listed != nil { break }
+        }
+        let hole = try #require(listed)
+        pump = try frame(harness.send(["cmd": "play.tap", "quantity": hole]), "pumpDump")
+        #expect(try pump.objects("marks").count == 1)
+        #expect(pump["timeLeft"] as? Int ?? 30 < 30)
+        // Leaving pays the run.
+        pump = try frame(harness.send(["cmd": "play.end"]), "pumpDump")
+        #expect(try pump.object("state").string("phase") == "over")
+        #expect(try pump.object("state").object("over").string("title") == "Run Over")
+        #expect(Bridge.session?.game.stats.pumpDumpBestRound == 1)
+    }
+
     @Test func playsHashChain() throws {
         let harness = Harness()
         try harness.start()

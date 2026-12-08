@@ -771,6 +771,24 @@
           }
         ]
       },
+      "pumpDump": {
+        "boards": [
+          {
+            "best": 1,
+            "id": "text",
+            "name": "text",
+            "side": 1
+          }
+        ],
+        "detail": "text",
+        "furthestRound": 1,
+        "speeds": [
+          {
+            "id": "text",
+            "name": "text"
+          }
+        ]
+      },
       "snake": {
         "arenas": [
           {
@@ -1620,6 +1638,85 @@
           }
         ]
       }
+    },
+    "pumpDump": {
+      "cleared": {
+        "bonus": "text",
+        "bonusMet": true,
+        "button": "text",
+        "nextBonus": "text",
+        "nextGoal": "text",
+        "scored": "text",
+        "title": "text",
+        "total": "text"
+      },
+      "combo": "text",
+      "comboLine": "text",
+      "comboLost": true,
+      "goal": 1,
+      "goalReached": true,
+      "goalText": "text",
+      "goldenHits": 1,
+      "hits": 1,
+      "holes": [
+        {
+          "flash": 1.5,
+          "label": "text",
+          "target": {
+            "id": 1,
+            "look": "text",
+            "sink": 1.5,
+            "warning": true
+          }
+        }
+      ],
+      "introDetail": "text",
+      "introNote": "text",
+      "isRunning": true,
+      "marks": [
+        {
+          "age": 1.5,
+          "hole": 1,
+          "id": 1,
+          "style": "text",
+          "text": "text"
+        }
+      ],
+      "mistakes": 1,
+      "objective": "text",
+      "objectiveBonus": 1,
+      "objectiveState": "text",
+      "objectiveStatus": "text",
+      "readyTitle": "text",
+      "round": 1,
+      "roundScore": 1,
+      "roundsCleared": 1,
+      "score": 1,
+      "side": 1,
+      "state": {
+        "best": 1,
+        "over": {
+          "bestLine": "text",
+          "challenge": "text",
+          "details": [
+            "text"
+          ],
+          "isNewBest": true,
+          "reward": "text",
+          "score": "text",
+          "title": "text",
+          "xp": {
+            "capReached": true,
+            "parts": "text",
+            "text": "text"
+          }
+        },
+        "phase": "text",
+        "run": 1
+      },
+      "time": 1.5,
+      "timeLeft": 1,
+      "title": "text"
     },
     "slots": {
       "bitcoins": "text",

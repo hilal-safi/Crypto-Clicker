@@ -334,7 +334,7 @@ fun Merge2048PlayScreen(mode: String, onBack: () -> Unit) {
         ) {
             Merge2048Board(frame, looks.look("mergeTiles"), looks.look("mergeBoard"), slideMillis(speed), showsValues, reduceMotion)
             Box(Modifier.align(Alignment.TopCenter)) {
-                AnimatedVisibility(winBanner, enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut()) {
+                SlidingBanner(winBanner) {
                     Banner(Palette.gold) {
                         Text("🌕 Lunar Base built!", style = Type.title2.copy(fontWeight = FontWeight.ExtraBold), color = Color.White)
                         Text("You reached the Moon: +${frame.tileBonus} coins when the game ends. Keep going!",
@@ -342,7 +342,7 @@ fun Merge2048PlayScreen(mode: String, onBack: () -> Unit) {
                     }
                 }
                 val banner = goalBanner
-                AnimatedVisibility(!winBanner && banner != null, enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut()) {
+                SlidingBanner(!winBanner && banner != null) {
                     if (banner != null) {
                         Banner(Looks.mergeTile(banner.first.value, looks.look("mergeTiles")).background) {
                             Text("${banner.first.name} built!", style = Type.title3.copy(fontWeight = FontWeight.ExtraBold), color = Color.White)
@@ -392,6 +392,14 @@ fun Merge2048PlayScreen(mode: String, onBack: () -> Unit) {
             },
             dismissButton = { TextButton(onClick = { confirmsEnd = false }) { Text("Keep Playing") } },
         )
+    }
+}
+
+/** A banner sliding down over the top of the board, and away again. */
+@Composable
+private fun SlidingBanner(visible: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(visible, enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut()) {
+        content()
     }
 }
 

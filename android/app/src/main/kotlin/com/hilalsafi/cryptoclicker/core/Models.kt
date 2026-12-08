@@ -1533,11 +1533,13 @@ data class Cosmetic(
 data class Starts(
     val snake: SnakeStart,
     val merge2048: Merge2048Start,
+    val pumpDump: PumpDumpStart,
 ) {
     companion object {
         fun from(o: JsonObject) = Starts(
             snake = SnakeStart.from(o.obj("snake")),
             merge2048 = Merge2048Start.from(o.obj("merge2048")),
+            pumpDump = PumpDumpStart.from(o.obj("pumpDump")),
         )
     }
 }
@@ -1604,6 +1606,41 @@ data class Merge2048Start(
             dailyDetail = o.string("dailyDetail"),
             dailyStars = o.int("dailyStars"),
             speeds = o.list("speeds", Choice::from),
+        )
+    }
+}
+
+/** Pump and Dump's start screen: the three boards with their bests, and the speeds. */
+data class PumpDumpStart(
+    val boards: List<PumpBoard>,
+    val furthestRound: Int,
+    val detail: String,
+    val speeds: List<Choice>,
+) {
+    companion object {
+        fun from(o: JsonObject) = PumpDumpStart(
+            boards = o.list("boards", PumpBoard::from),
+            furthestRound = o.int("furthestRound"),
+            detail = o.string("detail"),
+            speeds = o.list("speeds", Choice::from),
+        )
+    }
+}
+
+data class PumpBoard(
+    /** "3", "4" or "5" */
+    val id: String,
+    /** "3×3" */
+    val name: String,
+    val side: Int,
+    val best: Int,
+) {
+    companion object {
+        fun from(o: JsonObject) = PumpBoard(
+            id = o.string("id"),
+            name = o.string("name"),
+            side = o.int("side"),
+            best = o.int("best"),
         )
     }
 }
@@ -2678,6 +2715,7 @@ data class Play(
     val moon: MoonFrame?,
     val snake: SnakeFrame?,
     val merge2048: Merge2048Frame?,
+    val pumpDump: PumpDumpFrame?,
 ) {
     companion object {
         fun from(o: JsonObject) = Play(
@@ -2688,6 +2726,7 @@ data class Play(
             moon = o.objOrNull("moon")?.let(MoonFrame::from),
             snake = o.objOrNull("snake")?.let(SnakeFrame::from),
             merge2048 = o.objOrNull("merge2048")?.let(Merge2048Frame::from),
+            pumpDump = o.objOrNull("pumpDump")?.let(PumpDumpFrame::from),
         )
     }
 }
@@ -3515,6 +3554,161 @@ data class Merge2048Miner(
             value = o.int("value"),
             emoji = o.string("emoji"),
             name = o.string("name"),
+        )
+    }
+}
+
+data class PumpDumpFrame(
+    val state: ArcadeState,
+    /** "Pump and Dump 3×3", and the start card's "3×3 Board". */
+    val title: String,
+    val readyTitle: String,
+    val introNote: String?,
+    val introDetail: String,
+    val side: Int,
+    val holes: List<PumpHole>,
+    val marks: List<PumpMark>,
+    val score: Int,
+    /** "×1.3", or "–" without a combo. */
+    val combo: String,
+    val timeLeft: Int,
+    /** A round is running (not the break after one). */
+    val isRunning: Boolean,
+    val round: Int,
+    val roundScore: Int,
+    val goal: Int,
+    val goalReached: Boolean,
+    val goalText: String,
+    val objective: String,
+    /** "2/3", "Done", "Missed" or "Clean so far", and open, done or failed. */
+    val objectiveStatus: String,
+    val objectiveState: String,
+    val objectiveBonus: Int,
+    /** "5 in a row · ×1.4 points", or "Combo of 7 lost" for a moment after one ends. */
+    val comboLine: String?,
+    val comboLost: Boolean,
+    val cleared: PumpCleared?,
+    /** Counters the app watches for haptics. */
+    val hits: Int,
+    val goldenHits: Int,
+    val mistakes: Int,
+    val roundsCleared: Int,
+    /** The round's clock, for the warning shake. */
+    val time: Double,
+) {
+    companion object {
+        fun from(o: JsonObject) = PumpDumpFrame(
+            state = ArcadeState.from(o.obj("state")),
+            title = o.string("title"),
+            readyTitle = o.string("readyTitle"),
+            introNote = o.stringOrNull("introNote"),
+            introDetail = o.string("introDetail"),
+            side = o.int("side"),
+            holes = o.list("holes", PumpHole::from),
+            marks = o.list("marks", PumpMark::from),
+            score = o.int("score"),
+            combo = o.string("combo"),
+            timeLeft = o.int("timeLeft"),
+            isRunning = o.bool("isRunning"),
+            round = o.int("round"),
+            roundScore = o.int("roundScore"),
+            goal = o.int("goal"),
+            goalReached = o.bool("goalReached"),
+            goalText = o.string("goalText"),
+            objective = o.string("objective"),
+            objectiveStatus = o.string("objectiveStatus"),
+            objectiveState = o.string("objectiveState"),
+            objectiveBonus = o.int("objectiveBonus"),
+            comboLine = o.stringOrNull("comboLine"),
+            comboLost = o.bool("comboLost"),
+            cleared = o.objOrNull("cleared")?.let(PumpCleared::from),
+            hits = o.int("hits"),
+            goldenHits = o.int("goldenHits"),
+            mistakes = o.int("mistakes"),
+            roundsCleared = o.int("roundsCleared"),
+            time = o.double("time"),
+        )
+    }
+}
+
+/** One slot on the board: what's listed in it, and a red flash after a scam was tapped there. */
+data class PumpHole(
+    val target: PumpTarget?,
+    /** From 1 down to 0. */
+    val flash: Double,
+    val label: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = PumpHole(
+            target = o.objOrNull("target")?.let(PumpTarget::from),
+            flash = o.double("flash"),
+            label = o.string("label"),
+        )
+    }
+}
+
+data class PumpTarget(
+    val id: Int,
+    /** coin, golden, scam, rug (still a coin, red rim) or rugPulled */
+    val look: String,
+    /** A rug pull about to turn: it shakes. */
+    val warning: Boolean,
+    /** How far it has sunk once its time is up, from 0 to 1. */
+    val sink: Double,
+) {
+    companion object {
+        fun from(o: JsonObject) = PumpTarget(
+            id = o.int("id"),
+            look = o.string("look"),
+            warning = o.bool("warning"),
+            sink = o.double("sink"),
+        )
+    }
+}
+
+/** What a tap or an escape left at a hole for a moment. */
+data class PumpMark(
+    val id: Int,
+    val hole: Int,
+    val text: String,
+    /** points, golden, penalty, miss or escaped */
+    val style: String,
+    /** Seconds since it appeared (it fades over 0.8). */
+    val age: Double,
+) {
+    companion object {
+        fun from(o: JsonObject) = PumpMark(
+            id = o.int("id"),
+            hole = o.int("hole"),
+            text = o.string("text"),
+            style = o.string("style"),
+            age = o.double("age"),
+        )
+    }
+}
+
+/** A cleared round: what it scored and what comes next. */
+data class PumpCleared(
+    val title: String,
+    val button: String,
+    val scored: String,
+    /** The bonus objective: met (with its bonus), or missed. */
+    val bonus: String,
+    val bonusMet: Boolean,
+    val total: String,
+    val nextGoal: String,
+    val nextBonus: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = PumpCleared(
+            title = o.string("title"),
+            button = o.string("button"),
+            scored = o.string("scored"),
+            bonus = o.string("bonus"),
+            bonusMet = o.bool("bonusMet"),
+            total = o.string("total"),
+            nextGoal = o.string("nextGoal"),
+            nextBonus = o.string("nextBonus"),
         )
     }
 }

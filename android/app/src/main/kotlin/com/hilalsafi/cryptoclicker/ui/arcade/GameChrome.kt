@@ -94,6 +94,7 @@ import com.hilalsafi.cryptoclicker.core.XP
 import com.hilalsafi.cryptoclicker.ui.LocalGame
 import com.hilalsafi.cryptoclicker.ui.LocalPrefs
 import com.hilalsafi.cryptoclicker.ui.WantViews
+import com.hilalsafi.cryptoclicker.ui.arcade.games.PumpPiece
 import com.hilalsafi.cryptoclicker.ui.design.AppSheet
 import com.hilalsafi.cryptoclicker.ui.design.CoinIcon
 import com.hilalsafi.cryptoclicker.ui.design.Effects
@@ -349,6 +350,18 @@ private fun HelpLine(text: String, icon: androidx.compose.ui.graphics.vector.Ima
  */
 @Composable
 fun GuideItemIcon(gameId: String, itemId: String, symbol: String, tint: Color, size: Dp) {
+    // A game's own pieces where it has them, as the game draws them.
+    val pumpLook = when (itemId) {
+        "pump.coin" -> "coin"
+        "pump.golden" -> "golden"
+        "pump.scam" -> "scam"
+        "pump.rug" -> "rug"
+        else -> null
+    }
+    if (pumpLook != null) {
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) { PumpPiece(pumpLook, size * 1.35f) }
+        return
+    }
     Box(Modifier.size(size).clip(CircleShape).background(Brush.verticalGradient(listOf(lerp(tint, Color.White, 0.15f), tint))), contentAlignment = Alignment.Center) {
         Symbol(symbol, tint = Color.White, size = size * 0.42f)
     }
