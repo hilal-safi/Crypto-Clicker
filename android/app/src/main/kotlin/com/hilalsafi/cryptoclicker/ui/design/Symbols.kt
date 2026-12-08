@@ -124,6 +124,7 @@ import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
@@ -346,6 +347,16 @@ val FishIcon: ImageVector by lazy {
             arcToRelative(1.15f, 1.15f, 0f, true, true, 2.3f, 0f)
             arcToRelative(1.15f, 1.15f, 0f, true, true, -2.3f, 0f)
             close()
+        }
+    }.build()
+}
+
+/** A thick diagonal stroke (iOS: SF Symbols' line.diagonal, Scam Invaders' laser), which Material has no icon for. */
+val LineDiagonalIcon: ImageVector by lazy {
+    ImageVector.Builder("LineDiagonal", 24.dp, 24.dp, 24f, 24f).apply {
+        path(stroke = SolidColor(Color.Black), strokeLineWidth = 2.6f, strokeLineCap = StrokeCap.Round) {
+            moveTo(5f, 19f)
+            lineTo(19f, 5f)
         }
     }.build()
 }

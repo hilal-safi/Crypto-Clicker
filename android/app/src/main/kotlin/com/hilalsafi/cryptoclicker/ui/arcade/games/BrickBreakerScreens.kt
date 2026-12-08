@@ -156,17 +156,17 @@ private fun powerUpIcon(kind: String): ImageVector = when (kind) {
 }
 
 /** A difficulty's pace (iOS: GameSpeed.icon): walking for Easy, the gauge for Regular, running for Hard. */
-private fun difficultyIcon(id: String): ImageVector = when (id) {
+internal fun difficultyIcon(id: String): ImageVector = when (id) {
     "easy" -> Icons.AutoMirrored.Rounded.DirectionsWalk
     "hard" -> Icons.AutoMirrored.Rounded.DirectionsRun
     else -> Icons.Rounded.Speed
 }
 
-/** What a game started further in pays (iOS: StartPay.label); nothing from level 1. */
-private fun startPayNote(start: Int, slope: Double): String? {
+/** What a game started further in pays (iOS: StartPay.label); nothing from the first level or wave. */
+internal fun startPayNote(start: Int, slope: Double, noun: String = "level"): String? {
     if (start <= 1) return null
     val percent = (100 / (1 + slope * (start - 1))).roundToInt()
-    return "From level $start, points pay $percent%. Level 1 pays them all."
+    return "From $noun $start, points pay $percent%. ${noun.replaceFirstChar { it.uppercase() }} 1 pays them all."
 }
 
 /**

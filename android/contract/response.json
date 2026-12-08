@@ -777,6 +777,28 @@
           "text"
         ]
       },
+      "invaders": {
+        "bestWave": 1,
+        "bossEvery": 1,
+        "difficulties": [
+          {
+            "id": "text",
+            "name": "text"
+          }
+        ],
+        "hits": [
+          1
+        ],
+        "random": "text",
+        "randomDetail": "text",
+        "startPaySlope": 1.5,
+        "startWaves": 1,
+        "summaries": [
+          "text"
+        ],
+        "waves": "text",
+        "wavesDetail": "text"
+      },
       "merge2048": {
         "classic": "text",
         "classicDetail": "text",
@@ -1518,6 +1540,154 @@
       "width": 1.5
     },
     "game": "text",
+    "invaders": {
+      "accessibility": "text",
+      "banner": {
+        "detail": "text",
+        "tint": "text",
+        "title": "text"
+      },
+      "boss": {
+        "height": 1.5,
+        "hitsLeft": 1,
+        "maxHits": 1,
+        "width": 1.5,
+        "x": 1.5,
+        "y": 1.5
+      },
+      "bossesDefeated": 1,
+      "capsuleSize": [
+        1.5
+      ],
+      "capsules": [
+        {
+          "id": 1,
+          "kind": "text",
+          "x": 1.5,
+          "y": 1.5
+        }
+      ],
+      "effects": [
+        {
+          "id": "text",
+          "name": "text",
+          "share": 1.5
+        }
+      ],
+      "enemiesLeft": 1,
+      "enemyShotSize": [
+        1.5
+      ],
+      "enemyShots": [
+        {
+          "shooter": "text",
+          "x": 1.5,
+          "y": 1.5
+        }
+      ],
+      "events": [
+        {
+          "detail": "text",
+          "isGolden": true,
+          "kind": "text",
+          "points": 1,
+          "x": 1.5,
+          "y": 1.5
+        }
+      ],
+      "firewalls": [
+        {
+          "blocks": [
+            true
+          ],
+          "columns": 1,
+          "height": 1.5,
+          "id": 1,
+          "rows": 1,
+          "width": 1.5,
+          "x": 1.5,
+          "y": 1.5
+        }
+      ],
+      "groundY": 1.5,
+      "hasShield": true,
+      "health": 1,
+      "height": 1.5,
+      "hitsTaken": 1,
+      "introDetail": "text",
+      "invaderSize": [
+        1.5
+      ],
+      "invaders": [
+        {
+          "id": 1,
+          "isGolden": true,
+          "kind": "text",
+          "x": 1.5,
+          "y": 1.5
+        }
+      ],
+      "invadersDestroyed": 1,
+      "invulnerable": 1.5,
+      "isBossWave": true,
+      "isFiring": true,
+      "lasers": [
+        1.5
+      ],
+      "lives": 1,
+      "marchPose": 1,
+      "maxHealth": 1,
+      "multiplier": 1.5,
+      "multiplierText": "text",
+      "phase": "text",
+      "powerUpsCaught": 1,
+      "readyTitle": "text",
+      "score": 1,
+      "ship": [
+        1.5
+      ],
+      "shipsLost": 1,
+      "shotSize": [
+        1.5
+      ],
+      "shots": [
+        1.5
+      ],
+      "state": {
+        "best": 1,
+        "over": {
+          "bestLine": "text",
+          "challenge": "text",
+          "details": [
+            "text"
+          ],
+          "isNewBest": true,
+          "reward": "text",
+          "score": "text",
+          "title": "text",
+          "xp": {
+            "capReached": true,
+            "parts": "text",
+            "text": "text"
+          }
+        },
+        "phase": "text",
+        "run": 1
+      },
+      "streak": 1,
+      "tick": 1,
+      "title": "text",
+      "totalLives": 1,
+      "wave": 1,
+      "whale": {
+        "facingRight": true,
+        "height": 1.5,
+        "width": 1.5,
+        "x": 1.5,
+        "y": 1.5
+      },
+      "width": 1.5
+    },
     "merge2048": {
       "accessibility": "text",
       "canUndo": true,

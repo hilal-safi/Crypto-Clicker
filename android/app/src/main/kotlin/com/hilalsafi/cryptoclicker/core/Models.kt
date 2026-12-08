@@ -1536,6 +1536,7 @@ data class Starts(
     val pumpDump: PumpDumpStart,
     val tetris: TetrisStart,
     val brickBreaker: BrickBreakerStart,
+    val invaders: InvadersStart,
 ) {
     companion object {
         fun from(o: JsonObject) = Starts(
@@ -1544,6 +1545,7 @@ data class Starts(
             pumpDump = PumpDumpStart.from(o.obj("pumpDump")),
             tetris = TetrisStart.from(o.obj("tetris")),
             brickBreaker = BrickBreakerStart.from(o.obj("brickBreaker")),
+            invaders = InvadersStart.from(o.obj("invaders")),
         )
     }
 }
@@ -1699,6 +1701,40 @@ data class BrickBreakerStart(
             randomDetail = o.string("randomDetail"),
             difficulties = o.list("difficulties", Choice::from),
             summaries = o.strings("summaries"),
+            startPaySlope = o.double("startPaySlope"),
+        )
+    }
+}
+
+/** Scam Invaders' start screen. */
+data class InvadersStart(
+    val waves: String,
+    val wavesDetail: String,
+    /** The best classic wave, the furthest a game can start, and how often the Bear comes. */
+    val bestWave: Int,
+    val startWaves: Int,
+    val bossEvery: Int,
+    val random: String,
+    val randomDetail: String,
+    val difficulties: List<Choice>,
+    /** What each difficulty does, and the hits a ship takes on it, in the same order. */
+    val summaries: List<String>,
+    val hits: List<Int>,
+    /** A game started at wave `n` pays `1 / (1 + slope × (n − 1))` of its points. */
+    val startPaySlope: Double,
+) {
+    companion object {
+        fun from(o: JsonObject) = InvadersStart(
+            waves = o.string("waves"),
+            wavesDetail = o.string("wavesDetail"),
+            bestWave = o.int("bestWave"),
+            startWaves = o.int("startWaves"),
+            bossEvery = o.int("bossEvery"),
+            random = o.string("random"),
+            randomDetail = o.string("randomDetail"),
+            difficulties = o.list("difficulties", Choice::from),
+            summaries = o.strings("summaries"),
+            hits = o.ints("hits"),
             startPaySlope = o.double("startPaySlope"),
         )
     }
@@ -2777,6 +2813,7 @@ data class Play(
     val pumpDump: PumpDumpFrame?,
     val tetris: TetrisFrame?,
     val brickBreaker: BrickFrame?,
+    val invaders: InvadersFrame?,
 ) {
     companion object {
         fun from(o: JsonObject) = Play(
@@ -2790,6 +2827,7 @@ data class Play(
             pumpDump = o.objOrNull("pumpDump")?.let(PumpDumpFrame::from),
             tetris = o.objOrNull("tetris")?.let(TetrisFrame::from),
             brickBreaker = o.objOrNull("brickBreaker")?.let(BrickFrame::from),
+            invaders = o.objOrNull("invaders")?.let(InvadersFrame::from),
         )
     }
 }
@@ -4034,6 +4072,289 @@ data class BrickEffect(
             name = o.string("name"),
             share = o.doubleOrNull("share"),
             label = o.stringOrNull("label"),
+        )
+    }
+}
+
+data class InvadersFrame(
+    val state: ArcadeState,
+    /** "Scam Invaders" or "Random Waves", and the start card's "Wave 3". */
+    val title: String,
+    val readyTitle: String,
+    val introDetail: String,
+    /** The field, in field units: 1 across, 1.5 down, and the sizes of what's in it. */
+    val width: Double,
+    val height: Double,
+    val invaderSize: List<Double>,
+    val shotSize: List<Double>,
+    val enemyShotSize: List<Double>,
+    val capsuleSize: List<Double>,
+    /** The dashed line the invaders must not reach. */
+    val groundY: Double,
+    val invaders: List<Invader>,
+    val marchPose: Int,
+    val firewalls: List<Firewall>,
+    val whale: InvadersWhale?,
+    val boss: InvadersBoss?,
+    /** The ship's shots, x, y, x, y…, and its laser beams the same way. */
+    val shots: List<Double>,
+    val lasers: List<Double>,
+    val enemyShots: List<EnemyShot>,
+    val capsules: List<InvadersCapsule>,
+    /** The ship: x, y, width, height. It blinks while `invulnerable` is above 0. */
+    val ship: List<Double>,
+    val invulnerable: Double,
+    /** incoming, playing, shipLost, waveCleared or over */
+    val phase: String,
+    val health: Int,
+    val maxHealth: Int,
+    val hasShield: Boolean,
+    val lives: Int,
+    val totalLives: Int,
+    val isFiring: Boolean,
+    val score: Int,
+    val wave: Int,
+    val isBossWave: Boolean,
+    val enemiesLeft: Int,
+    /** The streak's points multiplier: shown from two hits in a row. */
+    val streak: Int,
+    val multiplier: Double,
+    val multiplierText: String,
+    val effects: List<InvadersEffect>,
+    val banner: InvadersBanner?,
+    /** The frames run so far, and what happened in the last of them. */
+    val tick: Int,
+    val events: List<InvadersEvent>,
+    /** Counters the app watches for haptics. */
+    val invadersDestroyed: Int,
+    val hitsTaken: Int,
+    val shipsLost: Int,
+    val powerUpsCaught: Int,
+    val bossesDefeated: Int,
+    val accessibility: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = InvadersFrame(
+            state = ArcadeState.from(o.obj("state")),
+            title = o.string("title"),
+            readyTitle = o.string("readyTitle"),
+            introDetail = o.string("introDetail"),
+            width = o.double("width"),
+            height = o.double("height"),
+            invaderSize = o.doubles("invaderSize"),
+            shotSize = o.doubles("shotSize"),
+            enemyShotSize = o.doubles("enemyShotSize"),
+            capsuleSize = o.doubles("capsuleSize"),
+            groundY = o.double("groundY"),
+            invaders = o.list("invaders", Invader::from),
+            marchPose = o.int("marchPose"),
+            firewalls = o.list("firewalls", Firewall::from),
+            whale = o.objOrNull("whale")?.let(InvadersWhale::from),
+            boss = o.objOrNull("boss")?.let(InvadersBoss::from),
+            shots = o.doubles("shots"),
+            lasers = o.doubles("lasers"),
+            enemyShots = o.list("enemyShots", EnemyShot::from),
+            capsules = o.list("capsules", InvadersCapsule::from),
+            ship = o.doubles("ship"),
+            invulnerable = o.double("invulnerable"),
+            phase = o.string("phase"),
+            health = o.int("health"),
+            maxHealth = o.int("maxHealth"),
+            hasShield = o.bool("hasShield"),
+            lives = o.int("lives"),
+            totalLives = o.int("totalLives"),
+            isFiring = o.bool("isFiring"),
+            score = o.int("score"),
+            wave = o.int("wave"),
+            isBossWave = o.bool("isBossWave"),
+            enemiesLeft = o.int("enemiesLeft"),
+            streak = o.int("streak"),
+            multiplier = o.double("multiplier"),
+            multiplierText = o.string("multiplierText"),
+            effects = o.list("effects", InvadersEffect::from),
+            banner = o.objOrNull("banner")?.let(InvadersBanner::from),
+            tick = o.int("tick"),
+            events = o.list("events", InvadersEvent::from),
+            invadersDestroyed = o.int("invadersDestroyed"),
+            hitsTaken = o.int("hitsTaken"),
+            shipsLost = o.int("shipsLost"),
+            powerUpsCaught = o.int("powerUpsCaught"),
+            bossesDefeated = o.int("bossesDefeated"),
+            accessibility = o.string("accessibility"),
+        )
+    }
+}
+
+/** An invader: where it is (its top-left, in field units) and what it is. */
+data class Invader(
+    val id: Int,
+    /** memeCoin, pumpBot or rugPuller */
+    val kind: String,
+    val isGolden: Boolean,
+    val x: Double,
+    val y: Double,
+) {
+    companion object {
+        fun from(o: JsonObject) = Invader(
+            id = o.int("id"),
+            kind = o.string("kind"),
+            isGolden = o.bool("isGolden"),
+            x = o.double("x"),
+            y = o.double("y"),
+        )
+    }
+}
+
+/** A server rack between the ship and the invaders: its frame, and which blocks still stand. */
+data class Firewall(
+    val id: Int,
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double,
+    val rows: Int,
+    val columns: Int,
+    val blocks: List<Boolean>,
+) {
+    companion object {
+        fun from(o: JsonObject) = Firewall(
+            id = o.int("id"),
+            x = o.double("x"),
+            y = o.double("y"),
+            width = o.double("width"),
+            height = o.double("height"),
+            rows = o.int("rows"),
+            columns = o.int("columns"),
+            blocks = o.bools("blocks"),
+        )
+    }
+}
+
+/** The bonus whale crossing the top. */
+data class InvadersWhale(
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double,
+    val facingRight: Boolean,
+) {
+    companion object {
+        fun from(o: JsonObject) = InvadersWhale(
+            x = o.double("x"),
+            y = o.double("y"),
+            width = o.double("width"),
+            height = o.double("height"),
+            facingRight = o.bool("facingRight"),
+        )
+    }
+}
+
+/** The Bear, every fifth wave. */
+data class InvadersBoss(
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double,
+    val hitsLeft: Int,
+    val maxHits: Int,
+) {
+    companion object {
+        fun from(o: JsonObject) = InvadersBoss(
+            x = o.double("x"),
+            y = o.double("y"),
+            width = o.double("width"),
+            height = o.double("height"),
+            hitsLeft = o.int("hitsLeft"),
+            maxHits = o.int("maxHits"),
+        )
+    }
+}
+
+/** An invader's or the Bear's shot. */
+data class EnemyShot(
+    val x: Double,
+    val y: Double,
+    /** memeCoin, pumpBot, rugPuller, or boss */
+    val shooter: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = EnemyShot(
+            x = o.double("x"),
+            y = o.double("y"),
+            shooter = o.string("shooter"),
+        )
+    }
+}
+
+/** A falling power-up. */
+data class InvadersCapsule(
+    val id: Int,
+    /** rapidFire, spreadShot, laser or shield */
+    val kind: String,
+    val x: Double,
+    val y: Double,
+) {
+    companion object {
+        fun from(o: JsonObject) = InvadersCapsule(
+            id = o.int("id"),
+            kind = o.string("kind"),
+            x = o.double("x"),
+            y = o.double("y"),
+        )
+    }
+}
+
+/** A timed power-up running, with the share of its time left. */
+data class InvadersEffect(
+    val id: String,
+    val name: String,
+    val share: Double,
+) {
+    companion object {
+        fun from(o: JsonObject) = InvadersEffect(
+            id = o.string("id"),
+            name = o.string("name"),
+            share = o.double("share"),
+        )
+    }
+}
+
+/** The banner over the field: the next wave, a cleared wave or a lost ship. */
+data class InvadersBanner(
+    val title: String,
+    val detail: String?,
+    /** invaders, boss, gain or loss */
+    val tint: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = InvadersBanner(
+            title = o.string("title"),
+            detail = o.stringOrNull("detail"),
+            tint = o.string("tint"),
+        )
+    }
+}
+
+/** Something that happened in the frame numbered `tick`, for bursts, floating points and haptics. */
+data class InvadersEvent(
+    /** invader, whale, bossHit, bossDefeated, firewall, shield, damaged, shipHit or caught */
+    val kind: String,
+    /** Where, in field units. */
+    val x: Double,
+    val y: Double,
+    val points: Int,
+    /** The invader's kind for its burst, or the power-up caught. */
+    val detail: String?,
+    val isGolden: Boolean,
+) {
+    companion object {
+        fun from(o: JsonObject) = InvadersEvent(
+            kind = o.string("kind"),
+            x = o.double("x"),
+            y = o.double("y"),
+            points = o.int("points"),
+            detail = o.stringOrNull("detail"),
+            isGolden = o.bool("isGolden"),
         )
     }
 }

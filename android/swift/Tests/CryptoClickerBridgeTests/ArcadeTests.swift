@@ -95,6 +95,34 @@ extension BridgeTests {
         #expect(Bridge.session?.game.stats.pumpDumpBestRound == 1)
     }
 
+    @Test func playsScamInvaders() throws {
+        let harness = Harness()
+        try harness.start()
+        let options = ["waves": "classic", "start": "1", "difficulty": "regular"]
+        var invaders = try frame(harness.send(["cmd": "play.open", "id": "invaders", "options": options]), "invaders")
+        #expect(invaders.string("title") == "Scam Invaders")
+        #expect(invaders.string("readyTitle") == "Wave 1")
+        // The field behind the start card shows the first wave: the classic formation.
+        #expect(try invaders.objects("invaders").count == InvadersGame.rows * InvadersGame.columns)
+        invaders = try frame(harness.send(["cmd": "play.start"]), "invaders")
+        #expect(invaders.string("phase") == "incoming")
+        #expect(try invaders.object("banner").string("title") == "Wave 1")
+        // Holding a finger down moves the ship to it and fires once the wave marches.
+        for _ in 0..<60 {
+            invaders = try frame(harness.send(["cmd": "play.frame", "seconds": 0.05, "amount": 0.3, "flag": true]), "invaders")
+        }
+        #expect(invaders.string("phase") == "playing")
+        #expect(invaders["tick"] as? Int == 60)
+        #expect(invaders["isFiring"] as? Bool == true)
+        let ship = try #require(invaders["ship"] as? [Double])
+        #expect(abs(ship[0] + ship[2] / 2 - 0.3) < 0.001)
+        let shots = (invaders["shots"] as? [Double] ?? []).count / 2
+        #expect(shots > 0 || (invaders["invadersDestroyed"] as? Int ?? 0) > 0)
+        invaders = try frame(harness.send(["cmd": "play.end"]), "invaders")
+        #expect(try invaders.object("state").object("over").string("title") == "Game Over")
+        #expect(invaders["banner"] == nil || invaders["banner"] is NSNull)
+    }
+
     @Test func playsHashSmash() throws {
         let harness = Harness()
         try harness.start()

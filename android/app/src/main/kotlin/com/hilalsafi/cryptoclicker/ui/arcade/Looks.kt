@@ -48,6 +48,8 @@ import com.hilalsafi.cryptoclicker.ui.WantViews
 import com.hilalsafi.cryptoclicker.ui.arcade.games.MergeTileFace
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawBall
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawPaddle
+import com.hilalsafi.cryptoclicker.ui.arcade.games.drawShip
+import com.hilalsafi.cryptoclicker.ui.arcade.games.drawShot
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawTetrisBlock
 import com.hilalsafi.cryptoclicker.ui.design.CoinIcon
 import com.hilalsafi.cryptoclicker.ui.design.Emoji
@@ -512,6 +514,15 @@ fun CosmeticPreview(slot: String, look: String, modifier: Modifier = Modifier) {
                             IntOffset((size.width / 2).toInt() - side / 2, (size.height * 0.28f).toInt()), IntSize(side, side),
                         )
                     }
+                }
+            }
+            // The ship in its look, and three of its shots (iOS: the ship's and the shots' previews).
+            "ship" -> Canvas(Modifier.size(48.dp).clip(shape).background(Color(0.05f, 0.03f, 0.14f))) {
+                drawShip(look, androidx.compose.ui.geometry.Rect(Offset(size.width * 0.18f, size.height * 0.12f), Size(size.width * 0.64f, size.height * 0.62f)))
+            }
+            "shots" -> Canvas(Modifier.size(48.dp).clip(shape).background(Color(0.03f, 0.02f, 0.09f))) {
+                listOf(0.3f, 0.5f, 0.7f).forEachIndexed { index, x ->
+                    drawShot(look, Offset(size.width * x, size.height * (0.2f + 0.18f * (index % 2)) + 7.dp.toPx()), 4.dp.toPx(), 14.dp.toPx())
                 }
             }
             // Four miners: 2, 64, 512 and 2,048.
