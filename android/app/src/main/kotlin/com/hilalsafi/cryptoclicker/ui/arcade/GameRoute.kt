@@ -24,6 +24,8 @@ import com.hilalsafi.cryptoclicker.ui.arcade.casino.BlackjackScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.casino.MoonScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.casino.PokerScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.casino.SlotsScreen
+import com.hilalsafi.cryptoclicker.ui.arcade.games.Merge2048PlayScreen
+import com.hilalsafi.cryptoclicker.ui.arcade.games.Merge2048StartScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.SnakePlayScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.SnakeStartScreen
 import com.hilalsafi.cryptoclicker.ui.design.Type
@@ -49,6 +51,7 @@ fun GameRoute(route: String, navigator: Navigator, contentPadding: PaddingValues
         "slots" -> SlotsScreen(back)
         "moon" -> MoonScreen(back)
         "snake" -> if (mode != null) SnakePlayScreen(mode, back) else SnakeStartScreen(back, bottom) { navigator.push("play/snake/$it") }
+        "merge2048" -> if (mode != null) Merge2048PlayScreen(mode, back) else Merge2048StartScreen(back, bottom) { navigator.push("play/merge2048/$it") }
         else -> UnfinishedGame(back)
     }
 }

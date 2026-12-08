@@ -1,0 +1,86 @@
+import Foundation
+import Testing
+@testable import CryptoClickerBridge
+import CryptoClickerKit
+
+/// The arcade games' play sessions, driven as the Android screens drive them. In the bridge's one
+/// serialized suite, since the bridge keeps one game for the process.
+extension BridgeTests {
+    private func frame(_ response: [String: Any], _ game: String) throws -> [String: Any] {
+        try response.object("play").object(game)
+    }
+
+    /// Slides each way until one moves the board; returns the frame after it.
+    private func slideOnce(_ harness: Harness, slidesBefore: Int) throws -> [String: Any] {
+        var latest: [String: Any] = [:]
+        for direction in ["left", "right", "up", "down"] {
+            latest = try frame(harness.send(["cmd": "play.slide", "kind": direction]), "merge2048")
+            if latest["slides"] as? Int == slidesBefore + 1 { return latest }
+        }
+        Issue.record("No slide moved the board")
+        return latest
+    }
+
+    @Test func playsTodaysMergePuzzle() throws {
+        let harness = Harness()
+        try harness.start()
+        var merge = try frame(harness.send(["cmd": "play.open", "id": "merge2048", "options": ["mode": "daily"]]), "merge2048")
+        #expect(try merge.object("state").string("phase") == "ready")
+        #expect(merge.string("title") == "Daily Puzzle")
+        #expect(merge["isDaily"] as? Bool == true)
+        merge = try frame(harness.send(["cmd": "play.start"]), "merge2048")
+        #expect(try merge.objects("tiles").count == 2)
+        #expect(merge["movesLeft"] as? Int == Merge2048Game.dailyMoves)
+        // Everyone's puzzle starts the same today.
+        let start = Merge2048Game.daily(day: try #require(Bridge.session).today)
+        #expect(try merge.objects("tiles").compactMap { $0["value"] as? Int }.sorted() == start.tiles.map(\.value).sorted())
+
+        merge = try slideOnce(harness, slidesBefore: 0)
+        #expect(merge["movesLeft"] as? Int == Merge2048Game.dailyMoves - 1)
+        #expect(merge.string("starLine") == "Next star at 1,400")
+
+        merge = try frame(harness.send(["cmd": "play.end"]), "merge2048")
+        let state = try merge.object("state")
+        #expect(state.string("phase") == "over")
+        #expect(try state.object("over").string("title") == "Puzzle Ended")
+        #expect(merge["resultStars"] as? Int == 0)
+        #expect(merge["endedByPlayer"] as? Bool == true)
+    }
+
+    @Test func undoTakesAMergeSlideBack() throws {
+        let harness = Harness()
+        try harness.start()
+        try harness.send(["cmd": "play.open", "id": "merge2048", "options": ["mode": "classic"]])
+        var merge = try frame(harness.send(["cmd": "play.start"]), "merge2048")
+        func board(_ frame: [String: Any]) throws -> [String] {
+            try frame.objects("tiles").map { "\($0["row"] ?? "")-\($0["column"] ?? "")-\($0["value"] ?? "")" }.sorted()
+        }
+        let before = try board(merge)
+        #expect(merge["undosLeft"] as? Int == Merge2048Game.undosPerGame)
+        #expect(merge["canUndo"] as? Bool == false)
+        merge = try slideOnce(harness, slidesBefore: 0)
+        #expect(merge["canUndo"] as? Bool == true)
+        merge = try frame(harness.send(["cmd": "play.undo"]), "merge2048")
+        #expect(merge["undosLeft"] as? Int == Merge2048Game.undosPerGame - 1)
+        #expect(try board(merge) == before)
+        // Leaving the screen ends the game, which pays.
+        try harness.send(["cmd": "play.close"])
+        #expect(Bridge.session?.game.stats.merge2048Games == 1)
+    }
+
+    @Test func playsHashChain() throws {
+        let harness = Harness()
+        try harness.start()
+        var snake = try frame(harness.send(["cmd": "play.open", "id": "snake", "options": ["mode": "classic", "arena": "open"]]), "snake")
+        #expect(try snake.object("state").string("phase") == "ready")
+        snake = try frame(harness.send(["cmd": "play.start"]), "snake")
+        #expect(try snake.object("state").string("phase") == "playing")
+        let body = try #require(snake["body"] as? [Int])
+        #expect(body.count >= 2 && body.count % 2 == 0)
+        snake = try frame(harness.send(["cmd": "play.step"]), "snake")
+        #expect(snake["body"] as? [Int] != body)
+        snake = try frame(harness.send(["cmd": "play.end"]), "snake")
+        #expect(try snake.object("state").string("phase") == "over")
+        #expect(try snake.object("state").object("over").string("title") == "Game Over")
+    }
+}

@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,15 +19,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hilalsafi.cryptoclicker.ui.LocalGame
 import com.hilalsafi.cryptoclicker.ui.WantViews
+import com.hilalsafi.cryptoclicker.ui.arcade.games.MergeTileFace
 import com.hilalsafi.cryptoclicker.ui.design.CoinIcon
 import com.hilalsafi.cryptoclicker.ui.design.Emoji
 import com.hilalsafi.cryptoclicker.ui.theme.Palette
@@ -112,6 +123,88 @@ object Looks {
         else -> SnakeBoard(rgb(0.03, 0.09, 0.13).copy(alpha = 0.9f), Palette.cyan.copy(alpha = 0.07f), Palette.cyan.copy(alpha = 0.3f))
     }
 
+    /** A board's backing: its fill (top to bottom), its pattern and its rim (iOS: BoardLook). */
+    data class BoardLook(val fill: List<Color>, val pattern: BoardPattern = BoardPattern.None, val rim: Color, val rimWidth: Float = 1f)
+
+    sealed interface BoardPattern {
+        data object None : BoardPattern
+        /** Lines [spacing] apart. */
+        data class Grid(val color: Color, val spacing: Float) : BoardPattern
+        /** Dots [spacing] apart, every other row offset. */
+        data class Dots(val color: Color, val spacing: Float) : BoardPattern
+        /** Circuit traces: short runs with a pad at the end. */
+        data class Circuit(val color: Color) : BoardPattern
+    }
+
+    /**
+     * Block Chain's well, Merge Mining's board and Bubble Market's field, in the board picked in
+     * Style (iOS: Cosmetic.boardLook). The first of each is the board as it always was.
+     */
+    fun boardLook(look: String): BoardLook = when (look) {
+        // Block Chain
+        "tetrisBoardCircuit" -> BoardLook(listOf(rgb(0.0, 0.11, 0.08).copy(alpha = 0.88f), rgb(0.0, 0.05, 0.035).copy(alpha = 0.88f)),
+            BoardPattern.Circuit(rgb(0.3, 1.0, 0.6).copy(alpha = 0.16f)), rgb(0.3, 1.0, 0.6).copy(alpha = 0.3f))
+        "tetrisBoardSynthwave" -> BoardLook(listOf(rgb(0.17, 0.04, 0.26).copy(alpha = 0.88f), rgb(0.05, 0.01, 0.11).copy(alpha = 0.88f)),
+            BoardPattern.Grid(rgb(1.0, 0.35, 0.85).copy(alpha = 0.13f), 18f), rgb(1.0, 0.35, 0.85).copy(alpha = 0.35f))
+        "tetrisBoardNight" -> BoardLook(listOf(rgb(0.02, 0.05, 0.1).copy(alpha = 0.7f)), rim = Color.Transparent, rimWidth = 0f)
+        // Merge Mining
+        "mergeBoardSlate" -> BoardLook(listOf(rgb(0.18, 0.19, 0.21).copy(alpha = 0.94f), rgb(0.09, 0.10, 0.12).copy(alpha = 0.94f)),
+            BoardPattern.Dots(Color.White.copy(alpha = 0.07f), 12f), Color.White.copy(alpha = 0.3f))
+        "mergeBoardRuby" -> BoardLook(listOf(rgb(0.29, 0.05, 0.14).copy(alpha = 0.93f), rgb(0.12, 0.02, 0.06).copy(alpha = 0.93f)),
+            rim = rgb(1.0, 0.45, 0.6).copy(alpha = 0.45f))
+        "mergeBoardNavy" -> BoardLook(listOf(rgb(0.07, 0.08, 0.16).copy(alpha = 0.88f)), rim = Palette.gold.copy(alpha = 0.35f))
+        // Bubble Market
+        "bubbleBoardSunset" -> BoardLook(listOf(rgb(0.24, 0.07, 0.30).copy(alpha = 0.93f), rgb(0.38, 0.12, 0.17).copy(alpha = 0.93f)),
+            rim = rgb(1.0, 0.6, 0.35).copy(alpha = 0.35f))
+        "bubbleBoardArctic" -> BoardLook(listOf(rgb(0.06, 0.20, 0.28).copy(alpha = 0.93f), rgb(0.02, 0.08, 0.14).copy(alpha = 0.93f)),
+            BoardPattern.Dots(Color.White.copy(alpha = 0.1f), 16f), Color.White.copy(alpha = 0.3f))
+        else -> BoardLook(listOf(rgb(0.05, 0.07, 0.18).copy(alpha = 0.92f)), rim = Color.White.copy(alpha = 0.15f))
+    }
+
+    /** A Merge Mining tile's backing, number and rim colours (iOS: Merge2048TileView.style). */
+    data class MergeTile(val background: Color, val foreground: Color, val rim: Color)
+
+    /** A tile in a look: Classic climbs from cool to warm to Bitcoin gold, Midnight puts each colour in a rim on a dark tile, Gold Rush runs bronze to gold to platinum. */
+    fun mergeTile(value: Int, look: String): MergeTile {
+        val classic = mergeClassic(value)
+        return when (look) {
+            "mergeMidnight" -> {
+                // The classic colour as a rim and number on a dark tile (the palest deepened, and
+                // gold past the Lunar Base, whose classic tile is dark already).
+                val color = when {
+                    value <= 4 -> rgb(0.55, 0.7, 1.0)
+                    value > 2_048 -> Palette.gold
+                    else -> classic.first
+                }
+                MergeTile(rgb(0.07, 0.08, 0.13), lerp(color, Color.White, 0.35f), color)
+            }
+            "mergeGold" -> {
+                // Bronze, then gold, then platinum past the Lunar Base.
+                val step = maxOf(1, (kotlin.math.ln(maxOf(2, value).toDouble()) / kotlin.math.ln(2.0)).toInt()) / 11.0
+                val metal = if (value > 2_048) rgb(0.86, 0.88, 0.92) else rgb(0.55 + 0.45 * step, 0.33 + 0.5 * step, 0.14 + 0.16 * step)
+                // White numbers on the darker bronze, brown on the brighter gold.
+                MergeTile(metal, if (step < 0.5) Color.White else rgb(0.24, 0.13, 0.0), Color.White.copy(alpha = 0.45f))
+            }
+            else -> MergeTile(classic.first, classic.second, Color.White.copy(alpha = 0.2f))
+        }
+    }
+
+    /** The Classic look: background and number, the number at least 4:1 against its tile. */
+    private fun mergeClassic(value: Int): Pair<Color, Color> = when {
+        value <= 2 -> rgb(0.91, 0.93, 0.97) to rgb(0.15, 0.19, 0.32)
+        value == 4 -> rgb(0.80, 0.87, 0.98) to rgb(0.10, 0.17, 0.38)
+        value == 8 -> rgb(0.00, 0.47, 0.52) to Color.White
+        value == 16 -> rgb(0.05, 0.47, 0.27) to Color.White
+        value == 32 -> rgb(0.12, 0.38, 0.84) to Color.White
+        value == 64 -> rgb(0.33, 0.27, 0.84) to Color.White
+        value == 128 -> rgb(0.52, 0.20, 0.78) to Color.White
+        value == 256 -> rgb(0.74, 0.13, 0.49) to Color.White
+        value == 512 -> rgb(0.80, 0.20, 0.12) to Color.White
+        value == 1_024 -> rgb(0.72, 0.35, 0.00) to Color.White
+        value == 2_048 -> Palette.gold to rgb(0.33, 0.18, 0.00)
+        else -> rgb(0.13, 0.11, 0.20) to Palette.gold
+    }
+
     /** A Hash Chain block in a skin: bright at the head ([shade] 0), deeper toward the tail (1). */
     fun snakeColor(look: String, shade: Float, index: Int): Color = when (look) {
         "snakeGold" -> Color(1f - 0.25f * shade, 0.82f - 0.35f * shade, 0.25f - 0.2f * shade)
@@ -136,6 +229,79 @@ fun rememberLooks(): Map<String, String> {
 }
 
 fun Map<String, String>.look(slot: String): String = this[slot] ?: Looks.defaults[slot] ?: ""
+
+/**
+ * A board's fill and pattern in a rounded rectangle, with its rim (iOS: BoardBackdrop and the
+ * board's own rim overlay). [rim] false leaves the rim off, for a board that draws its own.
+ */
+fun Modifier.boardBackdrop(look: Looks.BoardLook, cornerRadius: Dp, rim: Boolean = true): Modifier = drawBehind {
+    val radius = CornerRadius(cornerRadius.toPx())
+    val brush = if (look.fill.size == 1) SolidColor(look.fill[0]) else Brush.verticalGradient(look.fill)
+    drawRoundRect(brush, cornerRadius = radius)
+    val outline = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, radius)) }
+    clipPath(outline) {
+        when (val pattern = look.pattern) {
+            Looks.BoardPattern.None -> Unit
+            is Looks.BoardPattern.Grid -> {
+                val spacing = pattern.spacing.dp.toPx()
+                var x = spacing
+                while (x < size.width) {
+                    drawLine(pattern.color, Offset(x, 0f), Offset(x, size.height), 0.7.dp.toPx())
+                    x += spacing
+                }
+                var y = spacing
+                while (y < size.height) {
+                    drawLine(pattern.color, Offset(0f, y), Offset(size.width, y), 0.7.dp.toPx())
+                    y += spacing
+                }
+            }
+            is Looks.BoardPattern.Dots -> {
+                val spacing = pattern.spacing.dp.toPx()
+                var row = 0
+                var y = spacing / 2
+                while (y < size.height) {
+                    var x = spacing / 2 + if (row % 2 == 0) 0f else spacing / 2
+                    while (x < size.width) {
+                        drawCircle(pattern.color, 1.dp.toPx(), Offset(x, y))
+                        x += spacing
+                    }
+                    row += 1
+                    y += spacing
+                }
+            }
+            is Looks.BoardPattern.Circuit -> {
+                val random = kotlin.random.Random(11)
+                val step = 22.dp.toPx()
+                var y = step / 2
+                while (y < size.height) {
+                    var x = step / 2
+                    while (x < size.width) {
+                        if (random.nextDouble() < 0.4) {
+                            val across = random.nextBoolean()
+                            val run = step * (1 + random.nextInt(2))
+                            val corner = if (across) Offset(x + run, y) else Offset(x, y + run)
+                            val end = if (across) Offset(corner.x, corner.y + step / 2) else Offset(corner.x + step / 2, corner.y)
+                            val trace = Path().apply {
+                                moveTo(x, y)
+                                lineTo(corner.x, corner.y)
+                                lineTo(end.x, end.y)
+                            }
+                            drawPath(trace, pattern.color, style = Stroke(1.dp.toPx()))
+                            drawCircle(pattern.color, 2.dp.toPx(), end)
+                        }
+                        x += step
+                    }
+                    y += step
+                }
+            }
+        }
+    }
+    if (rim && look.rimWidth > 0f) {
+        val width = look.rimWidth.dp.toPx()
+        drawRoundRect(look.rim, topLeft = Offset(width / 2, width / 2), size = Size(size.width - width, size.height - width),
+            cornerRadius = CornerRadius(cornerRadius.toPx() - width / 2), style = Stroke(width))
+    }
+}
 
 /** A radial glow, as SwiftUI's RadialGradient from a centre with a start and end radius. */
 fun DrawScope.radialGlow(center: Color, edge: Color, at: Offset, startRadius: Float, endRadius: Float) {
@@ -292,6 +458,19 @@ fun CosmeticPreview(slot: String, look: String, modifier: Modifier = Modifier) {
                         drawLine(grid, Offset(0f, at), Offset(size.width, at), 0.8.dp.toPx())
                     }
                 }
+            }
+            // Four miners: 2, 64, 512 and 2,048.
+            "mergeTiles" -> Column(Modifier.size(48.dp), verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                listOf(listOf(2, 64), listOf(512, 2_048)).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        pair.forEach { value -> MergeTileFace(value, look, 22.dp, showsValue = false) }
+                    }
+                }
+            }
+            "tetrisBoard", "mergeBoard", "bubbleBoard" -> {
+                val board = Looks.boardLook(look)
+                Box(Modifier.size(48.dp).boardBackdrop(board.copy(rim = if (board.rimWidth > 0f) board.rim else Color.White.copy(alpha = 0.15f), rimWidth = 1f), 10.dp))
             }
             else -> PreviewTile(shape) {
                 Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Palette.arcade, Palette.indigo))))

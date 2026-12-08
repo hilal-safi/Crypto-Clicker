@@ -53,6 +53,7 @@ func flat(_ points: some Sequence<GridPoint>) -> [Int] {
 /// Every arcade game's start-screen lines: its modes' records and what's particular today.
 struct StartsView: Encodable {
     let snake: SnakeStartView
+    let merge2048: Merge2048StartView
 }
 
 extension GameSession {
@@ -65,7 +66,8 @@ extension GameSession {
                 rush: stats.snakeRushes == 0 ? "One minute, three coins out"
                     : "Best \(CoinFormat.grouped(stats.snakeRushBestScore)) · \(CoinFormat.grouped(stats.snakeRushes)) played",
                 arenas: SnakeGame.Arena.allCases.map { SnakeArenaView(id: $0.rawValue, name: $0.name, walls: flat($0.walls)) },
-                speeds: GameSpeed.allCases.map { ChoiceView(id: $0.rawValue, name: $0.name) }))
+                speeds: GameSpeed.allCases.map { ChoiceView(id: $0.rawValue, name: $0.name) }),
+            merge2048: merge2048StartView)
     }
 }
 

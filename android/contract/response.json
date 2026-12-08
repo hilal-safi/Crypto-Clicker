@@ -758,6 +758,19 @@
     },
     "starterClaims": 1,
     "starts": {
+      "merge2048": {
+        "classic": "text",
+        "classicDetail": "text",
+        "daily": "text",
+        "dailyDetail": "text",
+        "dailyStars": 1,
+        "speeds": [
+          {
+            "id": "text",
+            "name": "text"
+          }
+        ]
+      },
       "snake": {
         "arenas": [
           {
@@ -1359,6 +1372,98 @@
       }
     },
     "game": "text",
+    "merge2048": {
+      "accessibility": "text",
+      "canUndo": true,
+      "endMessage": "text",
+      "endTitle": "text",
+      "endedByPlayer": true,
+      "gained": 1,
+      "goalAfter": {
+        "emoji": "text",
+        "name": "text",
+        "value": 1
+      },
+      "goalReached": {
+        "emoji": "text",
+        "name": "text",
+        "value": 1
+      },
+      "introDetail": "text",
+      "isDaily": true,
+      "isLocked": true,
+      "justWon": true,
+      "mergedAway": [
+        {
+          "column": 1,
+          "emoji": "text",
+          "id": 1,
+          "isMerged": true,
+          "isNew": true,
+          "label": "text",
+          "row": 1,
+          "value": 1
+        }
+      ],
+      "merges": 1,
+      "movesLeft": 1,
+      "nextGoal": {
+        "emoji": "text",
+        "name": "text",
+        "value": 1
+      },
+      "resultStars": 1,
+      "score": 1,
+      "size": 1,
+      "slides": 1,
+      "starLine": "text",
+      "stars": 1,
+      "starsToday": 1,
+      "state": {
+        "best": 1,
+        "over": {
+          "bestLine": "text",
+          "challenge": "text",
+          "details": [
+            "text"
+          ],
+          "isNewBest": true,
+          "reward": "text",
+          "score": "text",
+          "title": "text",
+          "xp": {
+            "capReached": true,
+            "parts": "text",
+            "text": "text"
+          }
+        },
+        "phase": "text",
+        "run": 1
+      },
+      "tileBonus": "text",
+      "tiles": [
+        {
+          "column": 1,
+          "emoji": "text",
+          "id": 1,
+          "isMerged": true,
+          "isNew": true,
+          "label": "text",
+          "row": 1,
+          "value": 1
+        }
+      ],
+      "title": "text",
+      "top": {
+        "emoji": "text",
+        "name": "text",
+        "value": 1
+      },
+      "undosLeft": 1,
+      "undosUsed": 1,
+      "worth": 1.5,
+      "worthText": "text"
+    },
     "moon": {
       "autoCashOut": 1.5,
       "autoChoices": [

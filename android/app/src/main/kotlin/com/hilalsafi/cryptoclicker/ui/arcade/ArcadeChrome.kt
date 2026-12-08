@@ -202,6 +202,8 @@ fun ArcadePlayPage(
     showsControlHint: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
     intro: @Composable ColumnScope.() -> Unit,
+    /** Shown on the game-over card above what the game earned (a daily puzzle's stars). */
+    overTop: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val guide = rememberGuide(game)
@@ -240,7 +242,10 @@ fun ArcadePlayPage(
                 Overlay(dims = true) {
                     val over = state.over
                     if (over != null) {
-                        GamePanel(over.title, "Play Again", start) { GameOverSummary(over) }
+                        GamePanel(over.title, "Play Again", start) {
+                            overTop()
+                            GameOverSummary(over)
+                        }
                     } else {
                         GamePanel(readyTitle, "Start", start, intro)
                     }

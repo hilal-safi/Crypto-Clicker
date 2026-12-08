@@ -1532,10 +1532,12 @@ data class Cosmetic(
 /** Every arcade game's start-screen lines: its modes' records and what's particular today. */
 data class Starts(
     val snake: SnakeStart,
+    val merge2048: Merge2048Start,
 ) {
     companion object {
         fun from(o: JsonObject) = Starts(
             snake = SnakeStart.from(o.obj("snake")),
+            merge2048 = Merge2048Start.from(o.obj("merge2048")),
         )
     }
 }
@@ -1580,6 +1582,28 @@ data class Choice(
         fun from(o: JsonObject) = Choice(
             id = o.string("id"),
             name = o.string("name"),
+        )
+    }
+}
+
+/** Merge Mining's start screen: its two ways to play. */
+data class Merge2048Start(
+    val classic: String,
+    val classicDetail: String,
+    val daily: String,
+    val dailyDetail: String,
+    /** Stars earned today. */
+    val dailyStars: Int,
+    val speeds: List<Choice>,
+) {
+    companion object {
+        fun from(o: JsonObject) = Merge2048Start(
+            classic = o.string("classic"),
+            classicDetail = o.string("classicDetail"),
+            daily = o.string("daily"),
+            dailyDetail = o.string("dailyDetail"),
+            dailyStars = o.int("dailyStars"),
+            speeds = o.list("speeds", Choice::from),
         )
     }
 }
@@ -2653,6 +2677,7 @@ data class Play(
     val slots: SlotsFrame?,
     val moon: MoonFrame?,
     val snake: SnakeFrame?,
+    val merge2048: Merge2048Frame?,
 ) {
     companion object {
         fun from(o: JsonObject) = Play(
@@ -2662,6 +2687,7 @@ data class Play(
             slots = o.objOrNull("slots")?.let(SlotsFrame::from),
             moon = o.objOrNull("moon")?.let(MoonFrame::from),
             snake = o.objOrNull("snake")?.let(SnakeFrame::from),
+            merge2048 = o.objOrNull("merge2048")?.let(Merge2048Frame::from),
         )
     }
 }
@@ -3364,6 +3390,131 @@ data class SnakeEffect(
             name = o.string("name"),
             share = o.doubleOrNull("share"),
             secondsLeft = o.intOrNull("secondsLeft"),
+        )
+    }
+}
+
+data class Merge2048Frame(
+    val state: ArcadeState,
+    /** "Merge Mining", or "Daily Puzzle". */
+    val title: String,
+    val isDaily: Boolean,
+    /** The start card's line under the best score. */
+    val introDetail: String,
+    /** Stars already earned today (the daily start card). */
+    val starsToday: Int,
+    val size: Int,
+    /** Every tile, then the ones that just merged away (sliding into their partners). */
+    val tiles: List<Merge2048Tile>,
+    val mergedAway: List<Merge2048Tile>,
+    val score: Int,
+    val movesLeft: Int?,
+    val undosLeft: Int,
+    val canUndo: Boolean,
+    /** Counters the app watches for haptics and animations. */
+    val slides: Int,
+    val merges: Int,
+    val undosUsed: Int,
+    /** The board is locked: the game ends a moment later, once the last board has been seen. */
+    val isLocked: Boolean,
+    val top: Merge2048Miner,
+    val nextGoal: Merge2048Miner?,
+    /** Daily: the stars the score earns now, and the line beside them. */
+    val stars: Int,
+    val starLine: String,
+    /** What ending now pays, and the confirmation's words. */
+    val worth: Double,
+    val worthText: String,
+    val endTitle: String,
+    val endMessage: String,
+    /** Points the last slide scored. */
+    val gained: Int,
+    /** A tile goal the last slide reached (other than the Lunar Base), with the goal after it. */
+    val goalReached: Merge2048Miner?,
+    val goalAfter: Merge2048Miner?,
+    /** The last slide built the first Lunar Base of the game. */
+    val justWon: Boolean,
+    val tileBonus: String,
+    /** The stars the finished daily puzzle earned, for the game-over card, and whether the player ended the game (rather than running out of moves or room). */
+    val resultStars: Int?,
+    val endedByPlayer: Boolean,
+    val accessibility: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = Merge2048Frame(
+            state = ArcadeState.from(o.obj("state")),
+            title = o.string("title"),
+            isDaily = o.bool("isDaily"),
+            introDetail = o.string("introDetail"),
+            starsToday = o.int("starsToday"),
+            size = o.int("size"),
+            tiles = o.list("tiles", Merge2048Tile::from),
+            mergedAway = o.list("mergedAway", Merge2048Tile::from),
+            score = o.int("score"),
+            movesLeft = o.intOrNull("movesLeft"),
+            undosLeft = o.int("undosLeft"),
+            canUndo = o.bool("canUndo"),
+            slides = o.int("slides"),
+            merges = o.int("merges"),
+            undosUsed = o.int("undosUsed"),
+            isLocked = o.bool("isLocked"),
+            top = Merge2048Miner.from(o.obj("top")),
+            nextGoal = o.objOrNull("nextGoal")?.let(Merge2048Miner::from),
+            stars = o.int("stars"),
+            starLine = o.string("starLine"),
+            worth = o.double("worth"),
+            worthText = o.string("worthText"),
+            endTitle = o.string("endTitle"),
+            endMessage = o.string("endMessage"),
+            gained = o.int("gained"),
+            goalReached = o.objOrNull("goalReached")?.let(Merge2048Miner::from),
+            goalAfter = o.objOrNull("goalAfter")?.let(Merge2048Miner::from),
+            justWon = o.bool("justWon"),
+            tileBonus = o.string("tileBonus"),
+            resultStars = o.intOrNull("resultStars"),
+            endedByPlayer = o.bool("endedByPlayer"),
+            accessibility = o.string("accessibility"),
+        )
+    }
+}
+
+/** One miner tile, keeping its id as it slides so the app can move it. */
+data class Merge2048Tile(
+    val id: Int,
+    val value: Int,
+    val row: Int,
+    val column: Int,
+    val isNew: Boolean,
+    val isMerged: Boolean,
+    val emoji: String,
+    /** "2,048" */
+    val label: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = Merge2048Tile(
+            id = o.int("id"),
+            value = o.int("value"),
+            row = o.int("row"),
+            column = o.int("column"),
+            isNew = o.bool("isNew"),
+            isMerged = o.bool("isMerged"),
+            emoji = o.string("emoji"),
+            label = o.string("label"),
+        )
+    }
+}
+
+/** A tile goal, or the top miner: its picture, value and name. */
+data class Merge2048Miner(
+    val value: Int,
+    val emoji: String,
+    val name: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = Merge2048Miner(
+            value = o.int("value"),
+            emoji = o.string("emoji"),
+            name = o.string("name"),
         )
     }
 }
