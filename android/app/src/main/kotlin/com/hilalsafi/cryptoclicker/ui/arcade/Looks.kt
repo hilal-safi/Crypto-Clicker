@@ -27,21 +27,27 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hilalsafi.cryptoclicker.R
 import com.hilalsafi.cryptoclicker.ui.LocalGame
 import com.hilalsafi.cryptoclicker.ui.WantViews
 import com.hilalsafi.cryptoclicker.ui.arcade.games.MergeTileFace
+import com.hilalsafi.cryptoclicker.ui.arcade.games.drawBall
+import com.hilalsafi.cryptoclicker.ui.arcade.games.drawPaddle
 import com.hilalsafi.cryptoclicker.ui.arcade.games.drawTetrisBlock
 import com.hilalsafi.cryptoclicker.ui.design.CoinIcon
 import com.hilalsafi.cryptoclicker.ui.design.Emoji
@@ -489,6 +495,22 @@ fun CosmeticPreview(slot: String, look: String, modifier: Modifier = Modifier) {
                     listOf(0 to 1, 1 to 1, 2 to 1, 1 to 0).zip(listOf(1, 3, 7, 2)).forEach { (spot, kind) ->
                         val frame = androidx.compose.ui.geometry.Rect(Offset(spot.first * cell, spot.second * cell + cell / 2), Size(cell, cell))
                         drawTetrisBlock(kind, frame, cell, look, measurer)
+                    }
+                }
+            }
+            // The paddle, with a coin over it, and a ball (iOS: PaddlePreview and the ball's preview).
+            "paddle", "ball" -> {
+                val coin = ImageBitmap.imageResource(R.drawable.coin_small)
+                Canvas(Modifier.size(48.dp).clip(shape).background(Color(0.06f, 0.06f, 0.12f))) {
+                    if (slot == "ball") {
+                        drawBall(look, center, size.width * 0.21f, coin)
+                    } else {
+                        drawPaddle(look, androidx.compose.ui.geometry.Rect(Offset(size.width * 0.12f, size.height * 0.66f), Size(size.width * 0.76f, size.height * 0.14f)))
+                        val side = 14.dp.roundToPx()
+                        drawImage(
+                            coin, IntOffset.Zero, IntSize(coin.width, coin.height),
+                            IntOffset((size.width / 2).toInt() - side / 2, (size.height * 0.28f).toInt()), IntSize(side, side),
+                        )
                     }
                 }
             }

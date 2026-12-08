@@ -121,7 +121,12 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
 
 /**
  * The SF Symbols the game and its screens name, as the closest Material icons. SF Symbols are
@@ -269,7 +274,7 @@ object Symbols {
         "wrench.and.screwdriver" to Icons.Rounded.Build,
         "server.rack" to Icons.Rounded.Dns,
         "rectangle" to Icons.Rounded.StarBorder,
-        "fish" to Icons.Rounded.WaterDrop,
+        "fish" to FishIcon,
         "cursorarrow.click.2" to Icons.Rounded.Mouse,
         "keyboard" to Icons.Rounded.Keyboard,
         "waveform.path" to Icons.Rounded.GraphicEq,
@@ -319,4 +324,28 @@ object Symbols {
         val plain = sfSymbol.removeSuffix(".fill")
         return table[sfSymbol] ?: table[plain] ?: table[plain.removeSuffix(".circle")] ?: Icons.Rounded.AutoAwesome
     }
+}
+
+/**
+ * A fish facing left (iOS: SF Symbols' fish.fill, Hash Smash's whale), which Material has no icon
+ * for: a round body with an eye, and a forked tail.
+ */
+val FishIcon: ImageVector by lazy {
+    ImageVector.Builder("Fish", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black), pathFillType = PathFillType.EvenOdd) {
+            moveTo(1.5f, 12f)
+            curveTo(4f, 6.2f, 12.6f, 5.6f, 16.6f, 10.4f)
+            lineTo(22f, 6.8f)
+            lineTo(20.2f, 12f)
+            lineTo(22f, 17.2f)
+            lineTo(16.6f, 13.6f)
+            curveTo(12.6f, 18.4f, 4f, 17.8f, 1.5f, 12f)
+            close()
+            // The eye, cut out.
+            moveTo(5.6f, 10.9f)
+            arcToRelative(1.15f, 1.15f, 0f, true, true, 2.3f, 0f)
+            arcToRelative(1.15f, 1.15f, 0f, true, true, -2.3f, 0f)
+            close()
+        }
+    }.build()
 }

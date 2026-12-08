@@ -95,6 +95,38 @@ extension BridgeTests {
         #expect(Bridge.session?.game.stats.pumpDumpBestRound == 1)
     }
 
+    @Test func playsHashSmash() throws {
+        let harness = Harness()
+        try harness.start()
+        let options = ["levels": "classic", "start": "1", "difficulty": "regular"]
+        var smash = try frame(harness.send(["cmd": "play.open", "id": "brickBreaker", "options": options]), "brickBreaker")
+        #expect(smash.string("title") == "Hash Smash")
+        #expect(smash.string("readyTitle") == "Level 1")
+        smash = try frame(harness.send(["cmd": "play.start"]), "brickBreaker")
+        #expect(smash.string("phase") == "serving")
+        #expect(try smash.objects("bricks").isEmpty == false)
+        // The paddle follows the finger, and a waiting ball rides along.
+        smash = try frame(harness.send(["cmd": "play.move", "amount": 0.25]), "brickBreaker")
+        let paddle = try #require(smash["paddle"] as? [Double])
+        #expect(abs(paddle[0] + paddle[2] / 2 - 0.25) < 0.001)
+        let ball = try #require(smash["balls"] as? [Double])
+        #expect(abs(ball[0] - 0.25) < 0.001)
+        // The clock leaves a waiting ball be; serving sends it up the field.
+        smash = try frame(harness.send(["cmd": "play.frame", "seconds": 0.05]), "brickBreaker")
+        #expect(smash["balls"] as? [Double] == ball)
+        smash = try frame(harness.send(["cmd": "play.launch"]), "brickBreaker")
+        #expect(smash.string("phase") == "playing")
+        for _ in 0..<20 { smash = try frame(harness.send(["cmd": "play.frame", "seconds": 0.05]), "brickBreaker") }
+        let moved = try #require(smash["balls"] as? [Double])
+        #expect(moved[1] < ball[1])
+        smash = try frame(harness.send(["cmd": "play.end"]), "brickBreaker")
+        #expect(try smash.object("state").object("over").string("title") == "Game Over")
+        // A start past the levels reached is held to them.
+        let later = try frame(harness.send(["cmd": "play.open", "id": "brickBreaker", "options": ["levels": "classic", "start": "9"]]),
+                              "brickBreaker")
+        #expect(later.string("readyTitle") == "Level 1")
+    }
+
     @Test func playsBlockChain() throws {
         let harness = Harness()
         try harness.start()

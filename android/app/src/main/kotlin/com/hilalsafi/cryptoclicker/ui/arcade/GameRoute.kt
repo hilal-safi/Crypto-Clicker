@@ -24,6 +24,8 @@ import com.hilalsafi.cryptoclicker.ui.arcade.casino.BlackjackScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.casino.MoonScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.casino.PokerScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.casino.SlotsScreen
+import com.hilalsafi.cryptoclicker.ui.arcade.games.BrickBreakerPlayScreen
+import com.hilalsafi.cryptoclicker.ui.arcade.games.BrickBreakerStartScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.Merge2048PlayScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.Merge2048StartScreen
 import com.hilalsafi.cryptoclicker.ui.arcade.games.PumpDumpPlayScreen
@@ -58,6 +60,7 @@ fun GameRoute(route: String, navigator: Navigator, contentPadding: PaddingValues
         "merge2048" -> if (mode != null) Merge2048PlayScreen(mode, back) else Merge2048StartScreen(back, bottom) { navigator.push("play/merge2048/$it") }
         "pumpDump" -> if (mode != null) PumpDumpPlayScreen(mode, back) else PumpDumpStartScreen(back, bottom) { navigator.push("play/pumpDump/$it") }
         "tetris" -> if (mode != null) TetrisPlayScreen(mode, back) else TetrisStartScreen(back, bottom) { navigator.push("play/tetris/$it") }
+        "brickBreaker" -> if (mode != null) BrickBreakerPlayScreen(mode, back) else BrickBreakerStartScreen(back, bottom) { navigator.push("play/brickBreaker/$it") }
         else -> UnfinishedGame(back)
     }
 }

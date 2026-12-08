@@ -58,7 +58,12 @@ class Navigator(initial: List<String> = emptyList()) {
     }
 
     companion object {
-        val saver = Saver<Navigator, List<String>>(save = { it.stack.toList() }, restore = { Navigator(it) })
+        /**
+         * Saves the routes as an ArrayList, which a Bundle can hold. (The snapshot list's own
+         * `toList()` hands back an immutable list a Bundle can't, which stops the app the moment
+         * a tab with pages opens.)
+         */
+        val saver = Saver<Navigator, ArrayList<String>>(save = { ArrayList(it.stack) }, restore = { Navigator(it) })
     }
 }
 

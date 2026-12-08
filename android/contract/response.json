@@ -758,6 +758,25 @@
     },
     "starterClaims": 1,
     "starts": {
+      "brickBreaker": {
+        "bestLevel": 1,
+        "bossEvery": 1,
+        "difficulties": [
+          {
+            "id": "text",
+            "name": "text"
+          }
+        ],
+        "levels": "text",
+        "levelsDetail": "text",
+        "random": "text",
+        "randomDetail": "text",
+        "startLevels": 1,
+        "startPaySlope": 1.5,
+        "summaries": [
+          "text"
+        ]
+      },
       "merge2048": {
         "classic": "text",
         "classicDetail": "text",
@@ -1402,6 +1421,101 @@
           }
         ]
       }
+    },
+    "brickBreaker": {
+      "accessibility": "text",
+      "ballRadius": 1.5,
+      "balls": [
+        1.5
+      ],
+      "bolts": [
+        1.5
+      ],
+      "boss": {
+        "height": 1.5,
+        "hitsLeft": 1,
+        "maxHits": 1,
+        "width": 1.5,
+        "x": 1.5,
+        "y": 1.5
+      },
+      "bossHits": 1,
+      "bossesDefeated": 1,
+      "bricks": [
+        {
+          "height": 1.5,
+          "hitsLeft": 1,
+          "id": 1,
+          "kind": "text",
+          "row": 1,
+          "width": 1.5,
+          "x": 1.5,
+          "y": 1.5
+        }
+      ],
+      "bricksBroken": 1,
+      "capsules": [
+        {
+          "id": 1,
+          "kind": "text",
+          "x": 1.5,
+          "y": 1.5
+        }
+      ],
+      "debris": [
+        1.5
+      ],
+      "effects": [
+        {
+          "id": "text",
+          "label": "text",
+          "name": "text",
+          "share": 1.5
+        }
+      ],
+      "explosionCount": 1,
+      "explosions": [
+        1.5
+      ],
+      "height": 1.5,
+      "introDetail": "text",
+      "isBossLevel": true,
+      "isShrunk": true,
+      "laser": true,
+      "level": 1,
+      "lives": 1,
+      "paddle": [
+        1.5
+      ],
+      "paddleHits": 1,
+      "phase": "text",
+      "powerUpsCaught": 1,
+      "readyTitle": "text",
+      "score": 1,
+      "state": {
+        "best": 1,
+        "over": {
+          "bestLine": "text",
+          "challenge": "text",
+          "details": [
+            "text"
+          ],
+          "isNewBest": true,
+          "reward": "text",
+          "score": "text",
+          "title": "text",
+          "xp": {
+            "capReached": true,
+            "parts": "text",
+            "text": "text"
+          }
+        },
+        "phase": "text",
+        "run": 1
+      },
+      "title": "text",
+      "totalLives": 1,
+      "width": 1.5
     },
     "game": "text",
     "merge2048": {

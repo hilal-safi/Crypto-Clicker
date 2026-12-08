@@ -37,14 +37,16 @@ struct PlayView: Encodable {
     let merge2048: Merge2048FrameView?
     let pumpDump: PumpDumpFrameView?
     let tetris: TetrisFrameView?
+    let brickBreaker: BrickFrameView?
 }
 
 extension PlayView {
     init(_ game: MiniGame, blackjack: BlackjackFrameView? = nil, poker: PokerFrameView? = nil,
          slots: SlotsFrameView? = nil, moon: MoonFrameView? = nil, snake: SnakeFrameView? = nil,
-         merge2048: Merge2048FrameView? = nil, pumpDump: PumpDumpFrameView? = nil, tetris: TetrisFrameView? = nil) {
+         merge2048: Merge2048FrameView? = nil, pumpDump: PumpDumpFrameView? = nil, tetris: TetrisFrameView? = nil,
+         brickBreaker: BrickFrameView? = nil) {
         self.init(game: game.rawValue, blackjack: blackjack, poker: poker, slots: slots, moon: moon, snake: snake,
-                  merge2048: merge2048, pumpDump: pumpDump, tetris: tetris)
+                  merge2048: merge2048, pumpDump: pumpDump, tetris: tetris, brickBreaker: brickBreaker)
     }
 }
 
@@ -82,6 +84,7 @@ extension Bridge {
         case .merge2048: return Merge2048Play(request, session: session)
         case .pumpDump: return PumpDumpPlay(request, session: session)
         case .tetris: return TetrisPlay(request, session: session)
+        case .brickBreaker: return BrickBreakerPlay(request, session: session)
         default: throw BridgeError(message: "\(game.name) isn't on Android yet.")
         }
     }

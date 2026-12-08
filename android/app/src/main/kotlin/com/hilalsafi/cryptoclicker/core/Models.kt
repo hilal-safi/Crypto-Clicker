@@ -1535,6 +1535,7 @@ data class Starts(
     val merge2048: Merge2048Start,
     val pumpDump: PumpDumpStart,
     val tetris: TetrisStart,
+    val brickBreaker: BrickBreakerStart,
 ) {
     companion object {
         fun from(o: JsonObject) = Starts(
@@ -1542,6 +1543,7 @@ data class Starts(
             merge2048 = Merge2048Start.from(o.obj("merge2048")),
             pumpDump = PumpDumpStart.from(o.obj("pumpDump")),
             tetris = TetrisStart.from(o.obj("tetris")),
+            brickBreaker = BrickBreakerStart.from(o.obj("brickBreaker")),
         )
     }
 }
@@ -1666,6 +1668,38 @@ data class TetrisStart(
             todays = o.string("todays"),
             todaysDetail = o.string("todaysDetail"),
             speeds = o.list("speeds", Choice::from),
+        )
+    }
+}
+
+/** Hash Smash's start screen. */
+data class BrickBreakerStart(
+    val levels: String,
+    val levelsDetail: String,
+    /** The best classic level, the furthest a game can start, and how often the whale comes. */
+    val bestLevel: Int,
+    val startLevels: Int,
+    val bossEvery: Int,
+    val random: String,
+    val randomDetail: String,
+    val difficulties: List<Choice>,
+    /** What each difficulty does, in the same order. */
+    val summaries: List<String>,
+    /** A game started at level `n` pays `1 / (1 + slope × (n − 1))` of its points. */
+    val startPaySlope: Double,
+) {
+    companion object {
+        fun from(o: JsonObject) = BrickBreakerStart(
+            levels = o.string("levels"),
+            levelsDetail = o.string("levelsDetail"),
+            bestLevel = o.int("bestLevel"),
+            startLevels = o.int("startLevels"),
+            bossEvery = o.int("bossEvery"),
+            random = o.string("random"),
+            randomDetail = o.string("randomDetail"),
+            difficulties = o.list("difficulties", Choice::from),
+            summaries = o.strings("summaries"),
+            startPaySlope = o.double("startPaySlope"),
         )
     }
 }
@@ -2742,6 +2776,7 @@ data class Play(
     val merge2048: Merge2048Frame?,
     val pumpDump: PumpDumpFrame?,
     val tetris: TetrisFrame?,
+    val brickBreaker: BrickFrame?,
 ) {
     companion object {
         fun from(o: JsonObject) = Play(
@@ -2754,6 +2789,7 @@ data class Play(
             merge2048 = o.objOrNull("merge2048")?.let(Merge2048Frame::from),
             pumpDump = o.objOrNull("pumpDump")?.let(PumpDumpFrame::from),
             tetris = o.objOrNull("tetris")?.let(TetrisFrame::from),
+            brickBreaker = o.objOrNull("brickBreaker")?.let(BrickFrame::from),
         )
     }
 }
@@ -3837,6 +3873,167 @@ data class TetrisGauge(
             short = o.string("short"),
             progress = o.double("progress"),
             tint = o.string("tint"),
+        )
+    }
+}
+
+data class BrickFrame(
+    val state: ArcadeState,
+    /** "Hash Smash" or "Random Walls", and the start card's "Level 3". */
+    val title: String,
+    val readyTitle: String,
+    val introDetail: String,
+    /** The field, in field units: 1 across, 1.5 down. */
+    val width: Double,
+    val height: Double,
+    val bricks: List<Brick>,
+    val boss: BrickBoss?,
+    val capsules: List<BrickCapsule>,
+    /** Laser bolts and the whale's dumps, x, y, x, y… */
+    val bolts: List<Double>,
+    val debris: List<Double>,
+    /** The paddle: x, y, width, height. */
+    val paddle: List<Double>,
+    val isShrunk: Boolean,
+    val laser: Boolean,
+    /** The balls, x, y, x, y…, and their radius. */
+    val balls: List<Double>,
+    val ballRadius: Double,
+    /** serving, playing or over */
+    val phase: String,
+    val score: Int,
+    val level: Int,
+    val isBossLevel: Boolean,
+    val lives: Int,
+    val totalLives: Int,
+    val effects: List<BrickEffect>,
+    /** Where blocks just blew up (0 to 1 across and down the field), for confetti. */
+    val explosions: List<Double>,
+    /** Counters the app watches for haptics. */
+    val bricksBroken: Int,
+    val paddleHits: Int,
+    val explosionCount: Int,
+    val bossHits: Int,
+    val powerUpsCaught: Int,
+    val bossesDefeated: Int,
+    val accessibility: String,
+) {
+    companion object {
+        fun from(o: JsonObject) = BrickFrame(
+            state = ArcadeState.from(o.obj("state")),
+            title = o.string("title"),
+            readyTitle = o.string("readyTitle"),
+            introDetail = o.string("introDetail"),
+            width = o.double("width"),
+            height = o.double("height"),
+            bricks = o.list("bricks", Brick::from),
+            boss = o.objOrNull("boss")?.let(BrickBoss::from),
+            capsules = o.list("capsules", BrickCapsule::from),
+            bolts = o.doubles("bolts"),
+            debris = o.doubles("debris"),
+            paddle = o.doubles("paddle"),
+            isShrunk = o.bool("isShrunk"),
+            laser = o.bool("laser"),
+            balls = o.doubles("balls"),
+            ballRadius = o.double("ballRadius"),
+            phase = o.string("phase"),
+            score = o.int("score"),
+            level = o.int("level"),
+            isBossLevel = o.bool("isBossLevel"),
+            lives = o.int("lives"),
+            totalLives = o.int("totalLives"),
+            effects = o.list("effects", BrickEffect::from),
+            explosions = o.doubles("explosions"),
+            bricksBroken = o.int("bricksBroken"),
+            paddleHits = o.int("paddleHits"),
+            explosionCount = o.int("explosionCount"),
+            bossHits = o.int("bossHits"),
+            powerUpsCaught = o.int("powerUpsCaught"),
+            bossesDefeated = o.int("bossesDefeated"),
+            accessibility = o.string("accessibility"),
+        )
+    }
+}
+
+/** A block on the wall: where it is (field units), its row for its colour, and what it is. */
+data class Brick(
+    val id: Int,
+    val row: Int,
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double,
+    /** normal, armored, explosive or bonus */
+    val kind: String,
+    val hitsLeft: Int,
+) {
+    companion object {
+        fun from(o: JsonObject) = Brick(
+            id = o.int("id"),
+            row = o.int("row"),
+            x = o.double("x"),
+            y = o.double("y"),
+            width = o.double("width"),
+            height = o.double("height"),
+            kind = o.string("kind"),
+            hitsLeft = o.int("hitsLeft"),
+        )
+    }
+}
+
+/** The whale every fifth level. */
+data class BrickBoss(
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double,
+    val hitsLeft: Int,
+    val maxHits: Int,
+) {
+    companion object {
+        fun from(o: JsonObject) = BrickBoss(
+            x = o.double("x"),
+            y = o.double("y"),
+            width = o.double("width"),
+            height = o.double("height"),
+            hitsLeft = o.int("hitsLeft"),
+            maxHits = o.int("maxHits"),
+        )
+    }
+}
+
+/** A falling power-up capsule. */
+data class BrickCapsule(
+    val id: Int,
+    /** multiBall, widePaddle, slowBall or laser */
+    val kind: String,
+    val x: Double,
+    val y: Double,
+) {
+    companion object {
+        fun from(o: JsonObject) = BrickCapsule(
+            id = o.int("id"),
+            kind = o.string("kind"),
+            x = o.double("x"),
+            y = o.double("y"),
+        )
+    }
+}
+
+/** A power-up running: extra balls (with their count), or a timed one with the share left. */
+data class BrickEffect(
+    /** multiBall, widePaddle, slowBall, laser, or shrunk for the shrunk paddle */
+    val id: String,
+    val name: String,
+    val share: Double?,
+    val label: String?,
+) {
+    companion object {
+        fun from(o: JsonObject) = BrickEffect(
+            id = o.string("id"),
+            name = o.string("name"),
+            share = o.doubleOrNull("share"),
+            label = o.stringOrNull("label"),
         )
     }
 }

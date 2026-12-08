@@ -31,5 +31,15 @@ class AppLaunchTest {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodesWithText("Reset All Progress").fetchSemanticsNodes().isNotEmpty()
         }
+        // The Arcade and Settings keep pages over their own screens, saved with the tab.
+        compose.onNodeWithText("Arcade").performClick()
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodesWithText("Casino", substring = true, ignoreCase = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Settings").performClick()
+        compose.onNodeWithText("Statistics").performClick()
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodesWithText("INCOME").fetchSemanticsNodes().isNotEmpty()
+        }
     }
 }
