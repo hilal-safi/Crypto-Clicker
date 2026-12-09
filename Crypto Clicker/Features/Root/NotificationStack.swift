@@ -180,8 +180,8 @@ struct PurchaseNoteView: View {
         .accessibilityAddTraits(.isStaticText)
     }
 
-    /// The icon, what was bought (or the purchase worth celebrating), and for a celebration how
-    /// many times faster the miners now mine.
+    /// The icon, what was bought (or the purchase worth celebrating), and how many times the
+    /// purchases multiplied what they raised: "×1.08 income", "×1.25 biggest combo".
     private func header(names: [String], highlight: PurchaseNote.Highlight?) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: highlight.map(Self.symbol) ?? "bag.fill.badge.plus")
@@ -215,20 +215,26 @@ struct PurchaseNoteView: View {
                 .font(.subheadline.weight(.semibold))
             }
             Spacer(minLength: 0)
-            // A big purchase says how much faster the miners now mine.
-            if highlight != nil, let multiple = note.incomeMultiple {
+            // Every purchase says how many times it multiplied what it raised.
+            if let gain = note.gain {
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(CoinFormat.multiplier(multiple))
+                    Text(Self.multiple(gain.multiple))
                         .font(.title2.weight(.heavy).monospacedDigit())
                         .foregroundStyle(Theme.accent)
                         .contentTransition(.numericText())
-                    Text("income")
+                    Text(gain.label)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.subtext)
+                        .lineLimit(1)
                 }
                 .fixedSize()
             }
         }
+    }
+
+    /// Two decimals, as the new-miner popup had: "×1.08", "×2.35"; past a thousand, "×1.2K".
+    private static func multiple(_ value: Double) -> String {
+        value < 1_000 ? "×" + String(format: "%.2f", value) : CoinFormat.multiplier(value)
     }
 
     private static func symbol(of highlight: PurchaseNote.Highlight) -> String {

@@ -85,10 +85,12 @@ extension GameStore {
     @discardableResult
     func buyOfflineMining() -> Bool {
         let before = purchaseBaseline
+        let limitBefore = state.timeAwayLimit
         let bought = perform { game, _ in game.buyOfflineMining() }
         if bought {
             notePurchase(String(localized: "Offline Mining"),
                          effect: String(localized: "Miners earn for up to \(CoinFormat.duration(state.offlineCap)) away"),
+                         measure: .init(label: String(localized: "time away"), before: limitBefore, now: state.timeAwayLimit),
                          before: before)
             save()
             pushToWatch(force: true)
@@ -100,9 +102,14 @@ extension GameStore {
     @discardableResult
     func buyPowerUp(_ powerUp: PowerUpID) -> Bool {
         let before = purchaseBaseline
+        let levelBefore = state.powerUpLevel(powerUp)
         let bought = perform { game, _ in game.buyPowerUp(powerUp) }
         if bought {
-            notePurchase(powerUp.name, effect: powerUp.effect(atLevel: state.powerUpLevel(powerUp)), before: before)
+            let level = state.powerUpLevel(powerUp)
+            notePurchase(powerUp.name, effect: powerUp.effect(atLevel: level),
+                         measure: .init(label: powerUp.valueName.lowercased(),
+                                        before: powerUp.amount(atLevel: levelBefore), now: powerUp.amount(atLevel: level)),
+                         before: before)
             save()
             // Offline Efficiency changes what the watch and the widgets project while the app is closed.
             if powerUp == .offlineEfficiency { pushToWatch(force: true) }

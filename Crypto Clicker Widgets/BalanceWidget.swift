@@ -115,7 +115,7 @@ private struct SmallBalance: View {
             Spacer(minLength: 0)
             WidgetStyle.balance(snapshot.coins(at: date), size: 30)
                 .foregroundStyle(.white)
-            Text(mining ? WidgetStyle.rate(snapshot.income(at: date)) : "Miners resting")
+            Text(mining ? WidgetStyle.paidRate(snapshot, at: date) : "Miners resting")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(mining ? WidgetStyle.orange : WidgetStyle.subtext)
                 .lineLimit(1)
@@ -156,7 +156,7 @@ private struct MediumBalance: View {
                 WidgetStyle.balance(snapshot.coins(at: date), size: 36)
                     .foregroundStyle(.white)
                 if mining {
-                    Label(WidgetStyle.rate(snapshot.income(at: date)), systemImage: "bolt.fill")
+                    Label(WidgetStyle.paidRate(snapshot, at: date), systemImage: "bolt.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(WidgetStyle.orange)
                     ProgressView(timerInterval: snapshot.anchor...snapshot.miningEndsAt, countsDown: false) {
@@ -204,7 +204,7 @@ private struct RectangularBalance: View {
                     .font(.system(.title3, design: .rounded).weight(.heavy))
                     .monospacedDigit()
                     .widgetAccentable()
-                Text(mining ? WidgetStyle.rate(snapshot.income(at: date)) : "Miners resting")
+                Text(mining ? WidgetStyle.paidRate(snapshot, at: date) : "Miners resting")
                     .font(.caption.weight(.semibold))
             }
             .lineLimit(1)
@@ -249,7 +249,7 @@ private struct InlineBalance: View {
     var body: some View {
         let coins = CoinFormat.short(snapshot.coins(at: date))
         Label {
-            Text(snapshot.isMining(at: date) ? "\(coins) · \(WidgetStyle.rate(snapshot.income(at: date)))" : "\(coins) coins")
+            Text(snapshot.isMining(at: date) ? "\(coins) · \(WidgetStyle.paidRate(snapshot, at: date))" : "\(coins) coins")
         } icon: {
             Image(systemName: "bitcoinsign.circle.fill")
         }

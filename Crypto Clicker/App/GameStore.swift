@@ -67,6 +67,14 @@ struct PurchaseNote: Identifiable, Equatable {
     var stepNow: Double
     /// Whether steps are connected, so a step's worth is worth showing.
     let showsSteps: Bool
+    /// For a power-up that doesn't change coins (a combo power-up, Offline Mining or Offline
+    /// Efficiency): what it raises, before the first purchase of it here and after the latest.
+    struct Measure: Equatable {
+        let label: String
+        let before: Double
+        var now: Double
+    }
+    private(set) var measure: Measure?
     /// The latest purchase; the popup stays up `lifetime` after it.
     var updatedAt: Date
 
@@ -84,7 +92,10 @@ struct PurchaseNote: Identifiable, Equatable {
     }
 
     mutating func add(_ name: String, count: Int, effect: String?, milestones reached: [String] = [],
-                      highlight: Highlight? = nil) {
+                      highlight: Highlight? = nil, measure measured: Measure? = nil) {
+        if let measured {
+            if measure?.label == measured.label { measure?.now = measured.now } else { measure = measured }
+        }
         if let index = items.firstIndex(where: { $0.name == name }) {
             items[index].count += count
             if let effect { items[index].effect = effect }
@@ -95,12 +106,19 @@ struct PurchaseNote: Identifiable, Equatable {
         if let highlight { self.highlight = highlight }
     }
 
-    /// How many times the income was multiplied since the first of these purchases, when it was
-    /// worth showing (×1.05 or more).
-    var incomeMultiple: Double? {
-        guard incomeBefore > 0, incomeNow.isFinite else { return nil }
-        let multiple = incomeNow / incomeBefore
-        return multiple >= 1.05 ? multiple : nil
+    /// How many times these purchases multiplied what they raised, and what that was: the income,
+    /// else a tap's worth, a step's worth, or a power-up's own number (the biggest combo, the time
+    /// away paid...). Nil below ×1.005, which would read ×1.00.
+    var gain: (multiple: Double, label: String)? {
+        func multiple(_ before: Double, _ now: Double) -> Double? {
+            guard before > 0, now.isFinite, now / before >= 1.005 else { return nil }
+            return now / before
+        }
+        if let income = multiple(incomeBefore, incomeNow) { return (income, String(localized: "income")) }
+        if let tap = multiple(tapBefore, tapNow) { return (tap, String(localized: "per tap")) }
+        if showsSteps, let step = multiple(stepBefore, stepNow) { return (step, String(localized: "per step")) }
+        if let measure, let raised = multiple(measure.before, measure.now) { return (raised, measure.label) }
+        return nil
     }
 
     var itemCount: Int { items.reduce(0) { $0 + $1.count } }
@@ -542,12 +560,13 @@ final class GameStore {
     /// Adds a purchase to the popup: to the one on screen if the last purchase was under nine
     /// seconds ago, else to a new one measured from `before` (`purchaseBaseline` before buying).
     func notePurchase(_ name: String, count: Int = 1, effect: String? = nil, milestones: [String] = [],
-                      highlight: PurchaseNote.Highlight? = nil, before: (income: Double, tap: Double, step: Double)) {
+                      highlight: PurchaseNote.Highlight? = nil, measure: PurchaseNote.Measure? = nil,
+                      before: (income: Double, tap: Double, step: Double)) {
         let now = Date.now
         var note = purchaseNote.flatMap { now.timeIntervalSince($0.updatedAt) < PurchaseNote.lifetime ? $0 : nil }
             ?? PurchaseNote(incomeBefore: before.income, tapBefore: before.tap, stepBefore: before.step,
                             showsSteps: state.steps.isConnected, at: now)
-        note.add(name, count: count, effect: effect, milestones: milestones, highlight: highlight)
+        note.add(name, count: count, effect: effect, milestones: milestones, highlight: highlight, measure: measure)
         note.incomeNow = state.baseIdleIncome
         note.tapNow = state.baseTapValue
         note.stepNow = state.stepValue

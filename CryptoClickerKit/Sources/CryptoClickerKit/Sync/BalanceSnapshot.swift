@@ -17,7 +17,7 @@ public struct BalanceSnapshot: Codable, Hashable, Sendable {
     /// The share of the income paid for time away (Offline Efficiency), 0 to 1.
     public var offlineEfficiency: Double
     /// That share as a percent: "5%", "12.5%", "100%".
-    public var offlineEfficiencyText: String { CoinFormat.percent(min(max(0, offlineEfficiency), 1)) }
+    public var offlineEfficiencyText: String { CoinFormat.percent(awayShare) }
     /// The coin's finish, picked in Settings.
     public var finish: CoinFinish
     /// The game's clock: `coins` is the balance at this moment. While the app is closed its clock
@@ -53,6 +53,19 @@ public struct BalanceSnapshot: Codable, Hashable, Sendable {
         if let boostEndsAt, now < boostEndsAt { return income + boostIncome }
         return income
     }
+
+    /// The share of the income time away pays, from 0 to 1.
+    public var awayShare: Double { min(max(0, offlineEfficiency), 1) }
+
+    /// What the miners pay a second while the game is closed: the income at the share time away
+    /// pays (in full for the first minute, which counts as play).
+    public func paidIncome(at now: Date) -> Double {
+        income(at: now) * (now.timeIntervalSince(anchor) < Tuning.awayThreshold ? 1 : awayShare)
+    }
+
+    /// What the miners pay a second while the game is closed, the Bull Run left out: the income at
+    /// the share time away pays.
+    public var paidIncome: Double { income * awayShare }
 
     /// The balance at `now`, as the game will credit it.
     public func coins(at now: Date) -> Double {

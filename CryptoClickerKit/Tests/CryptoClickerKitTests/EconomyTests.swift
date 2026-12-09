@@ -515,6 +515,19 @@ struct ProductionTests {
         #expect(approx(state.offlineEfficiency, 0.2))
     }
 
+    @Test func powerUpAmountsAreWhatTheShopShows() {
+        #expect(PowerUpID.comboBooster.amount(atLevel: 0) == 2)
+        #expect(PowerUpID.comboBooster.amount(atLevel: 7) == 6)
+        #expect(PowerUpID.comboBooster.amount(atLevel: 99) == 10)
+        #expect(PowerUpID.offlineEfficiency.amount(atLevel: 0) == 0.05)
+        #expect(PowerUpID.offlineEfficiency.amount(atLevel: 3) == 0.125)
+        #expect(PowerUpID.quickCombos.amount(atLevel: 0) == 1)
+        #expect(PowerUpID.comboKeeper.amount(atLevel: 1) > PowerUpID.comboKeeper.amount(atLevel: 0))
+        for powerUp in PowerUpID.allCases {
+            #expect((0..<powerUp.maxLevel).allSatisfy { powerUp.amount(atLevel: $0 + 1) > powerUp.amount(atLevel: $0) }, "\(powerUp)")
+        }
+    }
+
     @Test func offlineEfficiencyIsTheFirstPowerUpSoTheShopListsItUnderOfflineMining() {
         #expect(PowerUpID.allCases.first == .offlineEfficiency)
         #expect(Array(PowerUpID.allCases.dropFirst()) == [.comboBooster, .quickCombos, .comboKeeper])

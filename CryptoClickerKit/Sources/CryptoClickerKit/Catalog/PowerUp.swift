@@ -116,6 +116,19 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
+    /// What `value(atLevel:)` shows, as a number, so the purchase popup can say how many times a
+    /// level raised it: the biggest combo, how fast combos build, the seconds a combo waits, or the
+    /// share of the income time away pays.
+    public func amount(atLevel level: Int) -> Double {
+        let level = Double(min(max(0, level), maxLevel))
+        return switch self {
+        case .comboBooster: Self.biggestCombo(boosterLevel: Int(level))
+        case .quickCombos: 1 + level * Tuning.quickComboStep
+        case .comboKeeper: Self.keeperWindow(level: level)
+        case .offlineEfficiency: Tuning.offlineEfficiencyPercent(level: Int(level)) / 100
+        }
+    }
+
     /// What `value(atLevel:)` measures, for the Shop: "Biggest combo".
     public var valueName: String {
         switch self {

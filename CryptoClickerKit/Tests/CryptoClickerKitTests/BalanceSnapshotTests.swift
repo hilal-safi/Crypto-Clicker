@@ -55,6 +55,19 @@ struct BalanceSnapshotTests {
         }
     }
 
+    @Test func paidIncomeIsTheIncomeAtTheAwayShare() {
+        let snapshot = BalanceSnapshot(coins: 0, income: 1_000, offlineCap: 3_600, offlineEfficiency: 0.25, anchor: t0)
+        #expect(snapshot.paidIncome == 250)
+        #expect(snapshot.paidIncome(at: t0.addingTimeInterval(30)) == 1_000) // The first minute is play.
+        #expect(snapshot.paidIncome(at: t0.addingTimeInterval(600)) == 250)
+        #expect(snapshot.paidIncome(at: t0.addingTimeInterval(7_200)) == 0) // The miners have stopped.
+        // It's what the balance grows by.
+        let grown = snapshot.coins(at: t0.addingTimeInterval(700)) - snapshot.coins(at: t0.addingTimeInterval(600))
+        #expect(approx(grown, 100 * 250))
+        let maxed = BalanceSnapshot(coins: 0, income: 1_000, offlineCap: 3_600, offlineEfficiency: 1, anchor: t0)
+        #expect(maxed.paidIncome == 1_000 && maxed.offlineEfficiencyText == "100%")
+    }
+
     @Test func theShareReadsAsAPercent() {
         func percent(_ share: Double) -> String {
             BalanceSnapshot(coins: 0, income: 1, offlineCap: 0, offlineEfficiency: share, anchor: t0).offlineEfficiencyText

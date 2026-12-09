@@ -135,7 +135,7 @@ private struct MiningSmall: View {
                         .foregroundStyle(WidgetStyle.orange)
                 }
                 Spacer(minLength: 0)
-                Text(WidgetStyle.rate(snapshot.income))
+                Text(WidgetStyle.paidRate(snapshot))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(WidgetStyle.subtext)
             }
@@ -244,15 +244,16 @@ private struct MiningBar: View {
     }
 }
 
-/// What the miners earn a second, the share of it time away pays, and a Bull Run while it lasts.
+/// What the miners pay a second with the game closed, the share of the income that is (and the
+/// income itself), and a Bull Run while it lasts.
 private struct MiningRate: View {
     let snapshot: BalanceSnapshot
 
     var body: some View {
         HStack(spacing: 6) {
-            Label(WidgetStyle.rate(snapshot.income), systemImage: "bolt.fill")
+            Label(WidgetStyle.rate(snapshot.paidIncome), systemImage: "bolt.fill")
             Text(verbatim: "·")
-            Text("\(snapshot.offlineEfficiencyText) while away")
+            Text("\(snapshot.offlineEfficiencyText) of \(CoinFormat.rate(snapshot.income))/s")
             if let boostEndsAt = snapshot.boostEndsAt, boostEndsAt > snapshot.anchor {
                 Spacer(minLength: 4)
                 Label {
