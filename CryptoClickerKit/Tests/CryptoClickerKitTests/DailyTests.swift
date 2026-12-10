@@ -132,9 +132,12 @@ struct DailyQuestTests {
         #expect(game.boost?.endsAt == at(70))
     }
 
-    /// Raises a 10-coins-a-second game's income to `income` with prestige points.
+    /// Raises a 10-coins-a-second game's income to `income` with prestige points (5% each for the
+    /// first 50, then with their square root: see `Tuning.prestigeGain(points:)`).
     func earning(_ income: Double, _ game: inout GameState) {
-        game.prestigePoints = Int(((income / 10 - 1) / Tuning.productionPerPrestigePoint).rounded())
+        let gain = income / 10 - 1, linear = Tuning.prestigeFullPoints * Tuning.productionPerPrestigePoint
+        let points = gain <= linear ? gain / Tuning.productionPerPrestigePoint : Tuning.prestigeFullPoints * pow(gain / linear, 2)
+        game.prestigePoints = Int(points.rounded())
         #expect(approx(game.rewardIncome, income))
     }
 

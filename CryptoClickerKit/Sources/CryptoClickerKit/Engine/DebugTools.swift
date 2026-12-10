@@ -41,7 +41,7 @@ extension GameState {
         offlineMiningLevel = Self.offlineMiningLevel(reaching: max(0, offlineCap + hours * 3_600))
     }
 
-    /// Puts every power-up (the combo ones and Offline Efficiency) at its last level.
+    /// Puts every power-up at its last level.
     public mutating func debugMaxPowerUps() {
         for powerUp in PowerUpID.allCases { powerUps[powerUp] = powerUp.maxLevel }
     }
@@ -70,7 +70,7 @@ extension GameState {
     }
 
     public mutating func debugStartBullRun(at now: Date) {
-        boost = Boost(multiplier: Tuning.bullRunMultiplier, endsAt: now.addingTimeInterval(bullRunDuration))
+        boost = Boost(multiplier: bullRunMultiplier, endsAt: now.addingTimeInterval(bullRunDuration))
     }
 
     /// Adds prestige points without prestiging: they add production and can be spent on perks.

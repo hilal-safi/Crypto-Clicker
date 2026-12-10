@@ -329,7 +329,7 @@ extension GameState {
         case .bullRun:
             let duration = bullRunDuration * multiplier
             startBullRun(duration: duration, at: now)
-            return .bullRun(multiplier: Tuning.bullRunMultiplier, duration: duration)
+            return .bullRun(multiplier: bullRunMultiplier, duration: duration)
         }
     }
 
@@ -443,7 +443,7 @@ extension GameState {
         return switch reward {
         case .coins(let seconds): .coins(Self.wholeCoins(seconds * income * multiplier, minimum: 1))
         case .tokens(let token, let count): .tokens(token, Int(Double(count) * multiplier))
-        case .bullRun: .bullRun(multiplier: Tuning.bullRunMultiplier, duration: bullRunDuration * multiplier)
+        case .bullRun: .bullRun(multiplier: bullRunMultiplier, duration: bullRunDuration * multiplier)
         }
     }
 

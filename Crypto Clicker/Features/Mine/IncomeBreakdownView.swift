@@ -1,10 +1,11 @@
 import SwiftUI
 import CryptoClickerKit
 
-/// Where the coins come from, right now: every miner's share, automatic taps, the multipliers on
-/// production, what makes up a tap, and the other ways coins arrive. Opened from the balance bar at
-/// the bottom of the screen and the rates on Mine. Its Numbers switch (short or every digit) is the
-/// same one as Settings' and tapping the balance on Mine.
+/// Where the coins come from, right now: the income with what it makes in a tap, an hour and a
+/// day; every source's share (miners and automatic taps, biggest first); the multipliers on
+/// production; what makes up a tap; and the other ways coins arrive. Opened from the balance bar at
+/// the bottom of the screen and the rates on Mine. Its Numbers menu (short or every digit) is the
+/// same switch as Settings' and tapping the balance on Mine.
 struct IncomeBreakdownView: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -30,26 +31,14 @@ struct IncomeBreakdownView: View {
         return NavigationStack {
             List {
                 Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("\(rate(idle)) coins per second")
-                            .font(.title2.bold())
-                            .monospacedDigit()
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.6)
-                        Text("\(amount(game.tapValue(at: now))) per tap · \(amount(idle * 3_600)) an hour · \(amount(idle * 86_400)) a day")
-                            .font(.subheadline)
-                            .foregroundStyle(.subtext)
-                            .monospacedDigit()
-                        if let boost {
-                            Label("Bull Run \(CoinFormat.multiplier(boost.multiplier)) for \(CoinFormat.duration(boost.endsAt.timeIntervalSince(now)))",
-                                  systemImage: "flame.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Theme.accent)
-                        }
-                    }
-                    .padding(.vertical, 4)
-                    NumberFormatPicker(isSegmented: true)
-                        .padding(.vertical, 2)
+                    IncomeHeader(rate: rate(idle),
+                                 figures: [.init(title: String(localized: "Per tap"), value: amount(game.tapValue(at: now))),
+                                           .init(title: String(localized: "An hour"), value: amount(idle * 3_600)),
+                                           .init(title: String(localized: "A day"), value: amount(idle * 86_400))],
+                                 bullRun: boost.map {
+                                     String(localized: "Bull Run \(CoinFormat.multiplier($0.multiplier)) · \(CoinFormat.duration($0.endsAt.timeIntervalSince(now))) left")
+                                 })
+                        .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
                 }
 
                 Section {
@@ -60,18 +49,15 @@ struct IncomeBreakdownView: View {
                     ForEach(sources) { source in
                         switch source {
                         case .miner(let miner, let minerRate):
-                            ShareRow(title: "\(miner.name) ×\(CoinFormat.grouped(game.owned(miner)))",
-                                     detail: boosts(of: miner, in: game), rate: rate(minerRate),
-                                     share: idle > 0 ? minerRate / idle : 0) {
+                            IncomeSourceRow(title: miner.name, detail: boosts(of: miner, in: game),
+                                            rate: rate(minerRate), share: idle > 0 ? minerRate / idle : 0) {
                                 Text(miner.emoji)
                                     .font(.title3)
                             }
                         case .autoTaps(let tapsRate):
-                            // Laid out like a miner: what it is, its rate and its share. The detail
-                            // is kept as short as a miner's, so the rate and share fit beside it.
-                            ShareRow(title: String(localized: "Automatic taps"),
-                                     detail: String(localized: "\(CoinFormat.rate(game.autoTapsPerSecond))/s · \(CoinFormat.percent(game.autoTapStrength)) of a tap"),
-                                     rate: rate(tapsRate), share: idle > 0 ? tapsRate / idle : 0) {
+                            IncomeSourceRow(title: String(localized: "Automatic taps"),
+                                            detail: String(localized: "\(CoinFormat.rate(game.autoTapsPerSecond)) a second · \(CoinFormat.percent(game.autoTapStrength)) of a tap each"),
+                                            rate: rate(tapsRate), share: idle > 0 ? tapsRate / idle : 0) {
                                 Image(systemName: "hand.tap.fill")
                                     .font(.title3)
                                     .foregroundStyle(Theme.accent)
@@ -79,9 +65,9 @@ struct IncomeBreakdownView: View {
                         }
                     }
                 } header: {
-                    Text("Earned every second")
+                    Text("Where it comes from")
                 } footer: {
-                    SettingsNote("Milestones (25, 50, 100… owned) double a miner and Mk upgrades triple it; late in the game Legacy lifts the oldest. Shares include any Bull Run.")
+                    SettingsNote("Biggest share first. Milestones (25, 50, 100… owned) double a miner and Mk upgrades triple it; late in the game Legacy lifts the oldest. Shares include any Bull Run.")
                 }
 
                 Section {
@@ -130,7 +116,7 @@ struct IncomeBreakdownView: View {
                         row("Each step", game.stepsPaidNextDay(today: today)
                             ? "\(amount(game.stepValue(today: today))), paid tomorrow" : "\(amount(game.stepValue)), paid as you walk")
                     }
-                    row("Coin airdrop", "Up to \(amount(game.rewardIncome * Tuning.airdropIncomeSeconds))")
+                    row("Coin airdrop", "Up to \(amount(game.rewardIncome * Tuning.airdropIncomeSeconds * game.airdropPayMultiplier))")
                     row("Whale airdrop", amount(game.whaleAmount))
                     let questIncome = game.challengeRewardIncome * game.dailyRewardMultiplier
                     row("Daily quests", "\(amount(questIncome * 600)) to \(amount(questIncome * 1_800))")
@@ -140,6 +126,14 @@ struct IncomeBreakdownView: View {
             .navigationTitle("Income")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // Short or every digit: the same switch as Settings' and tapping the balance on Mine.
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        NumberFormatPicker()
+                    } label: {
+                        Label("Numbers", systemImage: "textformat.123")
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done", systemImage: "checkmark") { dismiss() }
                 }
@@ -159,9 +153,10 @@ struct IncomeBreakdownView: View {
         ValueRow(title: title, value: value, bold: bold)
     }
 
-    /// What multiplies a miner: its milestones, Mk upgrades and Legacy.
+    /// How many of a miner there are, and what multiplies it: its milestones, Mk upgrades and Legacy.
     private func boosts(of miner: MinerID, in game: GameState) -> String {
-        var parts = ["Milestones \(CoinFormat.multiplier(GameState.milestoneMultiplier(owned: game.owned(miner))))"]
+        var parts = [String(localized: "\(CoinFormat.grouped(game.owned(miner))) owned"),
+                     "Milestones \(CoinFormat.multiplier(GameState.milestoneMultiplier(owned: game.owned(miner))))"]
         let mkLevel = game.minerUpgradeLevel(miner)
         if mkLevel > 0 {
             parts.append("Mk \(MinerID.markName(level: mkLevel - 1)) \(CoinFormat.multiplier(pow(Tuning.minerUpgradeMultiplier, Double(mkLevel))))")
@@ -193,5 +188,137 @@ private enum IncomeSource: Identifiable {
 
     var isMiner: Bool {
         if case .miner = self { true } else { false }
+    }
+}
+
+/// The top of the income page: coins per second, large, any Bull Run, and what that makes in a tap,
+/// an hour and a day, in three tiles (or one under another once every digit won't fit).
+private struct IncomeHeader: View {
+    struct Figure: Identifiable {
+        let title: String
+        let value: String
+        var id: String { title }
+    }
+
+    let rate: String
+    let figures: [Figure]
+    let bullRun: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Coins per second")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.subtext)
+                Text(rate)
+                    .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.35)
+                    .contentTransition(.numericText())
+                if let bullRun {
+                    Label(bullRun, systemImage: "flame.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .padding(.top, 4)
+                }
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(figures) { figure in
+                        tile(figure.title, figure.value)
+                    }
+                }
+                VStack(spacing: 8) {
+                    ForEach(figures) { figure in
+                        tile(figure.title, figure.value)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func tile(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .textCase(.uppercase)
+                .foregroundStyle(.subtext)
+            Text(value)
+                .font(.subheadline.weight(.bold).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 12))
+    }
+}
+
+/// One source of the income, always laid out the same: its icon, its name with its share of the
+/// income, its coins per second, what boosts it, and a bar for the share.
+private struct IncomeSourceRow<Icon: View>: View {
+    let title: String
+    let detail: String
+    /// The rate, formatted: "8,352,403".
+    let rate: String
+    let share: Double
+    @ViewBuilder let icon: Icon
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            icon
+                .frame(width: 38, height: 38)
+                .background(Theme.accent.opacity(0.12), in: .circle)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(title)
+                        .font(.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 8)
+                    Text(CoinFormat.percent(share))
+                        .font(.headline.monospacedDigit())
+                        .foregroundStyle(Theme.accent)
+                        .fixedSize()
+                }
+                Text("\(rate)/s")
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(.subtext)
+                    .fixedSize(horizontal: false, vertical: true)
+                ShareBar(share: share)
+                    .padding(.top, 5)
+            }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A source's share of the income as a slim bar.
+private struct ShareBar: View {
+    let share: Double
+
+    var body: some View {
+        let fraction = min(max(share, 0), 1)
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Theme.accent.opacity(0.15))
+                Capsule()
+                    .fill(Theme.accent.gradient)
+                    .frame(width: fraction > 0 ? max(proxy.size.height, proxy.size.width * fraction) : 0)
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
     }
 }

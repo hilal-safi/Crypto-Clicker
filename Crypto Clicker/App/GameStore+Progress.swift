@@ -37,7 +37,7 @@ extension GameStore {
             show(Toast(icon: "🎁", title: milestone.title, message: "+\(CoinFormat.short(amount)) coins"))
         case .bullRun(let seconds):
             show(Toast(icon: "🐂", title: milestone.title,
-                       message: "Bull Run: production \(CoinFormat.multiplier(Tuning.bullRunMultiplier)) for \(CoinFormat.duration(seconds))"))
+                       message: "Bull Run: production \(CoinFormat.multiplier(game.bullRunMultiplier)) for \(CoinFormat.duration(seconds))"))
         }
         save()
     }

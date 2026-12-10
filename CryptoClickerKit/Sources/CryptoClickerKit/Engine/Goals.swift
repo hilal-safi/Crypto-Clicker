@@ -51,8 +51,12 @@ extension GameState {
                         localized("Mines \(CoinFormat.rate(rate(ofOneMore: miner))) a second · \(CoinFormat.short(price)) coins"),
                         progress: coins / price)
         }
-        if miner.needsPrestige && stats.prestiges == 0 {
-            return Goal(.miner, localized("Prestige to reveal the \(miner.name)"), localized("Three new miners appear after the first prestige"),
+        if stats.prestiges < miner.prestigesNeeded {
+            let left = miner.prestigesNeeded - stats.prestiges
+            let detail = stats.prestiges == 0
+                ? localized("Three new miners appear after the first prestige")
+                : left == 1 ? localized("It appears after your next prestige") : localized("It appears after \(left) more prestiges")
+            return Goal(.miner, localized("Prestige to reveal the \(miner.name)"), detail,
                         progress: Double(claimablePrestigePoints) / Double(prestigePointsToRecommend))
         }
         return nil
@@ -149,10 +153,15 @@ extension GameState {
     /// earned). A hair is taken off before rounding up, so floating-point noise can't ask for one
     /// point too many.
     public var prestigePointsToRecommend: Int {
-        let needed = (recommendedPrestigeSpeedUp - 1)
-            * (1 / Tuning.productionPerPrestigePoint + Double(prestigePoints))
-        guard needed.isFinite else { return 1 }
-        return max(1, Int(min(needed - 1e-6, Double(Tuning.maxPrestigePoints)).rounded(.up)))
+        // The bonus to reach, and the fewest new points that reach it (it grows with points).
+        let target = recommendedPrestigeSpeedUp * prestigeBonus - 1
+        var low = 0, high = 1
+        while high < Tuning.maxPrestigePoints, prestigeGain(prestigePoints + high) < target - 1e-9 { high = min(high * 2, Tuning.maxPrestigePoints) }
+        while low + 1 < high {
+            let middle = (low + high) / 2
+            if prestigeGain(prestigePoints + middle) < target - 1e-9 { low = middle } else { high = middle }
+        }
+        return max(1, high)
     }
 
     /// What one more unit of `miner` adds to production, milestones aside.

@@ -82,9 +82,9 @@ private struct HowToChapter: Identifiable {
             "The flame under the coin shows your biggest combo.",
         ]),
         HowToTopic("bolt.fill", "Combo power-ups", "Bought in levels in Shop › Power-ups, and kept when you prestige.", [
-            "Combo Booster: the biggest combo grows ×0.5 a level up to ×5, then ×1 a level up to ×10 (11 levels).",
-            "Quick Combos: each ×0.1 comes 50% faster a level, up to four times as fast.",
-            "Combo Keeper: a combo waits 0.2 seconds longer for your next tap a level, from 0.6 up to 2.2 seconds.",
+            "Combo Booster: the biggest combo grows ×0.5 a level up to ×5, then ×1 a level up to ×13 (14 levels).",
+            "Quick Combos: each ×0.1 comes 50% faster a level, up to 5.5 times as fast (9 levels).",
+            "Combo Keeper: a combo waits 0.2 seconds longer for your next tap a level, from 0.6 up to 2.8 seconds (11 levels).",
             "The Combo Master perk doubles that speed and lifts the biggest combo to at least ×3.",
         ]),
         HowToTopic("cpu", "Miners", "Miners earn coins every second while the app is open.", [
@@ -102,14 +102,14 @@ private struct HowToChapter: Identifiable {
         ]),
         HowToTopic("sparkles", "Upgrades", "One-time purchases in the Shop.", [
             "Multiply production and power up taps.",
-            "Add automatic taps, each worth half a tap.",
+            "Add automatic taps, each worth a quarter of a tap.",
             "Boost steps and mini-games.",
             "Each shows what it adds to your income, and how soon it pays for itself, or to each tap.",
         ]),
         HowToTopic("moon.zzz.fill", "Offline Mining", "Keeps your miners earning while the app is closed.", [
             "Without it, miners stop a minute after you leave.",
             "You start with six minutes of time away. The first level adds a minute, then each adds a minute up to 10 minutes, 5 minutes up to an hour, 15 minutes up to a day, and half an hour up to three days. Every level costs more than the last.",
-            "Time away pays 5% of your income. Offline Efficiency, also in Power-ups, adds 2.5% for each of its 38 levels, up to all of it.",
+            "Time away pays 5% of your income. Offline Efficiency, also in Power-ups, adds 1% for each of its 95 levels, up to all of it.",
             "Both are power-ups, so they stay when you prestige.",
         ]),
     ])
@@ -117,6 +117,7 @@ private struct HowToChapter: Identifiable {
     private static var rewards: HowToChapter { HowToChapter(title: "Rewards", topics: [
         HowToTopic("shippingbox.fill", "Airdrops", "Once you've mined \(CoinFormat.grouped(Int(Tuning.airdropUnlockCoins))) coins, an airdrop falls every few minutes: tap it to catch it.", [
             "It holds a pile of coins, or a Bull Run that multiplies production by 7 for a minute.",
+            "Late in the game, Airdrop Magnet (Shop › Power-ups) makes coin and whale airdrops pay up to twice as much, and Bull Run Booster raises a Bull Run up to ×12.",
             "Now and then a whale swims by instead: up to an hour of income at once.",
             "Early in a run, a whale pays at most what the run has mined so far.",
         ]),
@@ -192,9 +193,10 @@ private struct HowToChapter: Identifiable {
             "Your Journey lists when each first happened, and how long after you started.",
         ]),
         HowToTopic("rosette", "Prestige and perks", "After 15 billion coins mined in all, start a new run for prestige points.", [
-            "Every point adds 5% production for good, and points buy permanent perks.",
+            "Points add production for good: 5% each for the first 50, then more slowly (200 points add 500%, 5,000 add 2,500%). Points also buy permanent perks.",
             "The Shop suggests your first prestige once it would make you at least half as fast again, and later ones once they would make you nearly twice as fast.",
-            "Your first prestige reveals three new miners.",
+            "Your first prestige reveals three new miners, and three more wait for your 4th, 7th and 10th.",
+            "A few late upgrades and power-ups also wait for a prestige or more.",
             "Hard earns half as many points again, and Easy half as many: pick in Settings. Everything costs 20% more on Hard and 20% less on Easy.",
         ]),
         HowToTopic("clock.arrow.circlepath", "Run History", "History on the Prestige card compares every run.", [

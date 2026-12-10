@@ -228,6 +228,25 @@ struct SimulatedPlayer {
         return game.baseIdleIncome * extra / (600 * Double(awayHours.count))
     }
 
+    /// What a level of Airdrop Magnet or Bull Run Booster adds a second while playing, on average,
+    /// from the airdrops caught (`catchRate` of one every few minutes): a Bull Run multiplies the
+    /// whole income (taps follow production), and a coin or whale airdrop pays 20% more.
+    private func airdropGain(of powerUp: PowerUpID, income current: Double) -> Double {
+        let interval = (game.airdropInterval.lowerBound + game.airdropInterval.upperBound) / 2
+        let caught = catchRate / interval
+        switch powerUp {
+        case .bullRunBooster:
+            return current * Tuning.bullRunBoosterStep * Tuning.bullRunChance * game.bullRunDuration * caught
+        case .airdropMagnet:
+            let multiple = game.airdropPayMultiplier
+            let perCatch = (1 - Tuning.bullRunChance - game.whaleChance) * game.coinAirdropAmount / multiple
+                + game.whaleChance * game.whaleAmount / multiple
+            return perCatch * Tuning.airdropMagnetStep * caught
+        default:
+            return 0
+        }
+    }
+
     private mutating func shop() {
         if saveForGames() { return }
         while true {
@@ -277,6 +296,10 @@ struct SimulatedPlayer {
                 guard let price = game.powerUpPrice(powerUp) else { continue }
                 if powerUp == .offlineEfficiency {
                     consider(cost: price, gain: offlineEfficiencyGain(), powerUp: powerUp) { $0.buyPowerUp(powerUp) }
+                    continue
+                }
+                if powerUp == .airdropMagnet || powerUp == .bullRunBooster {
+                    consider(cost: price, gain: airdropGain(of: powerUp, income: current), powerUp: powerUp) { $0.buyPowerUp(powerUp) }
                     continue
                 }
                 var copy = game
@@ -409,12 +432,13 @@ struct PacingTests {
         // Without steps: the Data Center takes about a day and a quarter (the Server and the Data
         // Center cost more, and the first production upgrades give less, though the first few
         // Servers cost less, and the arcade pays well: the Bonus Rewards make it 3.5 times, then 7
-        // times, its base). Time away pays a share of the income (5% to begin with, 2.5% more a
+        // times, its base). Time away pays a share of the income (5% to begin with, 1% more a
         // level). Mk upgrades triple a miner, so from the Robot Assistant on the tiers come about
         // every half day or so: the first prestige point (15 billion mined) in about four days, the
-        // tenth tier in under six, and the Shop suggests the first prestige at about six (miners
-        // from the Server up cost 10% more and upgrades 25% more to hold it there), with about
-        // fifteen more by the end of the second week, each run much faster than the last.
+        // tenth tier in about six, and the Shop suggests the first prestige at about six and a half
+        // (miners from the Server up cost 10% more and upgrades 25% more), with three more by the
+        // end of the second week: past fifty points they add production with their square root, so
+        // each takes about two days.
         #expect(player.firstBought[.dataCenter].map { (1 * 86_400...3 * 86_400).contains($0) } == true)
         // Immersion Cooling (34 million) about the third day, before Fiber Uplink (100 million).
         #expect(player.firstUpgrade[.immersionCooling].map { (2 * 86_400...5.5 * 86_400).contains($0) } == true)
@@ -422,7 +446,7 @@ struct PacingTests {
         let tenthTier = player.firstBought[.spaceColony]
         #expect(tenthTier.map { (4 * 86_400...7 * 86_400).contains($0) } == true)
         #expect(player.firstPrestigeAt.map { (4.5 * 86_400...7 * 86_400).contains($0) } == true)
-        #expect((12...22).contains(player.prestigeTimes.count))
+        #expect((3...6).contains(player.prestigeTimes.count))
         // Every game within about ten days, and the whole first ladder before the first prestige
         // (which opens the three tiers beyond it).
         #expect(player.gamesUnlockedAt.count == MiniGame.allCases.count)
@@ -455,30 +479,32 @@ struct PacingTests {
         let perks = PerkID.allCases.sorted { $0.cost < $1.cost }.map { "\($0.name) \(days(player.perksBoughtAt[$0]))" }
         print("Casual 21 days: prestiges", player.prestigeTimes.map(days), "| points", player.game.prestigePoints,
               "| Lunar Base", days(player.firstBought[.lunarBase]), "| Galactic Hashnet", days(player.firstBought[.galacticHashnet]),
-              "| perks", perks.joined(separator: ", "))
-        // Without steps, about nineteen prestiges and six million points in three weeks: Mk
-        // upgrades triple a miner and Fusion Reactor (×2.5) makes each later run mine far more,
-        // and more points make the next run faster still. (With Mk upgrades doubling, about fifteen
-        // prestiges and three hundred thousand points.) Later prestiges wait until they would
-        // nearly double production, so each is a bigger jump than the first.
-        #expect((15...24).contains(player.prestigeTimes.count))
-        #expect((2_000_000...20_000_000).contains(player.game.prestigePoints))
-        // The cheap perks come with the first prestige, the dearest ones after about twelve days,
-        // and the last miner tier within the three weeks.
+              "| Star Forge", days(player.firstBought[.starForge]), "| perks", perks.joined(separator: ", "))
+        // Without steps, about six prestiges and nine thousand points in three weeks, one every two
+        // or three days after the first: past fifty points they add production with their square
+        // root, and later prestiges wait until they would nearly double production. (When every
+        // point added 5%, Mk upgrades tripling a miner made it about nineteen prestiges and six
+        // million points, nearly all in the second week.)
+        #expect((5...9).contains(player.prestigeTimes.count))
+        #expect((3_000...30_000).contains(player.game.prestigePoints))
+        // The cheap perks come with the first prestige, the dearest ones in the third week; the
+        // Galactic Hashnet in the second, and the Star Forge after the fourth prestige.
         #expect(player.perksBoughtAt[.headStart].map { $0 < 11 * 86_400 } == true)
         #expect(player.firstBought[.lunarBase] != nil)
-        #expect(player.firstBought[.galacticHashnet] != nil)
-        #expect(player.perksBoughtAt[.engineeringTeam].map { $0 > 10 * 86_400 } ?? true)
-        #expect(player.perksBoughtAt[.compoundInterest].map { $0 > 11 * 86_400 } ?? true)
-        #expect(player.perksBoughtAt.count >= 8)
+        #expect(player.firstBought[.galacticHashnet].map { $0 < 14 * 86_400 } == true)
+        #expect(player.firstBought[.starForge] != nil)
+        #expect(player.firstBought[.blackHoleRig] == nil) // Not before the 7th prestige.
+        #expect(player.perksBoughtAt[.engineeringTeam].map { $0 > 15 * 86_400 } ?? true)
+        #expect(player.perksBoughtAt[.compoundInterest].map { $0 > 18 * 86_400 } ?? true)
+        #expect(player.perksBoughtAt.count >= 12)
     }
 
     /// A light player for three weeks: two five-minute looks a day (away 10 and 14 hours between),
     /// a tap a second (too slow for combos), half the airdrops caught and no arcade, but the daily
     /// reward and quests claimed: ten minutes a day. The game should still move for them: the
     /// first four tiers in three days (the first two days of dailies pay 60% and 80%), the Data
-    /// Center in about nine days, the Mine Center about a week later, most of the arcade unlocked,
-    /// and a first prestige point (in about 20 days) before the three weeks are out. Runs with the
+    /// Center in about eight days, the Mine Center about a week later and most of the arcade
+    /// unlocked; the first prestige point comes after the three weeks. Runs with the
     /// balance tests.
     @Test func aLightPlayerKeepsProgressingForThreeWeeks() {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
@@ -500,18 +526,18 @@ struct PacingTests {
         #expect(player.firstBought[.server].map { $0 < 3.5 * 86_400 } == true)
         #expect(player.firstBought[.dataCenter].map { $0 < 10 * 86_400 } == true)
         #expect(player.firstBought.count >= 6)
-        #expect(player.firstPointAt.map { $0 < 21 * 86_400 } == true)
+        #expect(player.firstBought[.mineCenter].map { $0 < 18 * 86_400 } == true)
         #expect(player.gamesUnlockedAt.count >= 6)
     }
 
     /// The casual player again, walking 2,500, 5,000 or 10,000 steps a day. A step pays a twentieth
     /// of a second's income, the first three boosters only make that 4.16 times as much, and the
     /// first day's steps pay a coin each, so the first days' walks pay little and can't race the
-    /// opening. The Giga and Mega Step Boosters (×3 each, from about the fifth day) are where
-    /// walking starts to pay, and Proof of Stride (×5, in the second run) makes it pay a lot: the
-    /// first prestige comes at about six days either way, and steps pay about a fifth
-    /// of three weeks' coins at 2,500 steps, a third at 5,000 and half at 10,000, with about 19
-    /// prestiges each. Runs with the balance tests.
+    /// opening. The Giga and Mega Step Boosters (×3 each, from about the sixth day) are where
+    /// walking starts to pay, and Proof of Stride (×5, once the second prestige opens it) makes it
+    /// pay a lot: the first prestige comes at about six days either way, and steps pay about a
+    /// fifth of three weeks' coins at 2,500 and 5,000 steps and two fifths at 10,000, with seven to
+    /// nine prestiges. Runs with the balance tests.
     @Test(arguments: [2_500, 5_000, 10_000]) func walkingPaysLittleEarlyAndMoreLateInARun(steps: Int) {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
         // The first three days: steps are a few percent of the coins at most.
@@ -526,20 +552,21 @@ struct PacingTests {
               "| first three days", String(format: "%.1f%%", opening.earnedFromSteps / opening.lifetimeCoins * 100),
               "| boosters", UpgradeID.allCases.filter { $0.category == .steps }.map { days(walker.firstUpgrade[$0]) })
         // About six days, walking or not (see the casual player): close enough.
-        let firstPrestige: ClosedRange<Double> = 4.8...6.5
+        let firstPrestige: ClosedRange<Double> = 5.5...7
         #expect(walker.firstPrestigeAt.map { firstPrestige.contains($0 / 86_400) } == true)
-        #expect((15...24).contains(walker.prestigeTimes.count))
+        #expect((6...11).contains(walker.prestigeTimes.count))
         // Steps pay a real share over three weeks, and never much more than half, even at 10,000.
         #expect(share > Double(steps) / 50_000)
         #expect(share < 0.6)
-        // The first two boosters in the first four days and the third about the fourth; the Giga
-        // Step Booster about the fifth day; the Mega Step Booster, in the trillions, about the end
-        // of the first run, and Proof of Stride, the biggest, at 100 trillion, early in the second.
+        // The first two boosters in the first four days and the third about the fifth; the Giga
+        // Step Booster about the sixth day; the Mega Step Booster, in the trillions, about the end
+        // of the first run or early in the second, and Proof of Stride, the biggest, once the
+        // second prestige opens it, about the tenth day.
         #expect([UpgradeID.stepBooster, .upgradedStepBooster].allSatisfy { walker.firstUpgrade[$0].map { $0 < 4 * 86_400 } == true })
-        #expect(walker.firstUpgrade[.ultimateStepBooster].map { (3.3 * 86_400...5 * 86_400).contains($0) } == true)
-        #expect(walker.firstUpgrade[.gigaStepBooster].map { (4 * 86_400...6.5 * 86_400).contains($0) } == true)
-        #expect(walker.firstUpgrade[.megaStepBooster].map { (4.5 * 86_400...7.5 * 86_400).contains($0) } == true)
-        #expect(walker.firstUpgrade[.proofOfStride].map { (5.5 * 86_400...8.5 * 86_400).contains($0) } == true)
+        #expect(walker.firstUpgrade[.ultimateStepBooster].map { (3.5 * 86_400...5.5 * 86_400).contains($0) } == true)
+        #expect(walker.firstUpgrade[.gigaStepBooster].map { (4.5 * 86_400...7 * 86_400).contains($0) } == true)
+        #expect(walker.firstUpgrade[.megaStepBooster].map { (5 * 86_400...8.5 * 86_400).contains($0) } == true)
+        #expect(walker.firstUpgrade[.proofOfStride].map { (8 * 86_400...11 * 86_400).contains($0) } == true)
     }
 
     @Test func offlineUpgradesAreEarnedOverTheFirstDaysNotTheFirstHalfHour() {

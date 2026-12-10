@@ -406,11 +406,15 @@ struct LegacyProgress: View {
     }
 }
 
-/// The next tier, hidden until the one before it is owned. The last tiers also wait for the
-/// first prestige.
+/// The next tier, hidden until the one before it is owned. The last tiers also wait for prestiges.
 struct LockedMinerRow: View {
     let miner: MinerID
-    let needsPrestige: Bool
+    /// Prestiges still needed before it appears (0 once only the tier before it is missing).
+    let prestigesLeft: Int
+    /// Whether the game has prestiged yet.
+    let hasPrestiged: Bool
+
+    private var needsPrestige: Bool { prestigesLeft > 0 }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -423,9 +427,17 @@ struct LockedMinerRow: View {
                 Text("???")
                     .font(.headline)
                 if needsPrestige {
-                    Text("Prestige once to discover new miners beyond the stars.")
-                        .font(.subheadline)
-                        .foregroundStyle(.subtext)
+                    Group {
+                        if !hasPrestiged {
+                            Text("Prestige once to discover new miners beyond the stars.")
+                        } else if prestigesLeft == 1 {
+                            Text("Prestige once more to discover a new miner.")
+                        } else {
+                            Text("Prestige \(prestigesLeft) more times to discover a new miner.")
+                        }
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.subtext)
                 } else if let previous = miner.previous {
                     Text("Buy a \(previous.name) to reveal")
                         .font(.subheadline)
@@ -543,9 +555,9 @@ struct OfflineMiningRow: View {
     private static let range = Tuning.baseAwayTime...GameState.offlineCap(level: Tuning.offlineMiningMaxLevel)
 }
 
-/// A power-up: a header with its name, level and price, what it does, its level across the card
-/// (a pip a level, or for Offline Efficiency one bar from 5% to 100%), then what it gives now and at
-/// the next level. Kept when you prestige.
+/// A power-up: a header with its name, level and price, what it does, one bar from its first value
+/// to its last ("×2 ... ×13", "5% ... 100%"), then what it gives now and at the next level. Kept when
+/// you prestige.
 struct PowerUpRow: View {
     let powerUp: PowerUpID
     let level: Int
@@ -578,12 +590,10 @@ struct PowerUpRow: View {
                 .font(.subheadline)
                 .foregroundStyle(.subtext)
                 .fixedSize(horizontal: false, vertical: true)
-            if powerUp.showsLevelPips {
-                LevelPips(level: level, maxLevel: powerUp.maxLevel, color: powerUp.color)
-            } else {
-                RangeBar(title: powerUp.valueName, value: Double(level), range: 0...Double(powerUp.maxLevel),
-                         format: { powerUp.value(atLevel: Int($0)) }, color: powerUp.color)
-            }
+            // One bar from the first value to the last, filled in proportion to the value now.
+            RangeBar(title: powerUp.valueName, value: powerUp.amount(atLevel: level),
+                     range: powerUp.amount(atLevel: 0)...powerUp.amount(atLevel: powerUp.maxLevel),
+                     format: powerUp.valueText, color: powerUp.color)
             NowAndNext(title: powerUp.valueName, now: powerUp.value(atLevel: level),
                        next: price != nil ? powerUp.value(atLevel: level + 1) : nil, color: powerUp.color)
         }
@@ -736,26 +746,6 @@ struct RangeBar: View {
     }
 }
 
-/// A power-up's level as a bar of pips across the card: filled up to the level reached.
-struct LevelPips: View {
-    let level: Int
-    let maxLevel: Int
-    let color: Color
-
-    var body: some View {
-        HStack(spacing: 5) {
-            ForEach(0..<maxLevel, id: \.self) { index in
-                Capsule()
-                    .fill(index < level ? AnyShapeStyle(color.gradient) : AnyShapeStyle(color.opacity(0.2)))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 8)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Level \(level) of \(maxLevel)")
-    }
-}
-
 extension PowerUpID {
     var color: Color {
         switch self {
@@ -763,6 +753,8 @@ extension PowerUpID {
         case .quickCombos: Color(red: 0.05, green: 0.62, blue: 0.62)
         case .comboKeeper: Color(red: 0.18, green: 0.48, blue: 0.95)
         case .offlineEfficiency: Color(red: 0.36, green: 0.34, blue: 0.84)
+        case .airdropMagnet: Color(red: 0.80, green: 0.22, blue: 0.62)
+        case .bullRunBooster: Color(red: 0.10, green: 0.62, blue: 0.30)
         }
     }
 }

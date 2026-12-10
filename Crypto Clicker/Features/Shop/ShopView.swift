@@ -152,7 +152,8 @@ struct ShopView: View {
         }
         if let lockedMiner {
             LockedMinerRow(miner: lockedMiner,
-                           needsPrestige: lockedMiner.needsPrestige && game.stats.prestiges == 0)
+                           prestigesLeft: max(0, lockedMiner.prestigesNeeded - game.stats.prestiges),
+                           hasPrestiged: game.stats.prestiges > 0)
         }
 
         SectionHeader(title: "Power-ups", detail: "Kept when you prestige")

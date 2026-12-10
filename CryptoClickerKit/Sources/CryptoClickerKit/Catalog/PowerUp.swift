@@ -2,23 +2,30 @@ import Foundation
 
 /// Power-ups bought in levels with coins and kept through prestiges, like Offline Mining (which
 /// keeps its own rules: see `GameState.offlineMiningLevel`). Offline Efficiency raises the share
-/// of the income that time away pays, from 5% to all of it, in 38 levels of 2.5%; it comes first
-/// so the Shop lists it right under Offline Mining. The other three build up the coin's combo:
-/// Combo Booster raises the biggest combo from ×2 to ×10 (half a step a level for six levels, then
-/// a whole one for five: it took in Combo Overdrive, which did those five), Quick Combos makes
-/// each step of a combo come sooner, up to four times as fast, and Combo Keeper gives more time
-/// between taps before a combo ends, up to twice as long.
+/// of the income that time away pays, from 5% to all of it, in 95 levels of 1%; it comes first
+/// so the Shop lists it right under Offline Mining. Three build up the coin's combo: Combo Booster
+/// raises the biggest combo from ×2 to ×13 (half a step a level for six levels, then a whole one
+/// for eight), Quick Combos makes each step of a combo come sooner, up to 5.5 times as fast, and
+/// Combo Keeper gives more time between taps before a combo ends, up to 2.8 seconds. The last two
+/// are for the late game: Airdrop Magnet makes coin and whale airdrops pay up to twice as much,
+/// and Bull Run Booster raises a Bull Run's multiplier from ×7 to ×12. The dearest level of all,
+/// Bull Run Booster's last, costs a quintillion.
 public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
-    case offlineEfficiency, comboBooster, quickCombos, comboKeeper
+    case offlineEfficiency, comboBooster, quickCombos, comboKeeper, airdropMagnet, bullRunBooster
 
     public var id: String { rawValue }
 
-    /// Whether this power-up builds up the coin's combo (every one but Offline Efficiency).
-    public var isCombo: Bool { self != .offlineEfficiency }
+    /// Prestiges before the Shop shows this power-up: the late ones wait (`Tuning.latePowerUpPrestiges`).
+    public var prestigesNeeded: Int {
+        switch self {
+        case .airdropMagnet: Tuning.latePowerUpPrestiges[0]
+        case .bullRunBooster: Tuning.latePowerUpPrestiges[1]
+        default: 0
+        }
+    }
 
-    /// Whether the Shop draws a bar per level: not for Offline Efficiency, which has too many and
-    /// shows one bar from 5% to 100% instead.
-    public var showsLevelPips: Bool { self != .offlineEfficiency }
+    /// Whether this power-up builds up the coin's combo.
+    public var isCombo: Bool { self == .comboBooster || self == .quickCombos || self == .comboKeeper }
 
     public var name: String {
         switch self {
@@ -26,6 +33,8 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .quickCombos: localized("Quick Combos")
         case .comboKeeper: localized("Combo Keeper")
         case .offlineEfficiency: localized("Offline Efficiency")
+        case .airdropMagnet: localized("Airdrop Magnet")
+        case .bullRunBooster: localized("Bull Run Booster")
         }
     }
 
@@ -36,6 +45,8 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .quickCombos: "hare.fill"
         case .comboKeeper: "timer"
         case .offlineEfficiency: "gauge.with.dots.needle.67percent"
+        case .airdropMagnet: "parachute"
+        case .bullRunBooster: "chart.line.uptrend.xyaxis"
         }
     }
 
@@ -49,42 +60,57 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
             localized("A combo waits longer for your next tap, up to \(Self.seconds(Self.keeperTop)).")
         case .offlineEfficiency:
             localized("Miners earn more while the app is closed, up to your full income.")
+        case .airdropMagnet:
+            localized("Coin and whale airdrops pay more, up to \(CoinFormat.compact(amount(atLevel: maxLevel)))× as much.")
+        case .bullRunBooster:
+            localized("Bull Runs multiply production by more, up to ×\(CoinFormat.compact(amount(atLevel: maxLevel))).")
         }
     }
 
     public var maxLevel: Int {
         switch self {
         case .comboBooster: Tuning.comboBoosterLevels + Tuning.comboBoosterTopLevels
-        case .quickCombos: 6
-        case .comboKeeper: 8
+        case .quickCombos: Tuning.quickCombosLevels + Tuning.quickCombosTopLevels
+        case .comboKeeper: Tuning.comboKeeperLevels + Tuning.comboKeeperTopLevels
         case .offlineEfficiency: Tuning.offlineEfficiencyPrices.count
+        case .airdropMagnet: Tuning.airdropMagnetPrices.count
+        case .bullRunBooster: Tuning.bullRunBoosterPrices.count
         }
     }
 
-    /// What the Shop charges for the level after `level` on Normal: the list price with the pace
-    /// and the Shop's premium, less 19% (the tapping power-ups were cut by 10% twice to help tapping
-    /// keep up). Offline Efficiency's prices are the Shop's own, as listed. The game's difficulty
+    /// What the Shop charges for the level after `level` on Normal: for the combo power-ups, the
+    /// list price with the pace and the Shop's premium, less 19% (they were cut by 10% twice to
+    /// help tapping keep up); for the others, their Shop prices as listed. The game's difficulty
     /// moves both (`GameState.powerUpPrice`).
     public func shopPrice(afterLevel level: Int) -> Double {
-        if self == .offlineEfficiency { return listPrice(afterLevel: level) }
+        guard isCombo else { return listPrice(afterLevel: level) }
         return Tuning.shopPrice(listPrice(afterLevel: level), adjustedBy: Self.priceAdjustment)
     }
 
     static let priceAdjustment = 0.81
 
     /// The list price of the level after `level` (so `0` is the first level's), before the pace
-    /// and the Shop's premium (see `Tuning.shopPrice`).
+    /// and the Shop's premium (see `Tuning.shopPrice`) for the combo power-ups; the Shop's price
+    /// for the others. Each combo power-up has a first stretch of levels and a dearer late one.
     public func listPrice(afterLevel level: Int) -> Double {
-        let level = Double(max(0, level))
+        let level = max(0, level)
+        func staged(_ levels: Int, _ base: Double, _ growth: Double, _ topBase: Double, _ topGrowth: Double) -> Double {
+            level < levels ? base * pow(growth, Double(level)) : topBase * pow(topGrowth, Double(level - levels))
+        }
+        func listed(_ prices: [Double]) -> Double { prices[min(level, prices.count - 1)] }
         return switch self {
-        // Its first six levels, then the five that were Combo Overdrive's, at the same prices.
-        case .comboBooster: level < Double(Tuning.comboBoosterLevels)
-            ? Tuning.comboBoosterBaseCost * pow(Tuning.comboBoosterCostGrowth, level)
-            : Tuning.comboBoosterTopBaseCost * pow(Tuning.comboBoosterTopCostGrowth, level - Double(Tuning.comboBoosterLevels))
-        case .quickCombos: Tuning.quickCombosBaseCost * pow(Tuning.quickCombosCostGrowth, level)
-        case .comboKeeper: Tuning.comboKeeperBaseCost * pow(Tuning.comboKeeperCostGrowth, level)
-        case .offlineEfficiency:
-            Tuning.offlineEfficiencyPrices[min(Int(level), Tuning.offlineEfficiencyPrices.count - 1)]
+        case .comboBooster:
+            staged(Tuning.comboBoosterLevels, Tuning.comboBoosterBaseCost, Tuning.comboBoosterCostGrowth,
+                   Tuning.comboBoosterTopBaseCost, Tuning.comboBoosterTopCostGrowth)
+        case .quickCombos:
+            staged(Tuning.quickCombosLevels, Tuning.quickCombosBaseCost, Tuning.quickCombosCostGrowth,
+                   Tuning.quickCombosTopBaseCost, Tuning.quickCombosTopCostGrowth)
+        case .comboKeeper:
+            staged(Tuning.comboKeeperLevels, Tuning.comboKeeperBaseCost, Tuning.comboKeeperCostGrowth,
+                   Tuning.comboKeeperTopBaseCost, Tuning.comboKeeperTopCostGrowth)
+        case .offlineEfficiency: listed(Tuning.offlineEfficiencyPrices)
+        case .airdropMagnet: listed(Tuning.airdropMagnetPrices)
+        case .bullRunBooster: listed(Tuning.bullRunBoosterPrices)
         }
     }
 
@@ -101,24 +127,34 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
             localized("Combos wait \(Self.seconds(Self.keeperWindow(level: level))) between taps")
         case .offlineEfficiency:
             localized("Time away pays \(Self.percent(level: level)) of your income")
+        case .airdropMagnet:
+            localized("Coin and whale airdrops pay \(CoinFormat.compact(amount(atLevel: Int(level))))× as much")
+        case .bullRunBooster:
+            localized("Bull Runs multiply production ×\(CoinFormat.compact(amount(atLevel: Int(level))))")
         }
     }
 
     /// What this power-up gives at `level`, as the value alone for the Shop's Now and Next: "×4.5",
     /// "3× as fast", "0.84s".
     public func value(atLevel level: Int) -> String {
-        let level = Double(min(max(0, level), maxLevel))
-        return switch self {
-        case .comboBooster: "×\(CoinFormat.compact(Self.biggestCombo(boosterLevel: Int(level))))"
-        case .quickCombos: localized("\(CoinFormat.compact(1 + level * Tuning.quickComboStep))× as fast")
-        case .comboKeeper: Self.seconds(Self.keeperWindow(level: level))
-        case .offlineEfficiency: Self.percent(level: level)
+        valueText(amount(atLevel: level))
+    }
+
+    /// An `amount(atLevel:)` written as `value(atLevel:)` writes it, for the ends of the Shop's bar.
+    public func valueText(_ amount: Double) -> String {
+        switch self {
+        case .comboBooster, .bullRunBooster: "×\(CoinFormat.compact(amount))"
+        case .quickCombos: localized("\(CoinFormat.compact(amount))× as fast")
+        case .comboKeeper: Self.seconds(amount)
+        case .offlineEfficiency: CoinFormat.percent(amount)
+        case .airdropMagnet: localized("\(CoinFormat.compact(amount))× as much")
         }
     }
 
     /// What `value(atLevel:)` shows, as a number, so the purchase popup can say how many times a
-    /// level raised it: the biggest combo, how fast combos build, the seconds a combo waits, or the
-    /// share of the income time away pays.
+    /// level raised it and the Shop's bar how far along it is: the biggest combo, how fast combos
+    /// build, the seconds a combo waits, the share of the income time away pays, how many times
+    /// airdrops pay, or a Bull Run's multiplier.
     public func amount(atLevel level: Int) -> Double {
         let level = Double(min(max(0, level), maxLevel))
         return switch self {
@@ -126,6 +162,8 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .quickCombos: 1 + level * Tuning.quickComboStep
         case .comboKeeper: Self.keeperWindow(level: level)
         case .offlineEfficiency: Tuning.offlineEfficiencyPercent(level: Int(level)) / 100
+        case .airdropMagnet: 1 + level * Tuning.airdropMagnetStep
+        case .bullRunBooster: Tuning.bullRunMultiplier + level * Tuning.bullRunBoosterStep
         }
     }
 
@@ -136,10 +174,12 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .quickCombos: localized("Combo speed")
         case .comboKeeper: localized("Time between taps")
         case .offlineEfficiency: localized("Income while away")
+        case .airdropMagnet: localized("Airdrop coins")
+        case .bullRunBooster: localized("Bull Run")
         }
     }
 
-    /// The share of the income that time away pays at Offline Efficiency's `level`: "5%", "12.5%".
+    /// The share of the income that time away pays at Offline Efficiency's `level`: "5%", "12%".
     static func percent(level: Double) -> String {
         CoinFormat.percent(Tuning.offlineEfficiencyPercent(level: Int(level)) / 100)
     }

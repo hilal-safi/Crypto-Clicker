@@ -76,8 +76,9 @@ public enum AchievementCatalog {
                     metric: .lifetimeCoins, thresholds: [1e3, 1e6, 1e9, 1e11]),
         Achievement(id: "tycoon", name: localized("Tycoon"), detail: localized("Mine coins over all time"), emoji: "🏦", imageName: nil,
                     metric: .lifetimeCoins, thresholds: [1e12, 1e15, 1e18, 1e21]),
-        // For the long game, where Tycoon leaves off: a simulated player mines about 1e27 coins in
-        // three weeks, 1e28 in four and 1e30 in about ten.
+        // For the long game, where Tycoon leaves off: a simulated casual player mines about 1e22
+        // coins in three weeks, 1e28 in four and 1e30 in five (the last miners and the runs they
+        // speed up come in the fourth and fifth weeks).
         Achievement(id: "magnate", name: localized("Crypto Magnate"), detail: localized("Mine coins over all time"), emoji: "👑", imageName: nil,
                     metric: .lifetimeCoins, thresholds: [1e24, 1e26, 1e28, 1e30]),
         Achievement(id: "hashrate", name: localized("Hash Rate"), detail: localized("Reach an income per second"), emoji: "⚡", imageName: nil,
@@ -95,16 +96,16 @@ public enum AchievementCatalog {
         Achievement(id: "upgrader", name: localized("Upgrader"), detail: localized("Own upgrades at once"), emoji: "🔧", imageName: nil,
                     metric: .upgrades, thresholds: [5, 10, 15, Double(UpgradeID.allCases.filter { $0.category != .steps }.count)]),
         Achievement(id: "engineer", name: localized("Engineer"), detail: localized("Buy miner Mk upgrades"), emoji: "🛠️", imageName: nil,
-                    metric: .minerUpgrades, thresholds: [5, 25, 100, 400]),
+                    metric: .minerUpgrades, thresholds: [5, 25, 100, 300]),
         Achievement(id: "combo-king", name: localized("Combo King"), detail: localized("Quick taps in a row"), emoji: "🔥", imageName: nil,
                     metric: .bestCombo, thresholds: [100, 300, 1_500, 2_000]),
     ]
 
     /// Each tier costs about fifteen times the one before, and a unit 15% more than the last, so
-    /// a long game owns about twenty fewer of each tier than the one below it: after ten weeks, a
-    /// simulated player has about 430 Chromebooks and 200 Galactic Hashnets, and adds only a few
-    /// a week. So the counts come down a tier at a time, to Mythic at 450 Chromebooks and 210
-    /// Galactic Hashnets, each a long game's worth.
+    /// a long game owns about twenty fewer of each tier than the one below it: after eight weeks,
+    /// a simulated casual player has about 460 Chromebooks, 180 Galactic Hashnets and 140
+    /// Multiverse Miners, and adds only a few a week. So the counts come down a tier at a time, to
+    /// Mythic at 440 Chromebooks and 120 Multiverse Miners, each a long game's worth.
     private static let miners: [Achievement] = MinerID.allCases.enumerated().map { index, miner in
         Achievement(id: "own-\(miner.rawValue)", name: localized("\(miner.name) Fleet"), detail: localized("Own \(miner.pluralName) at once"),
                     emoji: miner.emoji, imageName: nil, metric: .miner(miner), thresholds: fleetThresholds(tier: index))
@@ -114,7 +115,7 @@ public enum AchievementCatalog {
     static func fleetThresholds(tier: Int) -> [Double] {
         let tier = Double(max(0, tier))
         func rounded(_ value: Double, to step: Double) -> Double { (value / step).rounded() * step }
-        return [25, rounded(100 - 5 * tier, to: 5), rounded(250 - 10 * tier, to: 10), rounded(450 - 20 * tier, to: 10)]
+        return [25, max(30, rounded(100 - 5 * tier, to: 5)), rounded(250 - 10 * tier, to: 10), rounded(440 - 21.5 * tier, to: 10)]
     }
 
     private static let games: [Achievement] = [

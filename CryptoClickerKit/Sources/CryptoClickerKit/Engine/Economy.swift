@@ -17,10 +17,10 @@ extension GameState {
     public func hasPerk(_ perk: PerkID) -> Bool { perks.contains(perk) }
 
     /// Tiers appear one at a time: a miner shows once the tier before it is owned. The last
-    /// tiers also wait for the first prestige.
+    /// tiers also wait for prestiges (`MinerID.prestigesNeeded`).
     public func isRevealed(_ miner: MinerID) -> Bool {
         if owned(miner) > 0 { return true }
-        if miner.needsPrestige && stats.prestiges == 0 { return false }
+        if stats.prestiges < miner.prestigesNeeded { return false }
         guard let previous = miner.previous else { return true }
         return owned(previous) > 0
     }
@@ -29,6 +29,7 @@ extension GameState {
     /// until steps are unlocked, and mini-game upgrades until a game is.
     public func isRevealed(_ upgrade: UpgradeID) -> Bool {
         if upgrades.contains(upgrade) { return true }
+        if stats.prestiges < upgrade.prestigesNeeded { return false }
         if upgrade.category == .steps && !areStepsUnlocked { return false }
         if upgrade.category == .miniGames && unlockedGames.isEmpty { return false }
         return stats.runCoins >= upgradePrice(upgrade) * 0.1
@@ -156,7 +157,7 @@ extension GameState {
     }
 
     /// Production multiplier from every prestige point ever earned (spent or not).
-    public var prestigeBonus: Double { 1 + Double(prestigePoints) * Tuning.productionPerPrestigePoint }
+    public var prestigeBonus: Double { 1 + prestigeGain(prestigePoints) }
 
     public var earnedAchievementTiers: Int { achievementTiers.values.reduce(0, +) }
 
@@ -564,7 +565,7 @@ extension GameState {
     /// minutes the game starts with.
     public var timeAwayLimit: TimeInterval { max(offlineCap, Tuning.baseAwayTime) }
 
-    /// The share of the income that time away pays, from 0.05 up to 1: 5%, and 2.5% more for
+    /// The share of the income that time away pays, from 0.05 up to 1: 5%, and 1% more for
     /// each level of Offline Efficiency.
     public var offlineEfficiency: Double {
         Tuning.offlineEfficiencyPercent(level: powerUpLevel(.offlineEfficiency)) / 100
@@ -601,6 +602,16 @@ extension GameState {
 
     public var bullRunDuration: TimeInterval {
         hasPerk(.bullMarket) ? Tuning.bullMarketDuration : Tuning.bullRunDuration
+    }
+
+    /// What a Bull Run multiplies production by: ×7, and more with Bull Run Booster.
+    public var bullRunMultiplier: Double {
+        PowerUpID.bullRunBooster.amount(atLevel: powerUpLevel(.bullRunBooster))
+    }
+
+    /// How many times as much coin and whale airdrops pay: 1, and more with Airdrop Magnet.
+    public var airdropPayMultiplier: Double {
+        PowerUpID.airdropMagnet.amount(atLevel: powerUpLevel(.airdropMagnet))
     }
 
     /// Chance that an airdrop is a whale: Whale Watcher triples it.

@@ -238,7 +238,7 @@ extension MiniGame {
                 .init(id: "2048.new", symbol: "plus.square", name: localized("New miners"),
                       detail: localized("After every slide a Chromebook (2) appears in an empty cell, or now and then a Desktop (4).")),
                 .init(id: "2048.ladder", symbol: "arrow.up.forward.square", name: localized("The ladder"),
-                      detail: ladder + localized(", then the Asteroid Harvester and the Galactic Hashnet.")),
+                      detail: ladder + localized(", then the Asteroid Harvester, the Galactic Hashnet and the three miners beyond it, up to the Multiverse Miner.")),
                 .init(id: "2048.undo", symbol: "arrow.uturn.backward", name: localized("Undo"),
                       detail: localized("\(Game.undosPerGame) a game, one slide back at a time. Not once the game is over.")),
             ],

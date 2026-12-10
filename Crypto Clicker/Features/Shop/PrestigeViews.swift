@@ -105,7 +105,7 @@ struct PrestigeCard: View {
 
     private func message(claimable: Int, recommended: Bool, speedUp: Double, next: Double) -> String {
         if claimable == 0 {
-            return "Mine \(CoinFormat.cost(next)) coins in all to earn your next prestige point. Every point adds \(CoinFormat.percent(Tuning.productionPerPrestigePoint)) production forever."
+            return "Mine \(CoinFormat.cost(next)) coins in all to earn your next prestige point. Points add production forever."
         }
         let points = "\(CoinFormat.grouped(claimable)) point\(claimable == 1 ? "" : "s")"
         if recommended {
@@ -237,7 +237,7 @@ struct PerkTreeView: View {
                     LabeledContent("Points to spend", value: CoinFormat.grouped(game.availablePrestigePoints))
                     LabeledContent("Earned in all", value: CoinFormat.grouped(game.prestigePoints))
                 } footer: {
-                    SettingsNote("Every point ever earned adds \(CoinFormat.percent(Tuning.productionPerPrestigePoint)) production, even after you spend it on perks. Perks last forever.")
+                    SettingsNote("Points ever earned add production, even after you spend them on perks: \(CoinFormat.percent(Tuning.productionPerPrestigePoint)) each for the first \(CoinFormat.grouped(Int(Tuning.prestigeFullPoints))), then with the square root of your points (\(CoinFormat.grouped(200)) add \(CoinFormat.percent(Tuning.prestigeGain(points: 200))), \(CoinFormat.grouped(5_000)) add \(CoinFormat.percent(Tuning.prestigeGain(points: 5_000)))). Perks last forever.")
                 }
                 ForEach(PerkBranch.allCases) { branch in
                     Section {

@@ -130,12 +130,14 @@ extension GameStore {
 
     @discardableResult
     func prestige() -> Int {
+        let bonusBefore = game.prestigeBonus
         let gained = perform { game, now in game.prestige(at: now) }
         guard gained > 0 else { return 0 }
         clearAirdrop()
         comboStreak = 0
+        // What the points did to the prestige bonus: ×1.85 reads "production ×1.85".
         show(Toast(icon: "🌟", title: "Prestige complete",
-                   message: "+\(CoinFormat.grouped(gained)) points · production +\(CoinFormat.percent(game.prestigeGain(gained)))"))
+                   message: "+\(CoinFormat.grouped(gained)) points · production \(CoinFormat.multiplier(game.prestigeBonus / max(bonusBefore, 1)))"))
         save()
         pushToWatch(force: true)
         return gained

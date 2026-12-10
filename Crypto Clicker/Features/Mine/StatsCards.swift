@@ -666,6 +666,6 @@ struct AirdropLogRow: View {
 
     private var result: String {
         guard log.caught else { return "Missed" }
-        return log.kind == .bullRun ? "\(CoinFormat.multiplier(Tuning.bullRunMultiplier)) boost" : "+\(coins)"
+        return log.kind == .bullRun ? "Production boost" : "+\(coins)"
     }
 }

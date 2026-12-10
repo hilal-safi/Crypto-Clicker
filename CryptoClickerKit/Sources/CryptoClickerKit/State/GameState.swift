@@ -228,8 +228,8 @@ public struct GameState: Codable, Equatable, Sendable {
     /// `revision`, `copiedFrom`), and what the tokens held cost (`boughtTokens`), which a version
     /// before it would drop if it saved over them. 13: Offline Mining in quarter hours up to a day
     /// (202 levels), Offline Efficiency in 38 levels of 2.5% from 5%, and Combo Overdrive's levels
-    /// part of Combo Booster's.
-    public static let saveVersion = 13
+    /// part of Combo Booster's. 14: Offline Efficiency in 95 levels of 1% from 5%.
+    public static let saveVersion = 14
 
     public internal(set) var coins: Double = 0
     public internal(set) var miners: [MinerID: Int] = [:]
@@ -384,13 +384,17 @@ public struct GameState: Codable, Equatable, Sendable {
             : version <= 12 ? Self.version12OfflineCap(level: savedLevel) : Self.offlineCap(level: savedLevel)
         offlineMiningLevel = Self.offlineMiningLevel(reaching: max(savedCap, legacyCap))
         powerUps = c.enumKeyed(.powerUps, as: PowerUpID.self).mapValues { max(0, $0) }
+        // Offline Efficiency paid 10% and 10% more a level before version 11, then 10% and 5% more
+        // a level, then (version 13) 5% and 2.5% more; now it pays 5% and 1% more a level. The same
+        // share takes the level that pays it (a version 12 game without it, at 10%, gets the fifth
+        // level), and a version 13 half percent rounds up.
+        if version == 13, let efficiency = powerUps[.offlineEfficiency] {
+            powerUps[.offlineEfficiency] = Int((Double(efficiency) * 2.5).rounded(.up))
+        }
         if version <= 12 {
-            // Offline Efficiency paid 10% and 10% more a level before version 11, then 10% and 5%
-            // more a level; now it pays 5% and 2.5% more a level. The same share takes the level
-            // that pays it (a version 12 game without it, at 10%, gets the second level).
             var efficiency = powerUps[.offlineEfficiency] ?? 0
             if version < 11 { efficiency *= 2 }
-            powerUps[.offlineEfficiency] = efficiency * 2 + 2
+            powerUps[.offlineEfficiency] = efficiency * 5 + 5
             // Combo Overdrive's levels carry on Combo Booster's, which had six.
             let raw: [String: Int] = c.value(.powerUps, default: [:])
             if let overdrive = raw["comboOverdrive"], overdrive > 0 {

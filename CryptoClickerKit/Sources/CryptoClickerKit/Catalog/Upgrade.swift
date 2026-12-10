@@ -105,6 +105,18 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
     /// `Tuning.shopPrice`), then by `priceRaise` and `Tuning.upgradePriceRaise`, in whole coins.
     public var cost: Double { Tuning.whole(Tuning.shopPrice(listCost) * priceRaise * Tuning.upgradePriceRaise) }
 
+    /// Prestiges before the Shop shows this upgrade: the dearest few wait
+    /// (`Tuning.lateUpgradePrestiges`), so the runs after the first have something new to reach.
+    public var prestigesNeeded: Int {
+        switch self {
+        case .satoshisTouch: Tuning.lateUpgradePrestiges[0]
+        case .geothermalPlant: Tuning.lateUpgradePrestiges[1]
+        case .dysonSwarm: Tuning.lateUpgradePrestiges[2]
+        case .proofOfStride: Tuning.lateUpgradePrestiges[3]
+        default: 0
+        }
+    }
+
     /// How many times the Shop's usual price the upgrades bought around a million coins cost, so
     /// the climb from there takes longer: Bonus Reward I and Robotic Finger twice, Mechanical
     /// Keyboard and Upgraded Step Booster five times, Liquid Cooling ten times. 1 for the rest.

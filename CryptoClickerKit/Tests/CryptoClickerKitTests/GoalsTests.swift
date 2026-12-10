@@ -64,10 +64,12 @@ struct GoalsTests {
         let ready = try #require(goal(.prestige, in: game))
         #expect(ready.title == "Prestige for 12 points")
         #expect(ready.progress == 1)
-        // After a prestige, the suggestion asks for more: 10 plus half the points held.
+        // With points already held, the suggestion asks for more: 30 points add 150%, so half as
+        // fast again is +275%, which takes 61 points (past 50 they count with their square root).
         var later = GameState.make()
         later.prestigePoints = 30
-        #expect(later.prestigePointsToRecommend == 25)
+        #expect(later.prestigePointsToRecommend == 31)
+        #expect(later.prestigeGain(61) >= 2.75 && later.prestigeGain(60) < 2.75)
     }
 
     @Test func theMineTabShowsTheRunsClosestGoalOrTheSuggestedPrestige() throws {

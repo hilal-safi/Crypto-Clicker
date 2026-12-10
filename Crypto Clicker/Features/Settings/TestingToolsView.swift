@@ -10,7 +10,9 @@ struct TestingToolsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Preferences.stepsInviteDismissedKey) private var stepsInviteDismissed = false
 
-    private static let coinAmounts: [Double] = [1e6, 1e9, 1e12, 1e15, 1e18, 1e21]
+    /// From a million to a decillion, so every price in the game (the last power-up level is a
+    /// quintillion, Offline Mining's 180 sextillion) and every coin achievement can be reached.
+    private static let coinAmounts: [Double] = [1e6, 1e9, 1e12, 1e15, 1e18, 1e21, 1e24, 1e27, 1e30, 1e33]
     /// The rank that carries the last title, past every look a rank unlocks.
     /// The rank that unlocks the last look (48).
     private static let legendRank = Cosmetic.highestRank
@@ -71,6 +73,10 @@ struct TestingToolsView: View {
                 store.debugAddIncome(seconds: 86_400)
             }
             .disabled(income <= 0)
+            Button("Add 1 Week of Income (+\(CoinFormat.short(income * 7 * 86_400)))") {
+                store.debugAddIncome(seconds: 7 * 86_400)
+            }
+            .disabled(income <= 0)
         } header: {
             Text("Coins")
         } footer: {
@@ -80,9 +86,11 @@ struct TestingToolsView: View {
         Section {
             Button("Add 10 of Every Miner") { store.debugAddMiners(10) }
             Button("Add 100 of Every Miner") { store.debugAddMiners(100) }
+            Button("Add 500 of Every Miner") { store.debugAddMiners(500) }
             Button("Give Every Upgrade") { store.debugGiveAllUpgrades() }
-            Button("Max Every Power-up") { store.debugMaxPowerUps() }
                 .disabled(game.upgrades.count == UpgradeID.allCases.count)
+            Button("Max Every Power-up") { store.debugMaxPowerUps() }
+                .disabled(PowerUpID.allCases.allSatisfy { game.powerUpLevel($0) == $0.maxLevel })
         } header: {
             Text("Shop")
         } footer: {
@@ -94,6 +102,7 @@ struct TestingToolsView: View {
             Button("Add 10 Prestige Points") { store.debugAddPrestigePoints(10) }
             Button("Add 1,000 Prestige Points") { store.debugAddPrestigePoints(1_000) }
             Button("Add 10,000 Prestige Points") { store.debugAddPrestigePoints(10_000) }
+            Button("Add 1,000,000 Prestige Points") { store.debugAddPrestigePoints(1_000_000) }
             Button("Count 5 More Prestiges") { store.debugCountPrestiges(5) }
         } header: {
             Text("Prestige")

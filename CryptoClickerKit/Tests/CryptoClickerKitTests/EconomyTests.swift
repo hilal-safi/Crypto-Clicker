@@ -287,10 +287,14 @@ struct ProductionTests {
     @Test func autoTapsCountAsIdleIncome() {
         let state = GameState.make(miners: minersEarning(20), upgrades: [.automatedClicker, .roboticFinger, .upgradedClicker])
         #expect(state.autoTapsPerSecond == 2)
-        // A tap is 1 + 15% of 20 = 4 coins, and an automatic tap earns half of that.
-        #expect(Tuning.autoTapStrength == 0.5)
-        #expect(approx(state.idleIncome(at: t0), 20 + 2 * 0.5 * 4))
-        #expect(approx(state.baseIdleIncome, 20 + 2 * 0.5 * 4))
+        // A tap is 1 + 15% of 20 = 4 coins, and an automatic tap earns a quarter of that.
+        #expect(Tuning.autoTapStrength == 0.25)
+        #expect(approx(state.idleIncome(at: t0), 20 + 2 * 0.25 * 4))
+        #expect(approx(state.baseIdleIncome, 20 + 2 * 0.25 * 4))
+        // Auto Clicker Pro doubles it: half a tap.
+        var pro = state
+        pro.perks = [.autoClickerPro]
+        #expect(approx(pro.baseIdleIncome, 20 + 2 * 0.5 * 4))
     }
 
     @Test func incomeRatesMatchIdleIncomeWithAndWithoutBoost() {
@@ -320,10 +324,11 @@ struct ProductionTests {
         #expect(game.legacyTiers(for: .chromebook) == 2)
         #expect(game.legacyTiers(for: .desktop) == 1)
         #expect(approx(game.rate(of: .chromebook), before * Tuning.legacyMultiplier))
-        // With every tier at a hundred, the Chromebook counts the nine from the Data Center up.
+        // With every tier at a hundred, the Chromebook counts the twelve from the Data Center up.
         for miner in MinerID.allCases { game.miners[miner] = 100 }
-        #expect(game.legacyTiers(for: .chromebook) == 9)
+        #expect(game.legacyTiers(for: .chromebook) == 12)
         #expect(game.legacyTiers(for: .galacticHashnet) == 0)
+        #expect(game.legacyTiers(for: .multiverseMiner) == 0)
         // What reaching a hundred would lift: owned tiers four or more below, until it's reached.
         var climbing = GameState.make(miners: [.chromebook: 10, .gpuRig: 3, .mineCenter: 40, .server: 5])
         #expect(climbing.legacyBeneficiaries(of: .mineCenter) == [.chromebook])  // The Desktop isn't owned.
@@ -512,15 +517,17 @@ struct ProductionTests {
         #expect(state.offlineMiningLevel == 14)
         #expect(state.offlineCap == 3_600)
         #expect(state.powerUpLevel(.offlineEfficiency) == 6) // Power-ups stay after a prestige.
-        #expect(approx(state.offlineEfficiency, 0.2))
+        #expect(approx(state.offlineEfficiency, 0.11))
     }
 
     @Test func powerUpAmountsAreWhatTheShopShows() {
         #expect(PowerUpID.comboBooster.amount(atLevel: 0) == 2)
         #expect(PowerUpID.comboBooster.amount(atLevel: 7) == 6)
-        #expect(PowerUpID.comboBooster.amount(atLevel: 99) == 10)
+        #expect(PowerUpID.comboBooster.amount(atLevel: 99) == 13)
+        #expect(PowerUpID.airdropMagnet.amount(atLevel: 0) == 1 && PowerUpID.airdropMagnet.amount(atLevel: 5) == 2)
+        #expect(PowerUpID.bullRunBooster.amount(atLevel: 0) == 7 && PowerUpID.bullRunBooster.amount(atLevel: 5) == 12)
         #expect(PowerUpID.offlineEfficiency.amount(atLevel: 0) == 0.05)
-        #expect(PowerUpID.offlineEfficiency.amount(atLevel: 3) == 0.125)
+        #expect(PowerUpID.offlineEfficiency.amount(atLevel: 3) == 0.08)
         #expect(PowerUpID.quickCombos.amount(atLevel: 0) == 1)
         #expect(PowerUpID.comboKeeper.amount(atLevel: 1) > PowerUpID.comboKeeper.amount(atLevel: 0))
         for powerUp in PowerUpID.allCases {
@@ -528,31 +535,77 @@ struct ProductionTests {
         }
     }
 
-    @Test func offlineEfficiencyIsTheFirstPowerUpSoTheShopListsItUnderOfflineMining() {
-        #expect(PowerUpID.allCases.first == .offlineEfficiency)
-        #expect(Array(PowerUpID.allCases.dropFirst()) == [.comboBooster, .quickCombos, .comboKeeper])
+    @Test func latePowerUpsWaitForPrestigesAndCostUpToAQuintillion() {
+        // Airdrop Magnet after two prestiges, Bull Run Booster after three, once lifetime coins
+        // reach a tenth of their first price.
+        var game = GameState.make(coins: 2e18)
+        game.stats.lifetimeCoins = 1e18
+        #expect(!game.isRevealed(.airdropMagnet) && !game.isRevealed(.bullRunBooster))
+        game.stats.prestiges = 2
+        #expect(game.isRevealed(.airdropMagnet) && !game.isRevealed(.bullRunBooster))
+        game.stats.prestiges = 3
+        #expect(game.isRevealed(.bullRunBooster))
+        #expect(PowerUpID.airdropMagnet.shopPrice(afterLevel: 0) == 2e12)
+        #expect(PowerUpID.bullRunBooster.shopPrice(afterLevel: 4) == 1e18)
+        // The dearest power-up level of all (Offline Mining has its own rules) is a quintillion.
+        let dearest = PowerUpID.allCases.flatMap { powerUp in (0..<powerUp.maxLevel).map { powerUp.shopPrice(afterLevel: $0) } }.max()
+        #expect(dearest == 1e18)
+        // Every level costs more than the one before.
+        for powerUp in PowerUpID.allCases {
+            #expect((1..<powerUp.maxLevel).allSatisfy { powerUp.shopPrice(afterLevel: $0) > powerUp.shopPrice(afterLevel: $0 - 1) }, "\(powerUp)")
+        }
+        // Bull Run Booster raises every Bull Run's multiplier: ×7, then ×8.
+        #expect(game.bullRunMultiplier == 7)
+        let boughtBooster = game.buyPowerUp(.bullRunBooster)
+        #expect(boughtBooster && game.bullRunMultiplier == 8)
+        game.claimAirdrop(.bullRun, at: t0)
+        #expect(game.boost?.multiplier == 8)
+        // Airdrop Magnet makes coin and whale airdrops pay 20% more a level.
+        var plain = GameState.make(coins: 1e9, miners: minersEarning(20))
+        plain.stats.runCoins = 1e9
+        var magnet = plain
+        magnet.powerUps[.airdropMagnet] = 2
+        #expect(magnet.airdropPayMultiplier == 1.4)
+        #expect(approx(magnet.coinAirdropAmount, plain.coinAirdropAmount * 1.4, tolerance: 1))
+        #expect(approx(magnet.whaleAmount, plain.whaleAmount * 1.4, tolerance: 1))
     }
 
-    @Test func offlineEfficiencyStartsAt5PercentAndAdds2Point5PercentPerLevel() {
+    @Test func theDearestUpgradesWaitForPrestiges() {
+        var game = GameState.make()
+        game.stats.runCoins = 1e18
+        #expect(!game.isRevealed(.satoshisTouch) && !game.isRevealed(.dysonSwarm))
+        #expect(game.isRevealed(.fusionReactor))
+        game.stats.prestiges = 1
+        #expect(game.isRevealed(.satoshisTouch) && !game.isRevealed(.geothermalPlant))
+        game.stats.prestiges = 2
+        #expect(game.isRevealed(.geothermalPlant) && !game.isRevealed(.dysonSwarm))
+        game.stats.prestiges = 3
+        #expect(game.isRevealed(.dysonSwarm))
+        #expect(UpgradeID.allCases.filter { $0.prestigesNeeded > 0 } == [.satoshisTouch, .geothermalPlant, .dysonSwarm, .proofOfStride])
+    }
+
+    @Test func offlineEfficiencyIsTheFirstPowerUpSoTheShopListsItUnderOfflineMining() {
+        #expect(PowerUpID.allCases.first == .offlineEfficiency)
+        #expect(Array(PowerUpID.allCases.dropFirst()) == [.comboBooster, .quickCombos, .comboKeeper, .airdropMagnet, .bullRunBooster])
+    }
+
+    @Test func offlineEfficiencyStartsAt5PercentAndAdds1PercentPerLevel() {
         var state = GameState.make()
         #expect(state.offlineEfficiency == 0.05)
-        #expect(PowerUpID.offlineEfficiency.maxLevel == 38)
-        for level in 0...38 {
+        #expect(PowerUpID.offlineEfficiency.maxLevel == 95)
+        for level in 0...95 {
             state.powerUps[.offlineEfficiency] = level
-            #expect(approx(state.offlineEfficiency, (5 + 2.5 * Double(level)) / 100), "level \(level)")
-            #expect(Tuning.offlineEfficiencyPercent(level: level) == 5 + 2.5 * Double(level))
+            #expect(approx(state.offlineEfficiency, (5 + Double(level)) / 100), "level \(level)")
+            #expect(Tuning.offlineEfficiencyPercent(level: level) == 5 + Double(level))
         }
-        #expect(state.offlineEfficiency == 1) // Level 38 pays all of it.
-        #expect(Tuning.offlineEfficiencyPercent(level: 40) == 100) // Never more than all.
+        #expect(state.offlineEfficiency == 1) // Level 95 pays all of it.
+        #expect(Tuning.offlineEfficiencyPercent(level: 99) == 100) // Never more than all.
         #expect(Tuning.offlineEfficiencyPercent(level: -2) == 5)
         #expect(PowerUpID.offlineEfficiency.value(atLevel: 0) == "5%")
-        #expect(PowerUpID.offlineEfficiency.value(atLevel: 1) == "7.5%")
-        #expect(PowerUpID.offlineEfficiency.value(atLevel: 3) == "12.5%")
-        #expect(PowerUpID.offlineEfficiency.value(atLevel: 38) == "100%")
-        #expect(PowerUpID.offlineEfficiency.effect(atLevel: 2) == "Time away pays 10% of your income")
-        // The Shop draws one bar for it, not a bar per level (there would be too many).
-        #expect(!PowerUpID.offlineEfficiency.showsLevelPips)
-        #expect(PowerUpID.comboBooster.showsLevelPips)
+        #expect(PowerUpID.offlineEfficiency.value(atLevel: 1) == "6%")
+        #expect(PowerUpID.offlineEfficiency.value(atLevel: 7) == "12%")
+        #expect(PowerUpID.offlineEfficiency.value(atLevel: 95) == "100%")
+        #expect(PowerUpID.offlineEfficiency.effect(atLevel: 5) == "Time away pays 10% of your income")
         // A gap under a minute is live play, paid in full; time away pays the share.
         #expect(Tuning.awayPaidSeconds(30, efficiency: 0.1) == 30)
         #expect(Tuning.awayPaidSeconds(59, efficiency: 0.1) == 59)
@@ -562,48 +615,49 @@ struct ProductionTests {
         #expect(approx(state.paidAwaySeconds(7_200), 7_200))
     }
 
-    @Test func offlineEfficiencyIsBoughtInThirtyEightLevelsAtTheShopsPrices() {
-        // 4,000 for the first (7.5%) to 1.2 quadrillion for the 38th (all of it); no pace or premium.
+    @Test func offlineEfficiencyIsBoughtInNinetyFiveLevelsAtTheShopsPrices() {
+        // 1,100 for the first (6%) to a quintillion for the 95th (all of it); no pace or premium.
         let prices: [Double] = [
-            4_000, 8_000, 11_000, 15_000, 34_000, 75_000,
-            140_000, 250_000, 870_000, 3_000_000, 5_000_000, 8_500_000,
-            15_000_000, 25_000_000, 52_000_000, 110_000_000, 230_000_000, 500_000_000,
-            870_000_000, 1_500_000_000, 2_700_000_000, 5_000_000_000, 10_000_000_000, 20_000_000_000,
-            41_000_000_000, 85_000_000_000, 160_000_000_000, 290_000_000_000, 540_000_000_000, 1_000_000_000_000,
-            2_700_000_000_000, 7_500_000_000_000, 20_000_000_000_000, 56_000_000_000_000, 140_000_000_000_000,
-            340_000_000_000_000, 640_000_000_000_000, 1_200_000_000_000_000,
+            1_100, 1_500, 2_100, 3_000, 4_200, 4_700, 5_300, 5_900,
+            6_600, 7_400, 10_000, 14_000, 20_000, 27_000, 37_000, 46_000,
+            58_000, 74_000, 94_000, 120_000, 230_000, 370_000, 610_000, 1e6,
+            1.7e6, 1.9e6, 2.1e6, 2.6e6, 3.2e6, 3.9e6, 5e6, 6.2e6,
+            7.6e6, 9.5e6, 1.2e7, 1.6e7, 2.2e7, 3e7, 4e7, 5.4e7,
+            7.3e7, 9.9e7, 1.3e8, 1.8e8, 2.4e8, 2.9e8, 3.6e8, 4.5e8,
+            5.6e8, 7e8, 9e8, 1.1e9, 1.5e9, 1.9e9, 2.4e9, 3.2e9,
+            4.2e9, 5.6e9, 7.3e9, 9.7e9, 1.3e10, 1.7e10, 2.3e10, 3.1e10,
+            4.1e10, 5.2e10, 6.6e10, 8.5e10, 1.1e11, 1.4e11, 2.6e11, 4.9e11,
+            9.2e11, 1.7e12, 3.3e12, 6.1e12, 1.2e13, 2.2e13, 4.1e13, 7.7e13,
+            1.4e14, 2.7e14, 5.1e14, 9.6e14, 1.8e15, 3.4e15, 6.4e15, 1.2e16,
+            2.3e16, 4.2e16, 8e16, 1.5e17, 2.8e17, 5.3e17, 1e18,
         ]
         #expect(Tuning.offlineEfficiencyPrices == prices)
-        #expect(prices.count == 38)
+        #expect(prices.count == 95)
         for (level, expected) in prices.enumerated() {
             #expect(PowerUpID.offlineEfficiency.shopPrice(afterLevel: level) == expected, "level \(level + 1)")
         }
-        // Every whole 5% from 15% on costs what it did when the levels were 5% each (15% was the
-        // first of those, 100% the 18th).
-        let before: [Double] = [15_000, 75_000, 250_000, 3_000_000, 8_500_000, 25_000_000,
-                                110_000_000, 500_000_000, 1_500_000_000, 5_000_000_000, 20_000_000_000,
-                                85_000_000_000, 290_000_000_000, 1_000_000_000_000, 7_500_000_000_000,
-                                56_000_000_000_000, 340_000_000_000_000, 1_200_000_000_000_000]
-        for (index, price) in before.enumerated() {
-            let level = 4 + 2 * index // 15% is level 4 now, 20% level 6...
-            #expect(Tuning.offlineEfficiencyPercent(level: level) == Double(15 + 5 * index))
-            #expect(prices[level - 1] == price, "level \(level)")
+        // Up to 75%, each five percent costs about what it did in levels of 2.5% (two levels each,
+        // 7.5% and 10% for the first five), so the first week plays as before.
+        let before: [Double] = [12_000, 26_000, 109_000, 390_000, 3_870_000, 13_500_000, 40_000_000, 162_000_000,
+                                730_000_000, 2_370_000_000, 7_700_000_000, 30_000_000_000, 126_000_000_000, 450_000_000_000]
+        for (band, cost) in before.enumerated() {
+            let now = prices[(5 * band)..<(5 * band + 5)].reduce(0, +)
+            #expect(abs(now / cost - 1) < 0.2, "band \(band)")
         }
-        // The levels between sit about midway (in proportion), to two figures.
-        for level in stride(from: 5, through: 37, by: 2) {
-            let midway = (prices[level - 2] * prices[level]).squareRoot()
-            #expect(abs(prices[level - 1] / midway - 1) < 0.15, "level \(level)")
+        // From 76% each level costs about 1.9 times the one before, to a quintillion.
+        for index in 70..<95 {
+            #expect((1.7...2.1).contains(prices[index] / prices[index - 1]), "level \(index + 1)")
         }
         // Every level costs more than the one before.
         #expect(zip(prices, prices.dropFirst()).allSatisfy { $0 < $1 })
-        #expect(prices.reduce(0, +) == 2_408_357_019_907_000) // All 38 levels.
+        #expect(prices.reduce(0, +) == 2_130_645_389_102_451_712) // All 95 levels.
         // It shows in the Shop from the start of the game (the six minutes away are paid at its
         // share), once lifetime coins reach a tenth of its first price.
-        var state = GameState.make(coins: 3e15)
+        var state = GameState.make(coins: 3e18)
         #expect(!state.isRevealed(.offlineEfficiency))
-        state.stats.lifetimeCoins = 399
+        state.stats.lifetimeCoins = 109
         #expect(!state.isRevealed(.offlineEfficiency))
-        state.stats.lifetimeCoins = 400
+        state.stats.lifetimeCoins = 110
         #expect(state.isRevealed(.offlineEfficiency))
         #expect(state.offlineMiningLevel == 0) // No Offline Mining needed.
         for (level, price) in prices.enumerated() {
@@ -612,11 +666,11 @@ struct ProductionTests {
             #expect(bought, "level \(level + 1)")
             #expect(state.coins == before - price)
             #expect(state.powerUpLevel(.offlineEfficiency) == level + 1)
-            #expect(approx(state.offlineEfficiency, (7.5 + 2.5 * Double(level)) / 100), "level \(level + 1)")
+            #expect(approx(state.offlineEfficiency, (6 + Double(level)) / 100), "level \(level + 1)")
         }
-        #expect(state.powerUpLevel(.offlineEfficiency) == 38)
+        #expect(state.powerUpLevel(.offlineEfficiency) == 95)
         let boughtPastTheEnd = state.buyPowerUp(.offlineEfficiency)
-        #expect(!boughtPastTheEnd) // Nothing after the 38th.
+        #expect(!boughtPastTheEnd) // Nothing after the 95th.
         #expect(state.offlineEfficiency == 1)
     }
 

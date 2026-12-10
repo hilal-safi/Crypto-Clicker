@@ -71,7 +71,7 @@ struct TimeTests {
             var state = earner(offlineHours: 1, efficiency: level)
             let result = state.advance(to: at(3_600))
             let report = try #require(result)
-            let share = (5 + 2.5 * Double(level)) / 100
+            let share = (5 + Double(level)) / 100
             #expect(approx(report.efficiency, share), "level \(level)")
             // 20 coins a second for an hour, at the share.
             #expect(approx(report.earned, 20 * 3_600 * share), "level \(level)")
@@ -106,7 +106,7 @@ struct TimeTests {
 
     @Test func efficiencyAppliesToABullRunToo() throws {
         // A Bull Run that ends after a minute pays its extra at 30% too, like the rest.
-        var inside = earner(offlineHours: 0.5, efficiency: 10) // 30%
+        var inside = earner(offlineHours: 0.5, efficiency: 25) // 30%
         inside.boost = Boost(multiplier: 7, endsAt: at(60))
         let insideResult = inside.advance(to: at(600))
         let insideReport = try #require(insideResult)
@@ -114,7 +114,7 @@ struct TimeTests {
         #expect(approx(insideReport.earned, insideEarned))
         #expect(approx(insideReport.sources.reduce(0) { $0 + $1.coins }, insideReport.earned))
         // One that runs on for five minutes.
-        var long = earner(offlineHours: 0.5, efficiency: 10)
+        var long = earner(offlineHours: 0.5, efficiency: 25)
         long.boost = Boost(multiplier: 7, endsAt: at(300))
         let longResult = long.advance(to: at(600))
         let longReport = try #require(longResult)

@@ -89,7 +89,8 @@ struct CryptoArcadeTests {
         #expect(Merge2048Game.miner(for: Merge2048Game.winningValue) == .lunarBase)
         #expect(Merge2048Game.miner(for: 4_096) == .asteroidHarvester)
         #expect(Merge2048Game.miner(for: 8_192) == .galacticHashnet)
-        #expect(Merge2048Game.miner(for: 131_072) == .galacticHashnet)
+        #expect(Merge2048Game.miner(for: 65_536) == .multiverseMiner)
+        #expect(Merge2048Game.miner(for: 131_072) == .multiverseMiner)
         // Every goal tile is a different miner until the top of the ladder.
         let goals = Merge2048Game.goalTiles.prefix(6).map(Merge2048Game.miner(for:))
         #expect(Set(goals).count == goals.count)

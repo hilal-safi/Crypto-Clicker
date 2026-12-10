@@ -105,8 +105,8 @@ struct FormatTests {
 
     @Test func upgradeSummariesReadNaturally() {
         #expect(UpgradeID.coinClicker.summary == "Taps earn +1 coin")
-        #expect(UpgradeID.automatedClicker.summary == "+1 automatic tap per second, worth 50% of a tap")
-        #expect(UpgradeID.roboticFinger.summary == "+1 automatic tap per second, worth 50% of a tap")
+        #expect(UpgradeID.automatedClicker.summary == "+1 automatic tap per second, worth 25% of a tap")
+        #expect(UpgradeID.roboticFinger.summary == "+1 automatic tap per second, worth 25% of a tap")
         #expect(UpgradeID.mechanicalKeyboard.summary == "Every tap also earns 20% of a second's production")
         #expect(UpgradeID.overclocking.summary == "All miners produce ×1.25")
         #expect(UpgradeID.liquidCooling.summary == "All miners produce ×1.5")

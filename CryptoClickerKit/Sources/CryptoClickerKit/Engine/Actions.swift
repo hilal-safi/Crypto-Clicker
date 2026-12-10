@@ -167,7 +167,7 @@ extension GameState {
     /// Starts a Bull Run, or keeps a longer one that is already running.
     mutating func startBullRun(duration: TimeInterval, at now: Date) {
         let ends = now.addingTimeInterval(duration)
-        boost = Boost(multiplier: Tuning.bullRunMultiplier, endsAt: max(ends, activeBoost(at: now)?.endsAt ?? ends))
+        boost = Boost(multiplier: bullRunMultiplier, endsAt: max(ends, activeBoost(at: now)?.endsAt ?? ends))
     }
 
     /// Records idle income for the income chart, at most once per `Tuning.incomeSampleInterval`;
@@ -303,9 +303,10 @@ extension GameState {
     }
 
     /// Whether the Shop shows a power-up: once lifetime coins reach a tenth of its first level's
-    /// price.
+    /// price, and the late ones after their prestiges (`PowerUpID.prestigesNeeded`).
     public func isRevealed(_ powerUp: PowerUpID) -> Bool {
-        powerUpLevel(powerUp) > 0 || stats.lifetimeCoins >= powerUp.shopPrice(afterLevel: 0) * 0.1
+        if powerUpLevel(powerUp) > 0 { return true }
+        return stats.prestiges >= powerUp.prestigesNeeded && stats.lifetimeCoins >= powerUp.shopPrice(afterLevel: 0) * 0.1
     }
 
     /// Buys a power-up's next level.
@@ -342,32 +343,39 @@ extension GameState {
 
     /// What a whale pays: an hour of income, but never more than the coins mined so far this run
     /// (and never less than an ordinary airdrop's 30 seconds), so a whale in the first minutes can't skip
-    /// the opening.
+    /// the opening; then Airdrop Magnet's multiple.
     public var whaleAmount: Double {
         let income = rewardIncome
         let hour = income * Tuning.whaleIncomeSeconds
-        return Self.wholeCoins(max(min(hour, stats.runCoins), income * Tuning.airdropMinimumSeconds), minimum: 1)
+        return Self.wholeCoins(max(min(hour, stats.runCoins), income * Tuning.airdropMinimumSeconds) * airdropPayMultiplier,
+                               minimum: 1)
+    }
+
+    /// What an ordinary coin airdrop pays: a share of the balance, up to 15 minutes of income and
+    /// at least 30 seconds of it, then Airdrop Magnet's multiple.
+    public var coinAirdropAmount: Double {
+        let income = rewardIncome
+        return Self.wholeCoins(max(min(coins * Tuning.airdropBankShare, income * Tuning.airdropIncomeSeconds),
+                                   income * Tuning.airdropMinimumSeconds) * airdropPayMultiplier, minimum: 1)
     }
 
     /// Pays an airdrop the player caught.
     @discardableResult
     public mutating func claimAirdrop(_ kind: AirdropKind, at now: Date) -> AirdropReward {
         stats.airdrops += 1
-        let income = rewardIncome
         let reward: AirdropReward
         switch kind {
         case .bullRun:
             stats.bullRuns += 1
             startBullRun(duration: bullRunDuration, at: now)
-            reward = .bullRun(multiplier: Tuning.bullRunMultiplier, duration: bullRunDuration)
+            reward = .bullRun(multiplier: bullRunMultiplier, duration: bullRunDuration)
         case .whale:
             stats.whaleAirdrops += 1
             let amount = whaleAmount
             credit(amount, source: .airdrop)
             reward = .whale(amount)
         case .coins:
-            let amount = Self.wholeCoins(max(min(coins * Tuning.airdropBankShare, income * Tuning.airdropIncomeSeconds),
-                                             income * Tuning.airdropMinimumSeconds), minimum: 1)
+            let amount = coinAirdropAmount
             credit(amount, source: .airdrop)
             reward = .coins(amount)
         }

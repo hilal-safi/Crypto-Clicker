@@ -5,12 +5,14 @@ import Foundation
 /// much for ten times the price, so it's the better buy after two or three Chromebooks, and every
 /// tier after it earns three to six times the one before for 7 to 15 times the price. Each unit
 /// costs 15% more than the last, so the next tier soon becomes the better deal, while older tiers
-/// come back into it as newer ones get dear (the Shop marks the best value). The last three tiers
-/// open up only after the first prestige.
+/// come back into it as newer ones get dear (the Shop marks the best value). The Lunar Base, the
+/// Asteroid Harvester and the Galactic Hashnet open up only after the first prestige, and the last
+/// three, for the long game, after more (`prestigesNeeded`).
 public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
     case chromebook, desktop, gpuRig, server, dataCenter
     case mineCenter, robotAssistant, aiMiner, quantumComputer, spaceColony
     case lunarBase, asteroidHarvester, galacticHashnet
+    case starForge, blackHoleRig, multiverseMiner
 
     public var id: String { rawValue }
 
@@ -29,6 +31,9 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .lunarBase: localized("Lunar Base")
         case .asteroidHarvester: localized("Asteroid Harvester")
         case .galacticHashnet: localized("Galactic Hashnet")
+        case .starForge: localized("Star Forge")
+        case .blackHoleRig: localized("Black Hole Rig")
+        case .multiverseMiner: localized("Multiverse Miner")
         }
     }
 
@@ -55,6 +60,9 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .lunarBase: "🌕"
         case .asteroidHarvester: "☄️"
         case .galacticHashnet: "🌌"
+        case .starForge: "🌟"
+        case .blackHoleRig: "🕳️"
+        case .multiverseMiner: "🌀"
         }
     }
 
@@ -73,6 +81,9 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .lunarBase: localized("Low gravity, high hash rate.")
         case .asteroidHarvester: localized("Crunches space rocks into blocks.")
         case .galacticHashnet: localized("A mining network across the galaxy.")
+        case .starForge: localized("Hashes forged in the heart of a star.")
+        case .blackHoleRig: localized("Nothing escapes it, not even a block.")
+        case .multiverseMiner: localized("Mines every universe at once.")
         }
     }
 
@@ -128,6 +139,10 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .lunarBase: 16_000_000_000_000
         case .asteroidHarvester: 290_000_000_000_000
         case .galacticHashnet: 5_200_000_000_000_000
+        // Eighteen times the tier before each, like the tiers below.
+        case .starForge: 94_000_000_000_000_000
+        case .blackHoleRig: 1_700_000_000_000_000_000
+        case .multiverseMiner: 30_000_000_000_000_000_000
         }
     }
 
@@ -159,11 +174,28 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .lunarBase: 4_350_000
         case .asteroidHarvester: 25_000_000
         case .galacticHashnet: 147_000_000
+        // About six times the tier before each, like the tiers below.
+        case .starForge: 870_000_000
+        case .blackHoleRig: 5_100_000_000
+        case .multiverseMiner: 30_000_000_000
         }
     }
 
-    /// Tiers that only appear after the first prestige.
-    public var needsPrestige: Bool { tier >= MinerID.lunarBase.tier }
+    /// Prestiges needed before this tier appears: none for the first ten, one for the Lunar Base,
+    /// the Asteroid Harvester and the Galactic Hashnet, and more for the last three
+    /// (`Tuning.lateMinerPrestiges`).
+    public var prestigesNeeded: Int {
+        switch self {
+        case .lunarBase, .asteroidHarvester, .galacticHashnet: 1
+        case .starForge: Tuning.lateMinerPrestiges[0]
+        case .blackHoleRig: Tuning.lateMinerPrestiges[1]
+        case .multiverseMiner: Tuning.lateMinerPrestiges[2]
+        default: 0
+        }
+    }
+
+    /// Tiers that only appear after a prestige (or several).
+    public var needsPrestige: Bool { prestigesNeeded > 0 }
 
     /// The name of the Mk upgrade at `level` (0 is Mk II): "GPU Rig Mk II".
     public func upgradeName(level: Int) -> String {

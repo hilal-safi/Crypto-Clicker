@@ -180,7 +180,7 @@ struct SaveTests {
         #expect(try decode(#"{"version": 10, "offlineMiningLevel": 2}"#).offlineMiningLevel == 1)
         #expect(try decode(#"{"version": 10, "offlineMiningLevel": 16}"#).offlineMiningLevel == 15) // 75 minutes.
         // Offline Efficiency was in levels of 10% before version 11: the same share is twice the level.
-        #expect(try decode(#"{"version": 10, "powerUps": {"offlineEfficiency": 4}}"#).powerUpLevel(.offlineEfficiency) == 18)
+        #expect(try decode(#"{"version": 10, "powerUps": {"offlineEfficiency": 4}}"#).powerUpLevel(.offlineEfficiency) == 45)
         #expect(try decode(#"{"version": 10, "powerUps": {"offlineEfficiency": 4}}"#).offlineEfficiency == 0.5)
         #expect(try decode(#"{"version": 9, "powerUps": {"offlineEfficiency": 9}}"#).offlineEfficiency == 1)
         // Versions 11 and 12 had the same levels up to 3 hours, then half an hour a level.
@@ -209,12 +209,12 @@ struct SaveTests {
         for level in 0...160 {
             #expect(try v12(level).offlineCap == GameState.version12OfflineCap(level: level), "level \(level)")
         }
-        // Offline Efficiency was 10% and 5% a level; the same share is twice the level and two more.
-        #expect(try decode(#"{"version": 12}"#).powerUpLevel(.offlineEfficiency) == 2)
+        // Offline Efficiency was 10% and 5% a level; the same share is five times the level and five more.
+        #expect(try decode(#"{"version": 12}"#).powerUpLevel(.offlineEfficiency) == 5)
         #expect(try decode(#"{"version": 12}"#).offlineEfficiency == 0.1)
         for level in 0...18 {
             let game = try decode(#"{"version": 12, "powerUps": {"offlineEfficiency": \#(level)}}"#)
-            #expect(game.powerUpLevel(.offlineEfficiency) == 2 * level + 2)
+            #expect(game.powerUpLevel(.offlineEfficiency) == 5 * level + 5)
             #expect(approx(game.offlineEfficiency, Double(10 + 5 * level) / 100), "level \(level)")
         }
         // Combo Overdrive's levels carry on Combo Booster's.
@@ -228,12 +228,19 @@ struct SaveTests {
         let resaved = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(combo))
         #expect(resaved.powerUps == combo.powerUps)
         #expect(resaved.offlineMiningLevel == combo.offlineMiningLevel)
-        // From version 13 on, levels are saved as they are.
+        // From version 13 on, Offline Mining's levels are saved as they are.
         #expect(try decode(#"{"version": 13, "offlineMiningLevel": 23}"#).offlineCap == 3.25 * 3_600)
-        #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 3}}"#).offlineEfficiency == 0.125)
         #expect(try decode(#"{"version": 13}"#).offlineEfficiency == 0.05)
         #expect(try decode(#"{"version": 13, "powerUps": {"comboBooster": 11, "comboOverdrive": 5}}"#).powerUpLevel(.comboBooster) == 11)
-        #expect(GameState.saveVersion == 13)
+        // Version 13's Offline Efficiency levels were 2.5% each: the same share is 2.5 times the
+        // level, a half percent rounded up (12.5% becomes 13%, 77.5% 78%).
+        #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 2}}"#).offlineEfficiency == 0.1)
+        #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 3}}"#).powerUpLevel(.offlineEfficiency) == 8)
+        #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 29}}"#).offlineEfficiency == 0.78)
+        #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 38}}"#).offlineEfficiency == 1)
+        // From version 14 on, levels are saved as they are.
+        #expect(try decode(#"{"version": 14, "powerUps": {"offlineEfficiency": 29}}"#).offlineEfficiency == 0.34)
+        #expect(GameState.saveVersion == 14)
     }
 
     @Test func corruptFieldsFallBackToDefaults() throws {

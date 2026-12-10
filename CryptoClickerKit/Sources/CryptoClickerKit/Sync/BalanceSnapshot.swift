@@ -16,7 +16,7 @@ public struct BalanceSnapshot: Codable, Hashable, Sendable {
     public var offlineCap: TimeInterval
     /// The share of the income paid for time away (Offline Efficiency), 0 to 1.
     public var offlineEfficiency: Double
-    /// That share as a percent: "5%", "12.5%", "100%".
+    /// That share as a percent: "5%", "12%", "100%" (or "12.5%" from an older save).
     public var offlineEfficiencyText: String { CoinFormat.percent(awayShare) }
     /// The coin's finish, picked in Settings.
     public var finish: CoinFinish

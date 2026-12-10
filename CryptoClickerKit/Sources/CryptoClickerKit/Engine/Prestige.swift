@@ -43,7 +43,7 @@ extension GameState {
     }
 
     /// Production bonus that `points` prestige points add, as a share (0.5 = +50%).
-    public func prestigeGain(_ points: Int) -> Double { Double(points) * Tuning.productionPerPrestigePoint }
+    public func prestigeGain(_ points: Int) -> Double { Tuning.prestigeGain(points: Double(points)) }
 
     /// Points that can still be spent on perks.
     public var availablePrestigePoints: Int { max(0, prestigePoints - prestigePointsSpent) }

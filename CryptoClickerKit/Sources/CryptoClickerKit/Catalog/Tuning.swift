@@ -45,6 +45,18 @@ public enum Tuning {
     public static let legacyTierGap = 4
     public static let legacyUnits = 100
 
+    // MARK: Late miners
+    /// Prestiges before the Star Forge, the Black Hole Rig and the Multiverse Miner appear: a
+    /// simulated casual player reaches them in about the second, fourth and fifth weeks, and the
+    /// last of the three has a hundred or so by the sixth.
+    public static let lateMinerPrestiges = [4, 7, 10]
+
+    /// Prestiges before Airdrop Magnet and Bull Run Booster appear in the Shop.
+    public static let latePowerUpPrestiges = [2, 3]
+    /// Prestiges before Satoshi's Touch, the Geothermal Plant, the Dyson Swarm and Proof of Stride
+    /// appear in the Shop.
+    public static let lateUpgradePrestiges = [1, 2, 3, 2]
+
     // MARK: Prices
     /// Every miner from the Server up (the ones the first half hour doesn't reach) costs this much
     /// more than its Shop price, and its Mk upgrades with it, as they're priced off the miner...
@@ -68,10 +80,11 @@ public enum Tuning {
     public static let minerUpgradeUnits = 10.0
 
     // MARK: Tapping
-    /// An automatic tap earns this share of a tap's value (half: a quarter was too weak to notice),
-    /// so tapping yourself stays the best way to mine while the app is open: late in the game a tap
-    /// is worth a whole second of production. Auto Clicker Pro doubles it.
-    public static let autoTapStrength = 0.5
+    /// An automatic tap earns this share of a tap's value, so tapping yourself stays the best way to
+    /// mine while the app is open: late in the game a tap is worth more than a second of
+    /// production, and at half a tap the two automatic taps out-earned every miner together. Auto
+    /// Clicker Pro doubles it.
+    public static let autoTapStrength = 0.25
     /// A tap within this long of the previous one keeps a combo going.
     public static let comboWindow: TimeInterval = 0.6
     /// A combo climbs by this much (+0.1)...
@@ -82,7 +95,7 @@ public enum Tuning {
     /// The biggest combo multiplier without power-ups...
     public static let comboMaxMultiplier = 2.0
     /// ...and with every level of Combo Booster, the most it can be.
-    public static let comboTopMultiplier = 10.0
+    public static let comboTopMultiplier = 13.0
     /// Combo Master's combos reach at least this.
     public static let comboMasterMultiplier = 3.0
 
@@ -90,14 +103,20 @@ public enum Tuning {
     /// Combo Booster's first six levels raise the biggest combo by half a step each (×2 to ×5)...
     public static let comboBoosterLevels = 6
     public static let comboBoosterStep = 0.5
-    /// ...and its last five (Combo Overdrive's, before the two were one) by a whole step (to ×10).
-    public static let comboBoosterTopLevels = 5
+    /// ...and its last eight (the first five were Combo Overdrive's, before the two were one) by a
+    /// whole step (to ×13).
+    public static let comboBoosterTopLevels = 8
     public static let comboBoosterTopStep = 1.0
-    /// Each Quick Combos level makes combos build this much faster (0.5 is 50%).
+    /// Each Quick Combos level makes combos build this much faster (0.5 is 50%): six levels, then
+    /// three dearer ones, to 5.5 times as fast.
     public static let quickComboStep = 0.5
-    /// Each Combo Keeper level gives this many more seconds between taps before a combo ends, so
-    /// its eight levels take `comboWindow` from 0.6s to 2.2s.
+    public static let quickCombosLevels = 6
+    public static let quickCombosTopLevels = 3
+    /// Each Combo Keeper level gives this many more seconds between taps before a combo ends: eight
+    /// levels, then three dearer ones, take `comboWindow` from 0.6s to 2.8s.
     public static let comboKeeperStep: TimeInterval = 0.2
+    public static let comboKeeperLevels = 8
+    public static let comboKeeperTopLevels = 3
     /// First-level list prices, and how much dearer each level is than the one before. Someone who
     /// keeps playing gets the first Combo Booster in under an hour and Quick Combos within the first
     /// hour and a half; both reach their sixth levels around the first prestige, and Combo
@@ -109,10 +128,27 @@ public enum Tuning {
     public static let comboBoosterTopCostGrowth = 10.0
     public static let quickCombosBaseCost = 100_000.0
     public static let quickCombosCostGrowth = 10.0
+    /// The late levels of Quick Combos and Combo Keeper (and Combo Booster's past ×10) are for the
+    /// runs after the first prestiges: from about 1.4 trillion and 14 trillion, a hundred times
+    /// dearer each (Combo Booster's ten times), to about 14 and 142 quadrillion.
+    public static let quickCombosTopBaseCost = 1e12
+    public static let quickCombosTopCostGrowth = 100.0
+    public static let comboKeeperTopBaseCost = 1e13
+    public static let comboKeeperTopCostGrowth = 100.0
     /// Combo Keeper helps those who tap a little slower; its first level comes in the first hour or
     /// two, its last around the first prestige.
     public static let comboKeeperBaseCost = 75_000.0
     public static let comboKeeperCostGrowth = 10.0
+
+    // MARK: Late power-ups
+    /// Airdrop Magnet: each level makes coin and whale airdrops pay this much more (0.2 is 20%), to
+    /// twice as much at the fifth. Its Shop prices, on Normal.
+    public static let airdropMagnetStep = 0.2
+    public static let airdropMagnetPrices: [Double] = [2e12, 25e12, 300e12, 4e15, 50e15]
+    /// Bull Run Booster: each level adds this to a Bull Run's multiplier (×7), to ×12 at the fifth.
+    /// Its Shop prices, on Normal: the last is the dearest power-up level, a quintillion.
+    public static let bullRunBoosterStep = 1.0
+    public static let bullRunBoosterPrices: [Double] = [25e12, 400e12, 6e15, 80e15, 1e18]
 
     // MARK: Time
     /// Gaps shorter than this count as live play and are paid in full (ticks, a quick app switch).
@@ -206,26 +242,32 @@ public enum Tuning {
     /// is live play and pays in full)...
     public static let offlineEfficiencyBasePercent = 5.0
     /// ...and each level of the Offline Efficiency power-up adds this many points, up to all of it
-    /// at the 38th.
-    public static let offlineEfficiencyStepPercent = 2.5
-    /// The Shop's price for each level of Offline Efficiency, in coins, from 4,000 for the first
-    /// (7.5% of the income) to 1.2 quadrillion for the 38th (all of it). From the fourth (15%) every
-    /// whole five percent costs what it did when the levels were 5% each, and the level between
-    /// two of them costs about midway (in proportion), rounded to two figures; the first three
-    /// (7.5%, 10% and 12.5%) are new, below where the old levels began. These are the Shop's
-    /// prices: the pace and the Shop's premium don't apply.
+    /// at the 95th.
+    public static let offlineEfficiencyStepPercent = 1.0
+    /// The Shop's price for each level of Offline Efficiency, in coins, from 1,100 for the first (6%
+    /// of the income) to a quintillion for the 95th (all of it). Up to 75%, every five levels cost
+    /// together what the same five percent did when the levels were 2.5% each (and 5% before
+    /// that), climbing smoothly through them, rounded to two figures; from 76% each level costs
+    /// about 1.9 times the one before, so the last quarter lasts into the late game instead of
+    /// ending at 1.2 quadrillion. These are the Shop's prices: the pace and the Shop's premium don't
+    /// apply.
     public static let offlineEfficiencyPrices: [Double] = [
-        4_000, 8_000, 11_000, 15_000, 34_000, 75_000,
-        140_000, 250_000, 870_000, 3_000_000, 5_000_000, 8_500_000,
-        15_000_000, 25_000_000, 52_000_000, 110_000_000, 230_000_000, 500_000_000,
-        870_000_000, 1_500_000_000, 2_700_000_000, 5_000_000_000, 10_000_000_000, 20_000_000_000,
-        41_000_000_000, 85_000_000_000, 160_000_000_000, 290_000_000_000, 540_000_000_000, 1_000_000_000_000,
-        2_700_000_000_000, 7_500_000_000_000, 20_000_000_000_000, 56_000_000_000_000, 140_000_000_000_000, 340_000_000_000_000,
-        640_000_000_000_000, 1_200_000_000_000_000,
+        1_100, 1_500, 2_100, 3_000, 4_200, 4_700, 5_300, 5_900,
+        6_600, 7_400, 10_000, 14_000, 20_000, 27_000, 37_000, 46_000,
+        58_000, 74_000, 94_000, 120_000, 230_000, 370_000, 610_000, 1e6,
+        1.7e6, 1.9e6, 2.1e6, 2.6e6, 3.2e6, 3.9e6, 5e6, 6.2e6,
+        7.6e6, 9.5e6, 1.2e7, 1.6e7, 2.2e7, 3e7, 4e7, 5.4e7,
+        7.3e7, 9.9e7, 1.3e8, 1.8e8, 2.4e8, 2.9e8, 3.6e8, 4.5e8,
+        5.6e8, 7e8, 9e8, 1.1e9, 1.5e9, 1.9e9, 2.4e9, 3.2e9,
+        4.2e9, 5.6e9, 7.3e9, 9.7e9, 1.3e10, 1.7e10, 2.3e10, 3.1e10,
+        4.1e10, 5.2e10, 6.6e10, 8.5e10, 1.1e11, 1.4e11, 2.6e11, 4.9e11,
+        9.2e11, 1.7e12, 3.3e12, 6.1e12, 1.2e13, 2.2e13, 4.1e13, 7.7e13,
+        1.4e14, 2.7e14, 5.1e14, 9.6e14, 1.8e15, 3.4e15, 6.4e15, 1.2e16,
+        2.3e16, 4.2e16, 8e16, 1.5e17, 2.8e17, 5.3e17, 1e18,
     ]
 
     /// What share of the income time away pays at `level` of Offline Efficiency, in percent: 5,
-    /// 7.5, 10... 100.
+    /// 6, 7... 100.
     public static func offlineEfficiencyPercent(level: Int) -> Double {
         min(100, offlineEfficiencyBasePercent + Double(max(0, level)) * offlineEfficiencyStepPercent)
     }
@@ -327,8 +369,22 @@ public enum Tuning {
         default: prestigeScale
         }
     }
-    /// Production added by every prestige point ever earned, spent on perks or not.
+    /// Production added by each of the first `prestigeFullPoints` prestige points ever earned,
+    /// spent on perks or not...
     public static let productionPerPrestigePoint = 0.05
+    /// ...after which the bonus grows with the square root of the points: 50 points add 250%, 200
+    /// add 500% and 5,000 add 2,500%. With every point adding 5%, Mk upgrades tripling a miner made
+    /// each run so much faster than the last that the second week raced from hundreds of points to
+    /// millions in a few days and then had nothing left to reach; this spreads the prestiges, the
+    /// perks and the last miners over about five weeks.
+    public static let prestigeFullPoints = 50.0
+
+    /// The production bonus `points` add, as a share (2.5 is +250%).
+    public static func prestigeGain(points: Double) -> Double {
+        let points = max(0, points)
+        guard points > prestigeFullPoints else { return points * productionPerPrestigePoint }
+        return prestigeFullPoints * productionPerPrestigePoint * (points / prestigeFullPoints).squareRoot()
+    }
     /// Prestige points stop counting here. Far beyond reach in play, and small enough for `Int`
     /// on Apple Watch, where `Int` is 32 bits.
     public static let maxPrestigePoints = 1_000_000_000
