@@ -98,7 +98,7 @@ public enum AchievementCatalog {
         Achievement(id: "engineer", name: localized("Engineer"), detail: localized("Buy miner Mk upgrades"), emoji: "🛠️", imageName: nil,
                     metric: .minerUpgrades, thresholds: [5, 25, 100, 300]),
         Achievement(id: "combo-king", name: localized("Combo King"), detail: localized("Quick taps in a row"), emoji: "🔥", imageName: nil,
-                    metric: .bestCombo, thresholds: [100, 300, 1_500, 2_000]),
+                    metric: .bestCombo, thresholds: [100, 500, 2_000, 3_000]),
     ]
 
     /// Each tier costs about fifteen times the one before, and a unit 15% more than the last, so
