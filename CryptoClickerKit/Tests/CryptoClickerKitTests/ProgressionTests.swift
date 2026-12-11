@@ -818,11 +818,12 @@ struct AchievementTests {
     /// miners they show. Stars unlock looks as they pass them, and point to the next.
     @Test func prestigeMilestonesAndStarsUnlockLooks() {
         let milestones = MineLooks.prestigeMilestones
-        #expect(milestones.map(\.prestiges) == [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 50])
+        // Every look a prestige unlocks comes by the 30th.
+        #expect(milestones.map(\.prestiges) == [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30])
         #expect(milestones.first?.looks.map(\.title) == ["Forged coin finish", "Lunar Surface background"])
         #expect(milestones.flatMap(\.looks).count == MineLooks.all.filter { $0.prestigesNeeded != nil }.count)
         #expect(MineLooks.unlocked(atPrestige: 10).map(\.title) == ["Ruby coin finish", "Prism tap numbers", "Multiverse background"])
-        #expect(MineLooks.unlocked(atPrestige: 9).isEmpty && MineLooks.lastPrestigeMilestone == 50)
+        #expect(MineLooks.unlocked(atPrestige: 9).isEmpty && MineLooks.lastPrestigeMilestone == 30)
         let shown: [MinerID] = [.lunarBase, .starForge, .blackHoleRig, .multiverseMiner]
         #expect(MineBackdrop.prestigeMilestones == shown.map(\.prestigesNeeded))
         #expect(MineLooks.unlocked(starsFrom: 0, to: 5).map(\.title)

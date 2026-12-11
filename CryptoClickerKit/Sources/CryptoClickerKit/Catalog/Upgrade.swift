@@ -173,10 +173,12 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
     public var effect: UpgradeEffect {
         switch self {
         case .coinClicker: .tapFlat(1)
-        case .upgradedClicker: .tapPercent(0.08)
-        case .automatedClicker: .autoTaps(1)
-        case .mechanicalKeyboard: .tapPercent(0.12)
-        case .roboticFinger: .autoTaps(1)
+        case .upgradedClicker: .tapPercent(0.1)
+        // The early automatic taps come half again as fast, the late ones a little slower: together
+        // 2.3 a second, so they make about 38% of the income at the end of a run (`Tuning.autoTapStrength`).
+        case .automatedClicker: .autoTaps(1.5)
+        case .mechanicalKeyboard: .tapPercent(0.2)
+        case .roboticFinger: .autoTaps(0.8)
         case .neuralInterface: .tapPercent(0.20)
         case .hapticEngine: .tapPercent(0.25)
         case .satoshisTouch: .tapPercent(0.35)
@@ -218,7 +220,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .autoTaps(let rate):
             rate == 1
                 ? localized("+1 automatic tap per second, worth \(CoinFormat.percent(Tuning.autoTapStrength)) of a tap")
-                : localized("+\(CoinFormat.short(rate)) automatic taps per second, worth \(CoinFormat.percent(Tuning.autoTapStrength)) of a tap")
+                : localized("+\(CoinFormat.rate(rate)) automatic taps per second, worth \(CoinFormat.percent(Tuning.autoTapStrength)) of a tap")
         case .production(let factor): localized("All miners produce \(CoinFormat.multiplier(factor))")
         case .steps(let factor): localized("Steps earn \(CoinFormat.multiplier(factor))")
         case .miniGames(let factor): localized("Mini-game rewards \(CoinFormat.multiplier(factor))")

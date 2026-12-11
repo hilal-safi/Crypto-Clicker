@@ -45,7 +45,7 @@ struct LookGrid<Look: MineLook, Header: View, Preview: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                Text("\(intro) Achievement stars unlock most of them, and prestiging the rest: you have \(stars) \(stars == 1 ? "star" : "stars") and \(prestiges) \(prestiges == 1 ? "prestige" : "prestiges").")
+                Text("\(intro) You have \(stars) \(stars == 1 ? "star" : "stars") and \(prestiges) \(prestiges == 1 ? "prestige" : "prestiges").")
                     .font(.subheadline)
                     .foregroundStyle(.subtext)
                 featured(shown)

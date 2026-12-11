@@ -429,10 +429,10 @@ struct PacingTests {
               "| efficiency", player.game.powerUpLevel(.offlineEfficiency), "of", PowerUpID.offlineEfficiency.maxLevel,
               "| Immersion Cooling", days(player.firstUpgrade[.immersionCooling]),
               "| starter", starter.joined(separator: ", "))
-        // Without steps: the Data Center takes about a day and three quarters (the Server and the
-        // Data Center cost more, the first production upgrades give less, and the first tapping
-        // upgrades add only 8% and 12% of production to a tap, though the first few Servers cost
-        // less, the miners from the Server up mine 65% more than listed, and the arcade pays well:
+        // Without steps: the Data Center takes about a day and a half (the Server and the Data
+        // Center cost more, and the first production upgrades give less, though the first few
+        // Servers cost less, the miners from the Server up mine 40% more than listed, and the arcade
+        // pays well:
         // the Bonus Rewards make it 3.5 times, then 7 times, its base). Time away pays a share of the income (5% to begin with, 1% more a
         // level). Mk upgrades triple a miner, so from the Robot Assistant on the tiers come about
         // every half day or so: the first prestige point (15 billion mined) in about four days, the

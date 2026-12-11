@@ -71,11 +71,11 @@ public enum Tuning {
     // MARK: Miner output
     /// Every miner from the Server up mines this much more than its listed rate: 10% back for the
     /// slower climb past a million coins (Offline Mining, Offline Efficiency and the dearer upgrades
-    /// around there), and half as much again since automatic taps came down from a quarter of a tap
-    /// to 8% and the first two tapping upgrades from 15% and 20% to 8% and 12%: the miners make the
-    /// income the taps no longer do, and a simulated casual player prestiges on the same days as
-    /// before, within a day. The first three tiers, before the climb slows, are as they were.
-    public static let minerRateBoost = 1.65
+    /// around there), and more again since automatic taps came down from a quarter of a tap to 8%
+    /// (and Upgraded Clicker from 15% to 10%): the miners make the income the taps no longer do, and
+    /// a simulated casual player prestiges on the same days as before, within half a day. The first
+    /// three tiers, before the climb slows, are as they were.
+    public static let minerRateBoost = 1.4
 
     // MARK: Miner Mk upgrades
     /// Owning this many of a miner reveals its next Mk upgrade (Mk II to Mk X)...
@@ -89,7 +89,7 @@ public enum Tuning {
     /// An automatic tap earns this share of a tap's value, so tapping yourself stays the best way to
     /// mine while the app is open: late in the game a tap is worth more than a second of
     /// production. Auto Clicker Pro doubles it. With every tapping upgrade, Strong Fingers and Auto
-    /// Clicker Pro, the two automatic taps make about a third of the income (32%; a fifth before
+    /// Clicker Pro, the 2.3 automatic taps a second make about 38% of the income (a quarter before
     /// Auto Clicker Pro). At a quarter of a tap they made 63% of it, more than every miner together.
     public static let autoTapStrength = 0.08
     /// A tap within this long of the previous one keeps a combo going.

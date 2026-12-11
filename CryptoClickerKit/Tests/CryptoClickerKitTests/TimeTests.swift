@@ -139,7 +139,7 @@ struct TimeTests {
         // Largest first: servers, desktops, automatic taps, then chromebooks.
         #expect(report.sources.map(\.id) == ["server", "desktop", "autoTaps", "chromebook"])
         #expect(report.sources.first { $0.id == "desktop" }?.count == 10)
-        #expect(report.sources.first { $0.id == "autoTaps" }?.count == 1)
+        #expect(report.sources.first { $0.id == "autoTaps" }?.count == 1.5) // The Automated Clicker's.
         #expect(approx(report.sources.reduce(0) { $0 + $1.coins }, report.earned))
         #expect(approx(report.multipliers.upgrades, 1.25))
         #expect(approx(report.multipliers.prestige, 1.1))

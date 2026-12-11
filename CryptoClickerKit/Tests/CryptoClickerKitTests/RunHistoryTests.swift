@@ -115,7 +115,7 @@ struct RunHistoryTests {
     }
 
     @Test func prestigesUnlockFiveFinishes() {
-        #expect(CoinFinish.prestigeMilestones == [1, 5, 10, 25, 50])
+        #expect(CoinFinish.prestigeMilestones == [1, 5, 10, 25, 30])
         #expect(!CoinFinish.forged.isUnlocked(stars: 1_000, prestiges: 0))
         #expect(CoinFinish.forged.isUnlocked(stars: 0, prestiges: 1))
         #expect(!CoinFinish.nebula.isUnlocked(stars: 0, prestiges: 24) && CoinFinish.nebula.isUnlocked(stars: 0, prestiges: 25))
@@ -123,7 +123,7 @@ struct RunHistoryTests {
         #expect(!CoinFinish.silver.isUnlocked(stars: 4, prestiges: 100) && CoinFinish.silver.isUnlocked(stars: 5, prestiges: 0))
         #expect(CoinFinish.forged.requirement == "1 prestige" && CoinFinish.platinum.requirement == "5 prestiges")
         #expect(CoinFinish.roseGold.requirement == "15 stars")
-        #expect(!CoinFinish.aurora.isUnlocked(stars: 1_000, prestiges: 49) && CoinFinish.aurora.isUnlocked(stars: 0, prestiges: 50))
+        #expect(!CoinFinish.aurora.isUnlocked(stars: 1_000, prestiges: 29) && CoinFinish.aurora.isUnlocked(stars: 0, prestiges: 30))
         // The game's own check counts its stars and prestiges.
         var game = GameState.make()
         #expect(game.isUnlocked(CoinFinish.gold) && !game.isUnlocked(CoinFinish.silver) && !game.isUnlocked(CoinFinish.forged))

@@ -60,7 +60,7 @@ public enum CoinFinish: String, MineLook, Codable {
         case .platinum: .prestiges(5)
         case .ruby: .prestiges(10)
         case .nebula: .prestiges(25)
-        case .aurora: .prestiges(50)
+        case .aurora: .prestiges(30)
         }
     }
 }

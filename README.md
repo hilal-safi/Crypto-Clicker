@@ -25,7 +25,7 @@ No real cryptocurrency, no ads, no purchases.
   Efficiency to 20%, the rest to half their levels) unless the HODL perk keeps them. The first
   prestige reveals three new miners, the 4th, 7th, 10th, 11th, 13th, 15th and 17th one more each,
   and a few late upgrades and power-ups wait for a prestige or more. Run History compares every run (how long it took, what it mined, the
-  points it earned), and fifteen prestige milestones, from 1 to 50 prestiges, unlock 24 looks for
+  points it earned), and fourteen prestige milestones, from 1 to 30 prestiges, unlock 24 looks for
   the Mine tab.
 - **Daily play.** A daily reward streak, three quests a day, a daily challenge in one of your games,
   airdrops, whales and Bull Runs.

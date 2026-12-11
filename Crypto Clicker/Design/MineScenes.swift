@@ -810,7 +810,7 @@ struct BackgroundPicker: View {
         let picked = binding(for: page)
         let shown = store.game.shownBackdrop(picked.wrappedValue, on: page)
         LookGrid(selected: picked,
-                 intro: "Backgrounds for each main page, picked a page at a time; the night scenes keep their page dark. The prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock where they mine.",
+                 intro: "A background for each page. Night scenes keep their page dark.",
                  tint: page == .mine ? shownFinish.glow : page.tint, standard: page.standardBackdrop) {
             VStack(alignment: .leading, spacing: 10) {
                 Picker("Page", selection: $page) {
@@ -822,7 +822,7 @@ struct BackgroundPicker: View {
                 Button {
                     for other in pages { binding(for: other).wrappedValue = shown }
                 } label: {
-                    Label("Use \(shown.name) on Every Page", systemImage: "square.on.square")
+                    Label("Use on All Pages", systemImage: "square.on.square")
                         .font(.subheadline.weight(.semibold))
                 }
                 .buttonStyle(.bordered)

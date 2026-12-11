@@ -203,7 +203,7 @@ private struct HowToChapter: Identifiable {
         ]),
         HowToTopic("clock.arrow.circlepath", "Run History", "History on the Prestige card compares every run.", [
             "How long each run took, what it mined, the points it earned, and your records: the fastest, the most points, the most coins and the highest income.",
-            "Milestones from 1 to 50 prestiges unlock looks for the Mine tab, from coin finishes to backgrounds. The prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock a background of where they mine.",
+            "Milestones from 1 to 30 prestiges unlock looks for the Mine tab, from coin finishes to backgrounds. The prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock a background of where they mine.",
         ]),
     ])
 

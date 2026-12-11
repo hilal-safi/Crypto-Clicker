@@ -46,7 +46,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .quickCombos: "hare.fill"
         case .comboKeeper: "timer"
         case .offlineEfficiency: "gauge.with.dots.needle.67percent"
-        case .airdropMagnet: "parachute"
+        case .airdropMagnet: "gift.fill"
         case .bullRunBooster: "chart.line.uptrend.xyaxis"
         }
     }
