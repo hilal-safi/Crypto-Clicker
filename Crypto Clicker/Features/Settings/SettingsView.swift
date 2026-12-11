@@ -16,7 +16,11 @@ struct SettingsView: View {
     @AppStorage(Preferences.coinTapEffectKey) private var tapEffect = CoinTapEffect.none
     @AppStorage(Preferences.tapNumbersKey) private var tapNumbers = TapNumberStyle.classic
     @AppStorage(Preferences.tapRainKey) private var tapRain = TapRain.coins
-    @AppStorage(Preferences.mineBackdropKey) private var backdrop = MineBackdrop.bitcoin
+    @AppStorage(Preferences.mineBackdropKey) private var mineBackdrop = AppTab.mine.standardBackdrop
+    @AppStorage(Preferences.shopBackdropKey) private var shopBackdrop = AppTab.shop.standardBackdrop
+    @AppStorage(Preferences.arcadeBackdropKey) private var arcadeBackdrop = AppTab.arcade.standardBackdrop
+    @AppStorage(Preferences.trophiesBackdropKey) private var trophiesBackdrop = AppTab.trophies.standardBackdrop
+    @AppStorage(Preferences.settingsBackdropKey) private var settingsBackdrop = AppTab.settings.standardBackdrop
     @AppStorage(Preferences.notifyMinersKey) private var notifyMiners = false
     @AppStorage(Preferences.notifyDailyKey) private var notifyDaily = false
     @AppStorage(Preferences.liveActivityKey) private var liveActivity = true
@@ -125,7 +129,7 @@ struct SettingsView: View {
             .listSectionSpacing(28)
             .contentMargins(.bottom, 24, for: .scrollContent)
             .scrollContentBackground(.hidden)
-            .background { AppBackground(tint: Theme.settings) }
+            .background { PageBackground(page: .settings) }
             .navigationTitle("Settings")
             .navigationDestination(isPresented: $showingHowToPlay) { HowToPlayView() }
             .onAppear { showHowToPlayIfAsked() }
@@ -205,15 +209,23 @@ struct SettingsView: View {
                 LabeledContent(LookKind.rain.title, value: game.shown(tapRain).name)
             }
             NavigationLink {
-                MineBackdropPicker()
+                BackgroundPicker()
             } label: {
-                LabeledContent(LookKind.background.title, value: game.shown(backdrop).name)
+                LabeledContent(LookKind.background.title, value: backgroundsSummary(game))
             }
         } header: {
-            SettingsHeader("Looks", info: "Looks for the Mine tab: the coin's finish and rim, what each tap sets off, how its coins float up, what rains down behind, and the background. Achievement stars unlock most of them and prestiging the rest; the prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock a background of where they mine. Looks change nothing else.")
+            SettingsHeader("Looks", info: "Looks for the Mine tab: the coin's finish and rim, what each tap sets off, how its coins float up and what rains down behind; and a background for each main page (Mine, Shop, Arcade, Trophies and Settings). Achievement stars unlock most of them and prestiging the rest; the prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock a background of where they mine. Looks change nothing else.")
         } footer: {
             SettingsNote(note)
         }
+    }
+
+    /// The background every page shows, or "Per page" when they differ.
+    private func backgroundsSummary(_ game: GameState) -> String {
+        let picked: [AppTab: MineBackdrop] = [.mine: mineBackdrop, .shop: shopBackdrop, .arcade: arcadeBackdrop,
+                                              .trophies: trophiesBackdrop, .settings: settingsBackdrop]
+        let shown = Set(AppTab.allCases.map { game.shownBackdrop(picked[$0] ?? $0.standardBackdrop, on: $0) })
+        return shown.count == 1 ? shown.first?.name ?? "" : String(localized: "Per page")
     }
 
     private func difficultySection(_ game: GameState) -> some View {

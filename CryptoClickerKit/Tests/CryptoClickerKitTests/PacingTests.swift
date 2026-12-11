@@ -429,10 +429,11 @@ struct PacingTests {
               "| efficiency", player.game.powerUpLevel(.offlineEfficiency), "of", PowerUpID.offlineEfficiency.maxLevel,
               "| Immersion Cooling", days(player.firstUpgrade[.immersionCooling]),
               "| starter", starter.joined(separator: ", "))
-        // Without steps: the Data Center takes about a day and a quarter (the Server and the Data
-        // Center cost more, and the first production upgrades give less, though the first few
-        // Servers cost less, and the arcade pays well: the Bonus Rewards make it 3.5 times, then 7
-        // times, its base). Time away pays a share of the income (5% to begin with, 1% more a
+        // Without steps: the Data Center takes about a day and three quarters (the Server and the
+        // Data Center cost more, the first production upgrades give less, and the first tapping
+        // upgrades add only 8% and 12% of production to a tap, though the first few Servers cost
+        // less, the miners from the Server up mine 65% more than listed, and the arcade pays well:
+        // the Bonus Rewards make it 3.5 times, then 7 times, its base). Time away pays a share of the income (5% to begin with, 1% more a
         // level). Mk upgrades triple a miner, so from the Robot Assistant on the tiers come about
         // every half day or so: the first prestige point (15 billion mined) in about four days, the
         // tenth tier in about six, and the Shop suggests the first prestige at about six and a half
@@ -558,15 +559,16 @@ struct PacingTests {
         // Steps pay a real share over three weeks, and never much more than half, even at 10,000.
         #expect(share > Double(steps) / 50_000)
         #expect(share < 0.6)
-        // The first two boosters in the first four days and the third about the fifth; the Giga
-        // Step Booster about the sixth day; the Mega Step Booster, in the trillions, about the end
-        // of the first run or early in the second, and Proof of Stride, the biggest, once the
-        // second prestige opens it, about the tenth day.
-        #expect([UpgradeID.stepBooster, .upgradedStepBooster].allSatisfy { walker.firstUpgrade[$0].map { $0 < 4 * 86_400 } == true })
+        // The first two boosters in the first four days or so and the third about the fifth; the
+        // Giga Step Booster about the sixth day; the Mega Step Booster, in the trillions, about the
+        // end of the first run or early in the second, and Proof of Stride, the biggest, once the
+        // second prestige opens it, about the eleventh day. (Since the first tapping upgrades pay
+        // less, the second day is slower, and the dearer boosters come a day or two later.)
+        #expect([UpgradeID.stepBooster, .upgradedStepBooster].allSatisfy { walker.firstUpgrade[$0].map { $0 < 4.5 * 86_400 } == true })
         #expect(walker.firstUpgrade[.ultimateStepBooster].map { (3.5 * 86_400...5.5 * 86_400).contains($0) } == true)
         #expect(walker.firstUpgrade[.gigaStepBooster].map { (4.5 * 86_400...7 * 86_400).contains($0) } == true)
-        #expect(walker.firstUpgrade[.megaStepBooster].map { (5 * 86_400...8.5 * 86_400).contains($0) } == true)
-        #expect(walker.firstUpgrade[.proofOfStride].map { (8 * 86_400...11 * 86_400).contains($0) } == true)
+        #expect(walker.firstUpgrade[.megaStepBooster].map { (5 * 86_400...10 * 86_400).contains($0) } == true)
+        #expect(walker.firstUpgrade[.proofOfStride].map { (8 * 86_400...12.5 * 86_400).contains($0) } == true)
     }
 
     @Test func offlineUpgradesAreEarnedOverTheFirstDaysNotTheFirstHalfHour() {
@@ -604,7 +606,7 @@ struct PacingTests {
             }
         }
         // (Three of the five tapping upgrades by then, 40%: the Haptic Engine and Satoshi's Touch
-        // come later. Automatic taps, now worth half a tap, are part of idle income, so three taps a
+        // come later. Automatic taps, worth 8% of a tap, are part of idle income, so three taps a
         // second still add most of it again.)
         #expect(late.game.tapValue(at: late.now) >= 0.35 * late.game.baseProduction)
         #expect(3 * late.game.tapValue(at: late.now) >= 0.75 * late.game.baseIdleIncome)

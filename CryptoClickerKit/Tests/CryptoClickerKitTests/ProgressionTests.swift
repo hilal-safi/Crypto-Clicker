@@ -451,16 +451,18 @@ struct ComboTests {
         game.perks = [.comboMaster]
         #expect(game.comboSpeed == 8)
         #expect(game.comboMaxMultiplier == 10)
-        // Its three late levels go on to ×13, and Quick Combos' three to 5.5 times as fast.
-        game.powerUps = [.comboBooster: 14, .quickCombos: 9]
+        // Its late levels go on to ×15, Quick Combos' to 6 times as fast and Combo Keeper's to 3s.
+        game.powerUps = [.comboBooster: 16, .quickCombos: 10, .comboKeeper: 12]
         game.perks = []
-        #expect(game.comboMaxMultiplier == 13)
-        #expect(game.comboSpeed == 5.5)
+        #expect(game.comboMaxMultiplier == 15)
+        #expect(game.comboSpeed == 6)
+        #expect(approx(game.comboWindow, 3))
         // Levels beyond the last count as the last.
         game.powerUps = [.comboBooster: 99]
-        #expect(game.comboMaxMultiplier == 13)
-        #expect(PowerUpID.comboBooster.maxLevel == 14)
-        #expect((0...14).map { PowerUpID.biggestCombo(boosterLevel: $0) } == [2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+        #expect(game.comboMaxMultiplier == 15)
+        #expect(PowerUpID.comboBooster.maxLevel == 16)
+        #expect(PowerUpID.quickCombos.maxLevel == 10 && PowerUpID.comboKeeper.maxLevel == 12)
+        #expect((0...16).map { PowerUpID.biggestCombo(boosterLevel: $0) } == [2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
     }
 
     @Test func powerUpsAreBoughtLevelByLevelAndHalvedByAPrestige() throws {
@@ -493,15 +495,22 @@ struct ComboTests {
         // quadrillion.
         #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost * 1e5, adjustedBy: 0.81))
         game.coins = 1e18
+        while game.powerUpLevel(.comboBooster) < 14 && game.buyPowerUp(.comboBooster) {}
+        // Its two last levels (×14 and ×15) cost 400 quadrillion and a quintillion, the most any
+        // power-up level costs, and so do Quick Combos' and Combo Keeper's last.
+        #expect(game.powerUpPrice(.comboBooster) == 4e17)
+        game.coins = 1e19
         while game.buyPowerUp(.comboBooster) {}
-        #expect(game.powerUpLevel(.comboBooster) == 14 && game.powerUpPrice(.comboBooster) == nil)
+        #expect(game.powerUpLevel(.comboBooster) == 16 && game.powerUpPrice(.comboBooster) == nil)
+        while game.powerUpLevel(.quickCombos) < 9 && game.buyPowerUp(.quickCombos) {}
+        #expect(game.powerUpPrice(.quickCombos) == 1e18)
         while game.buyPowerUp(.quickCombos) {}
-        #expect(game.comboMaxMultiplier == 13 && game.comboSpeed == 5.5)
-        #expect(game.stats.powerUpLevelsBought == 23)
-        // A prestige halves them, rounded up: Combo Booster's 14 levels to 7 (×6) and Quick
-        // Combos' 9 to 5. What's left is saved with the game.
+        #expect(game.comboMaxMultiplier == 15 && game.comboSpeed == 6)
+        #expect(game.stats.powerUpLevelsBought == 26)
+        // A prestige halves them, rounded up: Combo Booster's 16 levels to 8 (×7) and Quick
+        // Combos' 10 to 5. What's left is saved with the game.
         #expect(game.prestige(at: at(10)) > 0)
-        #expect(game.powerUpLevel(.comboBooster) == 7 && game.comboMaxMultiplier == 6)
+        #expect(game.powerUpLevel(.comboBooster) == 8 && game.comboMaxMultiplier == 7)
         #expect(game.powerUpLevel(.quickCombos) == 5)
         let loaded = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(game))
         #expect(loaded.powerUps == game.powerUps)
@@ -517,13 +526,14 @@ struct ComboTests {
         #expect(PowerUpID.comboBooster.effect(atLevel: 7) == "Biggest combo ×6")
         #expect(PowerUpID.comboBooster.effect(atLevel: 11) == "Biggest combo ×10")
         #expect(PowerUpID.comboBooster.effect(atLevel: 14) == "Biggest combo ×13")
+        #expect(PowerUpID.comboBooster.effect(atLevel: 16) == "Biggest combo ×15")
         #expect(PowerUpID.airdropMagnet.effect(atLevel: 2) == "Coin and whale airdrops pay 1.4× as much")
         #expect(PowerUpID.bullRunBooster.effect(atLevel: 5) == "Bull Runs multiply production ×12")
         #expect(PowerUpID.quickCombos.effect(atLevel: 2) == "Combos build 2× as fast")
         #expect(PowerUpID.comboKeeper.effect(atLevel: 2) == "Combos wait 1s between taps")
-        #expect(PowerUpID.comboBooster.summary.contains("×13"))
-        #expect(PowerUpID.quickCombos.summary.contains("5.5×"))
-        #expect(PowerUpID.comboKeeper.summary.contains("2.8s"))
+        #expect(PowerUpID.comboBooster.summary.contains("×15"))
+        #expect(PowerUpID.quickCombos.summary.contains("6×"))
+        #expect(PowerUpID.comboKeeper.summary.contains("3s"))
         #expect(PowerUpID.airdropMagnet.summary.contains("2×"))
         #expect(PowerUpID.bullRunBooster.summary.contains("×12"))
         // The Shop's Now and Next show the value alone.
@@ -534,16 +544,17 @@ struct ComboTests {
         #expect(PowerUpID.comboKeeper.value(atLevel: 1) == "0.8s")
         #expect(PowerUpID.comboKeeper.value(atLevel: 8) == "2.2s")
         #expect(PowerUpID.comboKeeper.value(atLevel: 11) == "2.8s")
-        #expect(PowerUpID.comboKeeper.value(atLevel: 15) == "2.8s") // Never past the last level.
+        #expect(PowerUpID.comboKeeper.value(atLevel: 12) == "3s")
+        #expect(PowerUpID.comboKeeper.value(atLevel: 15) == "3s") // Never past the last level.
         #expect(PowerUpID.offlineEfficiency.value(atLevel: 1) == "6%")
         #expect(PowerUpID.airdropMagnet.value(atLevel: 0) == "1× as much")
         #expect(PowerUpID.bullRunBooster.value(atLevel: 0) == "×7")
         // The Shop's bar writes its ends the same way.
-        #expect(PowerUpID.comboBooster.valueText(PowerUpID.comboBooster.amount(atLevel: 14)) == "×13")
+        #expect(PowerUpID.comboBooster.valueText(PowerUpID.comboBooster.amount(atLevel: 16)) == "×15")
         #expect(PowerUpID.quickCombos.valueText(1) == "1× as fast")
     }
 
-    @Test func comboKeeperGivesMoreTimeBetweenTapsUpTo2Point8Seconds() throws {
+    @Test func comboKeeperGivesMoreTimeBetweenTapsUpTo3Seconds() throws {
         var game = GameState.make(coins: 1e15)
         game.stats.lifetimeCoins = 1e15
         #expect(game.comboWindow == Tuning.comboWindow)
@@ -558,9 +569,14 @@ struct ComboTests {
         // Three late levels, from 10 trillion (list) and a hundred times dearer each.
         #expect(game.powerUpPrice(.comboKeeper) == Tuning.shopPrice(Tuning.comboKeeperTopBaseCost, adjustedBy: 0.81))
         game.coins = 1e18
-        while game.buyPowerUp(.comboKeeper) {}
-        #expect(game.powerUpLevel(.comboKeeper) == 11)
+        while game.powerUpLevel(.comboKeeper) < 11 && game.buyPowerUp(.comboKeeper) {}
         #expect(approx(game.comboWindow, 2.8))
+        // And a last one, for a quintillion.
+        #expect(game.powerUpPrice(.comboKeeper) == 1e18)
+        game.coins = 1e18
+        while game.buyPowerUp(.comboKeeper) {}
+        #expect(game.powerUpLevel(.comboKeeper) == 12)
+        #expect(approx(game.comboWindow, 3))
         #expect(game.powerUpPrice(.comboKeeper) == nil)
         // A prestige halves its levels, rounded up, unless HODL keeps them.
         var kept = game
@@ -568,7 +584,7 @@ struct ComboTests {
         #expect(game.prestige(at: at(10)) > 0)
         #expect(game.powerUpLevel(.comboKeeper) == 6 && approx(game.comboWindow, 1.8))
         #expect(kept.prestige(at: at(10)) > 0)
-        #expect(approx(kept.comboWindow, 2.8))
+        #expect(approx(kept.comboWindow, 3))
     }
 }
 

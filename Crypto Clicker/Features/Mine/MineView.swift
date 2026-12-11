@@ -38,7 +38,7 @@ struct MineView: View {
     var body: some View {
         // Looks locked again (after a reset) fall back to the ones every game starts with. While a
         // night scene is behind it, the whole screen is dark (see `SceneTheme`).
-        let shownBackdrop = store.game.shown(backdrop)
+        let shownBackdrop = store.game.shownBackdrop(backdrop, on: .mine)
         NavigationStack {
             // In the opening the coin is large and holds still: it gets a fixed share of the screen,
             // and tips and the first miners come and go in the room under it. Once power-ups,
@@ -143,6 +143,7 @@ struct MineView: View {
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlayPreferenceValue(StepsCardAnchor.self) { StepInfoLayer(anchor: $0) }
+        .overlayPreferenceValue(PrestigeBadgeAnchor.self) { PrestigeInfoLayer(anchor: $0) }
         .animation(.smooth, value: game.areStepsUnlocked)
         .animation(.smooth, value: game.steps.isConnected)
         .animation(.smooth, value: game.stats.prestiges > 0)

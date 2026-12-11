@@ -1,8 +1,10 @@
 import SwiftUI
 import CryptoClickerKit
 
-enum AppTab: Hashable {
+enum AppTab: Hashable, CaseIterable, Identifiable {
     case mine, shop, arcade, trophies, settings
+
+    var id: Self { self }
 }
 
 /// A short message that slides in at the top of the screen.
@@ -273,6 +275,8 @@ final class GameStore {
     var shopInfoToken: TokenID?
     /// Whether the Mine page is explaining what a step pays, from a tap on the steps card.
     var showsStepInfo = false
+    /// Whether the prestige box's pop-up is open on the Mine tab.
+    var showsPrestigeInfo = false
     @ObservationIgnored private var lastSave = Date.now
     @ObservationIgnored var lastWatchPush = Date.distantPast
     @ObservationIgnored var lastBalanceShare = Date.distantPast

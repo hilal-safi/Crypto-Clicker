@@ -43,7 +43,7 @@ struct ArcadeView: View {
             .onChange(of: challengeRequests) { _, _ in showChallengeIfAsked() }
             .onAppear(perform: showGameIfAsked)
             .onChange(of: gameRequest) { _, _ in showGameIfAsked() }
-            .background { AppBackground(tint: Theme.arcade) }
+            .background { PageBackground(page: .arcade) }
             .navigationTitle("Arcade")
             .balanceToolbar()
             .modifier(ArcadeDestinations())

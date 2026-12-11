@@ -69,10 +69,13 @@ public enum Tuning {
     public static let upgradePriceRaise = 1.25
 
     // MARK: Miner output
-    /// Every miner from the Server up mines this much more than its listed rate: a little back for
-    /// the slower climb past a million coins (Offline Mining, Offline Efficiency and the dearer
-    /// upgrades around there). The first three tiers, before the climb slows, are as they were.
-    public static let minerRateBoost = 1.1
+    /// Every miner from the Server up mines this much more than its listed rate: 10% back for the
+    /// slower climb past a million coins (Offline Mining, Offline Efficiency and the dearer upgrades
+    /// around there), and half as much again since automatic taps came down from a quarter of a tap
+    /// to 8% and the first two tapping upgrades from 15% and 20% to 8% and 12%: the miners make the
+    /// income the taps no longer do, and a simulated casual player prestiges on the same days as
+    /// before, within a day. The first three tiers, before the climb slows, are as they were.
+    public static let minerRateBoost = 1.65
 
     // MARK: Miner Mk upgrades
     /// Owning this many of a miner reveals its next Mk upgrade (Mk II to Mk X)...
@@ -85,9 +88,10 @@ public enum Tuning {
     // MARK: Tapping
     /// An automatic tap earns this share of a tap's value, so tapping yourself stays the best way to
     /// mine while the app is open: late in the game a tap is worth more than a second of
-    /// production, and at half a tap the two automatic taps out-earned every miner together. Auto
-    /// Clicker Pro doubles it.
-    public static let autoTapStrength = 0.25
+    /// production. Auto Clicker Pro doubles it. With every tapping upgrade, Strong Fingers and Auto
+    /// Clicker Pro, the two automatic taps make about a third of the income (32%; a fifth before
+    /// Auto Clicker Pro). At a quarter of a tap they made 63% of it, more than every miner together.
+    public static let autoTapStrength = 0.08
     /// A tap within this long of the previous one keeps a combo going.
     public static let comboWindow: TimeInterval = 0.6
     /// A combo climbs by this much (+0.1)...
@@ -98,7 +102,7 @@ public enum Tuning {
     /// The biggest combo multiplier without power-ups...
     public static let comboMaxMultiplier = 2.0
     /// ...and with every level of Combo Booster, the most it can be.
-    public static let comboTopMultiplier = 13.0
+    public static let comboTopMultiplier = 15.0
     /// Combo Master's combos reach at least this.
     public static let comboMasterMultiplier = 3.0
 
@@ -106,17 +110,17 @@ public enum Tuning {
     /// Combo Booster's first six levels raise the biggest combo by half a step each (×2 to ×5)...
     public static let comboBoosterLevels = 6
     public static let comboBoosterStep = 0.5
-    /// ...and its last eight (the first five were Combo Overdrive's, before the two were one) by a
-    /// whole step (to ×13).
+    /// ...its next eight (the first five were Combo Overdrive's, before the two were one) by a
+    /// whole step (to ×13), and two last ones (`comboBoosterLastPrices`) to ×15.
     public static let comboBoosterTopLevels = 8
     public static let comboBoosterTopStep = 1.0
     /// Each Quick Combos level makes combos build this much faster (0.5 is 50%): six levels, then
-    /// three dearer ones, to 5.5 times as fast.
+    /// three dearer ones and a last one, to 6 times as fast.
     public static let quickComboStep = 0.5
     public static let quickCombosLevels = 6
     public static let quickCombosTopLevels = 3
     /// Each Combo Keeper level gives this many more seconds between taps before a combo ends: eight
-    /// levels, then three dearer ones, take `comboWindow` from 0.6s to 2.8s.
+    /// levels, then three dearer ones and a last one, take `comboWindow` from 0.6s to 3s.
     public static let comboKeeperStep: TimeInterval = 0.2
     public static let comboKeeperLevels = 8
     public static let comboKeeperTopLevels = 3
@@ -138,6 +142,11 @@ public enum Tuning {
     public static let quickCombosTopCostGrowth = 100.0
     public static let comboKeeperTopBaseCost = 1e13
     public static let comboKeeperTopCostGrowth = 100.0
+    /// The last levels past those (Combo Booster's ×14 and ×15, Quick Combos' 6× and Combo Keeper's
+    /// 3s), at their Shop prices on Normal: up to a quintillion, the most any power-up level costs.
+    public static let comboBoosterLastPrices: [Double] = [4e17, 1e18]
+    public static let quickCombosLastPrices: [Double] = [1e18]
+    public static let comboKeeperLastPrices: [Double] = [1e18]
     /// Combo Keeper helps those who tap a little slower; its first level comes in the first hour or
     /// two, its last around the first prestige.
     public static let comboKeeperBaseCost = 75_000.0
@@ -412,10 +421,10 @@ public enum Tuning {
     public static let flyingStartMiners: [MinerID: Int] = [.chromebook: 50, .desktop: 50, .gpuRig: 50, .server: 50, .dataCenter: 50,
                                                            .mineCenter: 25, .robotAssistant: 25]
     /// What a prestige leaves of the power-ups, unless HODL keeps them all: Offline Mining goes back
-    /// to 15 minutes and Offline Efficiency to 15%, and every other power-up to half its level
+    /// to 20 minutes and Offline Efficiency to 20%, and every other power-up to half its level
     /// (rounded up).
-    public static let prestigeOfflineMining: TimeInterval = 15 * 60
-    public static let prestigeOfflineEfficiencyPercent = 15.0
+    public static let prestigeOfflineMining: TimeInterval = 20 * 60
+    public static let prestigeOfflineEfficiencyPercent = 20.0
     public static let productionPerAchievementTier = 0.01
 
     // MARK: Airdrops

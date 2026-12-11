@@ -145,7 +145,10 @@ private struct StepsTodayCard: View {
         // A tap (away from the sync button) explains what a step pays.
         .contentShape(.rect)
         .onTapGesture {
-            withAnimation(.snappy(duration: 0.2)) { store.showsStepInfo.toggle() }
+            withAnimation(.snappy(duration: 0.2)) {
+                store.showsPrestigeInfo = false
+                store.showsStepInfo.toggle()
+            }
         }
         .accessibilityAction(named: "Coins per step") { store.showsStepInfo = true }
         .anchorPreference(key: StepsCardAnchor.self, value: .bounds) { $0 }
@@ -277,6 +280,10 @@ struct PrestigeBadge: View {
     /// Fills the row's height, beside the steps.
     var fillsHeight = false
     @Environment(GameStore.self) private var store
+    /// Beside the steps, the sparkle and the count are 5% under the title sizes (title 2 and title),
+    /// scaling with the text size the same way.
+    @ScaledMetric(relativeTo: .title2) private var sparkleSize: CGFloat = 22 * 0.95
+    @ScaledMetric(relativeTo: .title) private var countSize: CGFloat = 28 * 0.95
 
     var body: some View {
         let game = store.game
@@ -304,11 +311,10 @@ struct PrestigeBadge: View {
                 // Just the sparkle and the count, large: beside the steps it reads at a glance.
                 HStack(spacing: 5) {
                     Image(systemName: "sparkles")
-                        .font(.title2.weight(.bold))
+                        .font(.system(size: sparkleSize, weight: .bold))
                         .foregroundStyle(Theme.accent)
                     Text(count)
-                        .font(.title.weight(.bold))
-                        .fontDesign(.rounded)
+                        .font(.system(size: countSize, weight: .bold, design: .rounded))
                         .monospacedDigit()
                 }
                 .lineLimit(1)
@@ -319,8 +325,21 @@ struct PrestigeBadge: View {
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil)
         .glassEffect(.regular.tint(Theme.gold.opacity(0.2)), in: .rect(cornerRadius: 18))
+        // A tap explains what the points do, like the steps card's.
+        .contentShape(.rect)
+        .onTapGesture {
+            withAnimation(.snappy(duration: 0.2)) {
+                store.showsStepInfo = false
+                store.showsPrestigeInfo.toggle()
+            }
+        }
+        .anchorPreference(key: PrestigeBadgeAnchor.self, value: .bounds) { $0 }
+        .onDisappear { store.showsPrestigeInfo = false }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Prestige: \(points) \(unit), production \(CoinFormat.multiplier(game.prestigeBonus))")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Shows what your prestige points do")
+        .accessibilityAction { store.showsPrestigeInfo = true }
     }
 }
 

@@ -31,6 +31,9 @@ struct MinerRow: View {
     @AppStorage(Preferences.hapticsKey) private var haptics = true
     @State private var purchases = 0
     @State private var refusals = 0
+    /// The icon column's width at least, so the rows' names and numbers mostly start at the same
+    /// place, and a Legacy multiplier has room before it wraps.
+    @ScaledMetric(relativeTo: .subheadline) private var iconColumnWidth: CGFloat = 64
 
     var body: some View {
         VStack(spacing: 12) {
@@ -45,15 +48,19 @@ struct MinerRow: View {
 
     private var mainRow: some View {
         HStack(spacing: 12) {
-            // The icon carries the Mk badge above it and the Legacy badge below it.
-            VStack(spacing: 6) {
+            // The icon carries the Mk badge above it and the Legacy badge below it. The column keeps
+            // to the icon's and the badge's width, and a long Legacy multiplier wraps onto more
+            // lines below the icon rather than squeezing the row's text.
+            IconColumn(minWidth: iconColumnWidth) {
                 if mkLevel > 0 {
                     Text("Mk \(MinerID.markName(level: mkLevel - 1))")
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(Theme.accent)
+                        .lineLimit(1)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 1)
                         .background(Theme.accent.opacity(0.16), in: .capsule)
+                        .fixedSize()
                 }
                 // Tapping the icon shows what the miner is, since the line under its name turns into
                 // its income once one is owned.
@@ -73,17 +80,10 @@ struct MinerRow: View {
                 .anchorPreference(key: MinerIconAnchors.self, value: .bounds) { [miner: $0] }
                 .accessibilityLabel("About \(miner.name)")
                 if legacy > 1 {
-                    Label(CoinFormat.multiplier(legacy), systemImage: "clock.arrow.circlepath")
-                        .font(.subheadline.weight(.bold).monospacedDigit())
-                        .foregroundStyle(Theme.legacy)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 1)
-                        .background(Theme.legacy.opacity(0.16), in: .capsule)
-                        .accessibilityLabel("Legacy: earns \(CoinFormat.multiplier(legacy)) from newer miners")
+                    LegacyBadge(legacy: legacy)
+                        .layoutValue(key: WrapsToColumn.self, value: true)
                 }
             }
-            .lineLimit(1)
-            .fixedSize()
             VStack(alignment: .leading, spacing: 4) {
                 // The name has a line to itself, so it never breaks in two.
                 Text(miner.name)
@@ -110,7 +110,8 @@ struct MinerRow: View {
                     .font(.subheadline)
                     .foregroundStyle(.subtext)
                     .fixedSize(horizontal: false, vertical: true)
-                Label("Next one: +\(CoinFormat.rate(perUnit))/s", systemImage: "plus.circle.fill")
+                // The rate never breaks inside ("+6.18Sx" and "/s" stay together), only before it.
+                Label("Next one: +\(CoinFormat.rate(perUnit))\u{2060}/\u{2060}s", systemImage: "plus.circle.fill")
                     .font(.subheadline.weight(.semibold).monospacedDigit())
                     .foregroundStyle(Theme.accent)
                 // Each bar sits with its own caption, with clear space between the two.
@@ -151,6 +152,81 @@ struct MinerRow: View {
                 }
             }
             .fixedSize()
+        }
+    }
+}
+
+/// What Legacy multiplies a miner by: the symbol and the multiplier on one line while they fit, the
+/// multiplier under the symbol when they don't, breaking after its commas ("×244," "140,625") when
+/// even that is too wide.
+private struct LegacyBadge: View {
+    let legacy: Double
+
+    var body: some View {
+        let text = CoinFormat.multiplier(legacy)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) {
+                Image(systemName: "clock.arrow.circlepath")
+                Text(text)
+            }
+            .lineLimit(1)
+            .fixedSize()
+            VStack(spacing: 1) {
+                Image(systemName: "clock.arrow.circlepath")
+                Text(text.replacingOccurrences(of: ",", with: ",\u{200B}"))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .font(.subheadline.weight(.bold).monospacedDigit())
+        .foregroundStyle(Theme.legacy)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 2)
+        .background(Theme.legacy.opacity(0.16), in: .rect(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Legacy: earns \(text) from newer miners")
+    }
+}
+
+/// Marks the view in an `IconColumn` that wraps to the column's width instead of widening it.
+private struct WrapsToColumn: LayoutValueKey {
+    static let defaultValue = false
+}
+
+/// A column centered on its widest view, at least `minWidth` wide, with `spacing` between its
+/// views: those marked `WrapsToColumn` are offered that width and grow down instead of across.
+private struct IconColumn: Layout {
+    var minWidth: CGFloat = 0
+    var spacing: CGFloat = 6
+
+    private func width(_ subviews: Subviews) -> CGFloat {
+        subviews.filter { !$0[WrapsToColumn.self] }
+            .map { $0.sizeThatFits(.unspecified).width }
+            .reduce(minWidth, max)
+    }
+
+    private func sizes(_ subviews: Subviews) -> [CGSize] {
+        let width = width(subviews)
+        return subviews.map { subview in
+            guard subview[WrapsToColumn.self] else { return subview.sizeThatFits(.unspecified) }
+            let size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            return CGSize(width: min(size.width, width), height: size.height)
+        }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = sizes(subviews)
+        let height = sizes.map(\.height).reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1))
+        return CGSize(width: width(subviews), height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = sizes(subviews)
+        let height = sizes.map(\.height).reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1))
+        var y = bounds.midY - height / 2
+        for (subview, size) in zip(subviews, sizes) {
+            subview.place(at: CGPoint(x: bounds.midX, y: y), anchor: .top, proposal: ProposedViewSize(size))
+            y += size.height + spacing
         }
     }
 }

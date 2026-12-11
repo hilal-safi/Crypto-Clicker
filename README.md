@@ -13,16 +13,16 @@ No real cryptocurrency, no ads, no purchases.
   income and how soon it pays for itself (a miner's in the pop-up from its icon). A new tier or a
   milestone gets a celebration with the income it adds, and shortcuts jump between the Shop's
   sections.
-- **Upgrades and power-ups.** 26 one-time upgrades; combo power-ups (Combo Booster to ×13, Quick
-  Combos, Combo Keeper); Airdrop Magnet and Bull Run Booster for the late game, up to a quintillion
+- **Upgrades and power-ups.** 26 one-time upgrades; combo power-ups (Combo Booster to ×15, Quick
+  Combos to 6× as fast, Combo Keeper to 3 seconds); Airdrop Magnet and Bull Run Booster for the late game, up to a quintillion
   coins a level; and Offline Mining, which keeps
   miners earning while the app is closed, from six minutes (what you start with) up to three days over 202 levels
   (a quarter hour a level up to a day). Time away pays 5% of your income, and Offline Efficiency
   adds 1% per level (95 levels, the last few costing up to a quintillion) up to all of it.
 - **Prestige.** After 15 billion coins mined, start a new run for points that add production (5% each
   for the first 50, then with the square root of the points) and buy 19 permanent perks. A prestige
-  resets coins, miners and upgrades, and power-ups drop back (Offline Mining to 15 minutes, Offline
-  Efficiency to 15%, the rest to half their levels) unless the HODL perk keeps them. The first
+  resets coins, miners and upgrades, and power-ups drop back (Offline Mining to 20 minutes, Offline
+  Efficiency to 20%, the rest to half their levels) unless the HODL perk keeps them. The first
   prestige reveals three new miners, the 4th, 7th, 10th, 11th, 13th, 15th and 17th one more each,
   and a few late upgrades and power-ups wait for a prestige or more. Run History compares every run (how long it took, what it mined, the
   points it earned), and fifteen prestige milestones, from 1 to 50 prestiges, unlock 24 looks for
@@ -55,18 +55,20 @@ No real cryptocurrency, no ads, no purchases.
   | Pump and Dump | Tap coins as they list, on a 3×3, 4×4 or 5×5 board |
   | Token Swap | Match-three with 30 levels in two chapters, a daily puzzle, random levels and Classic |
 
-- **Progress.** 75 achievements with four tiers (each star adds 1% production) in seven
+- **Progress.** 79 achievements with four tiers (each star adds 1% production) in seven
   collections, Hard-mode badges for Hash Smash and Scam Invaders among them, an Arcade Rank up to
   Mythic, and Style looks for the coin and two kinds for every game (one look at each rank from 2 to
-  48, many sooner with a game's achievement). Stars and prestiges unlock 75 looks for the Mine tab
-  in six kinds: coin finishes and rims, tap effects, tap numbers, what rains down as you tap, and
-  backgrounds, the night scenes keeping the tab dark. Goals shows what to aim for next (tap one to go
+  48, many sooner with a game's achievement). Stars and prestiges unlock 75 looks in six kinds: coin
+  finishes and rims, tap effects, tap numbers, what rains down as you tap, and backgrounds, which
+  each main page (Mine, Shop, Arcade, Trophies and Settings) picks for itself, the night scenes
+  keeping that page dark. Goals shows what to aim for next (tap one to go
   there), also from the flag beside the tokens on the Mine tab, and Statistics charts your income
   (on a logarithmic or linear scale) and keeps every record, this run against your best.
 - **Steps.** Steps from Apple Health on iPhone and Apple Watch pay a small share of income (a coin
   at least), multiplied by six step boosters, the biggest of them (Proof of Stride, ×5) late in a
   run. The first day's steps are paid the next day, a coin each. Tap the steps card to see what a
-  step pays; Statistics keeps your best day and best week.
+  step pays, and the prestige box what your points do; Statistics keeps your best day and best
+  week.
 - **Beyond the app.** An Apple Watch app, Home Screen and Lock Screen widgets, a Live Activity (on
   the Lock Screen, in the Dynamic Island, and in CarPlay and the watch's Smart Stack, with a
   countdown and a bar that fill as the miners earn), and a Siri shortcut for your balance.

@@ -173,9 +173,9 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
     public var effect: UpgradeEffect {
         switch self {
         case .coinClicker: .tapFlat(1)
-        case .upgradedClicker: .tapPercent(0.15)
+        case .upgradedClicker: .tapPercent(0.08)
         case .automatedClicker: .autoTaps(1)
-        case .mechanicalKeyboard: .tapPercent(0.2)
+        case .mechanicalKeyboard: .tapPercent(0.12)
         case .roboticFinger: .autoTaps(1)
         case .neuralInterface: .tapPercent(0.20)
         case .hapticEngine: .tapPercent(0.25)

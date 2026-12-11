@@ -84,7 +84,7 @@ struct RootView: View {
             askForReviewAfterFirstPrestige(before: before, after: after)
         }
         .modifier(SaveAlerts())
-        .modifier(SceneTheme(isOnMine: tab == .mine))
+        .modifier(SceneTheme(tab: tab))
     }
 
     /// The Mine tab, with the ways it opens the other tabs.
@@ -275,15 +275,27 @@ private struct SaveAlerts: ViewModifier {
     }
 }
 
-/// The theme picked in Settings, except on the Mine tab with a night scene behind it: that keeps
-/// the whole screen dark, the status bar and tab bar included, so everything on it stays readable.
+/// The theme picked in Settings, except on a page with a night scene behind it: that keeps the
+/// whole screen dark, the status bar and tab bar included, so everything on it stays readable.
 private struct SceneTheme: ViewModifier {
-    let isOnMine: Bool
+    let tab: AppTab
     @Environment(GameStore.self) private var store
     @AppStorage(Preferences.appearanceKey) private var appearance = Appearance.auto
-    @AppStorage(Preferences.mineBackdropKey) private var backdrop = MineBackdrop.bitcoin
+    @AppStorage(Preferences.mineBackdropKey) private var mine = AppTab.mine.standardBackdrop
+    @AppStorage(Preferences.shopBackdropKey) private var shop = AppTab.shop.standardBackdrop
+    @AppStorage(Preferences.arcadeBackdropKey) private var arcade = AppTab.arcade.standardBackdrop
+    @AppStorage(Preferences.trophiesBackdropKey) private var trophies = AppTab.trophies.standardBackdrop
+    @AppStorage(Preferences.settingsBackdropKey) private var settings = AppTab.settings.standardBackdrop
 
     func body(content: Content) -> some View {
-        content.preferredColorScheme(isOnMine && store.game.shown(backdrop).keepsMineDark ? .dark : appearance.colorScheme)
+        let picked = switch tab {
+        case .mine: mine
+        case .shop: shop
+        case .arcade: arcade
+        case .trophies: trophies
+        case .settings: settings
+        }
+        let isNight = store.game.shownBackdrop(picked, on: tab).keepsPageDark
+        return content.preferredColorScheme(isNight ? .dark : appearance.colorScheme)
     }
 }

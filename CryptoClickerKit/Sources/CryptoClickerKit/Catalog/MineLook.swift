@@ -25,7 +25,7 @@ public enum LookKind: String, CaseIterable, Sendable, Identifiable {
         case .tapEffect: localized("Tap Effect")
         case .tapNumbers: localized("Tap Numbers")
         case .rain: localized("Rain")
-        case .background: localized("Background")
+        case .background: localized("Backgrounds")
         }
     }
 

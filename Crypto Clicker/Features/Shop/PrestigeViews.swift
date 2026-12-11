@@ -141,7 +141,7 @@ struct PrestigeSheet: View {
                     }
                     Label(resetUpgradesText(game), systemImage: "sparkles")
                     if !game.hasPerk(.hodl) {
-                        Label("Power-ups: Offline Mining back to 15 minutes, Offline Efficiency to 15%, and the others to half their levels (HODL keeps them all)",
+                        Label("Power-ups: Offline Mining back to 20 minutes, Offline Efficiency to 20%, and the others to half their levels (HODL keeps them all)",
                               systemImage: "bolt")
                     }
                 }

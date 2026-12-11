@@ -116,7 +116,7 @@ struct ShopView: View {
                 .onChange(of: page) { _, _ in store.shopInfoMiner = nil; store.shopInfoToken = nil }
                 .onDisappear { store.shopInfoMiner = nil; store.shopInfoToken = nil }
             }
-            .background { AppBackground(tint: page == .tokens ? .green : Theme.shop) }
+            .background { PageBackground(page: .shop, tint: page == .tokens ? .green : Theme.shop) }
             .navigationTitle("Shop")
             .balanceToolbar()
         }

@@ -252,11 +252,11 @@ public struct GameState: Codable, Equatable, Sendable {
     public internal(set) var runPrestigeMultiplier = Difficulty.normal.prestigeMultiplier
 
     public internal(set) var boost: Boost?
-    /// Levels of the Offline Mining power-up. A prestige takes it back to 15 minutes, unless HODL
+    /// Levels of the Offline Mining power-up. A prestige takes it back to 20 minutes, unless HODL
     /// keeps it (`keepPartOfPowerUps`).
     public internal(set) var offlineMiningLevel = 0
     /// Levels of each power-up besides Offline Mining. A prestige halves them (Offline Efficiency
-    /// goes back to 15%), unless HODL keeps them.
+    /// goes back to 20%), unless HODL keeps them.
     public internal(set) var powerUps: [PowerUpID: Int] = [:]
     public internal(set) var unlockedGames: Set<MiniGame> = []
     public internal(set) var blackjackStake: BlackjackStake?

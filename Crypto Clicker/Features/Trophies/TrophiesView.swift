@@ -79,7 +79,7 @@ struct TrophiesView: View {
                 // Exactly the screen's width, so no card can make the page scroll sideways.
                 .containerRelativeFrame(.horizontal)
             }
-            .background { AppBackground(tint: Theme.trophies) }
+            .background { PageBackground(page: .trophies) }
             .navigationTitle("Trophies")
             .balanceToolbar()
         }

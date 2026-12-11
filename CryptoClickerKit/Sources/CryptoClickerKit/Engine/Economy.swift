@@ -307,7 +307,7 @@ extension GameState {
         min(max(0, powerUps[powerUp, default: 0]), powerUp.maxLevel)
     }
 
-    /// The biggest combo multiplier: ×2, raised by Combo Booster up to ×10. Combo Master's combos
+    /// The biggest combo multiplier: ×2, raised by Combo Booster up to ×15. Combo Master's combos
     /// reach at least ×3.
     public var comboMaxMultiplier: Double {
         let raised = PowerUpID.biggestCombo(boosterLevel: powerUpLevel(.comboBooster))
@@ -315,7 +315,7 @@ extension GameState {
         return min(Tuning.comboTopMultiplier, withPerk)
     }
 
-    /// How much faster than at first a combo builds: Quick Combos (up to 4×), and Combo Master
+    /// How much faster than at first a combo builds: Quick Combos (up to 6×), and Combo Master
     /// doubles it.
     public var comboSpeed: Double {
         (1 + Double(powerUpLevel(.quickCombos)) * Tuning.quickComboStep) * (hasPerk(.comboMaster) ? 2 : 1)

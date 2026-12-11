@@ -122,8 +122,8 @@ extension GameState {
         return hasPerk(.headStart) ? Tuning.headStartMiners : [:]
     }
 
-    /// What a prestige leaves of the power-ups without HODL: Offline Mining back to 15 minutes and
-    /// Offline Efficiency to 15% (or less, where they were below), and every other power-up half its
+    /// What a prestige leaves of the power-ups without HODL: Offline Mining back to 20 minutes and
+    /// Offline Efficiency to 20% (or less, where they were below), and every other power-up half its
     /// level, rounded up.
     mutating func keepPartOfPowerUps() {
         offlineMiningLevel = min(offlineMiningLevel, Self.offlineMiningLevel(reaching: Tuning.prestigeOfflineMining))

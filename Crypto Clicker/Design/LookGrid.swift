@@ -5,36 +5,54 @@ import CryptoClickerKit
 // (the prestige milestones, the prestige sheet).
 
 /// A look's picker: what it's for, a big preview of the one picked, then a grid of every look of
-/// its kind with its name and, while it's locked, what unlocks it.
-struct LookGrid<Look: MineLook, Preview: View>: View {
+/// its kind with its name and, while it's locked, what unlocks it. `header` goes above it all (the
+/// backgrounds' choice of page).
+struct LookGrid<Look: MineLook, Header: View, Preview: View>: View {
     @Binding var selected: Look
     /// What the looks are, before how they're unlocked.
     let intro: String
     let tint: Color
     /// Plays the picked look on the big preview, when it has something to play.
-    var tryIt: (() -> Void)? = nil
+    var tryIt: (() -> Void)?
+    /// The look that's always there to pick, and what a look locked again (after a reset) shows as:
+    /// the kind's standard one, or a page's own background.
+    var standard: Look
+    let header: Header
     /// A look at a size: about 150 points for the big preview, 64 for a tile.
-    @ViewBuilder let preview: (Look, CGFloat) -> Preview
+    let preview: (Look, CGFloat) -> Preview
     @Environment(GameStore.self) private var store
     @AppStorage(Preferences.hapticsKey) private var haptics = true
 
     private let columns = [GridItem(.adaptive(minimum: 104), spacing: 14)]
+
+    init(selected: Binding<Look>, intro: String, tint: Color, tryIt: (() -> Void)? = nil, standard: Look = Look.standard,
+         @ViewBuilder header: () -> Header, @ViewBuilder preview: @escaping (Look, CGFloat) -> Preview) {
+        _selected = selected
+        self.intro = intro
+        self.tint = tint
+        self.tryIt = tryIt
+        self.standard = standard
+        self.header = header()
+        self.preview = preview
+    }
 
     var body: some View {
         let game = store.game
         let stars = game.earnedAchievementTiers
         let prestiges = game.stats.prestiges
         // A look locked again (after a reset) shows as the one it falls back to.
-        let shown = game.shown(selected)
+        let shown = selected == standard || game.isUnlocked(selected) ? selected : standard
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                header
                 Text("\(intro) Achievement stars unlock most of them, and prestiging the rest: you have \(stars) \(stars == 1 ? "star" : "stars") and \(prestiges) \(prestiges == 1 ? "prestige" : "prestiges").")
                     .font(.subheadline)
                     .foregroundStyle(.subtext)
                 featured(shown)
                 LazyVGrid(columns: columns, spacing: 14) {
                     ForEach(Look.allCases) { look in
-                        tile(look, isUnlocked: look.isUnlocked(stars: stars, prestiges: prestiges), isSelected: look == shown)
+                        tile(look, isUnlocked: look == standard || look.isUnlocked(stars: stars, prestiges: prestiges),
+                             isSelected: look == shown)
                     }
                 }
             }
@@ -111,6 +129,13 @@ struct LookGrid<Look: MineLook, Preview: View>: View {
         .accessibilityValue(isUnlocked ? status : "Locked, needs \(look.requirement)")
         .accessibilityHint(look.detail)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+extension LookGrid where Header == EmptyView {
+    init(selected: Binding<Look>, intro: String, tint: Color, tryIt: (() -> Void)? = nil,
+         @ViewBuilder preview: @escaping (Look, CGFloat) -> Preview) {
+        self.init(selected: selected, intro: intro, tint: tint, tryIt: tryIt, header: { EmptyView() }, preview: preview)
     }
 }
 

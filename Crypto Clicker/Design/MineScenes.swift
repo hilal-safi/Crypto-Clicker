@@ -1,14 +1,15 @@
 import SwiftUI
 import CryptoClickerKit
 
-// The Mine tab's backgrounds (`MineBackdrop` in the kit): the original Bitcoin wallpaper and
-// lighter scenes that follow the theme, and night scenes that keep the Mine tab dark. Each is
-// centered on the coin, fades at the top and bottom so the balance and cards stay readable, and
-// holds still with Reduce Motion on.
+// The backgrounds (`MineBackdrop` in the kit), for the Mine tab and the other main pages (see
+// `PageBackground`): the original Bitcoin wallpaper and lighter scenes that follow the theme, and
+// night scenes that keep their page dark. Each is centered on the coin (the middle of the page
+// elsewhere), fades at the top and bottom so the balance and cards stay readable, and holds still
+// with Reduce Motion on.
 
 extension MineBackdrop {
-    /// Night scenes keep the Mine tab dark whatever the theme, so its text stays readable on them.
-    var keepsMineDark: Bool {
+    /// Night scenes keep their page dark whatever the theme, so its text stays readable on them.
+    var keepsPageDark: Bool {
         switch self {
         case .bitcoin, .clean, .candlesticks, .goldRush: false
         case .codeRain, .synthwave, .neonCity, .lunarSurface, .deepSpace, .blackHole, .multiverse: true
@@ -33,11 +34,16 @@ struct MineBackground: View {
     }
 }
 
-/// A Mine tab background, filling its frame.
+/// A background, filling its frame.
 struct MineScene: View {
     let backdrop: MineBackdrop
-    /// Where the coin is in this view (see `previewCoin` for the previews, which have none).
+    /// Where the coin is in this view (see `previewCoin` for the previews and the other pages, which
+    /// have none: the scene centers there instead).
     var coin: CGRect? = nil
+    /// The color of the Clean background's gradient: the page's.
+    var tint: Color = Theme.bitcoin
+    /// Whether a glow sits where the coin is (not on the pages without one).
+    var showsCoinGlow = true
     /// Holds a moving scene still, for the small previews.
     var isStill = false
     @Environment(\.colorScheme) private var colorScheme
@@ -45,8 +51,9 @@ struct MineScene: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let stage = SceneStage(size: proxy.size, coin: coin ?? Self.previewCoin(in: proxy.size),
-                                   isDark: backdrop.keepsMineDark || colorScheme == .dark, isStill: isStill || reduceMotion)
+            let stage = SceneStage(size: proxy.size, coin: coin ?? Self.previewCoin(in: proxy.size), tint: tint,
+                                   showsCoinGlow: showsCoinGlow,
+                                   isDark: backdrop.keepsPageDark || colorScheme == .dark, isStill: isStill || reduceMotion)
             scene(stage)
                 .frame(width: proxy.size.width, height: proxy.size.height)
         }
@@ -76,10 +83,13 @@ struct MineScene: View {
     }
 }
 
-/// What a scene is drawn for: its size, where the coin is, light or dark, and whether it moves.
+/// What a scene is drawn for: its size, where the coin is (or the middle of a page without one), the
+/// page's color, light or dark, and whether it moves.
 struct SceneStage {
     let size: CGSize
     let coin: CGRect
+    var tint: Color = Theme.bitcoin
+    var showsCoinGlow = true
     let isDark: Bool
     let isStill: Bool
 
@@ -112,7 +122,9 @@ private struct CoinGlow: View {
     var reach: CGFloat = 0.7
 
     var body: some View {
-        RadialGradient(colors: [color, .clear], center: stage.unitCenter, startRadius: 0, endRadius: stage.size.width * reach)
+        if stage.showsCoinGlow {
+            RadialGradient(colors: [color, .clear], center: stage.unitCenter, startRadius: 0, endRadius: stage.size.width * reach)
+        }
     }
 }
 
@@ -203,13 +215,13 @@ private struct BitcoinScene: View {
     }
 }
 
-/// The app's soft gradient and the coin's glow, nothing more.
+/// The app's soft gradient (in the page's color) and the coin's glow, nothing more.
 private struct CleanScene: View {
     let stage: SceneStage
 
     var body: some View {
         ZStack {
-            AppBackground(tint: Theme.bitcoin)
+            AppBackground(tint: stage.tint)
             CoinGlow(stage: stage, color: Theme.bitcoin.opacity(stage.isDark ? 0.24 : 0.16), reach: 0.6)
         }
     }
@@ -781,31 +793,96 @@ private struct MultiverseScene: View {
 
 // MARK: - Settings
 
-/// The Mine tab's backgrounds, each shown with the coin where it sits.
-struct MineBackdropPicker: View {
+/// Every main page's background, a page at a time: the Mine tab's shown with the coin where it
+/// sits, the others with a few rows where the page's cards go.
+struct BackgroundPicker: View {
     @Environment(GameStore.self) private var store
-    @AppStorage(Preferences.mineBackdropKey) private var selected = MineBackdrop.bitcoin
+    @State private var page = AppTab.mine
+    @AppStorage(Preferences.mineBackdropKey) private var mine = AppTab.mine.standardBackdrop
+    @AppStorage(Preferences.shopBackdropKey) private var shop = AppTab.shop.standardBackdrop
+    @AppStorage(Preferences.arcadeBackdropKey) private var arcade = AppTab.arcade.standardBackdrop
+    @AppStorage(Preferences.trophiesBackdropKey) private var trophies = AppTab.trophies.standardBackdrop
+    @AppStorage(Preferences.settingsBackdropKey) private var settings = AppTab.settings.standardBackdrop
     @AppStorage(Preferences.coinFinishKey) private var finish = CoinFinish.gold
 
     var body: some View {
         let shownFinish = store.game.shown(finish)
-        LookGrid(selected: $selected,
-                 intro: "Backgrounds for the Mine tab; the night scenes keep it dark. The prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock where they mine.",
-                 tint: shownFinish.glow) { backdrop, size in
-            let height = size * 1.5
-            let coin = MineScene.previewCoin(in: CGSize(width: size, height: height))
-            MineScene(backdrop: backdrop, isStill: size < 100)
-                .overlay {
-                    CoinArt(finish: shownFinish)
-                        .frame(width: coin.width, height: coin.height)
-                        .position(x: coin.midX, y: coin.midY)
+        let picked = binding(for: page)
+        let shown = store.game.shownBackdrop(picked.wrappedValue, on: page)
+        LookGrid(selected: picked,
+                 intro: "Backgrounds for each main page, picked a page at a time; the night scenes keep their page dark. The prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock where they mine.",
+                 tint: page == .mine ? shownFinish.glow : page.tint, standard: page.standardBackdrop) {
+            VStack(alignment: .leading, spacing: 10) {
+                Picker("Page", selection: $page) {
+                    ForEach(AppTab.allCases) { Text($0.title).tag($0) }
                 }
-                .frame(width: size, height: height)
-                .clipShape(.rect(cornerRadius: size * 0.12))
-                .overlay {
-                    RoundedRectangle(cornerRadius: size * 0.12)
-                        .strokeBorder(.white.opacity(0.15))
+                .pickerStyle(.segmented)
+                // One background everywhere it's unlocked, in a tap.
+                let pages = AppTab.allCases.filter { store.game.shownBackdrop(shown, on: $0) == shown }
+                Button {
+                    for other in pages { binding(for: other).wrappedValue = shown }
+                } label: {
+                    Label("Use \(shown.name) on Every Page", systemImage: "square.on.square")
+                        .font(.subheadline.weight(.semibold))
                 }
+                .buttonStyle(.bordered)
+                .tint(Theme.accent)
+                .disabled(pages.allSatisfy { store.game.shownBackdrop(binding(for: $0).wrappedValue, on: $0) == shown })
+            }
+        } preview: { backdrop, size in
+            preview(backdrop, size: size, finish: shownFinish)
+        }
+    }
+
+    /// Where `page`'s background is kept.
+    private func binding(for page: AppTab) -> Binding<MineBackdrop> {
+        switch page {
+        case .mine: $mine
+        case .shop: $shop
+        case .arcade: $arcade
+        case .trophies: $trophies
+        case .settings: $settings
+        }
+    }
+
+    /// A background as `page` shows it: with the coin on Mine, with a few cards on the others.
+    private func preview(_ backdrop: MineBackdrop, size: CGFloat, finish: CoinFinish) -> some View {
+        let height = size * 1.5
+        let coin = MineScene.previewCoin(in: CGSize(width: size, height: height))
+        return Group {
+            if page == .mine {
+                MineScene(backdrop: backdrop, isStill: size < 100)
+                    .overlay {
+                        CoinArt(finish: finish)
+                            .frame(width: coin.width, height: coin.height)
+                            .position(x: coin.midX, y: coin.midY)
+                    }
+            } else {
+                Group {
+                    if backdrop == .clean {
+                        AppBackground(tint: page.tint)
+                    } else {
+                        MineScene(backdrop: backdrop, tint: page.tint, showsCoinGlow: false, isStill: size < 100)
+                    }
+                }
+                .overlay {
+                    // Where a page's cards would sit.
+                    VStack(spacing: size * 0.06) {
+                        ForEach(0..<3, id: \.self) { _ in
+                            RoundedRectangle(cornerRadius: size * 0.05, style: .continuous)
+                                .fill(.regularMaterial)
+                                .frame(height: size * 0.22)
+                        }
+                    }
+                    .padding(.horizontal, size * 0.1)
+                }
+            }
+        }
+        .frame(width: size, height: height)
+        .clipShape(.rect(cornerRadius: size * 0.12))
+        .overlay {
+            RoundedRectangle(cornerRadius: size * 0.12)
+                .strokeBorder(.white.opacity(0.15))
         }
     }
 }
