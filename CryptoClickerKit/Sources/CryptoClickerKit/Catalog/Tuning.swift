@@ -256,24 +256,22 @@ public enum Tuning {
     /// ...and each level of the Offline Efficiency power-up adds this many points, up to all of it
     /// at the 95th.
     public static let offlineEfficiencyStepPercent = 1.0
-    /// The Shop's price for each level of Offline Efficiency, in coins, from 1,100 for the first (6%
-    /// of the income) to a quintillion for the 95th (all of it). Up to 75%, every five levels cost
-    /// together what the same five percent did when the levels were 2.5% each (and 5% before
-    /// that), climbing smoothly through them, rounded to two figures; from 76% each level costs
-    /// about 1.9 times the one before, so the last quarter lasts into the late game instead of
-    /// ending at 1.2 quadrillion. These are the Shop's prices: the pace and the Shop's premium don't
-    /// apply.
+    /// The Shop's price for each level of Offline Efficiency, in coins, from 5,000 for the first (6% of
+    /// the income) to a quintillion for the 95th (all of it). Up to 83% each level costs half what
+    /// the same level of Offline Mining does, rounded to two figures, so the two climb alike; from
+    /// 84% each costs about 1.9 times the one before, so the last part lasts into the late game.
+    /// These are the Shop's prices: the pace and the Shop's premium don't apply.
     public static let offlineEfficiencyPrices: [Double] = [
-        1_100, 1_500, 2_100, 3_000, 4_200, 4_700, 5_300, 5_900,
-        6_600, 7_400, 10_000, 14_000, 20_000, 27_000, 37_000, 46_000,
-        58_000, 74_000, 94_000, 120_000, 230_000, 370_000, 610_000, 1e6,
-        1.7e6, 1.9e6, 2.1e6, 2.6e6, 3.2e6, 3.9e6, 5e6, 6.2e6,
-        7.6e6, 9.5e6, 1.2e7, 1.6e7, 2.2e7, 3e7, 4e7, 5.4e7,
-        7.3e7, 9.9e7, 1.3e8, 1.8e8, 2.4e8, 2.9e8, 3.6e8, 4.5e8,
-        5.6e8, 7e8, 9e8, 1.1e9, 1.5e9, 1.9e9, 2.4e9, 3.2e9,
-        4.2e9, 5.6e9, 7.3e9, 9.7e9, 1.3e10, 1.7e10, 2.3e10, 3.1e10,
-        4.1e10, 5.2e10, 6.6e10, 8.5e10, 1.1e11, 1.4e11, 2.6e11, 4.9e11,
-        9.2e11, 1.7e12, 3.3e12, 6.1e12, 1.2e13, 2.2e13, 4.1e13, 7.7e13,
+        5_000, 7_400, 11_000, 16_000, 24_000, 33_000, 47_000, 67_000,
+        94_000, 130_000, 200_000, 270_000, 360_000, 480_000, 650_000, 880_000,
+        1.2e6, 1.6e6, 2.2e6, 2.9e6, 4e6, 5.3e6, 6.2e6, 7.2e6,
+        1.1e7, 1.6e7, 2.4e7, 3.5e7, 4.6e7, 6.1e7, 9.1e7, 1.3e8,
+        2e8, 3e8, 4.4e8, 6.6e8, 9.8e8, 1.5e9, 2.2e9, 3.2e9,
+        4.8e9, 7.2e9, 1.1e10, 1.6e10, 2.4e10, 3.5e10, 5.2e10, 7.8e10,
+        1.2e11, 1.7e11, 2.1e11, 2.5e11, 3e11, 3.6e11, 4.3e11, 5.2e11,
+        6.2e11, 7.4e11, 8.8e11, 1e12, 1.2e12, 1.5e12, 1.8e12, 2.1e12,
+        2.5e12, 2.9e12, 3.5e12, 4.1e12, 4.9e12, 6e12, 7e12, 8.3e12,
+        9.7e12, 1.1e13, 1.3e13, 1.6e13, 1.8e13, 2.2e13, 4.1e13, 7.7e13,
         1.4e14, 2.7e14, 5.1e14, 9.6e14, 1.8e15, 3.4e15, 6.4e15, 1.2e16,
         2.3e16, 4.2e16, 8e16, 1.5e17, 2.8e17, 5.3e17, 1e18,
     ]
