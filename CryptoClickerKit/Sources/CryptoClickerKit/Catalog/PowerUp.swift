@@ -9,8 +9,8 @@ import Foundation
 /// for ten), Quick Combos makes each step of a combo come sooner, up to 6 times as fast, and
 /// Combo Keeper gives more time between taps before a combo ends, up to 3 seconds. The last two
 /// are for the late game: Airdrop Magnet makes coin and whale airdrops pay up to twice as much,
-/// and Bull Run Booster raises a Bull Run's multiplier from ×7 to ×12. The dearest levels of all,
-/// Bull Run Booster's last and each combo power-up's last, cost a quintillion.
+/// and Bull Run Booster raises a Bull Run's multiplier from ×7 to ×12. Each climbs at its own
+/// steady rate to the end, so the last levels of the combo power-ups cost 1.5 to 15 quintillion.
 public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     case offlineEfficiency, comboBooster, quickCombos, comboKeeper, airdropMagnet, bullRunBooster
 
@@ -70,9 +70,9 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var maxLevel: Int {
         switch self {
-        case .comboBooster: Tuning.comboBoosterLevels + Tuning.comboBoosterTopLevels + lastPrices.count
-        case .quickCombos: Tuning.quickCombosLevels + Tuning.quickCombosTopLevels + lastPrices.count
-        case .comboKeeper: Tuning.comboKeeperLevels + Tuning.comboKeeperTopLevels + lastPrices.count
+        case .comboBooster: Tuning.comboBoosterLevels + Tuning.comboBoosterTopLevels
+        case .quickCombos: Tuning.quickCombosLevels + Tuning.quickCombosTopLevels
+        case .comboKeeper: Tuning.comboKeeperLevels + Tuning.comboKeeperTopLevels
         case .offlineEfficiency: Tuning.offlineEfficiencyPrices.count
         case .airdropMagnet: Tuning.airdropMagnetPrices.count
         case .bullRunBooster: Tuning.bullRunBoosterPrices.count
@@ -81,32 +81,18 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
 
     /// What the Shop charges for the level after `level` on Normal: for the combo power-ups, the
     /// list price with the pace and the Shop's premium, less 19% (they were cut by 10% twice to
-    /// help tapping keep up), and their last levels' Shop prices as listed; for the others, their
-    /// Shop prices as listed. The game's difficulty moves both (`GameState.powerUpPrice`).
+    /// help tapping keep up); for the others, their Shop prices as listed. The game's difficulty
+    /// moves both (`GameState.powerUpPrice`).
     public func shopPrice(afterLevel level: Int) -> Double {
         guard isCombo else { return listPrice(afterLevel: level) }
-        let lastStart = maxLevel - lastPrices.count
-        if !lastPrices.isEmpty, level >= lastStart { return lastPrices[min(level - lastStart, lastPrices.count - 1)] }
         return Tuning.shopPrice(listPrice(afterLevel: level), adjustedBy: Self.priceAdjustment)
     }
 
     static let priceAdjustment = 0.81
 
-    /// A combo power-up's last levels, past its listed stretches, at their Shop prices on Normal
-    /// (none for the others).
-    var lastPrices: [Double] {
-        switch self {
-        case .comboBooster: Tuning.comboBoosterLastPrices
-        case .quickCombos: Tuning.quickCombosLastPrices
-        case .comboKeeper: Tuning.comboKeeperLastPrices
-        case .offlineEfficiency, .airdropMagnet, .bullRunBooster: []
-        }
-    }
-
     /// The list price of the level after `level` (so `0` is the first level's), before the pace
     /// and the Shop's premium (see `Tuning.shopPrice`) for the combo power-ups; the Shop's price
-    /// for the others. Each combo power-up has a first stretch of levels and a dearer late one
-    /// (and last levels with Shop prices of their own, `lastPrices`).
+    /// for the others. Each combo power-up has a first stretch of levels and a dearer late one.
     public func listPrice(afterLevel level: Int) -> Double {
         let level = max(0, level)
         func staged(_ levels: Int, _ base: Double, _ growth: Double, _ topBase: Double, _ topGrowth: Double) -> Double {

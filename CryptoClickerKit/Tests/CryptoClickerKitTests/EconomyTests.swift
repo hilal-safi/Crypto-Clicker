@@ -566,7 +566,7 @@ struct ProductionTests {
         }
     }
 
-    @Test func latePowerUpsWaitForPrestigesAndCostUpToAQuintillion() {
+    @Test func latePowerUpsWaitForPrestigesAndClimbSteadily() {
         // Airdrop Magnet after two prestiges, Bull Run Booster after three, once lifetime coins
         // reach a tenth of their first price.
         var game = GameState.make(coins: 2e18)
@@ -578,9 +578,19 @@ struct ProductionTests {
         #expect(game.isRevealed(.bullRunBooster))
         #expect(PowerUpID.airdropMagnet.shopPrice(afterLevel: 0) == 2e12)
         #expect(PowerUpID.bullRunBooster.shopPrice(afterLevel: 4) == 1e18)
-        // The dearest power-up level of all (Offline Mining has its own rules) is a quintillion.
+        // The dearest power-up levels (Offline Mining has its own rules) are Combo Booster's and
+        // Combo Keeper's last, about 15 quintillion.
         let dearest = PowerUpID.allCases.flatMap { powerUp in (0..<powerUp.maxLevel).map { powerUp.shopPrice(afterLevel: $0) } }.max()
-        #expect(dearest == 1e18)
+        #expect(dearest == PowerUpID.comboKeeper.shopPrice(afterLevel: PowerUpID.comboKeeper.maxLevel - 1))
+        #expect((1.4e19...1.6e19).contains(dearest ?? 0))
+        // The combo power-ups' late levels keep one step to the last: ten times dearer each for
+        // Combo Booster, a hundred times for Quick Combos and Combo Keeper.
+        for (powerUp, from, growth) in [(PowerUpID.comboBooster, 8, 10.0), (.quickCombos, 7, 100), (.comboKeeper, 9, 100)] {
+            for level in from..<powerUp.maxLevel {
+                let step = powerUp.shopPrice(afterLevel: level) / powerUp.shopPrice(afterLevel: level - 1)
+                #expect(abs(step / growth - 1) < 0.06, "\(powerUp) level \(level + 1)")
+            }
+        }
         // Every level costs more than the one before.
         for powerUp in PowerUpID.allCases {
             #expect((1..<powerUp.maxLevel).allSatisfy { powerUp.shopPrice(afterLevel: $0) > powerUp.shopPrice(afterLevel: $0 - 1) }, "\(powerUp)")
@@ -647,7 +657,7 @@ struct ProductionTests {
     }
 
     @Test func offlineEfficiencyIsBoughtInNinetyFiveLevelsAtTheShopsPrices() {
-        // 5,000 for the first (6%) to a quintillion for the 95th (all of it); no pace or premium.
+        // 5,000 for the first (6%) to 1.7 quintillion for the 95th (all of it); no pace or premium.
         let prices: [Double] = [
             5_000, 7_400, 11_000, 16_000, 24_000, 33_000, 47_000, 67_000,
             94_000, 130_000, 200_000, 270_000, 360_000, 480_000, 650_000, 880_000,
@@ -656,32 +666,33 @@ struct ProductionTests {
             2e8, 3e8, 4.4e8, 6.6e8, 9.8e8, 1.5e9, 2.2e9, 3.2e9,
             4.8e9, 7.2e9, 1.1e10, 1.6e10, 2.4e10, 3.5e10, 5.2e10, 7.8e10,
             1.2e11, 1.7e11, 2.1e11, 2.5e11, 3e11, 3.6e11, 4.3e11, 5.2e11,
-            6.2e11, 7.4e11, 8.8e11, 1e12, 1.2e12, 1.5e12, 1.8e12, 2.1e12,
-            2.5e12, 2.9e12, 3.5e12, 4.1e12, 4.9e12, 6e12, 7e12, 8.3e12,
-            9.7e12, 1.1e13, 1.3e13, 1.6e13, 1.8e13, 2.2e13, 4.1e13, 7.7e13,
-            1.4e14, 2.7e14, 5.1e14, 9.6e14, 1.8e15, 3.4e15, 6.4e15, 1.2e16,
-            2.3e16, 4.2e16, 8e16, 1.5e17, 2.8e17, 5.3e17, 1e18,
+            6.2e11, 7.4e11, 8.8e11, 1e12, 1.2e12, 1.5e12, 1.8e12, 2.2e12,
+            2.8e12, 3.6e12, 4.7e12, 6.1e12, 8.2e12, 1.1e13, 1.5e13, 2.1e13,
+            3e13, 4.2e13, 6.1e13, 9e13, 1.3e14, 2e14, 3.1e14, 4.8e14,
+            7.5e14, 1.2e15, 1.9e15, 3.2e15, 5.2e15, 8.8e15, 1.5e16, 2.6e16,
+            4.5e16, 8e16, 1.4e17, 2.6e17, 4.9e17, 9.1e17, 1.7e18,
         ]
         #expect(Tuning.offlineEfficiencyPrices == prices)
         #expect(prices.count == 95)
         for (level, expected) in prices.enumerated() {
             #expect(PowerUpID.offlineEfficiency.shopPrice(afterLevel: level) == expected, "level \(level + 1)")
         }
-        // Up to 83%, each level costs half what the same level of Offline Mining does, to two figures.
-        for level in 1...78 {
+        // Up to 65%, each level costs half what the same level of Offline Mining does, to two figures.
+        for level in 1...60 {
             let half = GameState.offlineMiningShopPrice(level: level) / 2
             #expect(abs(prices[level - 1] / half - 1) <= 0.05, "level \(level)")
         }
-        // From 84% each level costs about 1.9 times the one before, to a quintillion.
-        for index in 78..<95 {
-            #expect((1.7...2.1).contains(prices[index] / prices[index - 1]), "level \(index + 1)")
+        // After that each step is a little bigger, from about 1.2 to about 1.9, with no jumps.
+        for index in 60..<95 {
+            #expect((1.15...1.95).contains(prices[index] / prices[index - 1]), "level \(index + 1)")
         }
+        #expect(prices[94] / prices[93] > 1.8)
         // Every level costs more than the one before.
         #expect(zip(prices, prices.dropFirst()).allSatisfy { $0 < $1 })
-        #expect(prices.reduce(0, +) == 2_130_739_337_927_874_560) // All 95 levels.
+        #expect(prices.reduce(0, +) == 3_688_477_937_927_874_560) // All 95 levels.
         // It shows in the Shop from the start of the game (the six minutes away are paid at its
         // share), once lifetime coins reach a tenth of its first price.
-        var state = GameState.make(coins: 3e18)
+        var state = GameState.make(coins: 4e18)
         #expect(!state.isRevealed(.offlineEfficiency))
         state.stats.lifetimeCoins = 499
         #expect(!state.isRevealed(.offlineEfficiency))

@@ -10,8 +10,8 @@ struct TestingToolsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Preferences.stepsInviteDismissedKey) private var stepsInviteDismissed = false
 
-    /// From a million to a decillion, so every price in the game (the last power-up level is a
-    /// quintillion, Offline Mining's 180 sextillion) and every coin achievement can be reached.
+    /// From a million to a decillion, so every price in the game (the dearest power-up levels are
+    /// 15 quintillion, Offline Mining's 180 sextillion) and every coin achievement can be reached.
     private static let coinAmounts: [Double] = [1e6, 1e9, 1e12, 1e15, 1e18, 1e21, 1e24, 1e27, 1e30, 1e33]
     /// The rank that carries the last title, past every look a rank unlocks.
     /// The rank that unlocks the last look (48).

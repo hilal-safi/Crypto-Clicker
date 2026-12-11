@@ -14,11 +14,10 @@ No real cryptocurrency, no ads, no purchases.
   milestone gets a celebration with the income it adds, and shortcuts jump between the Shop's
   sections.
 - **Upgrades and power-ups.** 26 one-time upgrades; combo power-ups (Combo Booster to ×15, Quick
-  Combos to 6× as fast, Combo Keeper to 3 seconds); Airdrop Magnet and Bull Run Booster for the late game, up to a quintillion
-  coins a level; and Offline Mining, which keeps
+  Combos to 6× as fast, Combo Keeper to 3 seconds); Airdrop Magnet and Bull Run Booster for the late game; and Offline Mining, which keeps
   miners earning while the app is closed, from six minutes (what you start with) up to three days over 202 levels
   (a quarter hour a level up to a day). Time away pays 5% of your income, and Offline Efficiency
-  adds 1% per level (95 levels, the last few costing up to a quintillion) up to all of it.
+  adds 1% per level (95 levels, priced like Offline Mining's, the last up to 1.7 quintillion) up to all of it.
 - **Prestige.** After 15 billion coins mined, start a new run for points that add production (5% each
   for the first 50, then with the square root of the points) and buy 19 permanent perks. A prestige
   resets coins, miners and upgrades, and power-ups drop back (Offline Mining to 20 minutes, Offline

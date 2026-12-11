@@ -110,24 +110,24 @@ public enum Tuning {
     /// Combo Booster's first six levels raise the biggest combo by half a step each (×2 to ×5)...
     public static let comboBoosterLevels = 6
     public static let comboBoosterStep = 0.5
-    /// ...its next eight (the first five were Combo Overdrive's, before the two were one) by a
-    /// whole step (to ×13), and two last ones (`comboBoosterLastPrices`) to ×15.
-    public static let comboBoosterTopLevels = 8
+    /// ...and its next ten (the first five were Combo Overdrive's, before the two were one) by a
+    /// whole step, to ×15.
+    public static let comboBoosterTopLevels = 10
     public static let comboBoosterTopStep = 1.0
     /// Each Quick Combos level makes combos build this much faster (0.5 is 50%): six levels, then
-    /// three dearer ones and a last one, to 6 times as fast.
+    /// four dearer ones, to 6 times as fast.
     public static let quickComboStep = 0.5
     public static let quickCombosLevels = 6
-    public static let quickCombosTopLevels = 3
+    public static let quickCombosTopLevels = 4
     /// Each Combo Keeper level gives this many more seconds between taps before a combo ends: eight
-    /// levels, then three dearer ones and a last one, take `comboWindow` from 0.6s to 3s.
+    /// levels, then four dearer ones, take `comboWindow` from 0.6s to 3s.
     public static let comboKeeperStep: TimeInterval = 0.2
     public static let comboKeeperLevels = 8
-    public static let comboKeeperTopLevels = 3
+    public static let comboKeeperTopLevels = 4
     /// First-level list prices, and how much dearer each level is than the one before. Someone who
     /// keeps playing gets the first Combo Booster in under an hour and Quick Combos within the first
     /// hour and a half; both reach their sixth levels around the first prestige, and Combo
-    /// Booster's last five over the runs after it (each prestige halves the levels until HODL
+    /// Booster's last ten over the runs after it (each prestige halves the levels until HODL
     /// keeps them), from 10 billion (list) and ten times dearer each.
     public static let comboBoosterBaseCost = 40_000.0
     public static let comboBoosterCostGrowth = 8.0
@@ -137,16 +137,12 @@ public enum Tuning {
     public static let quickCombosCostGrowth = 10.0
     /// The late levels of Quick Combos and Combo Keeper (and Combo Booster's past ×10) are for the
     /// runs after the first prestiges: from about 1.4 trillion and 14 trillion, a hundred times
-    /// dearer each (Combo Booster's ten times), to about 14 and 142 quadrillion.
+    /// dearer each (Combo Booster's ten times), to about 1.5 and 15 quintillion (Combo Booster's
+    /// last 15 quintillion too).
     public static let quickCombosTopBaseCost = 1e12
     public static let quickCombosTopCostGrowth = 100.0
     public static let comboKeeperTopBaseCost = 1e13
     public static let comboKeeperTopCostGrowth = 100.0
-    /// The last levels past those (Combo Booster's ×14 and ×15, Quick Combos' 6× and Combo Keeper's
-    /// 3s), at their Shop prices on Normal: up to a quintillion, the most any power-up level costs.
-    public static let comboBoosterLastPrices: [Double] = [4e17, 1e18]
-    public static let quickCombosLastPrices: [Double] = [1e18]
-    public static let comboKeeperLastPrices: [Double] = [1e18]
     /// Combo Keeper helps those who tap a little slower; its first level comes in the first hour or
     /// two, its last around the first prestige.
     public static let comboKeeperBaseCost = 75_000.0
@@ -257,10 +253,11 @@ public enum Tuning {
     /// at the 95th.
     public static let offlineEfficiencyStepPercent = 1.0
     /// The Shop's price for each level of Offline Efficiency, in coins, from 5,000 for the first (6% of
-    /// the income) to a quintillion for the 95th (all of it). Up to 83% each level costs half what
-    /// the same level of Offline Mining does, rounded to two figures, so the two climb alike; from
-    /// 84% each costs about 1.9 times the one before, so the last part lasts into the late game.
-    /// These are the Shop's prices: the pace and the Shop's premium don't apply.
+    /// the income) to 1.7 quintillion for the 95th (all of it). Up to 65% each level costs half
+    /// what the same level of Offline Mining does, rounded to two figures, so the two climb alike;
+    /// after that each level's step grows a little, from about 1.2 times the one before to 1.9 at
+    /// the last, so the last levels last into the late game. These are the Shop's prices: the pace
+    /// and the Shop's premium don't apply.
     public static let offlineEfficiencyPrices: [Double] = [
         5_000, 7_400, 11_000, 16_000, 24_000, 33_000, 47_000, 67_000,
         94_000, 130_000, 200_000, 270_000, 360_000, 480_000, 650_000, 880_000,
@@ -269,11 +266,11 @@ public enum Tuning {
         2e8, 3e8, 4.4e8, 6.6e8, 9.8e8, 1.5e9, 2.2e9, 3.2e9,
         4.8e9, 7.2e9, 1.1e10, 1.6e10, 2.4e10, 3.5e10, 5.2e10, 7.8e10,
         1.2e11, 1.7e11, 2.1e11, 2.5e11, 3e11, 3.6e11, 4.3e11, 5.2e11,
-        6.2e11, 7.4e11, 8.8e11, 1e12, 1.2e12, 1.5e12, 1.8e12, 2.1e12,
-        2.5e12, 2.9e12, 3.5e12, 4.1e12, 4.9e12, 6e12, 7e12, 8.3e12,
-        9.7e12, 1.1e13, 1.3e13, 1.6e13, 1.8e13, 2.2e13, 4.1e13, 7.7e13,
-        1.4e14, 2.7e14, 5.1e14, 9.6e14, 1.8e15, 3.4e15, 6.4e15, 1.2e16,
-        2.3e16, 4.2e16, 8e16, 1.5e17, 2.8e17, 5.3e17, 1e18,
+        6.2e11, 7.4e11, 8.8e11, 1e12, 1.2e12, 1.5e12, 1.8e12, 2.2e12,
+        2.8e12, 3.6e12, 4.7e12, 6.1e12, 8.2e12, 1.1e13, 1.5e13, 2.1e13,
+        3e13, 4.2e13, 6.1e13, 9e13, 1.3e14, 2e14, 3.1e14, 4.8e14,
+        7.5e14, 1.2e15, 1.9e15, 3.2e15, 5.2e15, 8.8e15, 1.5e16, 2.6e16,
+        4.5e16, 8e16, 1.4e17, 2.6e17, 4.9e17, 9.1e17, 1.7e18,
     ]
 
     /// What share of the income time away pays at `level` of Offline Efficiency, in percent: 5,
