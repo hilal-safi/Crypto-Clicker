@@ -54,7 +54,7 @@ extension GameState {
     }
 
     /// How much faster a prestige's points must make production before the Shop suggests it: half
-    /// as fast again for the first, nearly twice as fast for the next nine, and 40% faster after
+    /// as fast again for the first, nearly twice as fast for the next nine, and 41% faster after
     /// that, where each point counts for less.
     public var recommendedPrestigeSpeedUp: Double {
         if stats.prestiges == 0 { return Tuning.firstPrestigeSpeedUp }

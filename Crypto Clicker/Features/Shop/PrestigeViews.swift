@@ -111,7 +111,7 @@ struct PrestigeCard: View {
         if recommended {
             return "Prestige now for \(points): your next run mines \(CoinFormat.multiplier(speedUp)) as fast. Points also buy perks."
         }
-        return "Prestiging now earns \(points), making the next run \(CoinFormat.multiplier(speedUp)) as fast. It's usually worth waiting for at least ×1.5."
+        return "Prestiging now earns \(points), making the next run \(CoinFormat.multiplier(speedUp)) as fast. It's usually worth waiting for at least \(CoinFormat.multiplier(store.game.recommendedPrestigeSpeedUp))."
     }
 }
 

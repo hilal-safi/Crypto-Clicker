@@ -195,7 +195,7 @@ private struct HowToChapter: Identifiable {
         HowToTopic("rosette", "Prestige and perks", "After 15 billion coins mined in all, start a new run for prestige points.", [
             "Points add production for good: 5% each for the first 50, then more slowly (200 points add 500%, 5,000 add 2,500%). Points also buy permanent perks.",
             "Tap the prestige box on the Mine tab to see what your points do, what a prestige now would bring and the next perk.",
-            "The Shop suggests your first prestige once it would make you at least half as fast again, the next nine once they would make you nearly twice as fast, and later ones once they would make you 40% faster.",
+            "The Shop suggests your first prestige once it would make you at least half as fast again, the next nine once they would make you nearly twice as fast, and later ones once they would make you 41% faster.",
             "Your first prestige reveals three new miners, and seven more wait for your 4th, 7th, 10th, 11th, 13th, 15th and 17th.",
             "A few late upgrades and power-ups also wait for a prestige or more.",
             "A prestige resets coins, miners and upgrades. Power-ups drop back: Offline Mining to 20 minutes, Offline Efficiency to 20% and the others to half their levels. Perks can keep things: Blueprints and Muscle Memory keep upgrades, Engineering Team keeps Mk upgrades, HODL keeps every power-up, and Head Start, Bigger Head Start and Flying Start give each run miners to start with.",

@@ -214,12 +214,12 @@ extension PrestigeTests {
         game.stats.prestiges = 1
         #expect(game.prestigePointsToRecommend == 617)
         #expect(Tuning.prestigeGain(points: 817) >= 10.1 && Tuning.prestigeGain(points: 816) < 10.1)
-        // From the 10th prestige, 1.4 times as fast: ×6 to ×8.4, which takes 439 points in all.
+        // From the 10th prestige, 1.41 times as fast: ×6 to ×8.46, which takes 446 points in all.
         game.stats.prestiges = 9
         #expect(game.prestigePointsToRecommend == 617)
         game.stats.prestiges = 10
-        #expect(game.prestigePointsToRecommend == 239)
-        #expect(Tuning.prestigeGain(points: 439) >= 7.4 && Tuning.prestigeGain(points: 438) < 7.4)
+        #expect(game.prestigePointsToRecommend == 246)
+        #expect(Tuning.prestigeGain(points: 446) >= 7.46 && Tuning.prestigeGain(points: 445) < 7.46)
         // Watch-safe at the most points there can be.
         game.prestigePoints = Tuning.maxPrestigePoints
         #expect(game.prestigeBonus.isFinite && game.prestigePointsToRecommend >= 1)

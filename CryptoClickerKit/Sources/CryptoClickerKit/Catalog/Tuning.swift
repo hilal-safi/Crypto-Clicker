@@ -72,10 +72,11 @@ public enum Tuning {
     /// Every miner from the Server up mines this much more than its listed rate: 10% back for the
     /// slower climb past a million coins (Offline Mining, Offline Efficiency and the dearer upgrades
     /// around there), and more again since automatic taps came down from a quarter of a tap to 8%
-    /// (and Upgraded Clicker from 15% to 10%): the miners make the income the taps no longer do, and
-    /// a simulated casual player prestiges on the same days as before, within half a day. The first
-    /// three tiers, before the climb slows, are as they were.
-    public static let minerRateBoost = 1.4
+    /// (and Upgraded Clicker from 15% to 10%), so the game is a little faster than before: a
+    /// simulated casual player prestiges for the 1st, 5th, 10th and 16th time about days 6, 15.6,
+    /// 28.4 and 56 (6.4, 17.4, 30.2 and 59 before). The first three tiers, before the climb slows,
+    /// are as they were.
+    public static let minerRateBoost = 1.57
 
     // MARK: Miner Mk upgrades
     /// Owning this many of a miner reveals its next Mk upgrade (Mk II to Mk X)...
@@ -410,10 +411,10 @@ public enum Tuning {
     /// ...and every later one once they would make it this much faster, so later runs last longer
     /// and each prestige is a bigger jump.
     public static let prestigeRecommendedSpeedUp = 1.85
-    /// After ten prestiges, once they would make it 40% faster: each later point counts for less
+    /// After ten prestiges, once they would make it 41% faster: each later point counts for less
     /// (the square root), so asking for ×1.85 there would leave weeks between prestiges.
     public static let latePrestigeFrom = 10
-    public static let latePrestigeSpeedUp = 1.4
+    public static let latePrestigeSpeedUp = 1.41
     /// What the Head Start perk gives at the start of every run, and Bigger Head Start and Flying
     /// Start instead.
     public static let headStartMiners: [MinerID: Int] = [.chromebook: 10, .desktop: 10, .gpuRig: 5]
