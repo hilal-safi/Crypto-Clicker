@@ -812,25 +812,30 @@ struct BackgroundPicker: View {
         LookGrid(selected: picked,
                  intro: "A background for each page. Night scenes keep their page dark.",
                  tint: page == .mine ? shownFinish.glow : page.tint, standard: page.standardBackdrop) {
-            VStack(alignment: .leading, spacing: 10) {
-                Picker("Page", selection: $page) {
-                    ForEach(AppTab.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                // One background everywhere it's unlocked, in a tap.
-                let pages = AppTab.allCases.filter { store.game.shownBackdrop(shown, on: $0) == shown }
-                Button {
-                    for other in pages { binding(for: other).wrappedValue = shown }
-                } label: {
-                    Label("Use on All Pages", systemImage: "square.on.square")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .buttonStyle(.bordered)
-                .tint(Theme.accent)
-                .disabled(pages.allSatisfy { store.game.shownBackdrop(binding(for: $0).wrappedValue, on: $0) == shown })
+            // One background everywhere it's unlocked, in a tap.
+            let pages = AppTab.allCases.filter { store.game.shownBackdrop(shown, on: $0) == shown }
+            Button {
+                for other in pages { binding(for: other).wrappedValue = shown }
+            } label: {
+                Label("Use on All Pages", systemImage: "square.on.square")
+                    .font(.subheadline.weight(.semibold))
             }
+            .buttonStyle(.bordered)
+            .tint(Theme.accent)
+            .disabled(pages.allSatisfy { store.game.shownBackdrop(binding(for: $0).wrappedValue, on: $0) == shown })
         } preview: { backdrop, size in
             preview(backdrop, size: size, finish: shownFinish)
+        }
+        // The page to pick for, at the bottom within reach of a thumb.
+        .safeAreaInset(edge: .bottom) {
+            Picker("Page", selection: $page) {
+                ForEach(AppTab.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .padding(8)
+            .glassEffect(.regular, in: .rect(cornerRadius: 20))
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
         }
     }
 

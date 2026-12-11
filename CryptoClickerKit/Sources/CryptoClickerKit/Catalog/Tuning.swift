@@ -71,12 +71,11 @@ public enum Tuning {
     // MARK: Miner output
     /// Every miner from the Server up mines this much more than its listed rate: 10% back for the
     /// slower climb past a million coins (Offline Mining, Offline Efficiency and the dearer upgrades
-    /// around there), and more again since automatic taps came down from a quarter of a tap to 8%
-    /// (and Upgraded Clicker from 15% to 10%), so the game is a little faster than before: a
-    /// simulated casual player prestiges for the 1st, 5th, 10th and 16th time about days 6, 15.6,
-    /// 28.4 and 56 (6.4, 17.4, 30.2 and 59 before). The first three tiers, before the climb slows,
-    /// are as they were.
-    public static let minerRateBoost = 1.57
+    /// around there), and more again since automatic taps came down from a quarter of a tap to 7%
+    /// and two a second (and Upgraded Clicker from 15% to 10%): a simulated casual player
+    /// prestiges for the 1st, 5th, 10th and 16th time about days 6, 15.6, 28.4 and 56. The first
+    /// three tiers, before the climb slows, are as they were.
+    public static let minerRateBoost = 1.68
 
     // MARK: Miner Mk upgrades
     /// Owning this many of a miner reveals its next Mk upgrade (Mk II to Mk X)...
@@ -90,9 +89,9 @@ public enum Tuning {
     /// An automatic tap earns this share of a tap's value, so tapping yourself stays the best way to
     /// mine while the app is open: late in the game a tap is worth more than a second of
     /// production. Auto Clicker Pro doubles it. With every tapping upgrade, Strong Fingers and Auto
-    /// Clicker Pro, the 2.3 automatic taps a second make about 38% of the income (a quarter before
-    /// Auto Clicker Pro). At a quarter of a tap they made 63% of it, more than every miner together.
-    public static let autoTapStrength = 0.08
+    /// Clicker Pro, the 2 automatic taps a second make about 32% of the income (a fifth before Auto
+    /// Clicker Pro). At a quarter of a tap they made 63% of it, more than every miner together.
+    public static let autoTapStrength = 0.07
     /// A tap within this long of the previous one keeps a combo going.
     public static let comboWindow: TimeInterval = 0.6
     /// A combo climbs by this much (+0.1)...

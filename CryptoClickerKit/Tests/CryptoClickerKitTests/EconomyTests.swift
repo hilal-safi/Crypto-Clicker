@@ -204,7 +204,7 @@ struct ProductionTests {
 
     @Test func ratePerUnitIsTheMarginalRateBeforeMilestones() {
         let state = GameState.make(miners: [.server: 30])
-        #expect(approx(state.ratePerUnit(of: .server), 54.95 * 2))
+        #expect(approx(state.ratePerUnit(of: .server), 58.8 * 2))
     }
 
     @Test func minersFromTheServerUpAndEveryUpgradeCostMore() {
@@ -227,22 +227,22 @@ struct ProductionTests {
         #expect(zip(ladder, ladder.dropFirst()).allSatisfy { $0.cost < $1.cost })
     }
 
-    @Test func minersFromTheServerUpMine57PercentMore() {
-        #expect(Tuning.minerRateBoost == 1.57)
+    @Test func minersFromTheServerUpMine68PercentMore() {
+        #expect(Tuning.minerRateBoost == 1.68)
         // The first three tiers mine what they're listed at...
         #expect(MinerID.chromebook.baseRate == 0.25)
         #expect(MinerID.desktop.baseRate == 2)
         #expect(MinerID.gpuRig.baseRate == 6)
-        // ...and every tier from the Server 57% more.
+        // ...and every tier from the Server 68% more.
         for miner in MinerID.allCases {
-            let boost = miner.tier >= MinerID.server.tier ? 1.57 : 1
+            let boost = miner.tier >= MinerID.server.tier ? 1.68 : 1
             #expect(miner.baseRate == miner.listedRate * boost, "\(miner.name)")
         }
-        #expect(approx(MinerID.server.baseRate, 54.95))
-        #expect(approx(MinerID.dataCenter.baseRate, 157))
-        #expect(approx(MinerID.galacticHashnet.baseRate, 230_790_000))
+        #expect(approx(MinerID.server.baseRate, 58.8))
+        #expect(approx(MinerID.dataCenter.baseRate, 168))
+        #expect(approx(MinerID.galacticHashnet.baseRate, 246_960_000))
         let state = GameState.make(miners: [.dataCenter: 10])
-        #expect(approx(state.rate(of: .dataCenter), 10 * 157))
+        #expect(approx(state.rate(of: .dataCenter), 10 * 168))
     }
 
     @Test func tapsStartAtOneCoin() {
@@ -287,27 +287,27 @@ struct ProductionTests {
 
     @Test func autoTapsCountAsIdleIncome() {
         let state = GameState.make(miners: minersEarning(20), upgrades: [.automatedClicker, .roboticFinger, .upgradedClicker])
-        #expect(approx(state.autoTapsPerSecond, 2.3)) // 1.5 from the Automated Clicker, 0.8 from the Robotic Finger.
-        // A tap is 1 + 10% of 20 = 3 coins, and an automatic tap earns 8% of that.
-        #expect(Tuning.autoTapStrength == 0.08)
-        #expect(approx(state.idleIncome(at: t0), 20 + 2.3 * 0.08 * 3))
-        #expect(approx(state.baseIdleIncome, 20 + 2.3 * 0.08 * 3))
-        // Auto Clicker Pro doubles it: 16% of a tap.
+        #expect(approx(state.autoTapsPerSecond, 2)) // 1.5 from the Automated Clicker, 0.5 from the Robotic Finger.
+        // A tap is 1 + 10% of 20 = 3 coins, and an automatic tap earns 7% of that.
+        #expect(Tuning.autoTapStrength == 0.07)
+        #expect(approx(state.idleIncome(at: t0), 20 + 2 * 0.07 * 3))
+        #expect(approx(state.baseIdleIncome, 20 + 2 * 0.07 * 3))
+        // Auto Clicker Pro doubles it: 14% of a tap.
         var pro = state
         pro.perks = [.autoClickerPro]
-        #expect(approx(pro.baseIdleIncome, 20 + 2.3 * 0.16 * 3))
+        #expect(approx(pro.baseIdleIncome, 20 + 2 * 0.14 * 3))
     }
 
     /// With every tapping upgrade, Strong Fingers and Auto Clicker Pro, the automatic taps make
-    /// about 38% of the income per second (at a quarter of a tap they made 63%), and a quarter
+    /// about 32% of the income per second (at a quarter of a tap they made 63%), and about a fifth
     /// before Auto Clicker Pro.
-    @Test func automaticTapsMakeAbout38PercentOfTheIncome() {
+    @Test func automaticTapsMakeAbout32PercentOfTheIncome() {
         var game = GameState.make(miners: [.spaceColony: 100], upgrades: Set(UpgradeID.allCases))
         game.perks = [.strongFingers]
         func share(_ state: GameState) -> Double { (state.baseIdleIncome - state.baseProduction) / state.baseIdleIncome }
-        #expect((0.22...0.25).contains(share(game)), "\(share(game))")
+        #expect((0.17...0.20).contains(share(game)), "\(share(game))")
         game.perks.insert(.autoClickerPro)
-        #expect((0.37...0.39).contains(share(game)), "\(share(game))")
+        #expect((0.31...0.33).contains(share(game)), "\(share(game))")
     }
 
     @Test func incomeRatesMatchIdleIncomeWithAndWithoutBoost() {

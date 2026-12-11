@@ -6,7 +6,7 @@ import CryptoClickerKit
 
 /// A look's picker: what it's for, a big preview of the one picked, then a grid of every look of
 /// its kind with its name and, while it's locked, what unlocks it. `header` goes above it all (the
-/// backgrounds' choice of page).
+/// backgrounds' Use on All Pages).
 struct LookGrid<Look: MineLook, Header: View, Preview: View>: View {
     @Binding var selected: Look
     /// What the looks are, before how they're unlocked.

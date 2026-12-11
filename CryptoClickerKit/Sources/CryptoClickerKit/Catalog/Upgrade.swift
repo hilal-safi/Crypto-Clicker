@@ -174,11 +174,11 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         switch self {
         case .coinClicker: .tapFlat(1)
         case .upgradedClicker: .tapPercent(0.1)
-        // The early automatic taps come half again as fast, the late ones a little slower: together
-        // 2.3 a second, so they make about 38% of the income at the end of a run (`Tuning.autoTapStrength`).
+        // The early automatic taps come half again as fast, the late ones at half speed: together
+        // 2 a second, so they make about 32% of the income at the end of a run (`Tuning.autoTapStrength`).
         case .automatedClicker: .autoTaps(1.5)
         case .mechanicalKeyboard: .tapPercent(0.2)
-        case .roboticFinger: .autoTaps(0.8)
+        case .roboticFinger: .autoTaps(0.5)
         case .neuralInterface: .tapPercent(0.20)
         case .hapticEngine: .tapPercent(0.25)
         case .satoshisTouch: .tapPercent(0.35)

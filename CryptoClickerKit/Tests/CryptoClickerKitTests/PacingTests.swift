@@ -606,7 +606,7 @@ struct PacingTests {
             }
         }
         // (Three of the five tapping upgrades by then, 40%: the Haptic Engine and Satoshi's Touch
-        // come later. Automatic taps, worth 8% of a tap, are part of idle income, so three taps a
+        // come later. Automatic taps, worth 7% of a tap, are part of idle income, so three taps a
         // second still add most of it again.)
         #expect(late.game.tapValue(at: late.now) >= 0.35 * late.game.baseProduction)
         #expect(3 * late.game.tapValue(at: late.now) >= 0.75 * late.game.baseIdleIncome)

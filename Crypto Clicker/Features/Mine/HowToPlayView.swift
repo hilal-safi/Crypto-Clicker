@@ -102,7 +102,7 @@ private struct HowToChapter: Identifiable {
         ]),
         HowToTopic("sparkles", "Upgrades", "One-time purchases in the Shop.", [
             "Multiply production and power up taps.",
-            "Add automatic taps, each worth 8% of a tap (16% with the Auto Clicker Pro perk).",
+            "Add automatic taps, each worth 7% of a tap (14% with the Auto Clicker Pro perk).",
             "Boost steps and mini-games.",
             "Each shows what it adds to your income, and how soon it pays for itself, or to each tap.",
         ]),

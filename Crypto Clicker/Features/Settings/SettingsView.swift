@@ -230,14 +230,8 @@ struct SettingsView: View {
 
     private func difficultySection(_ game: GameState) -> some View {
         Section {
-            ForEach(Difficulty.allCases) { difficulty in
-                Button {
-                    store.setDifficulty(difficulty)
-                } label: {
-                    DifficultyRow(difficulty: difficulty, isSelected: game.difficulty == difficulty)
-                }
-                .buttonStyle(.plain)
-            }
+            DifficultyPicker(selected: game.difficulty) { store.setDifficulty($0) }
+                .listRowInsets(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
             if game.runPrestigeMultiplier < game.difficulty.prestigeMultiplier {
                 let kept = Difficulty.allCases.first { $0.prestigeMultiplier == game.runPrestigeMultiplier } ?? .easy
                 Label("This run keeps \(kept.name)'s prestige points until you prestige.", systemImage: "info.circle.fill")
@@ -245,7 +239,7 @@ struct SettingsView: View {
                     .foregroundStyle(Theme.accent)
             }
         } header: {
-            SettingsHeader("Difficulty", info: "Easy mines faster, but prestiges pay fewer points; Hard mines slower and pays more. Everything that follows your income moves with it (the income part of each tap, steps, airdrops and game prizes); prices stay the same.\n\nA run's prestige points use the easiest difficulty picked since it began, so switching to Hard just before prestiging doesn't pay extra. Before your first miner, a new difficulty applies in full.")
+            SettingsHeader("Difficulty", info: "Easy mines faster and costs less, but prestiges pay fewer points; Hard is the reverse.\n\nA run's prestige points use the easiest difficulty picked since it began, unless you switch before your first miner.")
         }
     }
 
@@ -382,24 +376,143 @@ private struct SettingsLinkLabel: View {
     }
 }
 
-/// One difficulty: its name and what it does to mining and prestige points, in the same label and
-/// value pairs as the Arcade's records, ticked when it's the one in use.
+/// The three difficulties side by side, with what each does to mining, prices and prestige points
+/// in rows across them, and the one in use outlined. One a row when the text is too big for that.
+private struct DifficultyPicker: View {
+    let selected: Difficulty
+    let pick: (Difficulty) -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            table
+            VStack(spacing: 12) {
+                ForEach(Difficulty.allCases) { difficulty in
+                    Button { pick(difficulty) } label: {
+                        DifficultyRow(difficulty: difficulty, isSelected: difficulty == selected)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var table: some View {
+        HStack(alignment: .top, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
+                // As tall as the columns' headers, so the rows line up.
+                DifficultyBadge(difficulty: .normal, isSelected: false)
+                    .hidden()
+                    .fixedSize()
+                    .frame(width: 0, alignment: .leading)
+                ForEach(DifficultyEffect.allCases) { effect in
+                    Text(effect.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.subtext)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+            .padding(.vertical, 10)
+            .padding(.leading, 4)
+            .accessibilityHidden(true)
+            ForEach(Difficulty.allCases) { difficulty in
+                let isSelected = difficulty == selected
+                Button { pick(difficulty) } label: {
+                    column(difficulty, isSelected: isSelected)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(difficulty.name)
+                .accessibilityValue(DifficultyEffect.allCases.map { "\($0.name) \($0.text(for: difficulty))" }.joined(separator: ", "))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    }
+
+    private func column(_ difficulty: Difficulty, isSelected: Bool) -> some View {
+        VStack(spacing: 8) {
+            DifficultyBadge(difficulty: difficulty, isSelected: isSelected)
+            ForEach(DifficultyEffect.allCases) { effect in
+                Text(effect.text(for: difficulty))
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(difficulty.color.opacity(isSelected ? 0.16 : 0.06))
+                .overlay {
+                    if isSelected {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(difficulty.color, lineWidth: 2)
+                    }
+                }
+        }
+        .contentShape(.rect)
+    }
+}
+
+/// What a difficulty changes, the rows of the difficulty picker.
+private enum DifficultyEffect: CaseIterable, Identifiable {
+    case mining, prices, prestige
+
+    var id: Self { self }
+
+    var name: String {
+        switch self {
+        case .mining: String(localized: "Mining")
+        case .prices: String(localized: "Prices")
+        case .prestige: String(localized: "Prestige")
+        }
+    }
+
+    func text(for difficulty: Difficulty) -> String {
+        switch self {
+        case .mining: CoinFormat.multiplier(difficulty.productionMultiplier)
+        case .prices: CoinFormat.multiplier(difficulty.costMultiplier)
+        case .prestige: CoinFormat.multiplier(difficulty.prestigeMultiplier)
+        }
+    }
+}
+
+/// A difficulty's gauge and name, filled in its color when it's the one in use.
+private struct DifficultyBadge: View {
+    let difficulty: Difficulty
+    let isSelected: Bool
+    @ScaledMetric(relativeTo: .body) private var size = 34
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Image(systemName: difficulty.symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(isSelected ? .white : difficulty.color)
+                .frame(width: size, height: size)
+                .background(isSelected ? AnyShapeStyle(difficulty.color.gradient) : AnyShapeStyle(difficulty.color.opacity(0.15)), in: .circle)
+            Text(difficulty.name)
+                .font(.headline)
+                .lineLimit(1)
+        }
+    }
+}
+
+/// One difficulty on a row of its own, for text too big for the picker's columns: its name and
+/// what it does, in the same label and value pairs as the Arcade's records, ticked when it's the
+/// one in use.
 private struct DifficultyRow: View {
     let difficulty: Difficulty
     let isSelected: Bool
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(isSelected ? .white : color)
-                .frame(width: 34, height: 34)
-                .background(isSelected ? AnyShapeStyle(color.gradient) : AnyShapeStyle(color.opacity(0.15)), in: .circle)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(difficulty.name)
                     .font(.headline)
-                RecordLine(facts: effects, tint: color)
+                    .foregroundStyle(isSelected ? difficulty.color : .primary)
+                RecordLine(facts: DifficultyEffect.allCases.map { RecordFact($0.name, $0.text(for: difficulty)) },
+                           tint: difficulty.color)
             }
             Spacer(minLength: 8)
             if isSelected {
@@ -413,23 +526,19 @@ private struct DifficultyRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
+}
 
-    /// MINING ×1.5 · PRESTIGE ×0.5, the same way for every difficulty.
-    private var effects: [RecordFact] {
-        [RecordFact(String(localized: "Mining"), CoinFormat.multiplier(difficulty.productionMultiplier)),
-         RecordFact(String(localized: "Prestige"), CoinFormat.multiplier(difficulty.prestigeMultiplier))]
-    }
-
-    private var symbol: String {
-        switch difficulty {
+private extension Difficulty {
+    var symbol: String {
+        switch self {
         case .easy: "gauge.with.dots.needle.0percent"
         case .normal: "gauge.with.dots.needle.50percent"
         case .hard: "gauge.with.dots.needle.100percent"
         }
     }
 
-    private var color: Color {
-        switch difficulty {
+    var color: Color {
+        switch self {
         case .easy: .green
         case .normal: .blue
         case .hard: .red
