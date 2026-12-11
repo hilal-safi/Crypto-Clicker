@@ -279,6 +279,8 @@ final class GameStore {
     @ObservationIgnored var lastStepSync = Date.distantPast
     @ObservationIgnored var lastDayCheck = Date.distantPast
     @ObservationIgnored var hasUnsavedChanges = false
+    /// The achievement stars whose Mine looks have been announced (nil until the save is loaded).
+    @ObservationIgnored var lookStarsSeen: Int?
     @ObservationIgnored private var hasReportedSaveError = false
 
     init() {
@@ -395,6 +397,8 @@ final class GameStore {
     /// Settles anything a previous run left unfinished, once the real save is loaded.
     func finishLoading() {
         guard !isSaveLocked else { return }
+        // Looks the loaded game already has aren't news.
+        lookStarsSeen = state.earnedAchievementTiers
         if let stake = state.refundBlackjackStake() {
             publish()
             show(Toast(icon: "🃏", title: "Bet returned",

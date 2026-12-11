@@ -258,13 +258,14 @@ struct ArcadeProgressionTests {
         game.debugEarnAllAchievements()
         #expect(game.earnedAchievementTiers == AchievementCatalog.tierCount)
         #expect(Cosmetic.allCases.allSatisfy(game.isUnlocked))
+        // Every star unlocks the Mine looks stars unlock; the ones prestiges unlock need prestiges
+        // too (Unlock Every Look counts them).
         let stars = game.earnedAchievementTiers
-        // The finishes prestiges unlock need prestiges too (Unlock Every Look counts them).
-        #expect(!CoinFinish.allCases.allSatisfy(game.isUnlocked))
-        game.debugCountPrestiges(CoinFinish.prestigeMilestones.max() ?? 0)
-        #expect(CoinFinish.allCases.allSatisfy(game.isUnlocked))
-        #expect(CoinRim.allCases.allSatisfy { $0.isUnlocked(stars: stars) })
-        #expect(CoinTapEffect.allCases.allSatisfy { $0.isUnlocked(stars: stars) })
+        #expect(MineLooks.all.filter { $0.prestigesNeeded == nil }.allSatisfy { $0.isUnlocked(stars: stars, prestiges: 0) })
+        #expect(!CoinFinish.allCases.allSatisfy(game.isUnlocked) && !game.hasEveryLook)
+        game.debugCountPrestiges(MineLooks.lastPrestigeMilestone)
+        #expect(CoinFinish.allCases.allSatisfy(game.isUnlocked) && CoinRim.allCases.allSatisfy(game.isUnlocked))
+        #expect(game.hasEveryLook)
         // Earned tiers stay earned when the metrics are checked again.
         #expect(game.refreshAchievements().isEmpty && game.earnedAchievementTiers == AchievementCatalog.tierCount)
     }

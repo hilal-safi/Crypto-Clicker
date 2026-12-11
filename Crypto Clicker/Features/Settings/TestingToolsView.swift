@@ -147,9 +147,9 @@ struct TestingToolsView: View {
             Button("Unlock Every Look") {
                 store.debugReachArcadeRank(Self.legendRank)
                 store.debugEarnAllAchievements()
-                store.debugCountPrestiges((CoinFinish.prestigeMilestones.max() ?? 0) - game.stats.prestiges)
+                store.debugCountPrestiges(max(0, MineLooks.lastPrestigeMilestone - game.stats.prestiges))
             }
-            .disabled(Cosmetic.allCases.allSatisfy(game.isUnlocked) && CoinFinish.allCases.allSatisfy(game.isUnlocked)
+            .disabled(Cosmetic.allCases.allSatisfy(game.isUnlocked) && game.hasEveryLook
                       && game.earnedAchievementTiers >= AchievementCatalog.tierCount)
             Button("Arcade Rank \(Self.legendRank) (\(ArcadeRank.title(forRank: Self.legendRank)))") {
                 store.debugReachArcadeRank(Self.legendRank)
@@ -160,7 +160,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Looks")
         } footer: {
-            SettingsNote("Rank \(Self.legendRank) and every star unlock every look in Style and every coin rim and tap effect, and the coin finishes stars unlock. Unlock Every Look also counts prestiges up to \(CoinFinish.prestigeMilestones.max() ?? 0), for the finishes prestiges unlock. The stars' production bonus comes with them.")
+            SettingsNote("Rank \(Self.legendRank) and every star unlock every look in Style, and the Mine looks in Settings › Looks that stars unlock. Unlock Every Look also counts prestiges up to \(MineLooks.lastPrestigeMilestone), for the looks prestiges unlock. The stars' production bonus comes with them.")
         }
 
         Section("Arcade") {

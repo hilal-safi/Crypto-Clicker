@@ -2,8 +2,8 @@ import SwiftUI
 import Charts
 import CryptoClickerKit
 
-/// Every finished run side by side, under the prestige milestones (each unlocks a coin finish) and
-/// the run in progress. Opened from the Prestige card and from Statistics.
+/// Every finished run side by side, under the prestige milestones (each unlocks looks for the Mine
+/// tab) and the run in progress. Opened from the Prestige card and from Statistics.
 struct RunHistoryView: View {
     /// Shows a Done button, for the sheet the Prestige card opens.
     var showsDone = false
@@ -41,13 +41,13 @@ struct RunHistoryView: View {
         let done = prestiges == 0 ? "You haven't prestiged yet."
             : "You've prestiged \(prestiges == 1 ? "once" : "\(CoinFormat.grouped(prestiges)) times")."
         return Section {
-            ForEach(CoinFinish.allCases.filter { $0.prestigesNeeded != nil }) { finish in
-                MilestoneRow(finish: finish, prestiges: prestiges)
+            ForEach(MineLooks.prestigeMilestones) { milestone in
+                MilestoneRow(milestone: milestone, prestiges: prestiges)
             }
         } header: {
             Text("Milestones")
         } footer: {
-            SettingsNote("\(done) Each milestone unlocks a finish for the coin: pick it in Settings, under Coin Finish.")
+            SettingsNote("\(done) Each milestone unlocks looks for the Mine tab: pick them in Settings, under Looks.")
         }
     }
 
@@ -206,27 +206,27 @@ private struct RunChart: View {
     }
 }
 
-/// A prestige milestone: the coin finish it unlocks, and whether it's been reached.
+/// A prestige milestone: the looks it unlocks, and whether it's been reached.
 private struct MilestoneRow: View {
-    let finish: CoinFinish
+    let milestone: LookMilestone
     let prestiges: Int
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let needed = finish.prestigesNeeded ?? 0
+        let needed = milestone.prestiges
         let reached = prestiges >= needed
         // At the largest text sizes the status goes under the name, rather than squeezing it.
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
-            CoinArt(finish: finish)
-                .frame(width: 34, height: 34)
-                .opacity(reached ? 1 : 0.5)
-                .accessibilityHidden(true)
+            if let look = milestone.looks.first {
+                LookIcon(look: look, size: 34)
+                    .opacity(reached ? 1 : 0.5)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(needed == 1 ? "First prestige" : "\(needed) prestiges")
                     .font(.subheadline.weight(.semibold))
-                Text("\(finish.name) coin finish")
+                Text(milestone.looks.map(\.title).joined(separator: " · "))
                     .font(.subheadline)
                     .foregroundStyle(.subtext)
             }

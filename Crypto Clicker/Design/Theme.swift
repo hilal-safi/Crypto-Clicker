@@ -141,42 +141,6 @@ struct AppBackground: View {
     }
 }
 
-/// The Mine tab's backdrop: the original Bitcoin wallpaper, blurred and faded into the app's
-/// gradient. A wash at the top and bottom keeps the balance and cards readable, and a warm glow
-/// sits behind the coin. The wallpaper asset is blurred ahead of time, so falling coins don't
-/// make the screen blur it again on every frame.
-struct MineBackground: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        let isDark = colorScheme == .dark
-        let base = isDark ? Color(red: 0.04, green: 0.05, blue: 0.10) : Color(red: 0.97, green: 0.96, blue: 0.94)
-        GeometryReader { proxy in
-            ZStack {
-                AppBackground(tint: Theme.bitcoin)
-                Image("Background")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height)
-                    .clipped()
-                    .opacity(isDark ? 0.5 : 0.32)
-                LinearGradient(
-                    stops: [
-                        .init(color: base.opacity(isDark ? 0.75 : 0.8), location: 0),
-                        .init(color: base.opacity(isDark ? 0.2 : 0.3), location: 0.35),
-                        .init(color: base.opacity(isDark ? 0.25 : 0.35), location: 0.65),
-                        .init(color: base.opacity(isDark ? 0.8 : 0.85), location: 1),
-                    ],
-                    startPoint: .top, endPoint: .bottom)
-                RadialGradient(colors: [Theme.bitcoin.opacity(isDark ? 0.30 : 0.22), .clear],
-                               center: .center, startRadius: 0, endRadius: proxy.size.width * 0.7)
-            }
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-    }
-}
-
 // MARK: - Cards
 
 extension View {

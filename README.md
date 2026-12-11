@@ -23,8 +23,8 @@ No real cryptocurrency, no ads, no purchases.
   for the first 50, then with the square root of the points) and buy permanent perks. The first
   prestige reveals three new miners, the 4th, 7th and 10th one more each, and a few late upgrades
   and power-ups wait for a prestige or more. Run History compares every run (how long it took, what it mined, the
-  points it earned), and prestige milestones at 1, 5, 10, 25 and 50 prestiges unlock five coin
-  finishes.
+  points it earned), and fifteen prestige milestones, from 1 to 50 prestiges, unlock 24 looks for
+  the Mine tab.
 - **Daily play.** A daily reward streak, three quests a day, a daily challenge in one of your games,
   airdrops, whales and Bull Runs.
 - **Tokens.** Eleven tokens, from SafeMoon at 100 coins to Bitcoin, whose simulated prices drift with
@@ -56,7 +56,9 @@ No real cryptocurrency, no ads, no purchases.
 - **Progress.** 75 achievements with four tiers (each star adds 1% production) in seven
   collections, Hard-mode badges for Hash Smash and Scam Invaders among them, an Arcade Rank up to
   Mythic, and Style looks for the coin and two kinds for every game (one look at each rank from 2 to
-  48, many sooner with a game's achievement). Goals shows what to aim for next (tap one to go
+  48, many sooner with a game's achievement). Stars and prestiges unlock 75 looks for the Mine tab
+  in six kinds: coin finishes and rims, tap effects, tap numbers, what rains down as you tap, and
+  backgrounds, the night scenes keeping the tab dark. Goals shows what to aim for next (tap one to go
   there), also from the flag beside the tokens on the Mine tab, and Statistics charts your income
   (on a logarithmic or linear scale) and keeps every record, this run against your best.
 - **Steps.** Steps from Apple Health on iPhone and Apple Watch pay a small share of income (a coin

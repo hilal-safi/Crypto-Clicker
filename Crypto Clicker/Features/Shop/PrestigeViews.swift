@@ -158,13 +158,15 @@ struct PrestigeSheet: View {
                               systemImage: "sparkles")
                     }
                 }
-                if let finish = CoinFinish.allCases.first(where: { $0.prestigesNeeded == game.stats.prestiges + 1 }) {
+                let looks = MineLooks.unlocked(atPrestige: game.stats.prestiges + 1)
+                if !looks.isEmpty {
                     Section {
-                        Label {
-                            Text("This prestige unlocks the \(finish.name) coin finish.")
-                        } icon: {
-                            CoinArt(finish: finish)
-                                .frame(width: 26, height: 26)
+                        ForEach(looks) { look in
+                            Label {
+                                Text("This prestige unlocks the \(look.title).")
+                            } icon: {
+                                LookIcon(look: look, size: 26)
+                            }
                         }
                     }
                 }

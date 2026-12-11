@@ -14,6 +14,9 @@ struct SettingsView: View {
     @AppStorage(Preferences.coinFinishKey) private var finish = CoinFinish.gold
     @AppStorage(Preferences.coinRimKey) private var rim = CoinRim.plain
     @AppStorage(Preferences.coinTapEffectKey) private var tapEffect = CoinTapEffect.none
+    @AppStorage(Preferences.tapNumbersKey) private var tapNumbers = TapNumberStyle.classic
+    @AppStorage(Preferences.tapRainKey) private var tapRain = TapRain.coins
+    @AppStorage(Preferences.mineBackdropKey) private var backdrop = MineBackdrop.bitcoin
     @AppStorage(Preferences.notifyMinersKey) private var notifyMiners = false
     @AppStorage(Preferences.notifyDailyKey) private var notifyDaily = false
     @AppStorage(Preferences.liveActivityKey) private var liveActivity = true
@@ -49,30 +52,9 @@ struct SettingsView: View {
                         ForEach(Appearance.allCases) { Text($0.title).tag($0) }
                     }
                     NumberFormatPicker()
-                    // A finish that's locked again (after a reset) shows as the gold it falls back to.
-                    let shownFinish = game.isUnlocked(finish) ? finish : .gold
-                    NavigationLink {
-                        CoinFinishPicker()
-                    } label: {
-                        LabeledContent("Coin Finish") {
-                            HStack(spacing: 8) {
-                                Text(shownFinish.name)
-                                CoinArt(finish: shownFinish)
-                                    .frame(width: 24, height: 24)
-                            }
-                        }
-                    }
-                    NavigationLink {
-                        CoinRimPicker()
-                    } label: {
-                        LabeledContent("Coin Rim", value: (rim.isUnlocked(stars: game.earnedAchievementTiers) ? rim : .plain).name)
-                    }
-                    NavigationLink {
-                        CoinTapEffectPicker()
-                    } label: {
-                        LabeledContent("Tap Effect", value: (tapEffect.isUnlocked(stars: game.earnedAchievementTiers) ? tapEffect : .none).name)
-                    }
                 }
+
+                looksSection(game)
 
                 Section("Feedback") {
                     Toggle("Haptics", isOn: $haptics)
@@ -178,6 +160,62 @@ struct SettingsView: View {
 
     /// The three difficulties, one line each with what they change, the current one ticked. How
     /// switching works during a run is behind the ⓘ.
+    /// The Mine tab's looks, each opening its picker. A look that's locked again (after a reset)
+    /// shows as the one it falls back to.
+    private func looksSection(_ game: GameState) -> some View {
+        let stars = game.earnedAchievementTiers
+        let prestiges = game.stats.prestiges
+        let unlocked = MineLooks.all.filter { $0.isUnlocked(stars: stars, prestiges: prestiges) }.count
+        let shownFinish = game.shown(finish)
+        var note = "\(unlocked) of \(MineLooks.all.count) unlocked."
+        if let next = MineLooks.nextStarUnlock(after: stars) {
+            let more = next.starsNeeded - stars
+            note += " \(more) more \(more == 1 ? "star" : "stars") for the \(next.title)."
+        }
+        return Section {
+            NavigationLink {
+                CoinFinishPicker()
+            } label: {
+                LabeledContent(LookKind.finish.title) {
+                    HStack(spacing: 8) {
+                        Text(shownFinish.name)
+                        CoinArt(finish: shownFinish)
+                            .frame(width: 24, height: 24)
+                    }
+                }
+            }
+            NavigationLink {
+                CoinRimPicker()
+            } label: {
+                LabeledContent(LookKind.rim.title, value: game.shown(rim).name)
+            }
+            NavigationLink {
+                CoinTapEffectPicker()
+            } label: {
+                LabeledContent(LookKind.tapEffect.title, value: game.shown(tapEffect).name)
+            }
+            NavigationLink {
+                TapNumbersPicker()
+            } label: {
+                LabeledContent(LookKind.tapNumbers.title, value: game.shown(tapNumbers).name)
+            }
+            NavigationLink {
+                TapRainPicker()
+            } label: {
+                LabeledContent(LookKind.rain.title, value: game.shown(tapRain).name)
+            }
+            NavigationLink {
+                MineBackdropPicker()
+            } label: {
+                LabeledContent(LookKind.background.title, value: game.shown(backdrop).name)
+            }
+        } header: {
+            SettingsHeader("Looks", info: "Looks for the Mine tab: the coin's finish and rim, what each tap sets off, how its coins float up, what rains down behind, and the background. Achievement stars unlock most of them and prestiging the rest; the prestiges that reveal new miners unlock a background of where they mine. Looks change nothing else.")
+        } footer: {
+            SettingsNote(note)
+        }
+    }
+
     private func difficultySection(_ game: GameState) -> some View {
         Section {
             ForEach(Difficulty.allCases) { difficulty in

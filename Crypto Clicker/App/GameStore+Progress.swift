@@ -106,6 +106,9 @@ extension GameStore {
     func announceAchievements() {
         let before = (income: state.baseIdleIncome, tap: state.baseTapValue, step: state.stepValue)
         let tiers = state.refreshAchievements()
+        // After the achievements' own banners (and for stars earned anywhere else, like the
+        // welcome-back screen's), the looks their stars unlocked.
+        defer { announceStarLooks() }
         guard !tiers.isEmpty else { return }
         publish()
         // The banner shows the numbers with the stars' boost in (the last one carries them, so
@@ -119,6 +122,27 @@ extension GameStore {
                        message: "Achievement unlocked · +\(CoinFormat.percent(game.productionPerAchievementTier)) production\(xp)",
                        gains: index == tiers.count - 1 ? gains : [], lifetime: Toast.achievementLifetime))
         }
+    }
+
+    /// Announces the Mine looks new achievement stars unlocked, once each.
+    private func announceStarLooks() {
+        let stars = state.earnedAchievementTiers
+        guard let seen = lookStarsSeen, stars >= seen else {
+            lookStarsSeen = stars
+            return
+        }
+        guard stars > seen else { return }
+        lookStarsSeen = stars
+        announceLooks(MineLooks.unlocked(starsFrom: seen, to: stars))
+    }
+
+    /// A banner for looks just unlocked, saying where they're picked.
+    func announceLooks(_ looks: [LookEntry]) {
+        guard !looks.isEmpty else { return }
+        let names = looks.prefix(3).map(\.title).joined(separator: ", ")
+        let more = looks.count > 3 ? " and \(looks.count - 3) more" : ""
+        show(Toast(icon: "🎨", title: looks.count == 1 ? "New look unlocked" : "New looks unlocked",
+                   message: "\(names)\(more) · Settings › Looks"))
     }
 
     /// Per second, per tap and per step as they are now, each with what it gained since `before`.

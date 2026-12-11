@@ -559,8 +559,9 @@ private struct TrophySummary: View {
                     .foregroundStyle(.subtext)
                 ProgressView(value: Double(earned), total: Double(max(1, total)))
                     .tint(Theme.trophies)
-                if let next = CoinFinish.allCases.first(where: { $0.prestigesNeeded == nil && $0.starsNeeded > earned }) {
-                    Text("\(next.starsNeeded - earned) more for the \(next.name) coin")
+                // The next look stars unlock for the Mine tab.
+                if let next = MineLooks.nextStarUnlock(after: earned) {
+                    Text("\(next.starsNeeded - earned) more for the \(next.title)")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.accent)
                 }

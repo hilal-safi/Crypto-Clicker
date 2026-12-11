@@ -138,6 +138,7 @@ extension GameStore {
         // What the points did to the prestige bonus: ×1.85 reads "production ×1.85".
         show(Toast(icon: "🌟", title: "Prestige complete",
                    message: "+\(CoinFormat.grouped(gained)) points · production \(CoinFormat.multiplier(game.prestigeBonus / max(bonusBefore, 1)))"))
+        announceLooks(MineLooks.unlocked(atPrestige: game.stats.prestiges))
         save()
         pushToWatch(force: true)
         return gained

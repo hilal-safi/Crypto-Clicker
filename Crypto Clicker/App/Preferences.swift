@@ -18,6 +18,12 @@ enum Preferences {
     /// The coin's rim (a `CoinRim` raw value) and what a tap sets off (a `CoinTapEffect` raw value).
     static let coinRimKey = "coinRim"
     static let coinTapEffectKey = "coinTapEffect"
+    /// How a tap's coins float up (a `TapNumberStyle` raw value), what rains behind the Mine tab
+    /// with each tap (a `TapRain` raw value), and the Mine tab's background (a `MineBackdrop` raw
+    /// value).
+    static let tapNumbersKey = "tapNumbers"
+    static let tapRainKey = "tapRain"
+    static let mineBackdropKey = "mineBackdrop"
     /// Reminders the player turned on.
     static let notifyMinersKey = "notifyMinersStopped"
     static let notifyDailyKey = "notifyDailyReward"

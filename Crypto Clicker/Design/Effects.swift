@@ -20,6 +20,8 @@ struct EffectBurst: Identifiable {
     let count: Int
     /// Where the burst starts, as a fraction of the layer's size.
     let origin: UnitPoint
+    /// What a coin rain drops: coins, or the rain picked for the Mine tab.
+    var rain = TapRain.coins
     let start = Date.now
     let seed = UInt64.random(in: 0...UInt64.max)
 
@@ -32,8 +34,8 @@ final class Effects {
     private(set) var bursts: [EffectBurst] = []
     @ObservationIgnored private var cleanup: Task<Void, Never>?
 
-    func rainCoins(_ count: Int = 2) {
-        add(EffectBurst(kind: .coinRain, count: count, origin: .top))
+    func rainCoins(_ count: Int = 2, rain: TapRain = .coins) {
+        add(EffectBurst(kind: .coinRain, count: count, origin: .top, rain: rain))
     }
 
     func coinFountain(_ count: Int = 18, from origin: UnitPoint = .center) {
@@ -73,10 +75,15 @@ struct EffectsLayer: View {
         TimelineView(.animation(minimumInterval: nil, paused: effects.bursts.isEmpty)) { timeline in
             Canvas { context, size in
                 let coin = context.resolve(Image("CoinSmall"))
+                // The glyph of each rain falling, resolved once a frame.
+                var glyphs: [TapRain: GraphicsContext.ResolvedText] = [:]
+                for burst in effects.bursts where glyphs[burst.rain] == nil {
+                    if let text = burst.rain.glyphText { glyphs[burst.rain] = context.resolve(text) }
+                }
                 for burst in effects.bursts {
                     let elapsed = timeline.date.timeIntervalSince(burst.start)
                     guard elapsed >= 0, elapsed < EffectBurst.lifetime else { continue }
-                    draw(burst, elapsed: elapsed, coin: coin, in: &context, size: size)
+                    draw(burst, elapsed: elapsed, coin: coin, glyph: glyphs[burst.rain], in: &context, size: size)
                 }
             }
         }
@@ -85,7 +92,7 @@ struct EffectsLayer: View {
     }
 
     private func draw(_ burst: EffectBurst, elapsed: TimeInterval, coin: GraphicsContext.ResolvedImage,
-                      in context: inout GraphicsContext, size: CGSize) {
+                      glyph: GraphicsContext.ResolvedText?, in context: inout GraphicsContext, size: CGSize) {
         var rng = SeededGenerator(seed: burst.seed)
         let origin = CGPoint(x: burst.origin.x * size.width, y: burst.origin.y * size.height)
         // Fade everything out over the last half second.
@@ -102,9 +109,36 @@ struct EffectsLayer: View {
                 let flip = Double.random(in: 4...9, using: &rng)
                 let time = elapsed - delay
                 guard time > 0 else { continue }
-                let position = CGPoint(x: x + drift * time, y: -diameter + speed * time + 450 * time * time)
-                drawCoin(coin, at: position, diameter: diameter, angle: spin * time, flip: cos(flip * time),
-                         opacity: fade, in: &context, size: size)
+                switch burst.rain {
+                case .coins:
+                    let position = CGPoint(x: x + drift * time, y: -diameter + speed * time + 450 * time * time)
+                    drawCoin(coin, at: position, diameter: diameter, angle: spin * time, flip: cos(flip * time),
+                             opacity: fade, in: &context, size: size)
+                case .meteors:
+                    // Streaking down to the left, fast and straight, from a little further right.
+                    let pace = speed * 2.4
+                    let head = CGPoint(x: x + size.width * 0.3 - pace * 0.55 * time, y: -diameter + pace * time)
+                    guard isOnScreen(head, margin: diameter * 3, size: size) else { continue }
+                    RainArt.meteor(at: head, heading: atan2(1, -0.55), length: diameter * 2.6, size: diameter * 0.45,
+                                   opacity: fade, in: &context)
+                case .cash:
+                    // Bills flutter down slowly, swaying.
+                    let position = CGPoint(x: x + drift * time + sin(time * 4 + spin) * 18,
+                                           y: -diameter + speed * 0.45 * time + 140 * time * time)
+                    guard isOnScreen(position, margin: diameter, size: size) else { continue }
+                    RainArt.draw(.cash, glyph: glyph, coin: coin, at: position, diameter: diameter, angle: sin(time * 3 + spin) * 0.5,
+                                 flip: cos(flip * time * 0.6), opacity: fade, in: &context)
+                case .galaxies:
+                    // Galaxies drift down more slowly, turning.
+                    let position = CGPoint(x: x + drift * time, y: -diameter + speed * 0.7 * time + 260 * time * time)
+                    guard isOnScreen(position, margin: diameter, size: size) else { continue }
+                    RainArt.galaxy(at: position, diameter: diameter * 1.2, angle: spin * time * 0.6, opacity: fade, in: &context)
+                default:
+                    let position = CGPoint(x: x + drift * time, y: -diameter + speed * time + 450 * time * time)
+                    guard isOnScreen(position, margin: diameter, size: size) else { continue }
+                    RainArt.draw(burst.rain, glyph: glyph, coin: coin, at: position, diameter: diameter, angle: spin * time * 0.5,
+                                 flip: 1, opacity: fade, in: &context)
+                }
             case .coinFountain:
                 let diameter = Double.random(in: 18...32, using: &rng)
                 let angle = Double.random(in: -2.1 ... -1.05, using: &rng)
@@ -150,6 +184,10 @@ struct EffectsLayer: View {
                                                 width: diameter, height: diameter)), with: .color(color))
             }
         }
+    }
+
+    private func isOnScreen(_ point: CGPoint, margin: Double, size: CGSize) -> Bool {
+        point.y < size.height + margin && point.x > -margin && point.x < size.width + margin
     }
 
     private func drawCoin(_ coin: GraphicsContext.ResolvedImage, at position: CGPoint, diameter: Double, angle: Double,

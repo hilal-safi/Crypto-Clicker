@@ -84,6 +84,7 @@ struct RootView: View {
             askForReviewAfterFirstPrestige(before: before, after: after)
         }
         .modifier(SaveAlerts())
+        .modifier(SceneTheme(isOnMine: tab == .mine))
     }
 
     /// The Mine tab, with the ways it opens the other tabs.
@@ -271,5 +272,18 @@ private struct SaveAlerts: ViewModifier {
             } message: {
                 Text("Your game was saved by a newer version of Crypto Clicker, so this version can't open it without losing what's new. Install the latest version to carry on. Until then nothing is saved over it. Starting over keeps the save on this iPhone for the newer version to open.")
             }
+    }
+}
+
+/// The theme picked in Settings, except on the Mine tab with a night scene behind it: that keeps
+/// the whole screen dark, the status bar and tab bar included, so everything on it stays readable.
+private struct SceneTheme: ViewModifier {
+    let isOnMine: Bool
+    @Environment(GameStore.self) private var store
+    @AppStorage(Preferences.appearanceKey) private var appearance = Appearance.auto
+    @AppStorage(Preferences.mineBackdropKey) private var backdrop = MineBackdrop.bitcoin
+
+    func body(content: Content) -> some View {
+        content.preferredColorScheme(isOnMine && store.game.shown(backdrop).keepsMineDark ? .dark : appearance.colorScheme)
     }
 }

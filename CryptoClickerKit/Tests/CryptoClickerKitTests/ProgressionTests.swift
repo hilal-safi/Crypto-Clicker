@@ -717,20 +717,61 @@ struct AchievementTests {
         #expect(collections.allSatisfy { game.tiersEarned(in: $0) == $0.tierCount })
     }
 
-    /// Rims and tap effects unlock one after another with achievement stars, the first from the
-    /// start and the last well within reach.
-    @Test func coinRimsAndTapEffectsUnlockWithStars() {
-        let rims = CoinRim.allCases.map(\.starsNeeded)
-        let effects = CoinTapEffect.allCases.map(\.starsNeeded)
-        for stars in [rims, effects] {
-            #expect(stars.first == 0)
+    /// Every kind of look starts with a free one, then unlocks one after another with achievement
+    /// stars (the last well within reach) and with prestiges for the last few.
+    @Test func everyKindOfLookUnlocksWithStarsThenPrestiges() {
+        func check<Look: MineLook>(_ kind: Look.Type) {
+            let looks = Look.allCases
+            #expect(looks.first == Look.standard && Look.standard.unlock == .stars(0))
+            let stars = looks.filter { $0.prestigesNeeded == nil }.map(\.starsNeeded)
             #expect(zip(stars, stars.dropFirst()).allSatisfy { $0 < $1 })
-            #expect((stars.last ?? .max) <= AchievementCatalog.tierCount / 2)
+            #expect((stars.last ?? .max) <= AchievementCatalog.tierCount * 2 / 3)
+            let prestiges = looks.compactMap(\.prestigesNeeded)
+            #expect(prestiges.count >= 3 && zip(prestiges, prestiges.dropFirst()).allSatisfy { $0 < $1 })
+            #expect(prestiges.allSatisfy { $0 <= MineLooks.lastPrestigeMilestone })
+            #expect(Set(looks.map(\.name)).count == looks.count && looks.allSatisfy { !$0.detail.isEmpty })
+            #expect(MineLooks.looks(of: Look.kind) == looks.map(\.entry))
         }
-        #expect(Set(CoinRim.allCases.map(\.name)).count == CoinRim.allCases.count)
-        #expect(Set(CoinTapEffect.allCases.map(\.name)).count == CoinTapEffect.allCases.count)
-        #expect(CoinRim.plain.isUnlocked(stars: 0) && !CoinRim.glow.isUnlocked(stars: 2) && CoinRim.glow.isUnlocked(stars: 3))
-        #expect(CoinTapEffect.none.isUnlocked(stars: 0) && !CoinTapEffect.hashStorm.isUnlocked(stars: 79))
+        check(CoinFinish.self)
+        check(CoinRim.self)
+        check(CoinTapEffect.self)
+        check(TapNumberStyle.self)
+        check(TapRain.self)
+        check(MineBackdrop.self)
+        #expect(MineLooks.all.count == 75 && Set(MineLooks.all.map(\.id)).count == 75)
+        #expect(CoinRim.plain.isUnlocked(stars: 0, prestiges: 0) && !CoinRim.glow.isUnlocked(stars: 2, prestiges: 0))
+        #expect(CoinRim.glow.isUnlocked(stars: 3, prestiges: 0) && !CoinTapEffect.hashStorm.isUnlocked(stars: 79, prestiges: 100))
+        #expect(!CoinRim.moonOrbit.isUnlocked(stars: 300, prestiges: 1) && CoinRim.moonOrbit.isUnlocked(stars: 0, prestiges: 2))
+        #expect(CoinRim.ticker.requirement == "140 stars" && TapRain.moons.requirement == "2 prestiges")
+        #expect(MineBackdrop.lunarSurface.requirement == "1 prestige" && LookUnlock.stars(1).requirement == "1 star")
+    }
+
+    /// The prestige milestones list what each one unlocks, and the backgrounds arrive with the
+    /// miners they show. Stars unlock looks as they pass them, and point to the next.
+    @Test func prestigeMilestonesAndStarsUnlockLooks() {
+        let milestones = MineLooks.prestigeMilestones
+        #expect(milestones.map(\.prestiges) == [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 50])
+        #expect(milestones.first?.looks.map(\.title) == ["Forged coin finish", "Lunar Surface background"])
+        #expect(milestones.flatMap(\.looks).count == MineLooks.all.filter { $0.prestigesNeeded != nil }.count)
+        #expect(MineLooks.unlocked(atPrestige: 10).map(\.title) == ["Ruby coin finish", "Prism tap numbers", "Multiverse background"])
+        #expect(MineLooks.unlocked(atPrestige: 9).isEmpty && MineLooks.lastPrestigeMilestone == 50)
+        let shown: [MinerID] = [.lunarBase, .starForge, .blackHoleRig, .multiverseMiner]
+        #expect(MineBackdrop.prestigeMilestones == shown.map(\.prestigesNeeded))
+        #expect(MineLooks.unlocked(starsFrom: 0, to: 5).map(\.title)
+                == ["Clean tap numbers", "Glow rim", "Clean background", "Silver coin finish"])
+        #expect(MineLooks.unlocked(starsFrom: 5, to: 5).isEmpty && MineLooks.unlocked(starsFrom: 9, to: 4).isEmpty)
+        #expect(MineLooks.nextStarUnlock(after: 0)?.title == "Clean tap numbers")
+        #expect(MineLooks.nextStarUnlock(after: 27)?.title == "Coin Burst tap effect")
+        #expect(MineLooks.nextStarUnlock(after: 179)?.title == "Plasma rim" && MineLooks.nextStarUnlock(after: 180) == nil)
+        // The game shows a look only once it's unlocked, and the free one until then.
+        var game = GameState.make()
+        #expect(game.shown(CoinRim.neon) == .plain && game.shown(MineBackdrop.lunarSurface) == .bitcoin)
+        game.debugCountPrestiges(1)
+        #expect(game.shown(MineBackdrop.lunarSurface) == .lunarSurface && game.shown(CoinRim.moonOrbit) == .plain)
+        #expect(!game.hasEveryLook)
+        game.debugEarnAllAchievements()
+        game.debugCountPrestiges(MineLooks.lastPrestigeMilestone)
+        #expect(game.hasEveryLook && game.shown(TapRain.galaxies) == .galaxies)
     }
 
     @Test func aNewGameHasNoAchievements() {

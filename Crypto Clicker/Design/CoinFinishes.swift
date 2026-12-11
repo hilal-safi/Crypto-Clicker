@@ -26,26 +26,16 @@ struct CoinArt: View {
     }
 }
 
-/// The finishes, unlocked by achievement stars, for picking one in Settings.
+/// The coin's finishes, for picking one in Settings.
 struct CoinFinishPicker: View {
     @Environment(GameStore.self) private var store
     @AppStorage(Preferences.coinFinishKey) private var selected = CoinFinish.gold
-    @AppStorage(Preferences.hapticsKey) private var haptics = true
 
     var body: some View {
-        let game = store.game
-        let stars = game.earnedAchievementTiers
-        let prestiges = game.stats.prestiges
-        CoinStyleGrid(intro: "Earn achievement stars to unlock new finishes for the coin, and prestige for the last five. You have \(stars) \(stars == 1 ? "star" : "stars") and \(prestiges) \(prestiges == 1 ? "prestige" : "prestiges").",
-                      items: CoinFinish.allCases, selected: $selected, stars: stars, tint: selected.glow,
-                      name: \.name, starsNeeded: \.starsNeeded,
-                      isUnlocked: { game.isUnlocked($0) }, requirement: { $0.requirement }) { finish, size in
+        LookGrid(selected: $selected, intro: "Finishes for the coin.", tint: store.game.shown(selected).glow) { finish, size in
             CoinArt(finish: finish)
                 .frame(width: size, height: size)
                 .shadow(color: finish.glow.opacity(0.5), radius: size * 0.14)
         }
-        .sensoryFeedback(.selection, trigger: selected) { _, _ in haptics }
-        .navigationTitle("Coin Finish")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

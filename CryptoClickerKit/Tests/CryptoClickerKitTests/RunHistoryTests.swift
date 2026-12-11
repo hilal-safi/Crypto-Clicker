@@ -126,9 +126,9 @@ struct RunHistoryTests {
         #expect(!CoinFinish.aurora.isUnlocked(stars: 1_000, prestiges: 49) && CoinFinish.aurora.isUnlocked(stars: 0, prestiges: 50))
         // The game's own check counts its stars and prestiges.
         var game = GameState.make()
-        #expect(game.isUnlocked(.gold) && !game.isUnlocked(.silver) && !game.isUnlocked(.forged))
+        #expect(game.isUnlocked(CoinFinish.gold) && !game.isUnlocked(CoinFinish.silver) && !game.isUnlocked(CoinFinish.forged))
         game.debugCountPrestiges(5)
-        #expect(game.isUnlocked(.forged) && game.isUnlocked(.platinum) && !game.isUnlocked(.ruby))
+        #expect(game.isUnlocked(CoinFinish.forged) && game.isUnlocked(CoinFinish.platinum) && !game.isUnlocked(CoinFinish.ruby))
     }
 }
 

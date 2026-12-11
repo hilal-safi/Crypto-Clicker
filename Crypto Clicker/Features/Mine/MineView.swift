@@ -28,9 +28,17 @@ struct MineView: View {
     @AppStorage(Preferences.coinFinishKey) private var finish = CoinFinish.gold
     @AppStorage(Preferences.coinRimKey) private var rim = CoinRim.plain
     @AppStorage(Preferences.coinTapEffectKey) private var tapEffect = CoinTapEffect.none
+    @AppStorage(Preferences.tapNumbersKey) private var tapNumbers = TapNumberStyle.classic
+    @AppStorage(Preferences.tapRainKey) private var tapRain = TapRain.coins
+    @AppStorage(Preferences.mineBackdropKey) private var backdrop = MineBackdrop.bitcoin
     @AppStorage(Preferences.stepsInviteDismissedKey) private var stepsInviteDismissed = false
+    /// Where the coin is on screen, for the backgrounds centered on it.
+    @State private var coinFrame: CGRect?
 
     var body: some View {
+        // Looks locked again (after a reset) fall back to the ones every game starts with. While a
+        // night scene is behind it, the whole screen is dark (see `SceneTheme`).
+        let shownBackdrop = store.game.shown(backdrop)
         NavigationStack {
             // In the opening the coin is large and holds still: it gets a fixed share of the screen,
             // and tips and the first miners come and go in the room under it. Once power-ups,
@@ -51,8 +59,8 @@ struct MineView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 ZStack {
-                    MineBackground()
-                    // Coins fall behind the content, so they never cover the balance or buttons.
+                    MineBackground(backdrop: shownBackdrop, coin: coinFrame)
+                    // The rain falls behind the content, so it never covers the balance or buttons.
                     EffectsLayer(effects: effects)
                         .ignoresSafeArea()
                 }
@@ -84,18 +92,21 @@ struct MineView: View {
                 }
                 GeometryReader { proxy in
                     let cap = isOpening ? CoinButton.freshMaximumSize : CoinButton.maximumSize
-                    // Looks locked again (after a reset) fall back to the plain coin.
-                    let stars = game.earnedAchievementTiers
+                    let rain = game.shown(tapRain)
                     CoinButton(tapValue: game.tapValue(at: now), exactNumbers: exactNumbers,
-                               finish: game.isUnlocked(finish) ? finish : .gold,
-                               rim: rim.isUnlocked(stars: stars) ? rim : .plain,
-                               tapEffect: tapEffect.isUnlocked(stars: stars) ? tapEffect : .none,
-                               maxSize: CoinButton.size(in: proxy.size, cap: cap)) {
-                        effects.rainCoins()
+                               finish: game.shown(finish), rim: game.shown(rim), tapEffect: game.shown(tapEffect),
+                               numberStyle: game.shown(tapNumbers), maxSize: CoinButton.size(in: proxy.size, cap: cap)) {
+                        effects.rainCoins(rain: rain)
                         return store.tap()
                     }
                     .frame(width: proxy.size.width, height: proxy.size.height)
                 }
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    // The coin: as big as the area lets it be, in the middle.
+                    let area = proxy.frame(in: .global)
+                    let side = CoinButton.size(in: area.size, cap: isOpening ? CoinButton.freshMaximumSize : CoinButton.maximumSize)
+                    return CGRect(x: area.midX - side / 2, y: area.midY - side / 2, width: side, height: side)
+                } action: { coinFrame = $0 }
                 .frame(height: isOpening ? max(CoinButton.minimumSize, (height * Self.openingCoinShare).rounded()) : nil)
                 .frame(minHeight: CoinButton.minimumSize, idealHeight: CoinButton.minimumSize,
                        maxHeight: isOpening ? nil : .infinity)
@@ -274,9 +285,9 @@ private struct ExactBalance: View {
     }
 }
 
-/// The big tappable coin, in the finish the player picked. Each tap pops a floating "+value" above
-/// it (what that tap earned, combo included), in the same form as the balance: every digit, or the
-/// short form.
+/// The big tappable coin, in the finish and rim the player picked. Each tap sets off the tap
+/// effect picked and pops a floating "+value" above it in the tap numbers' style: what that tap
+/// earned, combo included, in the same form as the balance (every digit, or the short form).
 struct CoinButton: View {
     /// The smallest the home screen lets the coin get...
     static let minimumSize: CGFloat = 200
@@ -302,6 +313,7 @@ struct CoinButton: View {
     var finish = CoinFinish.gold
     var rim = CoinRim.plain
     var tapEffect = CoinTapEffect.none
+    var numberStyle = TapNumberStyle.classic
     var maxSize = CoinButton.maximumSize
     /// Taps the coin and returns what that tap earned.
     let onTap: () -> Double
@@ -316,8 +328,12 @@ struct CoinButton: View {
 
     struct Floater: Identifiable {
         let id: Int
+        /// What the tap earned, without its sign.
         let text: String
+        let style: TapNumberStyle
         let xOffset: CGFloat
+        /// 0 to 1, for the styles that vary from tap to tap.
+        let seed: Double
     }
 
     var body: some View {
@@ -351,7 +367,7 @@ struct CoinButton: View {
         .overlay {
             ZStack {
                 ForEach(floaters) { floater in
-                    FloatingText(text: floater.text)
+                    FloatingNumber(text: floater.text, style: floater.style, seed: floater.seed)
                         .offset(x: floater.xOffset, y: -70)
                 }
             }
@@ -382,7 +398,8 @@ struct CoinButton: View {
 
     private func spawnFloater(_ earned: Double) {
         // Spread across 210 points (half as wide again as the 140 they had), so quick taps don't stack.
-        let floater = Floater(id: taps, text: "+\(text(earned))", xOffset: .random(in: -126...126))
+        let floater = Floater(id: taps, text: text(earned), style: numberStyle, xOffset: .random(in: -126...126),
+                              seed: .random(in: 0...1))
         floaters.append(floater)
         if floaters.count > 12 { floaters.removeFirst(floaters.count - 12) }
         Task {
@@ -397,28 +414,6 @@ private struct CoinPressStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.93 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.5), value: configuration.isPressed)
-    }
-}
-
-private struct FloatingText: View {
-    let text: String
-    @State private var risen = false
-
-    var body: some View {
-        Text(text)
-            .font(.title.weight(.heavy))
-            .fontDesign(.rounded)
-            .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.4) // Long values shrink instead of running off the screen.
-            .frame(maxWidth: 300)
-            .foregroundStyle(Theme.gold)
-            .shadow(color: .black.opacity(0.6), radius: 3, y: 1)
-            .offset(y: risen ? -100 : 0)
-            .opacity(risen ? 0 : 1)
-            .onAppear {
-                withAnimation(.easeOut(duration: 0.9)) { risen = true }
-            }
     }
 }
 

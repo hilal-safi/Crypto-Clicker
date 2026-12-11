@@ -140,7 +140,7 @@ private struct HowToChapter: Identifiable {
             "Every star adds 1% to production for good.",
             "They're in collections (Mining, Fleet, Arcade, Casino, Market, Daily and Prestige), each showing how many of its stars you have.",
             "Hard Hat and Scam Buster are badges for clearing levels of Hash Smash and waves of Scam Invaders in one game on Hard.",
-            "Stars unlock finishes, rims and tap effects for the coin in Settings › Appearance.",
+            "Stars unlock looks for the Mine tab in Settings › Looks: coin finishes and rims, tap effects, tap numbers, rain and backgrounds.",
         ]),
     ]) }
 
@@ -201,7 +201,7 @@ private struct HowToChapter: Identifiable {
         ]),
         HowToTopic("clock.arrow.circlepath", "Run History", "History on the Prestige card compares every run.", [
             "How long each run took, what it mined, the points it earned, and your records: the fastest, the most points, the most coins and the highest income.",
-            "Milestones at 1, 5, 10, 25 and 50 prestiges each unlock a coin finish.",
+            "Milestones from 1 to 50 prestiges unlock looks for the Mine tab, from coin finishes to backgrounds. The prestiges that reveal new miners unlock a background of where they mine.",
         ]),
     ])
 
