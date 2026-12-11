@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import CryptoClickerKit
 
 /// The home screen, in order of importance: the balance with coins per second and per tap, the coin
@@ -289,6 +290,7 @@ private struct ExactBalance: View {
 /// The big tappable coin, in the finish and rim the player picked. Each tap sets off the tap
 /// effect picked and pops a floating "+value" above it in the tap numbers' style: what that tap
 /// earned, combo included, in the same form as the balance (every digit, or the short form).
+/// Every finger counts, however many are on it at once (see `CoinTouchArea`).
 struct CoinButton: View {
     /// The smallest the home screen lets the coin get...
     static let minimumSize: CGFloat = 200
@@ -323,6 +325,10 @@ struct CoinButton: View {
     @AppStorage(Preferences.soundsKey) private var sounds = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var taps = 0
+    /// A finger is on the coin.
+    @State private var isPressed = false
+    /// Fingers that landed while another was still down, each with a bounce of its own.
+    @State private var bounces = 0
     @State private var floaters: [Floater] = []
     /// Tap effects still playing.
     @State private var bursts: [TapBurst] = []
@@ -338,45 +344,67 @@ struct CoinButton: View {
     }
 
     var body: some View {
-        Button {
-            taps += 1
-            let earned = onTap()
-            if sounds { TapSound.play() }
-            if !reduceMotion {
-                spawnFloater(earned)
-                spawnBurst()
+        CoinArt(finish: finish)
+            .overlay { CoinRimView(rim: rim, color: finish.glow) }
+            .frame(maxWidth: maxSize, maxHeight: maxSize)
+            .shadow(color: finish.glow.opacity(0.45), radius: 28)
+            .shadow(color: .black.opacity(0.3), radius: 14, y: 10)
+            // Squeezed while a finger is on it, and a quick bounce for each finger that lands while
+            // another is still down, so taps with two fingers bounce too.
+            .keyframeAnimator(initialValue: 1.0, trigger: bounces) { coin, scale in
+                coin.scaleEffect(scale)
+            } keyframes: { _ in
+                CubicKeyframe(0.95, duration: 0.05)
+                SpringKeyframe(1, duration: 0.3, spring: .init(response: 0.25, dampingRatio: 0.5))
             }
-        } label: {
-            CoinArt(finish: finish)
-                .overlay { CoinRimView(rim: rim, color: finish.glow) }
-                .frame(maxWidth: maxSize, maxHeight: maxSize)
-                .shadow(color: finish.glow.opacity(0.45), radius: 28)
-                .shadow(color: .black.opacity(0.3), radius: 14, y: 10)
-                .contentShape(.circle)
-        }
-        .buttonStyle(CoinPressStyle())
-        .overlay {
-            GeometryReader { proxy in
-                let coin = min(proxy.size.width, proxy.size.height)
-                // Wider than tall: the effects spread sideways (see `TapEffectsLayer.spread`).
-                TapEffectsLayer(bursts: bursts, coin: coin)
-                    .frame(width: coin * 3.96, height: coin * 2.2)
-                    .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+            .animation(.spring(response: 0.25, dampingFraction: 0.5)) { coin in
+                coin.scaleEffect(isPressed ? 0.93 : 1)
             }
-            .allowsHitTesting(false)
-        }
-        .overlay {
-            ZStack {
-                ForEach(floaters) { floater in
-                    FloatingNumber(text: floater.text, style: floater.style, seed: floater.seed)
-                        .offset(x: floater.xOffset, y: -70)
+            .overlay {
+                CoinTouchArea { othersDown in
+                    isPressed = true
+                    if othersDown { bounces += 1 }
+                } onRelease: {
+                    isPressed = false
+                } onTap: {
+                    tap()
                 }
             }
-            .allowsHitTesting(false)
+            .overlay {
+                GeometryReader { proxy in
+                    let coin = min(proxy.size.width, proxy.size.height)
+                    // Wider than tall: the effects spread sideways (see `TapEffectsLayer.spread`).
+                    TapEffectsLayer(bursts: bursts, coin: coin)
+                        .frame(width: coin * 3.96, height: coin * 2.2)
+                        .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                }
+                .allowsHitTesting(false)
+            }
+            .overlay {
+                ZStack {
+                    ForEach(floaters) { floater in
+                        FloatingNumber(text: floater.text, style: floater.style, seed: floater.seed)
+                            .offset(x: floater.xOffset, y: -70)
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+            .sensoryFeedback(hapticStrength.feedback, trigger: taps) { _, _ in haptics }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Mine coin")
+            .accessibilityHint("Earns \(tapText) coins per tap")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { tap() }
+    }
+
+    private func tap() {
+        taps += 1
+        let earned = onTap()
+        if sounds { TapSound.play() }
+        if !reduceMotion {
+            spawnFloater(earned)
+            spawnBurst()
         }
-        .sensoryFeedback(hapticStrength.feedback, trigger: taps) { _, _ in haptics }
-        .accessibilityLabel("Mine coin")
-        .accessibilityHint("Earns \(tapText) coins per tap")
     }
 
     private var tapText: String { text(tapValue) }
@@ -410,11 +438,76 @@ struct CoinButton: View {
     }
 }
 
-private struct CoinPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.93 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.5), value: configuration.isPressed)
+/// The coin's touch surface, round like the coin. Every finger that lands on it and lifts is a tap,
+/// however many are down at once: a SwiftUI button follows one finger, and one landing before the
+/// last had lifted cancelled the press, so quick taps with two fingers squeezed the coin but
+/// earned nothing. A finger dragged well off the coin before lifting doesn't tap, as with a button.
+private struct CoinTouchArea: UIViewRepresentable {
+    /// A finger landed: whether another was already down.
+    let onLand: (_ othersDown: Bool) -> Void
+    /// No finger is on the coin any more.
+    let onRelease: () -> Void
+    let onTap: () -> Void
+
+    func makeUIView(context: Context) -> TouchView {
+        let view = TouchView()
+        view.isMultipleTouchEnabled = true
+        view.backgroundColor = .clear
+        return view
+    }
+
+    func updateUIView(_ view: TouchView, context: Context) {
+        view.onLand = onLand
+        view.onRelease = onRelease
+        view.onTap = onTap
+    }
+
+    final class TouchView: UIView {
+        var onLand: (Bool) -> Void = { _ in }
+        var onRelease: () -> Void = {}
+        var onTap: () -> Void = {}
+        /// The fingers on the coin.
+        private var down: Set<ObjectIdentifier> = []
+        /// How far off the coin a finger can lift and still tap.
+        private static let slop: CGFloat = 60
+
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+            distance(from: point) <= radius
+        }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+            for touch in touches {
+                onLand(!down.isEmpty)
+                down.insert(ObjectIdentifier(touch))
+            }
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+            for touch in touches where down.remove(ObjectIdentifier(touch)) != nil {
+                if distance(from: touch.location(in: self)) <= radius + Self.slop { onTap() }
+            }
+            if down.isEmpty { onRelease() }
+        }
+
+        /// A scroll took the touch, or the app left the screen: no tap.
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+            for touch in touches { down.remove(ObjectIdentifier(touch)) }
+            if down.isEmpty { onRelease() }
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window == nil, !down.isEmpty {
+                down.removeAll()
+                onRelease()
+            }
+        }
+
+        private var radius: CGFloat { min(bounds.width, bounds.height) / 2 }
+
+        private func distance(from point: CGPoint) -> CGFloat {
+            hypot(point.x - bounds.midX, point.y - bounds.midY)
+        }
     }
 }
 
