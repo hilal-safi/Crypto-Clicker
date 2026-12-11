@@ -102,10 +102,12 @@ public enum AchievementCatalog {
     ]
 
     /// Each tier costs about fifteen times the one before, and a unit 15% more than the last, so
-    /// a long game owns about twenty fewer of each tier than the one below it: after eight weeks,
-    /// a simulated casual player has about 460 Chromebooks, 180 Galactic Hashnets and 140
-    /// Multiverse Miners, and adds only a few a week. So the counts come down a tier at a time, to
-    /// Mythic at 440 Chromebooks and 120 Multiverse Miners, each a long game's worth.
+    /// a long game owns about twenty fewer of each tier than the one below it (and a few fewer of
+    /// each of the last four, a dozen times the one before): after ten weeks, a simulated casual
+    /// player has about 520 Chromebooks, 240 Galactic Hashnets, 140 Multiverse Miners and 120 Time
+    /// Crystal Arrays, and adds only a few a week. So the counts come down a tier at a time, to
+    /// Mythic at 440 Chromebooks, 120 Multiverse Miners and 80 Infinity Engines, each a long
+    /// game's worth.
     private static let miners: [Achievement] = MinerID.allCases.enumerated().map { index, miner in
         Achievement(id: "own-\(miner.rawValue)", name: localized("\(miner.name) Fleet"), detail: localized("Own \(miner.pluralName) at once"),
                     emoji: miner.emoji, imageName: nil, metric: .miner(miner), thresholds: fleetThresholds(tier: index))
@@ -113,6 +115,13 @@ public enum AchievementCatalog {
 
     /// Bronze, silver, gold and mythic counts for the miner `tier` places up the ladder.
     static func fleetThresholds(tier: Int) -> [Double] {
+        // The last four come late, a few weeks apart, and cost less over the tier before than the
+        // others do, so a long game owns nearly as many of each as of the Multiverse Miner: ten
+        // fewer a tier from its Gold and Mythic.
+        if tier >= 16 {
+            let fewer = Double(tier - 15) * 10
+            return [25, 30, 100 - fewer, 120 - fewer]
+        }
         let tier = Double(max(0, tier))
         func rounded(_ value: Double, to step: Double) -> Double { (value / step).rounded() * step }
         return [25, max(30, rounded(100 - 5 * tier, to: 5)), rounded(250 - 10 * tier, to: 10), rounded(440 - 21.5 * tier, to: 10)]

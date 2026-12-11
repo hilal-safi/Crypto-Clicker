@@ -1,7 +1,8 @@
 import Foundation
 
-/// Power-ups bought in levels with coins and kept through prestiges, like Offline Mining (which
-/// keeps its own rules: see `GameState.offlineMiningLevel`). Offline Efficiency raises the share
+/// Power-ups bought in levels with coins, like Offline Mining (which keeps its own rules: see
+/// `GameState.offlineMiningLevel`). A prestige halves their levels, and takes Offline Efficiency
+/// back to 15%, unless the HODL perk keeps them all. Offline Efficiency raises the share
 /// of the income that time away pays, from 5% to all of it, in 95 levels of 1%; it comes first
 /// so the Shop lists it right under Offline Mining. Three build up the coin's combo: Combo Booster
 /// raises the biggest combo from ×2 to ×13 (half a step a level for six levels, then a whole one

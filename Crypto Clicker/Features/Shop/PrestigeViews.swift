@@ -140,16 +140,22 @@ struct PrestigeSheet: View {
                         Label("Miner Mk upgrades", systemImage: "arrow.up.forward.circle")
                     }
                     Label(resetUpgradesText(game), systemImage: "sparkles")
+                    if !game.hasPerk(.hodl) {
+                        Label("Power-ups: Offline Mining back to 15 minutes, Offline Efficiency to 15%, and the others to half their levels (HODL keeps them all)",
+                              systemImage: "bolt")
+                    }
                 }
                 Section("Keeps") {
                     Label("Prestige points, their bonus and your perks", systemImage: "rosette")
                     Label("Achievements and statistics", systemImage: "trophy")
-                    Label("Offline Mining and Offline Efficiency", systemImage: "moon.zzz")
+                    if game.hasPerk(.hodl) {
+                        Label("Every power-up (HODL)", systemImage: "bolt.fill")
+                    }
                     Label("Unlocked mini-games", systemImage: "gamecontroller")
                     Label("Your daily streak and quests", systemImage: "calendar")
                     Label("Steps already rewarded", systemImage: "figure.walk")
-                    if game.hasPerk(.headStart) {
-                        Label("Head Start: 10 Chromebooks, 10 Desktops and 5 GPU Rigs", systemImage: "flag.checkered")
+                    if let start = [PerkID.flyingStart, .biggerHeadStart, .headStart].first(where: game.hasPerk) {
+                        Label("\(start.name): \(Self.minersText(game.startingMiners))", systemImage: start.symbol)
                     }
                 }
                 if game.stats.prestiges == 0 {
@@ -171,6 +177,7 @@ struct PrestigeSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle("Prestige")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -195,6 +202,17 @@ struct PrestigeSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Opaque at every height: at half height the sheet's glass let the Shop behind show through
+        // and made the numbers hard to read.
+        .presentationBackground { AppBackground(tint: Theme.arcade) }
+    }
+
+    /// "10 Chromebooks, 10 Desktops and 5 GPU Rigs", cheapest tier first.
+    static func minersText(_ miners: [MinerID: Int]) -> String {
+        let parts = miners.sorted { $0.key.tier < $1.key.tier }
+            .map { "\(CoinFormat.grouped($0.value)) \($0.value == 1 ? $0.key.name : $0.key.pluralName)" }
+        guard let last = parts.last, parts.count > 1 else { return parts.last ?? "" }
+        return parts.dropLast().joined(separator: ", ") + " and " + last
     }
 
     private func resetUpgradesText(_ game: GameState) -> String {

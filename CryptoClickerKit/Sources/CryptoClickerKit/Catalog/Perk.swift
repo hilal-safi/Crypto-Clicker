@@ -22,6 +22,7 @@ public enum PerkBranch: String, CaseIterable, Sendable, Identifiable {
 /// bonus they give: that bonus counts every point ever earned. Some perks need another first.
 public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
     case headStart, blueprints, bulkDiscount, engineeringTeam, compoundInterest
+    case biggerHeadStart, flyingStart, hodl
     case strongFingers, muscleMemory, comboMaster, autoClickerPro
     case airdropRadar, bullMarket, whaleWatcher, marketInsider, arcadeChampion, marathon, luckyStreak
 
@@ -34,6 +35,9 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .bulkDiscount: localized("Bulk Discount")
         case .engineeringTeam: localized("Engineering Team")
         case .compoundInterest: localized("Compound Interest")
+        case .biggerHeadStart: localized("Bigger Head Start")
+        case .flyingStart: localized("Flying Start")
+        case .hodl: localized("HODL")
         case .strongFingers: localized("Strong Fingers")
         case .muscleMemory: localized("Muscle Memory")
         case .comboMaster: localized("Combo Master")
@@ -55,6 +59,9 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .bulkDiscount: localized("Miners cost 10% less")
         case .engineeringTeam: localized("Keep miner Mk upgrades when you prestige")
         case .compoundInterest: localized("Every achievement star adds 2% production instead of 1%")
+        case .biggerHeadStart: localized("Start every run with 25 Chromebooks, 25 Desktops, 20 GPU Rigs, 10 Servers and 5 Data Centers")
+        case .flyingStart: localized("Start every run with 50 of each miner up to the Data Center, and 25 Mine Centers and Robot Assistants")
+        case .hodl: localized("Keep every power-up when you prestige")
         case .strongFingers: localized("Taps earn 50% more")
         case .muscleMemory: localized("Keep tapping upgrades when you prestige")
         case .comboMaster: localized("Combos build twice as fast and reach at least ×3")
@@ -73,6 +80,9 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
     public var symbol: String {
         switch self {
         case .headStart: "flag.checkered"
+        case .biggerHeadStart: "flag.2.crossed.fill"
+        case .flyingStart: "airplane.departure"
+        case .hodl: "hand.raised.fill"
         case .blueprints: "doc.text.fill"
         case .bulkDiscount: "tag.fill"
         case .engineeringTeam: "wrench.and.screwdriver.fill"
@@ -108,10 +118,13 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .bullMarket: 150
         case .bulkDiscount: 250
         case .luckyStreak: 400
+        case .biggerHeadStart: 500
         case .whaleWatcher: 750
         case .autoClickerPro: 1_500
         case .engineeringTeam: 3_000
         case .compoundInterest: 6_000
+        case .hodl: 12_000
+        case .flyingStart: 24_000
         }
     }
 
@@ -120,7 +133,10 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         switch self {
         case .blueprints, .bulkDiscount: .headStart
         case .engineeringTeam: .blueprints
+        case .hodl: .engineeringTeam
         case .compoundInterest: .bulkDiscount
+        case .biggerHeadStart: .headStart
+        case .flyingStart: .biggerHeadStart
         case .muscleMemory, .comboMaster: .strongFingers
         case .autoClickerPro: .muscleMemory
         case .bullMarket, .whaleWatcher: .airdropRadar
@@ -130,7 +146,7 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var branch: PerkBranch {
         switch self {
-        case .headStart, .blueprints, .bulkDiscount, .engineeringTeam, .compoundInterest: .mining
+        case .headStart, .blueprints, .bulkDiscount, .engineeringTeam, .compoundInterest, .biggerHeadStart, .flyingStart, .hodl: .mining
         case .strongFingers, .muscleMemory, .comboMaster, .autoClickerPro: .tapping
         case .airdropRadar, .bullMarket, .whaleWatcher, .marketInsider, .arcadeChampion, .marathon, .luckyStreak: .fortune
         }

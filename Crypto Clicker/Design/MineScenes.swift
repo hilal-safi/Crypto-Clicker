@@ -790,7 +790,7 @@ struct MineBackdropPicker: View {
     var body: some View {
         let shownFinish = store.game.shown(finish)
         LookGrid(selected: $selected,
-                 intro: "Backgrounds for the Mine tab; the night scenes keep it dark. The prestiges that reveal new miners unlock where they mine.",
+                 intro: "Backgrounds for the Mine tab; the night scenes keep it dark. The prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock where they mine.",
                  tint: shownFinish.glow) { backdrop, size in
             let height = size * 1.5
             let coin = MineScene.previewCoin(in: CGSize(width: size, height: height))

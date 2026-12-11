@@ -7,12 +7,13 @@ import Foundation
 /// costs 15% more than the last, so the next tier soon becomes the better deal, while older tiers
 /// come back into it as newer ones get dear (the Shop marks the best value). The Lunar Base, the
 /// Asteroid Harvester and the Galactic Hashnet open up only after the first prestige, and the last
-/// three, for the long game, after more (`prestigesNeeded`).
+/// seven, for the long game, after more (`prestigesNeeded`).
 public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
     case chromebook, desktop, gpuRig, server, dataCenter
     case mineCenter, robotAssistant, aiMiner, quantumComputer, spaceColony
     case lunarBase, asteroidHarvester, galacticHashnet
     case starForge, blackHoleRig, multiverseMiner
+    case darkMatterDrill, quasarEngine, timeCrystalArray, infinityEngine
 
     public var id: String { rawValue }
 
@@ -34,6 +35,10 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .starForge: localized("Star Forge")
         case .blackHoleRig: localized("Black Hole Rig")
         case .multiverseMiner: localized("Multiverse Miner")
+        case .darkMatterDrill: localized("Dark Matter Drill")
+        case .quasarEngine: localized("Quasar Engine")
+        case .timeCrystalArray: localized("Time Crystal Array")
+        case .infinityEngine: localized("Infinity Engine")
         }
     }
 
@@ -63,6 +68,10 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .starForge: "🌟"
         case .blackHoleRig: "🕳️"
         case .multiverseMiner: "🌀"
+        case .darkMatterDrill: "🌑"
+        case .quasarEngine: "💫"
+        case .timeCrystalArray: "⏳"
+        case .infinityEngine: "♾️"
         }
     }
 
@@ -84,6 +93,10 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .starForge: localized("Hashes forged in the heart of a star.")
         case .blackHoleRig: localized("Nothing escapes it, not even a block.")
         case .multiverseMiner: localized("Mines every universe at once.")
+        case .darkMatterDrill: localized("Mines the unseen five-sixths of the universe.")
+        case .quasarEngine: localized("Runs on the brightest light in the cosmos.")
+        case .timeCrystalArray: localized("Hashes the same block in every moment at once.")
+        case .infinityEngine: localized("Mines without end.")
         }
     }
 
@@ -143,6 +156,12 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .starForge: 94_000_000_000_000_000
         case .blackHoleRig: 1_700_000_000_000_000_000
         case .multiverseMiner: 30_000_000_000_000_000_000
+        // Twelve times the tier before each: the last four come one at a time in the late game,
+        // each the main way production keeps growing until the next.
+        case .darkMatterDrill: 360e18
+        case .quasarEngine: 4.3e21
+        case .timeCrystalArray: 52e21
+        case .infinityEngine: 620e21
         }
     }
 
@@ -178,11 +197,15 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .starForge: 870_000_000
         case .blackHoleRig: 5_100_000_000
         case .multiverseMiner: 30_000_000_000
+        case .darkMatterDrill: 180_000_000_000
+        case .quasarEngine: 1_080_000_000_000
+        case .timeCrystalArray: 6_500_000_000_000
+        case .infinityEngine: 39_000_000_000_000
         }
     }
 
     /// Prestiges needed before this tier appears: none for the first ten, one for the Lunar Base,
-    /// the Asteroid Harvester and the Galactic Hashnet, and more for the last three
+    /// the Asteroid Harvester and the Galactic Hashnet, and more for the last seven
     /// (`Tuning.lateMinerPrestiges`).
     public var prestigesNeeded: Int {
         switch self {
@@ -190,6 +213,10 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .starForge: Tuning.lateMinerPrestiges[0]
         case .blackHoleRig: Tuning.lateMinerPrestiges[1]
         case .multiverseMiner: Tuning.lateMinerPrestiges[2]
+        case .darkMatterDrill: Tuning.lateMinerPrestiges[3]
+        case .quasarEngine: Tuning.lateMinerPrestiges[4]
+        case .timeCrystalArray: Tuning.lateMinerPrestiges[5]
+        case .infinityEngine: Tuning.lateMinerPrestiges[6]
         default: 0
         }
     }

@@ -210,7 +210,7 @@ struct SettingsView: View {
                 LabeledContent(LookKind.background.title, value: game.shown(backdrop).name)
             }
         } header: {
-            SettingsHeader("Looks", info: "Looks for the Mine tab: the coin's finish and rim, what each tap sets off, how its coins float up, what rains down behind, and the background. Achievement stars unlock most of them and prestiging the rest; the prestiges that reveal new miners unlock a background of where they mine. Looks change nothing else.")
+            SettingsHeader("Looks", info: "Looks for the Mine tab: the coin's finish and rim, what each tap sets off, how its coins float up, what rains down behind, and the background. Achievement stars unlock most of them and prestiging the rest; the prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock a background of where they mine. Looks change nothing else.")
         } footer: {
             SettingsNote(note)
         }

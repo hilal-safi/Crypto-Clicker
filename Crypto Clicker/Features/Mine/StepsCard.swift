@@ -301,21 +301,18 @@ struct PrestigeBadge: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             } else {
-                VStack(spacing: 0) {
-                    HStack(spacing: 3) {
-                        Image(systemName: "sparkles")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Theme.accent)
-                        Text(count)
-                            .font(.subheadline.weight(.bold))
-                            .monospacedDigit()
-                    }
-                    Text(unit)
-                        .font(.caption.weight(.semibold))
+                // Just the sparkle and the count, large: beside the steps it reads at a glance.
+                HStack(spacing: 5) {
+                    Image(systemName: "sparkles")
+                        .font(.title2.weight(.bold))
                         .foregroundStyle(Theme.accent)
+                    Text(count)
+                        .font(.title.weight(.bold))
+                        .fontDesign(.rounded)
+                        .monospacedDigit()
                 }
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.5)
             }
         }
         .padding(.horizontal, isWide ? 12 : 6)

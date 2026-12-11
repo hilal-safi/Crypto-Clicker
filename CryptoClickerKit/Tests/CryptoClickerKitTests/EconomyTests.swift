@@ -324,11 +324,13 @@ struct ProductionTests {
         #expect(game.legacyTiers(for: .chromebook) == 2)
         #expect(game.legacyTiers(for: .desktop) == 1)
         #expect(approx(game.rate(of: .chromebook), before * Tuning.legacyMultiplier))
-        // With every tier at a hundred, the Chromebook counts the twelve from the Data Center up.
+        // With every tier at a hundred, the Chromebook counts the sixteen from the Data Center up,
+        // the Galactic Hashnet the four last tiers, and the Multiverse Miner the Infinity Engine.
         for miner in MinerID.allCases { game.miners[miner] = 100 }
-        #expect(game.legacyTiers(for: .chromebook) == 12)
-        #expect(game.legacyTiers(for: .galacticHashnet) == 0)
-        #expect(game.legacyTiers(for: .multiverseMiner) == 0)
+        #expect(game.legacyTiers(for: .chromebook) == 16)
+        #expect(game.legacyTiers(for: .galacticHashnet) == 4)
+        #expect(game.legacyTiers(for: .multiverseMiner) == 1)
+        #expect(game.legacyTiers(for: .darkMatterDrill) == 0)
         // What reaching a hundred would lift: owned tiers four or more below, until it's reached.
         var climbing = GameState.make(miners: [.chromebook: 10, .gpuRig: 3, .mineCenter: 40, .server: 5])
         #expect(climbing.legacyBeneficiaries(of: .mineCenter) == [.chromebook])  // The Desktop isn't owned.
@@ -508,16 +510,31 @@ struct ProductionTests {
         #expect(state.offlineMiningPrice == shop(106))
     }
 
-    @Test func aPrestigeKeepsOfflineMining() {
+    @Test func aPrestigeTakesPowerUpsBackUnlessHODLKeepsThem() {
         var state = GameState.make(coins: 5, miners: [.desktop: 3])
-        state.offlineMiningLevel = 14
-        state.powerUps[.offlineEfficiency] = 6
+        state.offlineMiningLevel = 40
+        state.powerUps = [.offlineEfficiency: 60, .comboBooster: 7, .quickCombos: 1, .comboKeeper: 4, .airdropMagnet: 5]
         state.stats.lifetimeCoins = 1e11
+        var hodl = state
         #expect(state.prestige(at: at(10)) > 0)
-        #expect(state.offlineMiningLevel == 14)
-        #expect(state.offlineCap == 3_600)
-        #expect(state.powerUpLevel(.offlineEfficiency) == 6) // Power-ups stay after a prestige.
-        #expect(approx(state.offlineEfficiency, 0.11))
+        // Offline Mining back to 15 minutes, Offline Efficiency to 15%, the others to half their
+        // levels, rounded up.
+        #expect(state.offlineCap == 15 * 60)
+        #expect(approx(state.offlineEfficiency, 0.15))
+        #expect(state.powerUps == [.offlineEfficiency: 10, .comboBooster: 4, .quickCombos: 1, .comboKeeper: 2, .airdropMagnet: 3])
+        // Less than that stays as it was.
+        var low = GameState.make()
+        low.offlineMiningLevel = 2
+        low.powerUps = [.offlineEfficiency: 6]
+        low.stats.lifetimeCoins = 1e11
+        #expect(low.prestige(at: at(10)) > 0)
+        #expect(low.offlineMiningLevel == 2 && low.powerUps == [.offlineEfficiency: 6])
+        #expect(approx(low.offlineEfficiency, 0.11))
+        // HODL keeps them all.
+        hodl.perks = [.hodl]
+        #expect(hodl.prestige(at: at(10)) > 0)
+        #expect(hodl.offlineMiningLevel == 40)
+        #expect(hodl.powerUps == [.offlineEfficiency: 60, .comboBooster: 7, .quickCombos: 1, .comboKeeper: 4, .airdropMagnet: 5])
     }
 
     @Test func powerUpAmountsAreWhatTheShopShows() {

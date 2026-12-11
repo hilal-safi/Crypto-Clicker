@@ -240,7 +240,7 @@ struct SaveTests {
         #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 38}}"#).offlineEfficiency == 1)
         // From version 14 on, levels are saved as they are.
         #expect(try decode(#"{"version": 14, "powerUps": {"offlineEfficiency": 29}}"#).offlineEfficiency == 0.34)
-        #expect(GameState.saveVersion == 14)
+        #expect(GameState.saveVersion == 15)
     }
 
     @Test func corruptFieldsFallBackToDefaults() throws {

@@ -318,7 +318,8 @@ public enum TapRain: String, MineLook, Codable {
     }
 }
 
-/// The Mine screen's background. The prestiges that reveal new miners unlock where they mine.
+/// The Mine screen's background. The prestiges that reveal the Lunar Base, the Star Forge, the Black
+/// Hole Rig and the Multiverse Miner unlock where they mine.
 public enum MineBackdrop: String, MineLook, Codable {
     case bitcoin, clean, candlesticks, goldRush, codeRain, synthwave, neonCity
     // Prestiges' backgrounds.

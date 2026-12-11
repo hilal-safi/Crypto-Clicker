@@ -6,8 +6,8 @@ No real cryptocurrency, no ads, no purchases.
 
 ## Features
 
-- **Mining.** Tap for coins and build quick-tap combos, then buy 16 miners from a Chromebook to a
-  Multiverse Miner (the last six wait for prestiges). Each unit costs 15% more (the first three GPU Rigs and Servers less, so the
+- **Mining.** Tap for coins and build quick-tap combos, then buy 20 miners from a Chromebook to an
+  Infinity Engine (the last ten wait for prestiges). Each unit costs 15% more (the first three GPU Rigs and Servers less, so the
   opening reaches them in about ten minutes and half an hour), milestones double output and Mk
   upgrades triple it, and the Shop marks the best value and shows what each miner and upgrade adds to your
   income and how soon it pays for itself (a miner's in the pop-up from its icon). A new tier or a
@@ -20,9 +20,11 @@ No real cryptocurrency, no ads, no purchases.
   (a quarter hour a level up to a day). Time away pays 5% of your income, and Offline Efficiency
   adds 1% per level (95 levels, the last few costing up to a quintillion) up to all of it.
 - **Prestige.** After 15 billion coins mined, start a new run for points that add production (5% each
-  for the first 50, then with the square root of the points) and buy permanent perks. The first
-  prestige reveals three new miners, the 4th, 7th and 10th one more each, and a few late upgrades
-  and power-ups wait for a prestige or more. Run History compares every run (how long it took, what it mined, the
+  for the first 50, then with the square root of the points) and buy 19 permanent perks. A prestige
+  resets coins, miners and upgrades, and power-ups drop back (Offline Mining to 15 minutes, Offline
+  Efficiency to 15%, the rest to half their levels) unless the HODL perk keeps them. The first
+  prestige reveals three new miners, the 4th, 7th, 10th, 11th, 13th, 15th and 17th one more each,
+  and a few late upgrades and power-ups wait for a prestige or more. Run History compares every run (how long it took, what it mined, the
   points it earned), and fifteen prestige milestones, from 1 to 50 prestiges, unlock 24 looks for
   the Mine tab.
 - **Daily play.** A daily reward streak, three quests a day, a daily challenge in one of your games,

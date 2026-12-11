@@ -54,9 +54,11 @@ extension GameState {
     }
 
     /// How much faster a prestige's points must make production before the Shop suggests it: half
-    /// as fast again for the first, nearly twice as fast for the later ones.
+    /// as fast again for the first, nearly twice as fast for the next nine, and 40% faster after
+    /// that, where each point counts for less.
     public var recommendedPrestigeSpeedUp: Double {
-        stats.prestiges == 0 ? Tuning.firstPrestigeSpeedUp : Tuning.prestigeRecommendedSpeedUp
+        if stats.prestiges == 0 { return Tuning.firstPrestigeSpeedUp }
+        return stats.prestiges >= Tuning.latePrestigeFrom ? Tuning.latePrestigeSpeedUp : Tuning.prestigeRecommendedSpeedUp
     }
 
     /// Prestige is worth it once the new points would speed production up by enough.
@@ -68,8 +70,9 @@ extension GameState {
 
     /// Starts a new run for prestige points. Coins, tokens, miners, Mk upgrades, upgrades and boosts
     /// reset, except what perks keep. (Tokens go too, or selling them would carry coins across.)
-    /// Power-ups, perks, unlocked games, achievements, daily progress and lifetime statistics carry
-    /// over. Returns the points gained (0 if none are ready).
+    /// Power-ups drop back (`keepPartOfPowerUps`) unless HODL keeps them. Perks, unlocked games,
+    /// achievements, daily progress and lifetime statistics carry over. Returns the points gained
+    /// (0 if none are ready).
     @discardableResult
     public mutating func prestige(at now: Date) -> Int {
         let gained = claimablePrestigePoints
@@ -103,14 +106,34 @@ extension GameState {
             }
         }
         boost = nil
+        if !hasPerk(.hodl) { keepPartOfPowerUps() }
         runPrestigeMultiplier = difficulty.prestigeMultiplier
         runStart = now
         lastUpdate = now
-        if hasPerk(.headStart) {
-            for (miner, count) in Tuning.headStartMiners { give(miner, count: count) }
-        }
+        for (miner, count) in startingMiners { give(miner, count: count) }
         rescaleQuestsForNewRun(previousIncome: previousIncome)
         return gained
+    }
+
+    /// The miners a run starts with: the biggest start a perk gives, or none.
+    public var startingMiners: [MinerID: Int] {
+        if hasPerk(.flyingStart) { return Tuning.flyingStartMiners }
+        if hasPerk(.biggerHeadStart) { return Tuning.biggerHeadStartMiners }
+        return hasPerk(.headStart) ? Tuning.headStartMiners : [:]
+    }
+
+    /// What a prestige leaves of the power-ups without HODL: Offline Mining back to 15 minutes and
+    /// Offline Efficiency to 15% (or less, where they were below), and every other power-up half its
+    /// level, rounded up.
+    mutating func keepPartOfPowerUps() {
+        offlineMiningLevel = min(offlineMiningLevel, Self.offlineMiningLevel(reaching: Tuning.prestigeOfflineMining))
+        let efficiency = Int(((Tuning.prestigeOfflineEfficiencyPercent - Tuning.offlineEfficiencyBasePercent)
+            / Tuning.offlineEfficiencyStepPercent).rounded())
+        for powerUp in PowerUpID.allCases {
+            let level = powerUpLevel(powerUp)
+            guard level > 0 else { continue }
+            powerUps[powerUp] = powerUp == .offlineEfficiency ? min(level, efficiency) : (level + 1) / 2
+        }
     }
 
     /// The run a prestige of `points` ends, as the run history keeps it: measured before the points

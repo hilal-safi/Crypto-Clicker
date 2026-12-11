@@ -228,8 +228,9 @@ public struct GameState: Codable, Equatable, Sendable {
     /// `revision`, `copiedFrom`), and what the tokens held cost (`boughtTokens`), which a version
     /// before it would drop if it saved over them. 13: Offline Mining in quarter hours up to a day
     /// (202 levels), Offline Efficiency in 38 levels of 2.5% from 5%, and Combo Overdrive's levels
-    /// part of Combo Booster's. 14: Offline Efficiency in 95 levels of 1% from 5%.
-    public static let saveVersion = 14
+    /// part of Combo Booster's. 14: Offline Efficiency in 95 levels of 1% from 5%. 15: four more
+    /// miners and three more perks, which a version before it would drop if it saved over them.
+    public static let saveVersion = 15
 
     public internal(set) var coins: Double = 0
     public internal(set) var miners: [MinerID: Int] = [:]
@@ -251,9 +252,11 @@ public struct GameState: Codable, Equatable, Sendable {
     public internal(set) var runPrestigeMultiplier = Difficulty.normal.prestigeMultiplier
 
     public internal(set) var boost: Boost?
-    /// Levels of the Offline Mining power-up. Power-ups are permanent: prestiges keep them.
+    /// Levels of the Offline Mining power-up. A prestige takes it back to 15 minutes, unless HODL
+    /// keeps it (`keepPartOfPowerUps`).
     public internal(set) var offlineMiningLevel = 0
-    /// Levels of each power-up besides Offline Mining. Kept through prestiges.
+    /// Levels of each power-up besides Offline Mining. A prestige halves them (Offline Efficiency
+    /// goes back to 15%), unless HODL keeps them.
     public internal(set) var powerUps: [PowerUpID: Int] = [:]
     public internal(set) var unlockedGames: Set<MiniGame> = []
     public internal(set) var blackjackStake: BlackjackStake?

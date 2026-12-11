@@ -24,13 +24,15 @@ struct LateGameTests {
         let game = maxedGame()
         // Legacy reaches the oldest tiers: the Chromebook has every tier four or more above it.
         #expect(game.legacyTiers(for: .chromebook) == MinerID.allCases.count - Tuning.legacyTierGap)
-        #expect(game.legacyTiers(for: .galacticHashnet) == 0)
-        // Huge, but finite and positive, and the newest tier still earns the most.
+        #expect(game.legacyTiers(for: .galacticHashnet) == 4)
+        #expect(game.legacyTiers(for: .darkMatterDrill) == 0)
+        // Huge, but finite and positive, and the newer tiers still earn more.
         for value in [game.baseProduction, game.baseIdleIncome, game.idleIncome(at: t0), game.tapValue(at: t0),
                       game.globalMultiplier, game.achievementBonus, game.prestigeBonus] {
             #expect(value.isFinite && value > 0)
         }
         #expect(game.rate(of: .galacticHashnet) > game.rate(of: .chromebook))
+        #expect(game.rate(of: .infinityEngine) > game.rate(of: .galacticHashnet))
         #expect(game.idleIncome(at: t0) > game.baseIdleIncome) // The Bull Run counts.
         // Every price is still a finite whole number, so the Shop can show it and buy.
         for miner in MinerID.allCases {

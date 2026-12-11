@@ -149,9 +149,9 @@ extension GameState {
     }
 
     /// New points a prestige needs before the Shop suggests it: enough to speed production up by
-    /// `recommendedPrestigeSpeedUp` (10 for the first, then 17 plus 85% of the points already
-    /// earned). A hair is taken off before rounding up, so floating-point noise can't ask for one
-    /// point too many.
+    /// `recommendedPrestigeSpeedUp` (10 for the first; then, while points add 5% each, 17 plus 85%
+    /// of the points already earned). A hair is taken off before rounding up, so floating-point
+    /// noise can't ask for one point too many.
     public var prestigePointsToRecommend: Int {
         // The bonus to reach, and the fewest new points that reach it (it grows with points).
         let target = recommendedPrestigeSpeedUp * prestigeBonus - 1

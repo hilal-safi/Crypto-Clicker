@@ -138,8 +138,10 @@ struct PrestigeTests {
         #expect(game.isRevealed(.lunarBase))
         #expect(!game.isRevealed(.asteroidHarvester))
         #expect(MinerID.allCases.filter { $0.prestigesNeeded == 1 } == [.lunarBase, .asteroidHarvester, .galacticHashnet])
-        // The last three wait for the 4th, 7th and 10th prestiges.
-        #expect([MinerID.starForge, .blackHoleRig, .multiverseMiner].map(\.prestigesNeeded) == [4, 7, 10])
+        // The last seven wait for the 4th, 7th, 10th, 11th, 13th, 15th and 17th prestiges.
+        let last: [MinerID] = [.starForge, .blackHoleRig, .multiverseMiner, .darkMatterDrill, .quasarEngine, .timeCrystalArray, .infinityEngine]
+        #expect(last.map(\.prestigesNeeded) == [4, 7, 10, 11, 13, 15, 17])
+        #expect(Array(MinerID.allCases.suffix(7)) == last)
         var late = GameState.make(miners: [.galacticHashnet: 1])
         late.stats.prestiges = 3
         #expect(!late.isRevealed(.starForge))
@@ -149,6 +151,19 @@ struct PrestigeTests {
         #expect(!late.isRevealed(.blackHoleRig))
         late.stats.prestiges = 7
         #expect(late.isRevealed(.blackHoleRig))
+        // Each of the last four is a dozen times the one before, for six times the income.
+        for (cheaper, dearer) in zip(last.dropFirst(2), last.dropFirst(3)) {
+            #expect((11.5...12.5).contains(dearer.baseCost / cheaper.baseCost), "\(dearer)")
+            #expect(approx(dearer.baseRate / cheaper.baseRate, 6, tolerance: 0.01), "\(dearer)")
+        }
+        // The Infinity Engine waits for the 17th prestige and a Time Crystal Array.
+        late.miners[.timeCrystalArray] = 1
+        late.stats.prestiges = 16
+        #expect(!late.isRevealed(.infinityEngine))
+        late.stats.prestiges = 17
+        #expect(late.isRevealed(.infinityEngine))
+        late.miners[.timeCrystalArray] = nil
+        #expect(!late.isRevealed(.infinityEngine))
     }
 
     @Test func savesFromTheHardForkVersionKeepTheirPoints() throws {
@@ -199,6 +214,12 @@ extension PrestigeTests {
         game.stats.prestiges = 1
         #expect(game.prestigePointsToRecommend == 617)
         #expect(Tuning.prestigeGain(points: 817) >= 10.1 && Tuning.prestigeGain(points: 816) < 10.1)
+        // From the 10th prestige, 1.4 times as fast: ×6 to ×8.4, which takes 439 points in all.
+        game.stats.prestiges = 9
+        #expect(game.prestigePointsToRecommend == 617)
+        game.stats.prestiges = 10
+        #expect(game.prestigePointsToRecommend == 239)
+        #expect(Tuning.prestigeGain(points: 439) >= 7.4 && Tuning.prestigeGain(points: 438) < 7.4)
         // Watch-safe at the most points there can be.
         game.prestigePoints = Tuning.maxPrestigePoints
         #expect(game.prestigeBonus.isFinite && game.prestigePointsToRecommend >= 1)
@@ -242,7 +263,7 @@ struct PerkTests {
                 #expect(required.branch == perk.branch)
             }
         }
-        #expect(PerkID.allCases.reduce(0) { $0 + $1.cost } == 12_305)
+        #expect(PerkID.allCases.reduce(0) { $0 + $1.cost } == 48_805)
         // Each perk costs no more than twice the one before it.
         let costs = PerkID.allCases.map(\.cost).sorted()
         for (cheaper, dearer) in zip(costs, costs.dropFirst()) { #expect(dearer <= cheaper * 2) }
@@ -261,6 +282,29 @@ struct PerkTests {
         #expect(game.minerUpgrades == [.desktop: 3])
         #expect(game.miners == [.chromebook: 10, .desktop: 10, .gpuRig: 5]) // Head Start.
         #expect(game.stats.maxOwned[.chromebook] == 10)
+    }
+
+    @Test func startPerksGiveEachRunMoreMiners() {
+        var game = rich(points: 100_000)
+        #expect(game.startingMiners.isEmpty)
+        #expect(game.buyPerk(.biggerHeadStart) == false) // Head Start comes first.
+        #expect(game.buyPerk(.headStart) == true)
+        #expect(game.startingMiners == [.chromebook: 10, .desktop: 10, .gpuRig: 5])
+        #expect(game.buyPerk(.flyingStart) == false) // And Bigger Head Start before Flying Start.
+        #expect(game.buyPerk(.biggerHeadStart) == true)
+        #expect(game.startingMiners == [.chromebook: 25, .desktop: 25, .gpuRig: 20, .server: 10, .dataCenter: 5])
+        #expect(game.buyPerk(.flyingStart) == true)
+        let flying: [MinerID: Int] = [.chromebook: 50, .desktop: 50, .gpuRig: 50, .server: 50, .dataCenter: 50,
+                                      .mineCenter: 25, .robotAssistant: 25]
+        #expect(game.startingMiners == flying)
+        game.miners = [.aiMiner: 3]
+        game.stats.lifetimeCoins = 1e13
+        #expect(game.prestige(at: t0) > 0)
+        #expect(game.miners == flying)
+        #expect(game.stats.maxOwned[.robotAssistant] == 25)
+        // HODL waits for Engineering Team.
+        #expect(game.buyPerk(.hodl) == false)
+        #expect(game.buyPerk(.blueprints) && game.buyPerk(.engineeringTeam) && game.buyPerk(.hodl))
     }
 
     @Test func miningPerks() {
@@ -419,7 +463,7 @@ struct ComboTests {
         #expect((0...14).map { PowerUpID.biggestCombo(boosterLevel: $0) } == [2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 11, 12, 13])
     }
 
-    @Test func powerUpsAreBoughtLevelByLevelAndKeptThroughPrestiges() throws {
+    @Test func powerUpsAreBoughtLevelByLevelAndHalvedByAPrestige() throws {
         var game = GameState.make(coins: 1e15)
         #expect(!game.isRevealed(.comboBooster) && !game.isRevealed(.quickCombos))
         game.stats.lifetimeCoins = 1e15
@@ -454,9 +498,11 @@ struct ComboTests {
         while game.buyPowerUp(.quickCombos) {}
         #expect(game.comboMaxMultiplier == 13 && game.comboSpeed == 5.5)
         #expect(game.stats.powerUpLevelsBought == 23)
-        // Kept through a prestige and saved with the game.
-        game.prestige(at: at(10))
-        #expect(game.comboMaxMultiplier == 13)
+        // A prestige halves them, rounded up: Combo Booster's 14 levels to 7 (×6) and Quick
+        // Combos' 9 to 5. What's left is saved with the game.
+        #expect(game.prestige(at: at(10)) > 0)
+        #expect(game.powerUpLevel(.comboBooster) == 7 && game.comboMaxMultiplier == 6)
+        #expect(game.powerUpLevel(.quickCombos) == 5)
         let loaded = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(game))
         #expect(loaded.powerUps == game.powerUps)
         // Not enough coins: nothing changes.
@@ -516,9 +562,13 @@ struct ComboTests {
         #expect(game.powerUpLevel(.comboKeeper) == 11)
         #expect(approx(game.comboWindow, 2.8))
         #expect(game.powerUpPrice(.comboKeeper) == nil)
-        // Kept through a prestige, like every power-up.
-        game.prestige(at: at(10))
-        #expect(approx(game.comboWindow, 2.8))
+        // A prestige halves its levels, rounded up, unless HODL keeps them.
+        var kept = game
+        kept.perks = [.hodl]
+        #expect(game.prestige(at: at(10)) > 0)
+        #expect(game.powerUpLevel(.comboKeeper) == 6 && approx(game.comboWindow, 1.8))
+        #expect(kept.prestige(at: at(10)) > 0)
+        #expect(approx(kept.comboWindow, 2.8))
     }
 }
 
@@ -669,10 +719,10 @@ struct AchievementTests {
         let all = AchievementCatalog.all
         // 66 with SafeMoon's "Exchanged" achievement, 68 with Big Run and Speedrunner (prestige
         // records, from version 2), and 71 with Buy Low, Sell High and the two Hard-mode badges.
-        // 75 with the fleets of the three late miners.
-        #expect(all.count == 75)
+        // 75 with the fleets of the three late miners, and 79 with the four last ones'.
+        #expect(all.count == 79)
         #expect(Set(all.map(\.id)).count == all.count)
-        #expect(AchievementCatalog.tierCount == 300)
+        #expect(AchievementCatalog.tierCount == 316)
         #expect(all.contains { $0.id == "token-safeMoon" })
         for achievement in all {
             #expect(achievement.thresholds.count == 4)
@@ -687,6 +737,8 @@ struct AchievementTests {
         #expect(all.first { $0.id == "own-chromebook" }?.thresholds == [25, 100, 250, 440])
         #expect(all.first { $0.id == "own-galacticHashnet" }?.thresholds == [25, 40, 130, 180])
         #expect(all.first { $0.id == "own-multiverseMiner" }?.thresholds == [25, 30, 100, 120])
+        #expect(all.first { $0.id == "own-darkMatterDrill" }?.thresholds == [25, 30, 90, 110])
+        #expect(all.first { $0.id == "own-infinityEngine" }?.thresholds == [25, 30, 60, 80])
         let fleets = MinerID.allCases.compactMap { miner in all.first { $0.id == "own-\(miner.rawValue)" } }
         #expect(fleets.count == MinerID.allCases.count)
         for (lower, higher) in zip(fleets, fleets.dropFirst()) {

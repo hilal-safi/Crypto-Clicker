@@ -81,7 +81,7 @@ private struct HowToChapter: Identifiable {
             "Pause for more than about half a second (longer with Combo Keeper) and the combo starts over.",
             "The flame under the coin shows your biggest combo.",
         ]),
-        HowToTopic("bolt.fill", "Combo power-ups", "Bought in levels in Shop › Power-ups, and kept when you prestige.", [
+        HowToTopic("bolt.fill", "Combo power-ups", "Bought in levels in Shop › Power-ups. A prestige halves them, unless you have the HODL perk.", [
             "Combo Booster: the biggest combo grows ×0.5 a level up to ×5, then ×1 a level up to ×13 (14 levels).",
             "Quick Combos: each ×0.1 comes 50% faster a level, up to 5.5 times as fast (9 levels).",
             "Combo Keeper: a combo waits 0.2 seconds longer for your next tap a level, from 0.6 up to 2.8 seconds (11 levels).",
@@ -110,7 +110,7 @@ private struct HowToChapter: Identifiable {
             "Without it, miners stop a minute after you leave.",
             "You start with six minutes of time away. The first level adds a minute, then each adds a minute up to 10 minutes, 5 minutes up to an hour, 15 minutes up to a day, and half an hour up to three days. Every level costs more than the last.",
             "Time away pays 5% of your income. Offline Efficiency, also in Power-ups, adds 1% for each of its 95 levels, up to all of it.",
-            "Both are power-ups, so they stay when you prestige.",
+            "A prestige takes Offline Mining back to 15 minutes and Offline Efficiency to 15%, unless you have the HODL perk.",
         ]),
     ])
 
@@ -194,14 +194,15 @@ private struct HowToChapter: Identifiable {
         ]),
         HowToTopic("rosette", "Prestige and perks", "After 15 billion coins mined in all, start a new run for prestige points.", [
             "Points add production for good: 5% each for the first 50, then more slowly (200 points add 500%, 5,000 add 2,500%). Points also buy permanent perks.",
-            "The Shop suggests your first prestige once it would make you at least half as fast again, and later ones once they would make you nearly twice as fast.",
-            "Your first prestige reveals three new miners, and three more wait for your 4th, 7th and 10th.",
+            "The Shop suggests your first prestige once it would make you at least half as fast again, the next nine once they would make you nearly twice as fast, and later ones once they would make you 40% faster.",
+            "Your first prestige reveals three new miners, and seven more wait for your 4th, 7th, 10th, 11th, 13th, 15th and 17th.",
             "A few late upgrades and power-ups also wait for a prestige or more.",
+            "A prestige resets coins, miners and upgrades. Power-ups drop back: Offline Mining to 15 minutes, Offline Efficiency to 15% and the others to half their levels. Perks can keep things: Blueprints and Muscle Memory keep upgrades, Engineering Team keeps Mk upgrades, HODL keeps every power-up, and Head Start, Bigger Head Start and Flying Start give each run miners to start with.",
             "Hard earns half as many points again, and Easy half as many: pick in Settings. Everything costs 20% more on Hard and 20% less on Easy.",
         ]),
         HowToTopic("clock.arrow.circlepath", "Run History", "History on the Prestige card compares every run.", [
             "How long each run took, what it mined, the points it earned, and your records: the fastest, the most points, the most coins and the highest income.",
-            "Milestones from 1 to 50 prestiges unlock looks for the Mine tab, from coin finishes to backgrounds. The prestiges that reveal new miners unlock a background of where they mine.",
+            "Milestones from 1 to 50 prestiges unlock looks for the Mine tab, from coin finishes to backgrounds. The prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock a background of where they mine.",
         ]),
     ])
 

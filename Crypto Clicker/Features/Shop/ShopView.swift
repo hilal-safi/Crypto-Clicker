@@ -156,7 +156,7 @@ struct ShopView: View {
                            hasPrestiged: game.stats.prestiges > 0)
         }
 
-        SectionHeader(title: "Power-ups", detail: "Kept when you prestige")
+        SectionHeader(title: "Power-ups", detail: game.hasPerk(.hodl) ? "Kept when you prestige" : "Drop back when you prestige")
             .id(ShopSection.powerUps)
         OfflineMiningRow(level: game.offlineMiningLevel, price: offlineMiningPrice,
                          canAfford: offlineMiningPrice.map { $0 <= game.coins } ?? false)

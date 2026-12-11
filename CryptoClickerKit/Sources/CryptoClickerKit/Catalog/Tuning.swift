@@ -46,10 +46,13 @@ public enum Tuning {
     public static let legacyUnits = 100
 
     // MARK: Late miners
-    /// Prestiges before the Star Forge, the Black Hole Rig and the Multiverse Miner appear: a
-    /// simulated casual player reaches them in about the second, fourth and fifth weeks, and the
-    /// last of the three has a hundred or so by the sixth.
-    public static let lateMinerPrestiges = [4, 7, 10]
+    /// Prestiges before the Star Forge, the Black Hole Rig, the Multiverse Miner, the Dark Matter
+    /// Drill, the Quasar Engine, the Time Crystal Array and the Infinity Engine appear. A simulated
+    /// casual player reaches the first six about days 15, 23, 30, 33, 40 and 51, and the Infinity
+    /// Engine after ten weeks: each new tier keeps production growing until the next, so the late
+    /// game keeps prestiging every three days to a week instead of stalling after the Multiverse
+    /// Miner (where it used to stop at eleven prestiges, about day 37).
+    public static let lateMinerPrestiges = [4, 7, 10, 11, 13, 15, 17]
 
     /// Prestiges before Airdrop Magnet and Bull Run Booster appear in the Shop.
     public static let latePowerUpPrestiges = [2, 3]
@@ -120,8 +123,8 @@ public enum Tuning {
     /// First-level list prices, and how much dearer each level is than the one before. Someone who
     /// keeps playing gets the first Combo Booster in under an hour and Quick Combos within the first
     /// hour and a half; both reach their sixth levels around the first prestige, and Combo
-    /// Booster's last five over the runs after it (power-ups are kept when you prestige), from 10
-    /// billion (list) and ten times dearer each.
+    /// Booster's last five over the runs after it (each prestige halves the levels until HODL
+    /// keeps them), from 10 billion (list) and ten times dearer each.
     public static let comboBoosterBaseCost = 40_000.0
     public static let comboBoosterCostGrowth = 8.0
     public static let comboBoosterTopBaseCost = 1e10
@@ -398,8 +401,21 @@ public enum Tuning {
     /// ...and every later one once they would make it this much faster, so later runs last longer
     /// and each prestige is a bigger jump.
     public static let prestigeRecommendedSpeedUp = 1.85
-    /// What the Head Start perk gives at the start of every run.
+    /// After ten prestiges, once they would make it 40% faster: each later point counts for less
+    /// (the square root), so asking for ×1.85 there would leave weeks between prestiges.
+    public static let latePrestigeFrom = 10
+    public static let latePrestigeSpeedUp = 1.4
+    /// What the Head Start perk gives at the start of every run, and Bigger Head Start and Flying
+    /// Start instead.
     public static let headStartMiners: [MinerID: Int] = [.chromebook: 10, .desktop: 10, .gpuRig: 5]
+    public static let biggerHeadStartMiners: [MinerID: Int] = [.chromebook: 25, .desktop: 25, .gpuRig: 20, .server: 10, .dataCenter: 5]
+    public static let flyingStartMiners: [MinerID: Int] = [.chromebook: 50, .desktop: 50, .gpuRig: 50, .server: 50, .dataCenter: 50,
+                                                           .mineCenter: 25, .robotAssistant: 25]
+    /// What a prestige leaves of the power-ups, unless HODL keeps them all: Offline Mining goes back
+    /// to 15 minutes and Offline Efficiency to 15%, and every other power-up to half its level
+    /// (rounded up).
+    public static let prestigeOfflineMining: TimeInterval = 15 * 60
+    public static let prestigeOfflineEfficiencyPercent = 15.0
     public static let productionPerAchievementTier = 0.01
 
     // MARK: Airdrops

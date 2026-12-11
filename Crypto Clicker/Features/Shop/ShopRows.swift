@@ -556,8 +556,8 @@ struct OfflineMiningRow: View {
 }
 
 /// A power-up: a header with its name, level and price, what it does, one bar from its first value
-/// to its last ("×2 ... ×13", "5% ... 100%"), then what it gives now and at the next level. Kept when
-/// you prestige.
+/// to its last ("×2 ... ×13", "5% ... 100%"), then what it gives now and at the next level. A
+/// prestige takes it part of the way back, unless HODL keeps it.
 struct PowerUpRow: View {
     let powerUp: PowerUpID
     let level: Int
