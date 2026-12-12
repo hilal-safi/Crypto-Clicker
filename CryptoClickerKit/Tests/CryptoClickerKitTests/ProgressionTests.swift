@@ -151,11 +151,13 @@ struct PrestigeTests {
         #expect(!late.isRevealed(.blackHoleRig))
         late.stats.prestiges = 7
         #expect(late.isRevealed(.blackHoleRig))
-        // Each of the last four is a dozen times the one before, for six times the income.
+        // Each of the last four is a dozen times the one before, for about twelve times the income
+        // (from the Star Forge, twice the step of the tiers below), so the newest carry the late game.
         for (cheaper, dearer) in zip(last.dropFirst(2), last.dropFirst(3)) {
             #expect((11.5...12.5).contains(dearer.baseCost / cheaper.baseCost), "\(dearer)")
-            #expect(approx(dearer.baseRate / cheaper.baseRate, 6, tolerance: 0.01), "\(dearer)")
+            #expect(approx(dearer.baseRate / cheaper.baseRate, 12, tolerance: 0.05), "\(dearer)")
         }
+        #expect(approx(MinerID.starForge.baseRate / MinerID.galacticHashnet.baseRate, 12, tolerance: 0.5))
         // The Infinity Engine waits for the 17th prestige and a Time Crystal Array.
         late.miners[.timeCrystalArray] = 1
         late.stats.prestiges = 16
@@ -214,12 +216,20 @@ extension PrestigeTests {
         game.stats.prestiges = 1
         #expect(game.prestigePointsToRecommend == 617)
         #expect(Tuning.prestigeGain(points: 817) >= 10.1 && Tuning.prestigeGain(points: 816) < 10.1)
-        // From the 10th prestige, 1.41 times as fast: ×6 to ×8.46, which takes 446 points in all.
-        game.stats.prestiges = 9
+        // The same up to the 8th; then a little less each time, so the gaps stay even: 1.65 times
+        // as fast after nine (×6 to ×9.9, 634 points in all), and from the 14th on 1.25 times
+        // (×6 to ×7.5, 338 points in all).
+        game.stats.prestiges = 7
         #expect(game.prestigePointsToRecommend == 617)
-        game.stats.prestiges = 10
-        #expect(game.prestigePointsToRecommend == 246)
-        #expect(Tuning.prestigeGain(points: 446) >= 7.46 && Tuning.prestigeGain(points: 445) < 7.46)
+        #expect(zip(Tuning.prestigeSpeedUps.dropFirst(), Tuning.prestigeSpeedUps.dropFirst(2)).allSatisfy { $0 >= $1 })
+        game.stats.prestiges = 9
+        #expect(game.prestigePointsToRecommend == 434)
+        #expect(Tuning.prestigeGain(points: 634) >= 8.9 && Tuning.prestigeGain(points: 633) < 8.9)
+        game.stats.prestiges = 13
+        #expect(game.prestigePointsToRecommend == 138)
+        #expect(Tuning.prestigeGain(points: 338) >= 6.5 - 1e-9 && Tuning.prestigeGain(points: 337) < 6.5)
+        game.stats.prestiges = 40
+        #expect(game.prestigePointsToRecommend == 138)
         // Watch-safe at the most points there can be.
         game.prestigePoints = Tuning.maxPrestigePoints
         #expect(game.prestigeBonus.isFinite && game.prestigePointsToRecommend >= 1)

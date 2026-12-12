@@ -130,8 +130,8 @@ struct PrestigeSheet: View {
                     LabeledContent("Production bonus after",
                                    value: "+\(CoinFormat.percent(game.prestigeGain(game.prestigePoints + claimable)))")
                     LabeledContent("Next run speed", value: CoinFormat.multiplier(game.prestigeSpeedUp))
-                    if game.runPrestigeMultiplier != 1 {
-                        LabeledContent("Difficulty multiplier", value: CoinFormat.multiplier(game.runPrestigeMultiplier))
+                    if let run = game.runDifficulty, run != .normal {
+                        LabeledContent("\(run.name) points", value: CoinFormat.multiplier(game.runPrestigeMultiplier))
                     }
                 }
                 Section("Resets") {

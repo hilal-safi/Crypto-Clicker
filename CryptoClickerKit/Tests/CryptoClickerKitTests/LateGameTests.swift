@@ -22,8 +22,8 @@ struct LateGameTests {
 
     @Test func everyMultiplierTogetherStaysFiniteAndInOrder() {
         let game = maxedGame()
-        // Legacy reaches the oldest tiers: the Chromebook has every tier four or more above it.
-        #expect(game.legacyTiers(for: .chromebook) == MinerID.allCases.count - Tuning.legacyTierGap)
+        // Legacy reaches the oldest tiers, up to nine tiers each.
+        #expect(game.legacyTiers(for: .chromebook) == Tuning.legacyMaxTiers)
         #expect(game.legacyTiers(for: .galacticHashnet) == 4)
         #expect(game.legacyTiers(for: .darkMatterDrill) == 0)
         // Huge, but finite and positive, and the newer tiers still earn more.
@@ -64,6 +64,51 @@ struct LateGameTests {
         // And it saves and loads at the ceiling.
         let saved = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(game))
         #expect(saved.prestigePoints == Tuning.maxPrestigePoints)
+    }
+
+    /// Every tier at 5,000, the last milestone: all 65 doublings at once on top of every other
+    /// multiplier. Production stays finite with the newer tiers ahead, and a price too big for a
+    /// Double (the next Server and up) shows as unaffordable instead of breaking the Shop.
+    @Test func theWholeMilestoneCurveStaysFinite() throws {
+        #expect(Tuning.milestones.count == 65 && Tuning.milestones.last == 5_000)
+        #expect(zip(Tuning.milestones, Tuning.milestones.dropFirst()).allSatisfy { $0 < $1 })
+        #expect(GameState.milestoneMultiplier(owned: 5_000) == pow(2, 65))
+        var game = maxedGame()
+        game.miners = Dictionary(uniqueKeysWithValues: MinerID.allCases.map { ($0, 5_000) })
+        for value in [game.baseProduction, game.baseIdleIncome, game.idleIncome(at: t0), game.tapValue(at: t0), game.stepValue] {
+            #expect(value.isFinite && value > 0)
+        }
+        // The newest tiers still earn the most, Legacy and all.
+        let rates = MinerID.allCases.map { game.rate(of: $0) }
+        #expect(zip(rates, rates.dropFirst()).allSatisfy { $0 < $1 })
+        // The 5,001st Chromebook still has a price; from the Server up it's past a Double's range,
+        // so it reads as ∞ and can't be bought, and nothing is spent.
+        #expect(game.price(of: .chromebook, quantity: 1).isFinite)
+        game.coins = .greatestFiniteMagnitude
+        for miner in MinerID.allCases where miner.tier >= MinerID.server.tier {
+            let price = game.price(of: miner, quantity: 1)
+            #expect(!price.isNaN && !price.isFinite, "\(miner)")
+            #expect(CoinFormat.short(price) == "∞")
+            let bought = game.buy(miner, quantity: 1)
+            #expect(!bought, "\(miner)")
+        }
+        #expect(game.coins == .greatestFiniteMagnitude)
+        let saved = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(game))
+        #expect(saved.baseProduction == game.baseProduction)
+    }
+
+    /// Playing games stays well paid: every reward bonus together (the three Bonus Rewards and
+    /// Arcade Champion) multiplies arcade and casino pay by at least 12 (×15.75 now), so an average
+    /// player's minute in the arcade (90 seconds of income before bonuses) is worth a good share of
+    /// a minute tapping three times a second at the top combo.
+    @Test func theArcadeAtEveryBonusPaysWell() {
+        var game = maxedGame()
+        game.boost = nil
+        #expect(game.miniGameMultiplier >= 12)
+        #expect(abs(game.miniGameMultiplier - 15.75) < 1e-9)
+        let tapping = 3 * 60 * game.tapValue(at: t0) * Tuning.comboTopMultiplier / game.baseIdleIncome
+        let average = 45 * Tuning.arcadePayBoost * game.miniGameMultiplier
+        #expect(average >= tapping / 3, "average arcade \(average) vs tapping \(tapping) seconds a minute")
     }
 
     @Test func aMaxedGameStillBuysAndSaves() throws {

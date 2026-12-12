@@ -81,6 +81,11 @@ private struct PrestigeInfoBubble: View {
             Text(nextPrestige(game))
                 .font(.footnote.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
+            if let run = game.runDifficulty, run != .normal {
+                Label("\(run.name) run: points \(CoinFormat.multiplier(game.runPrestigeMultiplier))", systemImage: "gauge.with.dots.needle.50percent")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(run == .hard ? .red : .green)
+            }
             Text(nextPerk(game))
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.subtext)

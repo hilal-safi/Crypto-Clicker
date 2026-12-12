@@ -98,7 +98,7 @@ private struct HowToChapter: Identifiable {
             "Owning every 25 of a miner up to 250, every 50 up to 1,000 and every 100 after that doubles its output each time.",
             "At 20, 50, 80, 100, 150, 200, 300, 400 and 500 owned, a Mk upgrade (Mk II to Mk X) appears in the Shop.",
             "Each Mk upgrade triples that miner for the rest of the run.",
-            "Legacy, late in the game: each miner you own 100 of makes every miner four or more tiers older earn ×5.",
+            "Legacy, late in the game: each miner you own 100 of makes every miner four or more tiers older earn ×5, up to ×5 nine times.",
         ]),
         HowToTopic("sparkles", "Upgrades", "One-time purchases in the Shop.", [
             "Multiply production and power up taps.",
@@ -195,7 +195,7 @@ private struct HowToChapter: Identifiable {
         HowToTopic("rosette", "Prestige and perks", "After 15 billion coins mined in all, start a new run for prestige points.", [
             "Points add production for good: 5% each for the first 50, then more slowly (200 points add 500%, 5,000 add 2,500%). Points also buy permanent perks.",
             "Tap the prestige box on the Mine tab to see what your points do, what a prestige now would bring and the next perk.",
-            "The Shop suggests your first prestige once it would make you at least half as fast again, the next nine once they would make you nearly twice as fast, and later ones once they would make you 41% faster.",
+            "The Shop suggests your first prestige once it would make you half as fast again, the next seven at nearly twice as fast, then a little less each time, down to 25% faster from the 14th.",
             "Your first prestige reveals three new miners, and seven more wait for your 4th, 7th, 10th, 11th, 13th, 15th and 17th.",
             "A few late upgrades and power-ups also wait for a prestige or more.",
             "A prestige resets coins, miners and upgrades. Power-ups drop back: Offline Mining to 20 minutes, Offline Efficiency to 20% and the others to half their levels. Perks can keep things: Blueprints and Muscle Memory keep upgrades, Engineering Team keeps Mk upgrades, HODL keeps every power-up, and Head Start, Bigger Head Start and Flying Start give each run miners to start with.",

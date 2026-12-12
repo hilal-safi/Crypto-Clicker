@@ -337,10 +337,16 @@ struct ProductionTests {
         #expect(game.legacyTiers(for: .chromebook) == 2)
         #expect(game.legacyTiers(for: .desktop) == 1)
         #expect(approx(game.rate(of: .chromebook), before * Tuning.legacyMultiplier))
-        // With every tier at a hundred, the Chromebook counts the sixteen from the Data Center up,
-        // the Galactic Hashnet the four last tiers, and the Multiverse Miner the Infinity Engine.
+        // With every tier at a hundred, the Chromebook counts nine of the sixteen from the Data
+        // Center up (Legacy's most, ×5⁹), the Galactic Hashnet the four last tiers, and the
+        // Multiverse Miner the Infinity Engine.
         for miner in MinerID.allCases { game.miners[miner] = 100 }
-        #expect(game.legacyTiers(for: .chromebook) == 16)
+        #expect(Tuning.legacyMaxTiers == 9)
+        #expect(game.legacyTiers(for: .chromebook) == 9)
+        #expect(game.legacyMultiplier(.chromebook) == pow(5, 9))
+        #expect(game.legacyTiers(for: .robotAssistant) == 9)
+        #expect(game.legacyTiers(for: .aiMiner) == 9)
+        #expect(game.legacyTiers(for: .quantumComputer) == 8)
         #expect(game.legacyTiers(for: .galacticHashnet) == 4)
         #expect(game.legacyTiers(for: .multiverseMiner) == 1)
         #expect(game.legacyTiers(for: .darkMatterDrill) == 0)
@@ -350,6 +356,12 @@ struct ProductionTests {
         #expect(climbing.legacyBeneficiaries(of: .server).isEmpty) // Nothing four tiers below.
         climbing.miners[.desktop] = 1
         #expect(climbing.legacyBeneficiaries(of: .mineCenter) == [.chromebook, .desktop])
+        // A miner already counting nine tiers gains nothing more, so it isn't listed.
+        var capped = GameState.make(miners: Dictionary(uniqueKeysWithValues: MinerID.allCases.prefix(19).map { ($0, 100) }))
+        capped.miners[.infinityEngine] = 1
+        #expect(capped.legacyTiers(for: .chromebook) == 9)
+        #expect(!capped.legacyBeneficiaries(of: .infinityEngine).contains(.chromebook))
+        #expect(capped.legacyBeneficiaries(of: .infinityEngine).contains(.lunarBase))
         climbing.miners[.mineCenter] = 100
         #expect(climbing.legacyBeneficiaries(of: .mineCenter).isEmpty)
     }

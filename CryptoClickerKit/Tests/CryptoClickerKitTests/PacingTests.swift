@@ -151,13 +151,14 @@ struct SimulatedPlayer {
         }
     }
 
-    /// An average player's arcade game: about 90 seconds of income per minute played (45 before the
-    /// arcade's pay doubled in version 2), paid
-    /// through the game's own reward, so quests and challenges count it.
+    /// An average player's arcade game: the same score whatever they've bought, worth about 90
+    /// seconds of income per minute played before the reward bonuses (the Bonus Rewards and Arcade
+    /// Champion, up to ×15.75), paid through the game's own reward, so the bonuses, quests and
+    /// challenges all count.
     private mutating func playArcade(minutes: Double) {
         let games = MiniGame.allCases.filter { !$0.isCasino && game.isUnlocked($0) }
         guard let pick = games.randomElement(using: &rng) else { return }
-        let points = max(1, Int(45 * Tuning.arcadePayBoost * minutes / pick.secondsPerPoint / game.miniGameMultiplier))
+        let points = max(1, Int(45 * Tuning.arcadePayBoost * minutes / pick.secondsPerPoint))
         switch pick {
         case .tetris: game.finishTetris(score: points, lines: points / 150, rewardPoints: points)
         case .snake: game.finishSnake(score: points, length: points / SnakeGame.pointsPerCoin + 3)
@@ -431,7 +432,7 @@ struct PacingTests {
               "| starter", starter.joined(separator: ", "))
         // Without steps: the Data Center takes about a day and a half (the Server and the Data
         // Center cost more, and the first production upgrades give less, though the first few
-        // Servers cost less, the miners from the Server up mine 57% more than listed, and the arcade
+        // Servers cost less, the miners from the Server up mine 68% more than listed, and the arcade
         // pays well:
         // the Bonus Rewards make it 3.5 times, then 7 times, its base). Time away pays a share of the income (5% to begin with, 1% more a
         // level). Mk upgrades triple a miner, so from the Robot Assistant on the tiers come about
@@ -481,8 +482,8 @@ struct PacingTests {
         print("Casual 21 days: prestiges", player.prestigeTimes.map(days), "| points", player.game.prestigePoints,
               "| Lunar Base", days(player.firstBought[.lunarBase]), "| Galactic Hashnet", days(player.firstBought[.galacticHashnet]),
               "| Star Forge", days(player.firstBought[.starForge]), "| perks", perks.joined(separator: ", "))
-        // Without steps, about six prestiges and nine thousand points in three weeks, one every two
-        // or three days after the first: past fifty points they add production with their square
+        // Without steps, about seven prestiges in three weeks, one every two or three days after
+        // the first: past fifty points they add production with their square
         // root, and later prestiges wait until they would nearly double production. (When every
         // point added 5%, Mk upgrades tripling a miner made it about nineteen prestiges and six
         // million points, nearly all in the second week.)
@@ -494,10 +495,45 @@ struct PacingTests {
         #expect(player.firstBought[.lunarBase] != nil)
         #expect(player.firstBought[.galacticHashnet].map { $0 < 14 * 86_400 } == true)
         #expect(player.firstBought[.starForge] != nil)
-        #expect(player.firstBought[.blackHoleRig] == nil) // Not before the 7th prestige.
+        // The Black Hole Rig waits for the 7th prestige, about day 20.
+        #expect(player.firstBought[.blackHoleRig].map { $0 > 18 * 86_400 } ?? true)
         #expect(player.perksBoughtAt[.engineeringTeam].map { $0 > 15 * 86_400 } ?? true)
         #expect(player.perksBoughtAt[.compoundInterest].map { $0 > 18 * 86_400 } ?? true)
         #expect(player.perksBoughtAt.count >= 12)
+    }
+
+    /// Ten weeks of casual play, the whole late game (runs with the balance tests and takes a few
+    /// minutes): the seven late miners arrive with their prestiges, from the Star Forge in the
+    /// third week to the Infinity Engine in the tenth; runs stay under ten days or so; and at the
+    /// end the newest tier earns the most while Legacy still gives the oldest ten a share.
+    @Test func theLateGameUnfoldsOverTenWeeks() {
+        guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
+        let player = casualPlayer(days: 72)
+        let game = player.game
+        let late: [MinerID] = [.starForge, .blackHoleRig, .multiverseMiner, .darkMatterDrill, .quasarEngine, .timeCrystalArray, .infinityEngine]
+        let total = game.baseProduction
+        let shares = MinerID.allCases.map { game.rate(of: $0) / total }
+        print("Casual 72 days: prestiges", player.prestigeTimes.map(days),
+              "| late miners", late.map { "\($0.name) \(days(player.firstBought[$0]))" }.joined(separator: ", "),
+              "| shares", zip(MinerID.allCases, shares).filter { $1 >= 0.005 }.map { "\($0.name) \(CoinFormat.percent($1))" }.joined(separator: ", "))
+        // Each late miner in its window (in days): about 14, 20, 26, 29, 42, 56 and 68.
+        let windows: [MinerID: ClosedRange<Double>] = [
+            .starForge: 12...16, .blackHoleRig: 18...23, .multiverseMiner: 23...29, .darkMatterDrill: 26...33,
+            .quasarEngine: 37...47, .timeCrystalArray: 50...62, .infinityEngine: 62...72,
+        ]
+        for miner in late {
+            let day = player.firstBought[miner].map { $0 / 86_400 }
+            #expect(day.map { windows[miner]!.contains($0) } == true, "\(miner.name) on \(days(player.firstBought[miner]))")
+        }
+        // Seventeen prestiges or more, none of the runs after the first longer than eleven days.
+        let times = player.prestigeTimes
+        #expect(times.count >= 17)
+        let longest = zip(times, times.dropFirst()).map { $1 - $0 }.max() ?? 0
+        #expect(longest <= 11 * 86_400, "longest run \(days(longest))")
+        // The newest tier owned earns the most, and the ten oldest still earn a share (Legacy).
+        let newest = MinerID.allCases.last { game.owned($0) > 0 }
+        #expect(newest.map { game.rate(of: $0) } == MinerID.allCases.map { game.rate(of: $0) }.max())
+        #expect(shares.prefix(10).reduce(0, +) >= 0.01)
     }
 
     /// A light player for three weeks: two five-minute looks a day (away 10 and 14 hours between),

@@ -187,9 +187,10 @@ extension GameState {
 
     // MARK: Legacy
 
-    /// Tiers at least `Tuning.legacyTierGap` above `miner` with `Tuning.legacyUnits` or more units.
+    /// Tiers at least `Tuning.legacyTierGap` above `miner` with `Tuning.legacyUnits` or more units,
+    /// up to `Tuning.legacyMaxTiers`.
     public func legacyTiers(for miner: MinerID) -> Int {
-        MinerID.allCases.dropFirst(miner.tier + Tuning.legacyTierGap).count { owned($0) >= Tuning.legacyUnits }
+        min(Tuning.legacyMaxTiers, MinerID.allCases.dropFirst(miner.tier + Tuning.legacyTierGap).count { owned($0) >= Tuning.legacyUnits })
     }
 
     /// What Legacy multiplies `miner` by: ×5 for each tier from four above it with 100 units (1 until
@@ -199,11 +200,13 @@ extension GameState {
     }
 
     /// The older miners (owned ones) that `miner` will lift with Legacy once it reaches
-    /// `Tuning.legacyUnits`: every tier at least `Tuning.legacyTierGap` below it. Empty once it
-    /// has, or when none are old enough or owned.
+    /// `Tuning.legacyUnits`: every tier at least `Tuning.legacyTierGap` below it that isn't
+    /// already counting `Tuning.legacyMaxTiers`. Empty once it has, or when none are old enough or
+    /// owned.
     public func legacyBeneficiaries(of miner: MinerID) -> [MinerID] {
         guard owned(miner) < Tuning.legacyUnits, miner.tier >= Tuning.legacyTierGap else { return [] }
-        return MinerID.allCases.prefix(miner.tier - Tuning.legacyTierGap + 1).filter { owned($0) > 0 }
+        return MinerID.allCases.prefix(miner.tier - Tuning.legacyTierGap + 1)
+            .filter { owned($0) > 0 && legacyTiers(for: $0) < Tuning.legacyMaxTiers }
     }
 
     // MARK: Production

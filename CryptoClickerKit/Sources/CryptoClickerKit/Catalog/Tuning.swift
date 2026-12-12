@@ -6,19 +6,22 @@ import Foundation
 /// - Someone who keeps playing (three taps a second) buys the first GPU Rig in about ten minutes,
 ///   the first Server in about half an hour and a Data Center in under two hours.
 /// - Casual play (four ten-minute visits a day, catching most airdrops, claiming the dailies and
-///   playing some arcade) reaches the Data Center in about a day and a half, the first prestige
-///   point in about five days, every mini-game in about seven and a half and the tenth miner in
-///   about eight; the Shop suggests the first prestige at about eight and a half days, with two
-///   more by the end of the second week and about nine (four or five thousand points) in three
-///   weeks, and perks keep arriving all the way.
+///   playing some arcade with its reward bonuses) reaches the Data Center in under two days, the
+///   first prestige point in about four and the tenth miner in under six; the Shop suggests the
+///   first prestige at about six days, then about seven by three weeks, ten by the end of the
+///   fourth and seventeen in the tenth, when the Infinity Engine arrives (`lateMinerPrestiges`).
+///   Perks keep arriving until about the third week.
 /// - A light player (two five-minute looks a day, no arcade) still moves: the first four tiers in
-///   two days, the Data Center in about a week, a first prestige point before three weeks are out.
+///   two days, the Data Center in about a week, a first prestige point at about three weeks and a
+///   first prestige at about five.
 /// - Steps pay little in the first days and a lot late in a run: walking 2,500 or 5,000 steps a
 ///   day pays about a quarter of three weeks' coins, 10,000 steps about half, and the first
 ///   prestige still comes at about eight days.
-/// - A minute of skilled arcade play pays about four minutes of income, level with what 21 Million
-///   pays at its cap, and the other casino games pay a little less (`ArcadeBalanceTests`,
-///   `CasinoReturnTests`).
+/// - A minute of skilled arcade play pays about four minutes of income before its reward bonuses,
+///   level with what 21 Million pays at its cap, and the other casino games pay a little less
+///   (`ArcadeBalanceTests`, `CasinoReturnTests`). The Bonus Rewards and Arcade Champion multiply
+///   it up to 15.75 times, so an average player's minute then pays about half what a minute of
+///   tapping at the top combo does.
 ///
 /// Prices in the catalogs are list prices: `scaledPrice` sets the pace. Coin amounts here are whole
 /// numbers; only rates may be fractional.
@@ -36,22 +39,24 @@ public enum Tuning {
 
     // MARK: Legacy
     /// Older miners share in newer hardware: a miner earns this many times as much for each tier at
-    /// least `legacyTierGap` above it that has `legacyUnits` or more units. Nothing changes until the
-    /// very late game, when the newest tiers reach a hundred; then the Chromebook earns up to ×5⁹
-    /// (1,953,125), and the oldest tiers go from a billionth of production to a real share of it,
-    /// while the newest tiers still earn most of it. Late-game prices are a little higher to match
-    /// (see `shopPremium`).
+    /// least `legacyTierGap` above it that has `legacyUnits` or more units, counting up to
+    /// `legacyMaxTiers` of them. Nothing changes until the late game, when the newer tiers reach a
+    /// hundred; then the oldest earn up to ×5⁹ (1,953,125) and go from a billionth of production to
+    /// a few percent of it, while the newest tiers earn most of it. Counting all sixteen tiers above
+    /// the Chromebook (×5¹⁶) made the four oldest tiers 90% of late production. Late-game prices are
+    /// a little higher to match (see `shopPremium`).
     public static let legacyMultiplier = 5.0
     public static let legacyTierGap = 4
     public static let legacyUnits = 100
+    /// Legacy counts up to this many tiers, ×5⁹ at most.
+    public static let legacyMaxTiers = 9
 
     // MARK: Late miners
     /// Prestiges before the Star Forge, the Black Hole Rig, the Multiverse Miner, the Dark Matter
     /// Drill, the Quasar Engine, the Time Crystal Array and the Infinity Engine appear. A simulated
-    /// casual player reaches the first six about days 15, 23, 30, 33, 40 and 51, and the Infinity
-    /// Engine after ten weeks: each new tier keeps production growing until the next, so the late
-    /// game keeps prestiging every three days to a week instead of stalling after the Multiverse
-    /// Miner (where it used to stop at eleven prestiges, about day 37).
+    /// casual player reaches them about days 14, 20, 26, 29, 42, 56 and 68: each earns about twelve
+    /// times the tier before and keeps production growing until the next, so the late game keeps
+    /// prestiging every few days to a week and a half (see `PacingTests`).
     public static let lateMinerPrestiges = [4, 7, 10, 11, 13, 15, 17]
 
     /// Prestiges before Airdrop Magnet and Bull Run Booster appear in the Shop.
@@ -399,16 +404,13 @@ public enum Tuning {
     public static let runHistoryLimit = 200
     /// A run finished within this counts towards the Speedrunner achievement.
     public static let quickRunDuration: TimeInterval = 2 * 86_400
-    /// The first prestige is suggested once its points would make production at least this much
-    /// faster...
-    public static let firstPrestigeSpeedUp = 1.5
-    /// ...and every later one once they would make it this much faster, so later runs last longer
-    /// and each prestige is a bigger jump.
-    public static let prestigeRecommendedSpeedUp = 1.85
-    /// After ten prestiges, once they would make it 41% faster: each later point counts for less
-    /// (the square root), so asking for ×1.85 there would leave weeks between prestiges.
-    public static let latePrestigeFrom = 10
-    public static let latePrestigeSpeedUp = 1.41
+    /// How much faster a prestige's points must make production before the Shop suggests it, by
+    /// prestiges done (the last holds from there on): half as fast again for the first, nearly
+    /// twice as fast for the next seven, then a little less each time from the 9th to the 13th,
+    /// down to 25% faster from the 14th. Each later point counts for less (the square root), so
+    /// keeping ×1.85 would leave weeks between late prestiges; stepping down instead of dropping
+    /// at once keeps the gaps between them even.
+    public static let prestigeSpeedUps = [1.5, 1.85, 1.85, 1.85, 1.85, 1.85, 1.85, 1.85, 1.75, 1.65, 1.55, 1.45, 1.35, 1.25]
     /// What the Head Start perk gives at the start of every run, and Bigger Head Start and Flying
     /// Start instead.
     public static let headStartMiners: [MinerID: Int] = [.chromebook: 10, .desktop: 10, .gpuRig: 5]

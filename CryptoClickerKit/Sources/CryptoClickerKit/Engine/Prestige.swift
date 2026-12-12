@@ -53,12 +53,16 @@ extension GameState {
         (1 + prestigeGain(prestigePoints + claimablePrestigePoints)) / prestigeBonus
     }
 
-    /// How much faster a prestige's points must make production before the Shop suggests it: half
-    /// as fast again for the first, nearly twice as fast for the next nine, and 41% faster after
-    /// that, where each point counts for less.
+    /// How much faster a prestige's points must make production before the Shop suggests it
+    /// (`Tuning.prestigeSpeedUps`): half as fast again for the first, nearly twice as fast for the
+    /// next seven, then stepping down to 25% faster from the 14th, where each point counts for less.
     public var recommendedPrestigeSpeedUp: Double {
-        if stats.prestiges == 0 { return Tuning.firstPrestigeSpeedUp }
-        return stats.prestiges >= Tuning.latePrestigeFrom ? Tuning.latePrestigeSpeedUp : Tuning.prestigeRecommendedSpeedUp
+        Tuning.prestigeSpeedUps[min(stats.prestiges, Tuning.prestigeSpeedUps.count - 1)]
+    }
+
+    /// The difficulty this run's prestige points follow: the easiest picked since it began.
+    public var runDifficulty: Difficulty? {
+        Difficulty.allCases.first { $0.prestigeMultiplier == runPrestigeMultiplier }
     }
 
     /// Prestige is worth it once the new points would speed production up by enough.

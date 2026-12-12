@@ -193,14 +193,15 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .lunarBase: 4_350_000
         case .asteroidHarvester: 25_000_000
         case .galacticHashnet: 147_000_000
-        // About six times the tier before each, like the tiers below.
-        case .starForge: 870_000_000
-        case .blackHoleRig: 5_100_000_000
-        case .multiverseMiner: 30_000_000_000
-        case .darkMatterDrill: 180_000_000_000
-        case .quasarEngine: 1_080_000_000_000
-        case .timeCrystalArray: 6_500_000_000_000
-        case .infinityEngine: 39_000_000_000_000
+        // About twelve times the tier before each, twice the step of the tiers below: with Legacy
+        // stopping at nine tiers, the newest hardware carries the late game.
+        case .starForge: 1_740_000_000
+        case .blackHoleRig: 20_400_000_000
+        case .multiverseMiner: 240_000_000_000
+        case .darkMatterDrill: 2_880_000_000_000
+        case .quasarEngine: 34_560_000_000_000
+        case .timeCrystalArray: 416_000_000_000_000
+        case .infinityEngine: 4_992_000_000_000_000
         }
     }
 
