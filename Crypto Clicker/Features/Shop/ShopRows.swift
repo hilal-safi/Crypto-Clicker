@@ -581,7 +581,7 @@ struct UpgradeRow: View {
 }
 
 /// The Offline Mining power-up, laid out like the combo power-ups: a header with its level and
-/// price, what it does, a bar from six minutes to three days, then the time away it pays for now
+/// price, what it does, a bar from five minutes to three days, then the time away it pays for now
 /// and at the next level.
 struct OfflineMiningRow: View {
     let level: Int
@@ -596,7 +596,7 @@ struct OfflineMiningRow: View {
         let cap = GameState.offlineCap(level: level)
         let nextCap = GameState.offlineCap(level: level + 1)
         VStack(alignment: .leading, spacing: 10) {
-            PowerUpHeader(title: "Offline Mining", subtitle: level > 0 ? "Level \(level)" : "Not bought yet") {
+            PowerUpHeader(title: "Offline Mining", subtitle: "Level \(level) of \(Tuning.offlineMiningMaxLevel)") {
                 Image(systemName: "moon.zzz.fill")
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(.indigo)
@@ -627,7 +627,7 @@ struct OfflineMiningRow: View {
         .sensoryFeedback(.warning, trigger: refusals) { _, _ in haptics }
     }
 
-    /// From the six minutes the game starts with to three days.
+    /// From the five minutes the game starts with to three days.
     private static let range = Tuning.baseAwayTime...GameState.offlineCap(level: Tuning.offlineMiningMaxLevel)
 }
 

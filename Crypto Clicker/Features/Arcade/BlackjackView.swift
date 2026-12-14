@@ -688,44 +688,72 @@ private struct ResultBanner: View {
         let net = results.reduce(insurance?.net ?? 0) { $0 + $1.net }
         let handsNet = results.reduce(0) { $0 + $1.net }
         let isNatural = results.contains { $0.outcome == .blackjack }
-        VStack(spacing: 4) {
-        HStack(spacing: 14) {
-            Text(handsNet > 0 ? (isNatural ? "NATURAL 21!" : "YOU WIN!") : handsNet == 0 ? "Push" : "Dealer wins")
-                .font(.system(size: handsNet > 0 ? 26 : 20, weight: .heavy, design: .rounded))
-                .foregroundStyle(handsNet > 0 ? AnyShapeStyle(Theme.gold.gradient) : AnyShapeStyle(.white))
-                .shadow(color: handsNet > 0 ? Theme.gold.opacity(0.6) : .clear, radius: 10)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            if net != 0 || bonus > 0 || insurance != nil {
-                VStack(alignment: .leading, spacing: 1) {
-                    if net > 0 {
-                        Text("+\(CoinFormat.grouped(net)) \(unit)")
-                            .font(.subheadline.bold())
-                    } else if net < 0 {
-                        Text("-\(CoinFormat.grouped(-net)) \(unit)")
-                            .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.7))
-                    }
-                    if let insurance {
-                        Text(insurance.paid ? "Insurance paid \(CoinFormat.grouped(insurance.payout))"
-                                            : "Insurance lost")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.75))
-                    }
-                    if bonus > 0 {
-                        CoinAmount(amount: bonus, font: .subheadline.bold(), iconSize: 14)
-                            .foregroundStyle(Theme.gold)
+        // A fifth wider than what's in it, and as wide as the Arcade XP line needs, so it's never cut.
+        WidenedLayout(by: 0.2) {
+            VStack(spacing: 4) {
+                HStack(spacing: 14) {
+                    Text(handsNet > 0 ? (isNatural ? "NATURAL 21!" : "YOU WIN!") : handsNet == 0 ? "Push" : "Dealer wins")
+                        .font(.system(size: handsNet > 0 ? 26 : 20, weight: .heavy, design: .rounded))
+                        .foregroundStyle(handsNet > 0 ? AnyShapeStyle(Theme.gold.gradient) : AnyShapeStyle(.white))
+                        .shadow(color: handsNet > 0 ? Theme.gold.opacity(0.6) : .clear, radius: 10)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    if net != 0 || bonus > 0 || insurance != nil {
+                        VStack(alignment: .leading, spacing: 1) {
+                            if net > 0 {
+                                Text("+\(CoinFormat.grouped(net)) \(unit)")
+                                    .font(.subheadline.bold())
+                            } else if net < 0 {
+                                Text("-\(CoinFormat.grouped(-net)) \(unit)")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.white.opacity(0.7))
+                            }
+                            if let insurance {
+                                Text(insurance.paid ? "Insurance paid \(CoinFormat.grouped(insurance.payout))"
+                                                    : "Insurance lost")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.white.opacity(0.75))
+                            }
+                            if bonus > 0 {
+                                CoinAmount(amount: bonus, font: .subheadline.bold(), iconSize: 14)
+                                    .foregroundStyle(Theme.gold)
+                            }
+                        }
                     }
                 }
+                ArcadeXPEarned(award: xp, compact: true)
             }
-        }
-            ArcadeXPEarned(award: xp, compact: true)
+            // Its full height, over the edges of the slot it sits in, so nothing in it is squeezed.
+            .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
         .glassEffect(.regular.tint(net > 0 ? Theme.gold.opacity(0.25) : nil), in: .rect(cornerRadius: 20))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Lays out its content centered, a share wider than the content needs, as far as there's room.
+private struct WidenedLayout: Layout {
+    /// How much wider than its content: 0.2 is a fifth.
+    let share: CGFloat
+
+    init(by share: CGFloat) {
+        self.share = share
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        let size = content.sizeThatFits(proposal)
+        let wide = size.width * (1 + share)
+        return CGSize(width: proposal.width.map { max(size.width, min(wide, $0)) } ?? wide, height: size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let content = subviews.first else { return }
+        let size = content.sizeThatFits(proposal)
+        content.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: ProposedViewSize(size))
     }
 }
 

@@ -11,7 +11,7 @@ struct TestingToolsView: View {
     @AppStorage(Preferences.stepsInviteDismissedKey) private var stepsInviteDismissed = false
 
     /// From a million to a decillion, so every price in the game (the dearest power-up levels are
-    /// 15 quintillion, Offline Mining's 180 sextillion) and every coin achievement can be reached.
+    /// 13 quintillion, Offline Mining's 330 sextillion) and every coin achievement can be reached.
     private static let coinAmounts: [Double] = [1e6, 1e9, 1e12, 1e15, 1e18, 1e21, 1e24, 1e27, 1e30, 1e33]
     /// The rank that carries the last title, past every look a rank unlocks.
     /// The rank that unlocks the last look (48).
@@ -204,7 +204,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Events")
         } footer: {
-            SettingsNote("Airdrops and time away close this screen so you can see them. Right now time away pays for up to \(CoinFormat.duration(game.timeAwayLimit)): the first six minutes, or the Offline Mining limit once it's longer.")
+            SettingsNote("Airdrops and time away close this screen so you can see them. Right now time away pays for up to \(CoinFormat.duration(game.timeAwayLimit)): the first five minutes, or the Offline Mining limit once it's longer.")
         }
     }
 

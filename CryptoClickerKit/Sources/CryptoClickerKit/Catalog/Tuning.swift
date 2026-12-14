@@ -142,8 +142,8 @@ public enum Tuning {
     public static let quickCombosCostGrowth = 10.0
     /// The late levels of Quick Combos and Combo Keeper (and Combo Booster's past ×10) are for the
     /// runs after the first prestiges: from about 1.4 trillion and 14 trillion, a hundred times
-    /// dearer each (Combo Booster's ten times), to about 1.5 and 15 quintillion (Combo Booster's
-    /// last 15 quintillion too).
+    /// dearer each (Combo Booster's ten times), to about 1.3 and 13 quintillion in the Shop (Combo
+    /// Booster's last 13 quintillion too).
     public static let quickCombosTopBaseCost = 1e12
     public static let quickCombosTopCostGrowth = 100.0
     public static let comboKeeperTopBaseCost = 1e13
@@ -166,29 +166,40 @@ public enum Tuning {
     // MARK: Time
     /// Gaps shorter than this count as live play and are paid in full (ticks, a quick app switch).
     /// Longer gaps are time away: paid up to the Offline Mining limit, with a report, at the share
-    /// of the income that Offline Efficiency sets. Even without Offline Mining the first six
+    /// of the income that Offline Efficiency sets. Even without Offline Mining the first five
     /// minutes (`baseAwayTime`) are paid (at that share).
     public static let awayThreshold: TimeInterval = 60
-    /// How long time away is paid from the start of the game, before any Offline Mining: six
+    /// How long time away is paid from the start of the game, before any Offline Mining: five
     /// minutes (at the share of the income that Offline Efficiency sets, 5% to begin with).
-    public static let baseAwayTime: TimeInterval = 6 * 60
+    public static let baseAwayTime: TimeInterval = 5 * 60
 
     // MARK: Offline Mining
-    /// Without Offline Mining, time away pays for `baseAwayTime` (six minutes). Each level adds
-    /// `step` more until the limit reaches `upTo`, then the next stage's: a minute a level to 10
-    /// minutes, 5 minutes to an hour, 15 minutes to a day, then half an hour up to three days.
+    /// Without Offline Mining, time away pays for `baseAwayTime` (five minutes). Each level adds
+    /// `step` more until the limit reaches `upTo`, then the next stage's: 5 minutes a level to 6
+    /// hours, 15 minutes to a day, half an hour to 71 hours, and the last level an hour, to three
+    /// days.
     public static let offlineMiningStages: [(upTo: TimeInterval, step: TimeInterval)] = [
-        (10 * 60, 60), (3_600, 5 * 60), (24 * 3_600, 15 * 60), (72 * 3_600, 30 * 60),
+        (6 * 3_600, 5 * 60), (24 * 3_600, 15 * 60), (71 * 3_600, 30 * 60), (72 * 3_600, 3_600),
     ]
-    /// The level that reaches three days: 4 + 10 + 92 + 96.
-    public static let offlineMiningMaxLevel = 202
+    /// The level that reaches three days: 71 + 72 + 94 + 1.
+    public static let offlineMiningMaxLevel = 238
 
-    // The price curve. Offline Mining's prices are read off the curve its levels had when they went
-    // up half an hour at a time from 3 hours (before version 2.0's second update): a level costs
-    // what the curve charged for its limit, and a quarter hour between two of the curve's half
-    // hours costs midway between them (in proportion). So every limit costs what it did, and the
-    // quarter hours from 3 hours to a day are new levels in between. The curve's own table, below,
-    // is listed by its levels.
+    /// The 5-minute levels, up to 6 hours, are priced on their own: the first (10 minutes away)
+    /// costs this...
+    public static let offlineMiningFirstLevelPrice = 20_000.0
+    /// ...and each one after a steady step more than the one before: 40% a level up to an hour, 7.5%
+    /// up to 3 hours and 13.3% up to 6 hours. So reaching an hour costs a little less than it did
+    /// (when the first levels added a minute each) and 3 hours about the same, and the last 5-minute
+    /// level costs a third of the quarter hour after it, the same price a minute.
+    public static let offlineMiningOpeningGrowth: [(levels: ClosedRange<Int>, factor: Double)] = [
+        (2...11, 1.4), (12...35, 1.075), (36...71, 1.133),
+    ]
+
+    // The price curve, for the quarter and half hours from 6 hours on. Offline Mining's prices are
+    // read off the curve its levels had when they went up half an hour at a time from 3 hours
+    // (before version 2.0's second update): a level costs what the curve charged for its limit, and
+    // a quarter hour between two of the curve's half hours costs midway between them (in
+    // proportion). The curve's own table, below, is listed by its levels.
 
     /// The curve's table: from a minute (`awayThreshold`), a minute a level to 10 minutes, 5 minutes
     /// to an hour, 15 minutes to 3 hours, then half an hour up to three days.
@@ -197,20 +208,13 @@ public enum Tuning {
     ]
     /// Levels in that table, which the prices below are listed by: 9 + 10 + 8 + 138.
     static let offlineMiningTableLevels = 165
-    /// The table's first five levels (2, 3, 4, 5 and 6 minutes) are not for sale: six minutes is
-    /// what the game starts with (`baseAwayTime`), so the curve's first level for sale is the
-    /// table's sixth, seven minutes away.
+    /// The table's first five levels (2 to 6 minutes) were never for sale: the game started with six
+    /// minutes then, so the curve's first level for sale is the table's sixth, seven minutes away.
     public static let offlineMiningSkippedLevels = 5
     /// The levels of the curve for sale (its own first is seven minutes, the Shop's first).
     static let offlineMiningCurveLevels = offlineMiningTableLevels - offlineMiningSkippedLevels
     /// What the Shop charges for each Offline Mining level, as a share of the table's price: 10% off.
     public static let offlineMiningPriceCut = 0.9
-    /// The first Offline Mining level costs exactly this...
-    public static let offlineMiningFirstLevelPrice = 10_000.0
-    /// ...and the first ten levels cost less than the table's: a share that climbs from what puts
-    /// the first at that price to this share at the tenth (the eleventh on are the table's own).
-    public static let offlineMiningScaledLevels = 10
-    public static let offlineMiningOpeningScaleEnd = 0.9
     /// List prices (before the pace) of the levels that reach each limit, in hours; the levels in
     /// between grow evenly from one to the next. The first level (two minutes) costs 3,500 coins at
     /// the opening's pace, to keep time away from coming too cheaply. Then prices climb steeply
@@ -259,10 +263,10 @@ public enum Tuning {
     public static let offlineEfficiencyStepPercent = 1.0
     /// The Shop's price for each level of Offline Efficiency, in coins, from 5,000 for the first (6% of
     /// the income) to 1.7 quintillion for the 95th (all of it). Up to 65% each level costs half
-    /// what the same level of Offline Mining does, rounded to two figures, so the two climb alike;
-    /// after that each level's step grows a little, from about 1.2 times the one before to 1.9 at
-    /// the last, so the last levels last into the late game. These are the Shop's prices: the pace
-    /// and the Shop's premium don't apply.
+    /// what the same level of Offline Mining did when its first levels added a minute each, rounded
+    /// to two figures; after that each level's step grows a little, from about 1.2 times the one
+    /// before to 1.9 at the last, so the last levels last into the late game. These are the Shop's
+    /// prices: the pace and the Shop's premium don't apply.
     public static let offlineEfficiencyPrices: [Double] = [
         5_000, 7_400, 11_000, 16_000, 24_000, 33_000, 47_000, 67_000,
         94_000, 130_000, 200_000, 270_000, 360_000, 480_000, 650_000, 880_000,
@@ -478,8 +482,9 @@ public enum Tuning {
     public static let streakCycle = 7
     /// The first two days of dailies (the game's second and third days) pay these shares of the
     /// usual rewards, so the start of the game doesn't race: the login reward (the very first
-    /// streak day 1 and day 2), the quests and the daily challenge. From then on, everything pays
-    /// in full, even after a streak breaks.
+    /// streak day 1 and day 2), the quests, the daily challenge and the arcade's weekly variety goal
+    /// (which takes the first share on the game's first day too). From then on, everything pays in
+    /// full, even after a streak breaks.
     public static let earlyDailyShares = [0.6, 0.8]
     /// Income history for the Statistics chart: a sample every minute while the game is open, so
     /// the chart has a shape from the first minutes of a game...

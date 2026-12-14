@@ -119,11 +119,11 @@ struct WatchSyncTests {
         #expect(base.projectedCoins(at: at(-50)) == 100) // Watch clock behind the phone's.
     }
 
-    @Test func withoutOfflineMiningTheBalanceStopsAfterSixMinutes() {
+    @Test func withoutOfflineMiningTheBalanceStopsAfterFiveMinutes() {
         let base = snapshot(cap: 0)
         #expect(base.projectedCoins(at: at(30)) == 400)
         #expect(base.projectedCoins(at: at(60)) == 700)
-        #expect(base.projectedCoins(at: at(10_000)) == 100 + 3_600)
+        #expect(base.projectedCoins(at: at(10_000)) == 100 + 3_000)
     }
 
     @Test func boostsOnlyCountUntilTheyEnd() {

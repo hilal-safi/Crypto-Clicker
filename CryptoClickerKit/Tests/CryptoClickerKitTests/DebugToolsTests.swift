@@ -62,12 +62,12 @@ struct DebugToolsTests {
         var game = GameState.make()
         game.debugAddOfflineMining(hours: 4)
         #expect(game.offlineCap == 4 * 3_600)
-        #expect(game.offlineMiningLevel == 26) // 22 levels to 3 hours, then four quarter hours.
+        #expect(game.offlineMiningLevel == 47) // 5 minutes a level from five minutes.
         game.debugAddOfflineMining(hours: 4)
         #expect(game.offlineCap == 8 * 3_600)
         game.debugAddOfflineMining(hours: -7.5)
         #expect(game.offlineCap == 30 * 60)
-        #expect(game.offlineMiningLevel == 8) // Ten minutes in four levels, then four of 5 minutes.
+        #expect(game.offlineMiningLevel == 5)
         game.debugAddOfflineMining(hours: 500)
         #expect(game.offlineMiningLevel == Tuning.offlineMiningMaxLevel)
         game.debugAddOfflineMining(hours: -1_000)

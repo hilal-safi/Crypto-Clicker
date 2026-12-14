@@ -145,7 +145,7 @@ struct ArcadeProgressionTests {
         #expect(paid.allSatisfy { $0 == 0 })
         finish(5, "2026-10-30")
         #expect(paid.last == game.weeklyVarietyReward)
-        #expect(game.weeklyVarietyReward == 18_000) // 30 minutes.
+        #expect(game.weeklyVarietyReward == 10_800) // 30 minutes, at 60% before the dailies start.
         #expect(game.isWeeklyGoalPaid(inWeekOf: "2026-11-01"))
         #expect(game.arcade.weeklyGoals == 1)
         // More games that week pay nothing more.
@@ -155,6 +155,18 @@ struct ArcadeProgressionTests {
         finish(0, "2026-11-02")
         #expect(game.gamesPlayed(inWeekOf: "2026-11-02") == [.snake])
         #expect(!game.isWeeklyGoalPaid(inWeekOf: "2026-11-02"))
+    }
+
+    @Test func theWeeklyGoalPaysLessOnTheFirstDaysLikeTheDailies() {
+        var game = player()
+        #expect(game.daily.daysIssued == 0)
+        #expect(game.earlyArcadeShare == 0.6)
+        for (days, share) in [(1, 0.6), (2, 0.8), (3, 1.0), (30, 1.0)] {
+            game.daily.daysIssued = days
+            #expect(game.earlyArcadeShare == share, "day \(days)")
+            #expect(game.earlyArcadeShare == game.earlyDailyShare, "day \(days)")
+            #expect(game.weeklyVarietyReward == 18_000 * share, "day \(days)")
+        }
     }
 
     @Test func cosmeticsUnlockByRankAndAchievement() throws {

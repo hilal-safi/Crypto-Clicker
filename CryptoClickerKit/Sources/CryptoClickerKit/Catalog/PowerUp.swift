@@ -10,7 +10,7 @@ import Foundation
 /// Combo Keeper gives more time between taps before a combo ends, up to 3 seconds. The last two
 /// are for the late game: Airdrop Magnet makes coin and whale airdrops pay up to twice as much,
 /// and Bull Run Booster raises a Bull Run's multiplier from ×7 to ×12. Each climbs at its own
-/// steady rate to the end, so the last levels of the combo power-ups cost 1.5 to 15 quintillion.
+/// steady rate to the end, so the last levels of the combo power-ups cost 1.3 to 13 quintillion.
 public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     case offlineEfficiency, comboBooster, quickCombos, comboKeeper, airdropMagnet, bullRunBooster
 
@@ -80,15 +80,29 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 
     /// What the Shop charges for the level after `level` on Normal: for the combo power-ups, the
-    /// list price with the pace and the Shop's premium, less 19% (they were cut by 10% twice to
-    /// help tapping keep up); for the others, their Shop prices as listed. The game's difficulty
-    /// moves both (`GameState.powerUpPrice`).
+    /// list price with the pace and the Shop's premium, less a share (`priceAdjustment`); for the
+    /// others, their Shop prices as listed. The game's difficulty moves both
+    /// (`GameState.powerUpPrice`).
     public func shopPrice(afterLevel level: Int) -> Double {
         guard isCombo else { return listPrice(afterLevel: level) }
-        return Tuning.shopPrice(listPrice(afterLevel: level), adjustedBy: Self.priceAdjustment)
+        return Tuning.shopPrice(listPrice(afterLevel: level), adjustedBy: priceAdjustment(afterLevel: level))
     }
 
-    static let priceAdjustment = 0.81
+    /// The share of the list price a combo power-up's level costs, to help tapping keep up: cut by
+    /// 10% twice, then 20% more for the first stretch of levels and 10% more for the late one.
+    func priceAdjustment(afterLevel level: Int) -> Double {
+        level < firstStretch ? 0.81 * 0.8 : 0.81 * 0.9
+    }
+
+    /// How many levels a combo power-up's first, cheaper stretch has.
+    var firstStretch: Int {
+        switch self {
+        case .comboBooster: Tuning.comboBoosterLevels
+        case .quickCombos: Tuning.quickCombosLevels
+        case .comboKeeper: Tuning.comboKeeperLevels
+        case .offlineEfficiency, .airdropMagnet, .bullRunBooster: 0
+        }
+    }
 
     /// The list price of the level after `level` (so `0` is the first level's), before the pace
     /// and the Shop's premium (see `Tuning.shopPrice`) for the combo power-ups; the Shop's price

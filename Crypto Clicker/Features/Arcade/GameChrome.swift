@@ -520,7 +520,8 @@ struct ArcadeXPEarned: View {
                 .font(compact ? .subheadline.weight(.heavy) : .headline.weight(.heavy))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                // Its whole width: a banner around it grows to fit rather than cutting it off.
+                .fixedSize()
                 .padding(.horizontal, compact ? 12 : 14)
                 .padding(.vertical, compact ? 5 : 7)
                 .background(Self.fill, in: .capsule)

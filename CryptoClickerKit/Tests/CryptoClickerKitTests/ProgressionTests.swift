@@ -71,7 +71,7 @@ struct PrestigeTests {
         game.minerUpgrades = [.server: 2]
         game.unlockedGames = [.blackjack]
         game.achievementTiers = ["miner": 3]
-        game.offlineMiningLevel = 4
+        game.offlineMiningLevel = 2
         game.powerUps[.offlineEfficiency] = 2
         game.boost = Boost(multiplier: 7, endsAt: at(60))
         game.difficulty = .hard
@@ -92,7 +92,7 @@ struct PrestigeTests {
         #expect(game.stats.prestiges == 1)
         #expect(game.unlockedGames == [.blackjack])
         #expect(game.achievementTiers == ["miner": 3])
-        #expect(game.offlineMiningLevel == 4)
+        #expect(game.offlineMiningLevel == 2) // 15 minutes, under what a prestige leaves: kept.
         #expect(game.powerUpLevel(.offlineEfficiency) == 2) // Power-ups are kept.
         #expect(game.runPrestigeMultiplier == 1.5)
         #expect(game.runStart == at(100))
@@ -481,39 +481,40 @@ struct ComboTests {
         game.stats.lifetimeCoins = 1e15
         #expect(game.isRevealed(.comboBooster) && game.isRevealed(.quickCombos))
         let first = try #require(game.powerUpPrice(.comboBooster))
-        // The tapping power-ups cost 19% less than the Shop's usual price (10% off, twice).
-        #expect(first == Tuning.shopPrice(Tuning.comboBoosterBaseCost, adjustedBy: 0.81))
-        #expect(approx(first, Tuning.shopPrice(Tuning.comboBoosterBaseCost) * 0.81, tolerance: 1e-4))
+        // The tapping power-ups cost less than the Shop's usual price: 10% off twice, then 20% more
+        // off their first stretch of levels and 10% more off the late one.
+        #expect(first == Tuning.shopPrice(Tuning.comboBoosterBaseCost, adjustedBy: 0.81 * 0.8))
+        #expect(approx(first, Tuning.shopPrice(Tuning.comboBoosterBaseCost) * 0.648, tolerance: 1e-4))
         let bought = game.buyPowerUp(.comboBooster)
         #expect(bought)
         #expect(game.powerUpLevel(.comboBooster) == 1 && game.comboMaxMultiplier == 2.5)
         #expect(game.coins == 1e15 - first)
-        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterBaseCost * Tuning.comboBoosterCostGrowth, adjustedBy: 0.81))
+        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterBaseCost * Tuning.comboBoosterCostGrowth, adjustedBy: 0.81 * 0.8))
         while game.powerUpLevel(.comboBooster) < 6 && game.buyPowerUp(.comboBooster) {}
         #expect(game.powerUpLevel(.comboBooster) == 6 && game.comboMaxMultiplier == 5)
         // Its last five levels (Combo Overdrive's, before the two were one) cost what those did:
         // from 10 billion (list), ten times more each.
         let seventh = try #require(game.powerUpPrice(.comboBooster))
-        #expect(seventh == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost, adjustedBy: 0.81))
-        #expect(seventh == 14_201_649_000)
+        #expect(seventh == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost, adjustedBy: 0.81 * 0.9))
+        #expect(approx(seventh, 14_201_649_000 * 0.9, tolerance: 1e-6))
         let seventhBought = game.buyPowerUp(.comboBooster)
         #expect(seventhBought && game.comboMaxMultiplier == 6)
-        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost * 10, adjustedBy: 0.81))
+        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost * 10, adjustedBy: 0.81 * 0.9))
         while game.powerUpLevel(.comboBooster) < 11 && game.buyPowerUp(.comboBooster) {}
         #expect(game.comboMaxMultiplier == 10)
-        // Its three late levels (×11 to ×13) carry on ten times dearer each: 1.4, 14 and 142
+        // Its three late levels (×11 to ×13) carry on ten times dearer each: 1.3, 13 and 128
         // quadrillion.
-        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost * 1e5, adjustedBy: 0.81))
+        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost * 1e5, adjustedBy: 0.81 * 0.9))
         game.coins = 1e18
         while game.powerUpLevel(.comboBooster) < 14 && game.buyPowerUp(.comboBooster) {}
-        // Its two last levels (×14 and ×15) carry on ten times dearer: 1.5 and 15 quintillion.
-        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost * 1e8, adjustedBy: 0.81))
+        // Its two last levels (×14 and ×15) carry on ten times dearer: 1.3 and 13 quintillion.
+        #expect(game.powerUpPrice(.comboBooster) == Tuning.shopPrice(Tuning.comboBoosterTopBaseCost * 1e8, adjustedBy: 0.81 * 0.9))
         game.coins = 1e20
         while game.buyPowerUp(.comboBooster) {}
         #expect(game.powerUpLevel(.comboBooster) == 16 && game.powerUpPrice(.comboBooster) == nil)
         while game.powerUpLevel(.quickCombos) < 9 && game.buyPowerUp(.quickCombos) {}
-        // Quick Combos' last carries on a hundred times dearer too: 1.5 quintillion.
-        #expect(game.powerUpPrice(.quickCombos) == Tuning.shopPrice(Tuning.quickCombosTopBaseCost * 1e6, adjustedBy: 0.81))
+        // Quick Combos' last carries on a hundred times dearer too: 1.3 quintillion.
+        #expect(game.powerUpPrice(.quickCombos) == Tuning.shopPrice(Tuning.quickCombosTopBaseCost * 1e6, adjustedBy: 0.81 * 0.9))
         while game.buyPowerUp(.quickCombos) {}
         #expect(game.comboMaxMultiplier == 15 && game.comboSpeed == 6)
         #expect(game.stats.powerUpLevelsBought == 26)
@@ -570,19 +571,19 @@ struct ComboTests {
         #expect(game.comboWindow == Tuning.comboWindow)
         #expect(game.isRevealed(.comboKeeper))
         let first = try #require(game.powerUpPrice(.comboKeeper))
-        #expect(first == Tuning.shopPrice(Tuning.comboKeeperBaseCost, adjustedBy: 0.81))
+        #expect(first == Tuning.shopPrice(Tuning.comboKeeperBaseCost, adjustedBy: 0.81 * 0.8))
         let bought = game.buyPowerUp(.comboKeeper)
         #expect(bought)
         #expect(approx(game.comboWindow, 0.8))
         while game.powerUpLevel(.comboKeeper) < 8 && game.buyPowerUp(.comboKeeper) {}
         #expect(approx(game.comboWindow, 2.2))
         // Four late levels, from 10 trillion (list) and a hundred times dearer each.
-        #expect(game.powerUpPrice(.comboKeeper) == Tuning.shopPrice(Tuning.comboKeeperTopBaseCost, adjustedBy: 0.81))
+        #expect(game.powerUpPrice(.comboKeeper) == Tuning.shopPrice(Tuning.comboKeeperTopBaseCost, adjustedBy: 0.81 * 0.9))
         game.coins = 1e18
         while game.powerUpLevel(.comboKeeper) < 11 && game.buyPowerUp(.comboKeeper) {}
         #expect(approx(game.comboWindow, 2.8))
-        // The last one, 15 quintillion.
-        #expect(game.powerUpPrice(.comboKeeper) == Tuning.shopPrice(Tuning.comboKeeperTopBaseCost * 1e6, adjustedBy: 0.81))
+        // The last one, 13 quintillion.
+        #expect(game.powerUpPrice(.comboKeeper) == Tuning.shopPrice(Tuning.comboKeeperTopBaseCost * 1e6, adjustedBy: 0.81 * 0.9))
         game.coins = 2e19
         while game.buyPowerUp(.comboKeeper) {}
         #expect(game.powerUpLevel(.comboKeeper) == 12)

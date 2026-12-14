@@ -204,7 +204,7 @@ struct ProductionTests {
 
     @Test func ratePerUnitIsTheMarginalRateBeforeMilestones() {
         let state = GameState.make(miners: [.server: 30])
-        #expect(approx(state.ratePerUnit(of: .server), 58.8 * 2))
+        #expect(approx(state.ratePerUnit(of: .server), 64.68 * 2))
     }
 
     @Test func minersFromTheServerUpAndEveryUpgradeCostMore() {
@@ -232,17 +232,18 @@ struct ProductionTests {
         // The first three tiers mine what they're listed at...
         #expect(MinerID.chromebook.baseRate == 0.25)
         #expect(MinerID.desktop.baseRate == 2)
-        #expect(MinerID.gpuRig.baseRate == 6)
+        #expect(MinerID.gpuRig.baseRate == 6.6)
         // ...and every tier from the Server 68% more.
         for miner in MinerID.allCases {
             let boost = miner.tier >= MinerID.server.tier ? 1.68 : 1
             #expect(miner.baseRate == miner.listedRate * boost, "\(miner.name)")
         }
-        #expect(approx(MinerID.server.baseRate, 58.8))
-        #expect(approx(MinerID.dataCenter.baseRate, 168))
+        #expect(approx(MinerID.server.baseRate, 64.68))
+        #expect(approx(MinerID.dataCenter.baseRate, 184.8))
+        #expect(approx(MinerID.mineCenter.baseRate, 766.92))
         #expect(approx(MinerID.galacticHashnet.baseRate, 246_960_000))
         let state = GameState.make(miners: [.dataCenter: 10])
-        #expect(approx(state.rate(of: .dataCenter), 10 * 168))
+        #expect(approx(state.rate(of: .dataCenter), 10 * 184.8))
     }
 
     @Test func tapsStartAtOneCoin() {
@@ -366,49 +367,62 @@ struct ProductionTests {
         #expect(climbing.legacyBeneficiaries(of: .mineCenter).isEmpty)
     }
 
-    @Test func offlineMiningGrowsByMinutesThenLongerSteps() {
+    @Test func offlineMiningGrowsByFiveMinutesThenLongerSteps() {
         #expect(GameState.make().offlineCap == 0)
-        // The game starts with six minutes of time away; each level pays for more.
-        #expect(Tuning.baseAwayTime == 6 * 60)
-        #expect(GameState.make().timeAwayLimit == 6 * 60)
-        #expect(GameState.offlineCap(level: 1) == 7 * 60) // The first level adds a minute...
-        #expect(GameState.offlineCap(level: 2) == 8 * 60)
-        #expect(GameState.offlineCap(level: 4) == 10 * 60) // ...a minute a level to 10 minutes...
-        #expect(GameState.offlineCap(level: 5) == 15 * 60) // ...then 5 minutes to an hour...
-        #expect(GameState.offlineCap(level: 14) == 3_600)
-        #expect(GameState.offlineCap(level: 15) == 75 * 60) // ...15 minutes to a day...
-        #expect(GameState.offlineCap(level: 22) == 3 * 3_600)
-        #expect(GameState.offlineCap(level: 23) == 3.25 * 3_600)
-        #expect(GameState.offlineCap(level: 50) == 10 * 3_600)
-        #expect(GameState.offlineCap(level: 106) == 24 * 3_600)
-        #expect(GameState.offlineCap(level: 107) == 24.5 * 3_600) // ...then half an hour.
-        #expect(Tuning.offlineMiningMaxLevel == 202)
+        // The game starts with five minutes of time away; each level pays for more.
+        #expect(Tuning.baseAwayTime == 5 * 60)
+        #expect(GameState.make().timeAwayLimit == 5 * 60)
+        #expect(GameState.offlineCap(level: 1) == 10 * 60) // 5 minutes a level...
+        #expect(GameState.offlineCap(level: 2) == 15 * 60)
+        #expect(GameState.offlineCap(level: 11) == 3_600)
+        #expect(GameState.offlineCap(level: 35) == 3 * 3_600)
+        #expect(GameState.offlineCap(level: 71) == 6 * 3_600) // ...to 6 hours...
+        #expect(GameState.offlineCap(level: 72) == 6.25 * 3_600) // ...then 15 minutes to a day...
+        #expect(GameState.offlineCap(level: 87) == 10 * 3_600)
+        #expect(GameState.offlineCap(level: 143) == 24 * 3_600)
+        #expect(GameState.offlineCap(level: 144) == 24.5 * 3_600) // ...then half an hour...
+        #expect(GameState.offlineCap(level: 237) == 71 * 3_600)
+        #expect(GameState.offlineCap(level: 238) == 72 * 3_600) // ...and the last level an hour.
+        #expect(Tuning.offlineMiningMaxLevel == 238)
         #expect(GameState.offlineCap(level: Tuning.offlineMiningMaxLevel) == 72 * 3_600)
         #expect(GameState.offlineCap(level: 500) == 72 * 3_600)
         #expect(GameState.offlineCap(level: -3) == 0)
         // Each level adds its stage's step to the one before.
         for level in 1...Tuning.offlineMiningMaxLevel {
             let before = max(GameState.offlineCap(level: level - 1), Tuning.baseAwayTime)
-            let step: TimeInterval = before < 600 ? 60 : before < 3_600 ? 300 : before < 86_400 ? 900 : 1_800
+            let step: TimeInterval = before < 6 * 3_600 ? 300 : before < 86_400 ? 900 : before < 71 * 3_600 ? 1_800 : 3_600
             #expect(GameState.offlineCap(level: level) == before + step, "level \(level)")
         }
         // Each limit belongs to exactly one level.
         for level in 0...Tuning.offlineMiningMaxLevel {
             #expect(GameState.offlineMiningLevel(reaching: GameState.offlineCap(level: level)) == level)
         }
-        #expect(GameState.offlineMiningLevel(reaching: 12 * 60) == 5) // Rounds up to the next level.
+        #expect(GameState.offlineMiningLevel(reaching: 12 * 60) == 2) // Rounds up to the next level.
         #expect(GameState.offlineMiningLevel(reaching: 2 * 60) == 0)
-        #expect(GameState.offlineMiningLevel(reaching: 6 * 60) == 0) // The game starts with six minutes.
+        #expect(GameState.offlineMiningLevel(reaching: 5 * 60) == 0) // The game starts with five minutes.
         #expect(GameState.offlineMiningLevel(reaching: 7 * 60) == 1)
         #expect(GameState.offlineMiningLevel(reaching: 1e9) == Tuning.offlineMiningMaxLevel)
-        // The levels before version 13, which the prices are still read off: the table from its
-        // sixth level, half an hour a level from 3 hours.
+        // A prestige takes it back to 20 minutes, the third level.
+        #expect(GameState.offlineMiningLevel(reaching: Tuning.prestigeOfflineMining) == 3)
+        // The levels of versions 13 to 15, which saves from then are read by: from six minutes, a
+        // minute a level to 10 minutes, 5 to an hour, 15 to a day, then half an hour.
+        #expect(GameState.version15OfflineCap(level: 1) == 7 * 60)
+        #expect(GameState.version15OfflineCap(level: 4) == 10 * 60)
+        #expect(GameState.version15OfflineCap(level: 5) == 15 * 60)
+        #expect(GameState.version15OfflineCap(level: 14) == 3_600)
+        #expect(GameState.version15OfflineCap(level: 15) == 75 * 60)
+        #expect(GameState.version15OfflineCap(level: 106) == 24 * 3_600)
+        #expect(GameState.version15OfflineCap(level: 202) == 72 * 3_600)
+        #expect(GameState.version15OfflineCap(level: 0) == 0 && GameState.version15OfflineCap(level: 999) == 72 * 3_600)
+        // The levels before version 13, which the prices from 6 hours are still read off: the table
+        // from its sixth level, half an hour a level from 3 hours.
         #expect(Tuning.offlineMiningCurveLevels == 160)
         for level in 1...Tuning.offlineMiningCurveLevels {
             #expect(GameState.version12OfflineCap(level: level) == GameState.tableCap(level: level + 5), "level \(level)")
         }
         #expect(GameState.version12OfflineCap(level: 22) == 3 * 3_600)
         #expect(GameState.version12OfflineCap(level: 23) == 3.5 * 3_600)
+        #expect(GameState.version12OfflineCap(level: 28) == 6 * 3_600)
         #expect(GameState.version12OfflineCap(level: 64) == 24 * 3_600)
         #expect(GameState.version12OfflineCap(level: 160) == 72 * 3_600)
         #expect(GameState.version12OfflineCap(level: 0) == 0 && GameState.version12OfflineCap(level: 999) == 72 * 3_600)
@@ -416,50 +430,61 @@ struct ProductionTests {
         #expect(GameState.tableCap(level: 6) == 7 * 60)
     }
 
-    @Test func offlineMiningsPriceCurveClimbsLevelByLevel() {
+    @Test func offlineMiningsFiveMinuteLevelsClimbInThreeSteps() {
         var state = GameState.make(coins: 1_000)
-        // The first level (seven minutes) costs 10,000, where the table (3,500 and 40% more five
-        // times, less 10%) would charge 16,942: the first ten levels are marked down, the first
-        // the most. The second costs 14,817.
-        #expect(state.offlineMiningPrice == 10_000)
-        state.coins = 1_000
+        // The first level (10 minutes) costs 20,000 and the second 40% more, 28,000.
+        #expect(Tuning.offlineMiningFirstLevelPrice == 20_000)
+        #expect(state.offlineMiningPrice == 20_000)
         #expect(state.buyOfflineMining() == false) // Can't afford it yet.
-        let secondPrice = GameState.offlineMiningShopPrice(level: 2)
-        #expect(secondPrice == 14_817)
-        state.coins = 10_000 + secondPrice + 100
+        let shop = GameState.offlineMiningShopPrice(level:)
+        #expect(shop(2) == 28_000)
+        state.coins = 20_000 + 28_000 + 100
         let first = state.buyOfflineMining()
         #expect(first)
         #expect(state.offlineMiningLevel == 1)
-        #expect(state.offlineCap == 7 * 60)
-        #expect(state.offlineMiningPrice == secondPrice)
+        #expect(state.offlineCap == 10 * 60)
+        #expect(state.offlineMiningPrice == 28_000)
         let second = state.buyOfflineMining()
         #expect(second)
         #expect(state.coins == 100)
-        #expect(state.offlineCap == 8 * 60)
-        // The price curve's levels cost what the same time away costs in the whole table, less 10%
-        // (35% more a level from the eleventh, to three and a half hours at table level 28, curve
-        // level 23), in whole coins. The first ten are marked down, more the earlier they are.
+        #expect(state.offlineCap == 15 * 60)
+        // Each 5-minute level a steady step over the one before (in whole coins): 40% to an hour,
+        // 7.5% to 3 hours and 13.3% to 6 hours.
+        #expect(Tuning.offlineMiningOpeningGrowth.map(\.levels) == [2...11, 12...35, 36...71])
+        var expected = 20_000.0
+        for level in 2...71 {
+            expected *= level <= 11 ? 1.4 : level <= 35 ? 1.075 : 1.133
+            #expect(shop(level) == Tuning.whole(expected), "level \(level)")
+        }
+        // Reaching an hour costs about 2 million (it was 3.5 million when the first levels added a
+        // minute each), 3 hours about 40 million (as it was), and 6 hours under 3 billion, a
+        // fraction of what reaching ten hours costs.
+        let toReach: (Int) -> Double = { (1...$0).map(shop).reduce(0, +) }
+        #expect((1.8e6...2.2e6).contains(toReach(11)))
+        #expect((3.5e7...4.5e7).contains(toReach(35)))
+        #expect(toReach(71) < 3e9 && toReach(71) < toReach(87) / 100)
+        // The last 5-minute level costs a third of the first quarter hour after it, the same price
+        // a minute.
+        #expect((2.9...3.1).contains(shop(72) / shop(71)))
+        state.offlineMiningLevel = Tuning.offlineMiningMaxLevel
+        state.coins = 1e300
+        #expect(state.offlineMiningPrice == nil)
+        #expect(state.buyOfflineMining() == false)
+        #expect(state.offlineMiningLevel == Tuning.offlineMiningMaxLevel)
+    }
+
+    @Test func offlineMiningsPriceCurveClimbsLevelByLevel() {
+        // The price curve's levels cost what the same time away costs in the whole table, less 10%:
+        // 3,500 for its first and 40% more a level to its tenth, then 35% more a level to three and
+        // a half hours (table level 28, curve level 23), in whole coins.
         let cut = Tuning.offlineMiningPriceCut
         #expect(cut == 0.9)
         let price = GameState.offlineMiningCurveShopPrice(curveLevel:)
-        let unscaled = GameState.offlineMiningUnscaledPrice(level:)
-        #expect(price(1) == 10_000)
-        #expect(abs(GameState.offlineMiningOpeningScale(level: 10) - 0.9) < 1e-12)
-        for level in 1...10 {
-            #expect(price(level) < unscaled(level), "level \(level)")
-            #expect(GameState.offlineMiningOpeningScale(level: level) < 1, "level \(level)")
-            if level > 1 {
-                #expect(GameState.offlineMiningOpeningScale(level: level) > GameState.offlineMiningOpeningScale(level: level - 1))
-            }
-        }
-        #expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(price)
-                == [10_000, 14_817, 21_886, 32_240, 47_376, 66_981, 94_506, 133_093, 187_115, 262_649])
-        for level in 11...23 {
+        for level in 1...23 {
             let table = level + 5
-            #expect(GameState.offlineMiningOpeningScale(level: level) == 1, "level \(level)")
             #expect(price(level) == Tuning.whole(3_500 * pow(1.4, Double(min(table, 10) - 1)) * pow(1.35, Double(max(0, table - 10))) * cut),
                     "level \(level)")
-            if level > 11 { #expect(abs(price(level) / price(level - 1) - 1.35) < 0.001, "level \(level)") }
+            if level > 6 { #expect(abs(price(level) / price(level - 1) - 1.35) < 0.001, "level \(level)") }
         }
         #expect(price(11) == 393_973)
         #expect(price(23) == 14_436_793)
@@ -497,35 +522,34 @@ struct ProductionTests {
         #expect(approx(GameState.offlineMiningListPrice(level: 41), 1.3e11 * 1.1)) // Ten hours.
         #expect(approx(GameState.offlineMiningListPrice(level: 69), 1e16 * 1.1)) // A day.
         #expect(approx(GameState.offlineMiningListPrice(level: Tuning.offlineMiningTableLevels), 1e23 * 1.1)) // Three days.
-        state.offlineMiningLevel = Tuning.offlineMiningMaxLevel
-        state.coins = 1e300
-        #expect(state.offlineMiningPrice == nil)
-        #expect(state.buyOfflineMining() == false)
-        #expect(state.offlineMiningLevel == Tuning.offlineMiningMaxLevel)
     }
 
     @Test func offlineMiningCostsWhatTheCurveChargesForItsLimit() {
         let shop = GameState.offlineMiningShopPrice(level:)
         let curve = GameState.offlineMiningCurveShopPrice(curveLevel:)
-        // Every limit the curve has costs in the Shop what the curve charges for it...
-        for curveLevel in 1...Tuning.offlineMiningCurveLevels {
+        // From 6 and a half hours, every limit the curve has costs in the Shop what the curve
+        // charges for it...
+        for curveLevel in 29..<Tuning.offlineMiningCurveLevels - 1 {
             let cap = GameState.version12OfflineCap(level: curveLevel)
             let level = GameState.offlineMiningLevel(reaching: cap)
             #expect(GameState.offlineCap(level: level) == cap, "curve level \(curveLevel)")
             #expect(shop(level) == curve(curveLevel), "curve level \(curveLevel)")
         }
-        // ...so up to 3 hours, and from a day on, the levels are the curve's own...
-        #expect((1...22).allSatisfy { shop($0) == curve($0) })
-        #expect((106...Tuning.offlineMiningMaxLevel).allSatisfy { shop($0) == curve($0 - 42) })
-        // ...and each quarter hour from 3 hours to a day costs midway (in proportion) between the
-        // half hours either side of it.
-        for level in stride(from: 23, through: 105, by: 2) {
-            let midway = (shop(level - 1) * shop(level + 1)).squareRoot()
+        // ...so from a day on, the levels are the curve's own, and the last, an hour, costs both of
+        // the curve's last half hours...
+        #expect((143..<Tuning.offlineMiningMaxLevel).allSatisfy { shop($0) == curve($0 - 79) })
+        #expect(shop(Tuning.offlineMiningMaxLevel) == curve(159) + curve(160))
+        // ...and each quarter hour from 6 hours to a day costs midway (in proportion) between the
+        // curve's half hours either side of it.
+        let atCap: (TimeInterval) -> Double = { cap in GameState.offlineMiningCurve.first { $0.cap == cap }!.price }
+        for level in stride(from: 72, through: 142, by: 2) {
+            let cap = GameState.offlineCap(level: level)
+            let midway = (atCap(cap - 900) * atCap(cap + 900)).squareRoot()
             #expect(abs(shop(level) - midway) <= 1, "level \(level)")
         }
         // Every level costs more than the one before.
         #expect((1..<Tuning.offlineMiningMaxLevel).allSatisfy { shop($0 + 1) > shop($0) })
-        #expect(shop(1) == 10_000)
+        #expect(shop(1) == 20_000)
         #expect(shop(0) == shop(1) && shop(999) == shop(Tuning.offlineMiningMaxLevel))
         // The game charges the Shop's price for the next level, moved by the difficulty.
         var state = GameState.make()
@@ -591,10 +615,10 @@ struct ProductionTests {
         #expect(PowerUpID.airdropMagnet.shopPrice(afterLevel: 0) == 2e12)
         #expect(PowerUpID.bullRunBooster.shopPrice(afterLevel: 4) == 1e18)
         // The dearest power-up levels (Offline Mining has its own rules) are Combo Booster's and
-        // Combo Keeper's last, about 15 quintillion.
+        // Combo Keeper's last, about 13 quintillion.
         let dearest = PowerUpID.allCases.flatMap { powerUp in (0..<powerUp.maxLevel).map { powerUp.shopPrice(afterLevel: $0) } }.max()
         #expect(dearest == PowerUpID.comboKeeper.shopPrice(afterLevel: PowerUpID.comboKeeper.maxLevel - 1))
-        #expect((1.4e19...1.6e19).contains(dearest ?? 0))
+        #expect((1.25e19...1.45e19).contains(dearest ?? 0))
         // The combo power-ups' late levels keep one step to the last: ten times dearer each for
         // Combo Booster, a hundred times for Quick Combos and Combo Keeper.
         for (powerUp, from, growth) in [(PowerUpID.comboBooster, 8, 10.0), (.quickCombos, 7, 100), (.comboKeeper, 9, 100)] {
@@ -689,10 +713,10 @@ struct ProductionTests {
         for (level, expected) in prices.enumerated() {
             #expect(PowerUpID.offlineEfficiency.shopPrice(afterLevel: level) == expected, "level \(level + 1)")
         }
-        // Up to 65%, each level costs half what the same level of Offline Mining does, to two figures.
-        for level in 1...60 {
-            let half = GameState.offlineMiningShopPrice(level: level) / 2
-            #expect(abs(prices[level - 1] / half - 1) <= 0.05, "level \(level)")
+        // Up to 65%, each level costs 13% to 55% more than the one before, the climb Offline Mining's
+        // levels had when they added a minute at first (at half their price, to two figures).
+        for index in 1..<60 {
+            #expect((1.13...1.55).contains(prices[index] / prices[index - 1]), "level \(index + 1)")
         }
         // After that each step is a little bigger, from about 1.2 to about 1.9, with no jumps.
         for index in 60..<95 {
@@ -702,7 +726,7 @@ struct ProductionTests {
         // Every level costs more than the one before.
         #expect(zip(prices, prices.dropFirst()).allSatisfy { $0 < $1 })
         #expect(prices.reduce(0, +) == 3_688_477_937_927_874_560) // All 95 levels.
-        // It shows in the Shop from the start of the game (the six minutes away are paid at its
+        // It shows in the Shop from the start of the game (the five minutes away are paid at its
         // share), once lifetime coins reach a tenth of its first price.
         var state = GameState.make(coins: 4e18)
         #expect(!state.isRevealed(.offlineEfficiency))

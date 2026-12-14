@@ -215,7 +215,7 @@ struct SimulatedPlayer {
 
     /// What one more level of Offline Efficiency adds, as income per second of play: the share of
     /// each absence it pays, spread over the ten minutes played per session. It counts from the
-    /// start of the game: it raises what the six minutes away the game starts with pay, with or
+    /// start of the game: it raises what the five minutes away the game starts with pay, with or
     /// without Offline Mining.
     private func offlineEfficiencyGain() -> Double {
         guard !awayHours.isEmpty else { return 0 }
@@ -412,7 +412,7 @@ struct PacingTests {
         print("Light 12h:", CoinFormat.short(lifetime), "mined | tiers", player.firstBought.count,
               "| offline", CoinFormat.duration(player.game.offlineCap))
         // Twenty minutes of play spread over twelve hours: a few miner tiers and some tens of
-        // thousands of coins, not millions. The game starts with six minutes away at 5% of the
+        // thousands of coins, not millions. The game starts with five minutes away at 5% of the
         // income, so time away pays little in the first half day: a few minutes more at most.
         #expect((15_000...150_000).contains(lifetime))
         #expect((2...4).contains(player.firstBought.count))
@@ -465,12 +465,11 @@ struct PacingTests {
 
     @Test func offlineMiningGrowsOverTheFirstWeekNotTheFirstDay() {
         let player = casualPlayer(days: 1)
-        // The game starts with six minutes away, and the first levels add only a minute each, so
-        // the first day ends with about that and a few levels of Offline Efficiency; the hour
-        // comes on the third day.
+        // The game starts with five minutes away and the first levels add five minutes each, so the
+        // first day ends with a few of them and a few levels of Offline Efficiency.
         print("Casual 1 day: time away", CoinFormat.duration(player.game.timeAwayLimit), "| level",
               player.game.offlineMiningLevel, "| efficiency", player.game.powerUpLevel(.offlineEfficiency))
-        #expect((6 * 60...2 * 3_600).contains(player.game.timeAwayLimit))
+        #expect((5 * 60...2 * 3_600).contains(player.game.timeAwayLimit))
     }
 
     /// Three weeks of casual play take a while to simulate, so this runs with the balance tests:
@@ -572,9 +571,10 @@ struct PacingTests {
     /// first day's steps pay a coin each, so the first days' walks pay little and can't race the
     /// opening. The Giga and Mega Step Boosters (×3 each, from about the sixth day) are where
     /// walking starts to pay, and Proof of Stride (×5, once the second prestige opens it) makes it
-    /// pay a lot: the first prestige comes at about six days either way, and steps pay about a
-    /// fifth of three weeks' coins at 2,500 and 5,000 steps and two fifths at 10,000, with seven to
-    /// nine prestiges. Runs with the balance tests.
+    /// pay a lot: the first prestige comes at about six days either way, and steps pay a tenth to a
+    /// fifth of three weeks' coins at 2,500 and 5,000 steps and about a third at 10,000, with seven
+    /// to nine prestiges (less just after a prestige, before the boosters are bought again). Runs
+    /// with the balance tests.
     @Test(arguments: [2_500, 5_000, 10_000]) func walkingPaysLittleEarlyAndMoreLateInARun(steps: Int) {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
         // The first three days: steps are a few percent of the coins at most.
@@ -593,7 +593,7 @@ struct PacingTests {
         #expect(walker.firstPrestigeAt.map { firstPrestige.contains($0 / 86_400) } == true)
         #expect((6...11).contains(walker.prestigeTimes.count))
         // Steps pay a real share over three weeks, and never much more than half, even at 10,000.
-        #expect(share > Double(steps) / 50_000)
+        #expect(share > Double(steps) / 100_000)
         #expect(share < 0.6)
         // The first two boosters in the first four days or so and the third about the fifth; the
         // Giga Step Booster about the sixth day; the Mega Step Booster, in the trillions, about the
@@ -613,7 +613,7 @@ struct PacingTests {
         #expect(player.game.offlineMiningLevel == 0) // Not affordable in the first minute.
         #expect(player.game.powerUpLevel(.offlineEfficiency) == 0)
         player.play(seconds: 29 * 60)
-        // Six minutes away at 5% of the income pay so little that a miner pays back far
+        // Five minutes away at 5% of the income pay so little that a miner pays back far
         // sooner: Offline Mining and Offline Efficiency wait for the first days (see the casual
         // player), though either can be bought from the first minute.
         #expect(player.game.offlineMiningLevel == 0)

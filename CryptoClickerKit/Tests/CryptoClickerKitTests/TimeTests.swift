@@ -24,29 +24,29 @@ struct TimeTests {
         #expect(approx(state.coins, 200 + 59 * 20))
     }
 
-    @Test func withoutOfflineMiningTimeAwayPaysTheFirstSixMinutes() throws {
+    @Test func withoutOfflineMiningTimeAwayPaysTheFirstFiveMinutes() throws {
         var state = earner()
         let result = state.advance(to: at(3 * 3_600))
         let report = try #require(result)
         #expect(report.elapsed == 3 * 3_600)
-        #expect(report.credited == 6 * 60)
+        #expect(report.credited == 5 * 60)
         #expect(report.wasCapped)
         #expect(report.offlineCap == 0)
-        #expect(approx(report.earned, 360 * 20))
-        #expect(approx(state.stats.earnedOffline, 360 * 20))
+        #expect(approx(report.earned, 300 * 20))
+        #expect(approx(state.stats.earnedOffline, 300 * 20))
         #expect(state.stats.earnedFromIdle == 0)
         #expect(state.lastUpdate == at(3 * 3_600))
         // The rest is gone for good: the next tick pays only new time.
         #expect(state.advance(to: at(3 * 3_600 + 1)) == nil)
-        #expect(approx(state.coins, 361 * 20))
+        #expect(approx(state.coins, 301 * 20))
     }
 
-    @Test func atFullEfficiencyTimeAwayPaysItsFullTimeUpToTheSixMinutes() {
+    @Test func atFullEfficiencyTimeAwayPaysItsFullTimeUpToTheFiveMinutes() {
         // 59 seconds is live play, 61 is time away; at full efficiency both pay their full time.
-        for seconds in [59.0, 60, 61, 359, 360, 700] {
+        for seconds in [59.0, 60, 61, 299, 300, 700] {
             var state = earner()
             state.advance(to: at(seconds))
-            #expect(approx(state.coins, min(seconds, 360) * 20), "\(seconds)s")
+            #expect(approx(state.coins, min(seconds, 300) * 20), "\(seconds)s")
         }
     }
 
@@ -84,23 +84,23 @@ struct TimeTests {
         let plainResult = plain.advance(to: at(3_600))
         let plainReport = try #require(plainResult)
         #expect(approx(plainReport.earned, 20 * 3_600 * 0.05))
-        // Without Offline Mining, the first six minutes away pay 5% of it.
+        // Without Offline Mining, the first five minutes away pay 5% of it.
         var none = GameState.make(miners: minersEarning(20))
         none.advance(to: at(600))
-        #expect(approx(none.coins, 20 * 360 * 0.05))
+        #expect(approx(none.coins, 20 * 300 * 0.05))
     }
 
     @Test func aGapUnderAMinuteIsLivePlayAndPaidInFullButTimeAwayPaysTheShare() {
-        // 20 coins a second at a 5% share, with Offline Mining for six minutes.
+        // 20 coins a second at a 5% share, with Offline Mining for ten minutes.
         for seconds in [30.0, 59] {
-            var state = earner(offlineHours: 0.1, efficiency: 0)
+            var state = earner(offlineHours: 10.0 / 60, efficiency: 0)
             state.advance(to: at(seconds))
             #expect(approx(state.coins, 20 * seconds), "\(seconds)s") // Live play: all of it.
         }
-        for seconds in [60.0, 61, 200, 360, 400] {
-            var state = earner(offlineHours: 0.1, efficiency: 0)
+        for seconds in [60.0, 61, 200, 600, 700] {
+            var state = earner(offlineHours: 10.0 / 60, efficiency: 0)
             state.advance(to: at(seconds))
-            #expect(approx(state.coins, 20 * min(seconds, 6 * 60) * 0.05), "\(seconds)s") // Time away: 5%.
+            #expect(approx(state.coins, 20 * min(seconds, 10 * 60) * 0.05), "\(seconds)s") // Time away: 5%.
         }
     }
 
