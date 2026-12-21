@@ -225,6 +225,12 @@ struct ProductionTests {
         // So the ladder around a million coins still climbs, below Immersion Cooling.
         let ladder: [UpgradeID] = [.bonusReward1, .mechanicalKeyboard, .liquidCooling, .upgradedStepBooster, .roboticFinger, .immersionCooling]
         #expect(zip(ladder, ladder.dropFirst()).allSatisfy { $0.cost < $1.cost })
+        // The production upgrades from Liquid Cooling on come one at a time: each costs about six
+        // times the one before, or more.
+        let production: [UpgradeID] = [.liquidCooling, .immersionCooling, .fiberUplink, .asicChips, .solarFarm,
+                                       .fusionReactor, .geothermalPlant, .dysonSwarm, .blackHoleEngine]
+        #expect(zip(production, production.dropFirst()).allSatisfy { $1.cost / $0.cost > 5.5 })
+        #expect((1.9e18...2.1e18).contains(UpgradeID.blackHoleEngine.cost))
     }
 
     @Test func minersFromTheServerUpMine68PercentMore() {

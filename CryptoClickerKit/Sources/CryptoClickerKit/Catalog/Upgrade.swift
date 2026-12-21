@@ -148,17 +148,18 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .hapticEngine: 25_000_000_000
         case .satoshisTouch: 2_500_000_000_000
         case .overclocking: 7_000
+        // From Liquid Cooling, each costs about six times the one before, so they come one at a time
+        // through the first run: about 17 million, 110 million, 660 million, 4 billion and 24 billion
+        // in the Shop, then the Fusion Reactor at about 300 billion. The three that wait for prestiges
+        // are spread out the same way, about a hundred times apart, up to about 2 quintillion.
         case .liquidCooling: 800_000
-        // Fiber Uplink adds more than Immersion Cooling (×1.5), so it comes after it, at about
-        // three times its price.
-        case .fiberUplink: 105_000_000
-        case .asicChips: 500_000_000
-        case .immersionCooling: 32_300_000
-        case .solarFarm: 5_000_000_000
-        case .fusionReactor: 500_000_000_000
-        case .geothermalPlant: 5_000_000_000_000
-        case .dysonSwarm: 55_000_000_000_000
-        // The last, about 2 quintillion in the Shop, for the long runs of later prestiges.
+        case .immersionCooling: 50_000_000
+        case .fiberUplink: 300_000_000
+        case .asicChips: 1_900_000_000
+        case .solarFarm: 11_000_000_000
+        case .fusionReactor: 140_000_000_000
+        case .geothermalPlant: 58_000_000_000_000
+        case .dysonSwarm: 7_000_000_000_000_000
         case .blackHoleEngine: 870_000_000_000_000_000
         case .stepBooster: 25_000
         case .upgradedStepBooster: 2_500_000
@@ -197,7 +198,6 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .liquidCooling, .immersionCooling: .production(1.5)
         case .fiberUplink: .production(1.8)
         case .solarFarm: .production(2)
-        // A hundred times Solar Farm's price, so a bigger step.
         case .fusionReactor: .production(2.5)
         case .asicChips, .dysonSwarm: .production(1.5)
         case .geothermalPlant: .production(1.25)

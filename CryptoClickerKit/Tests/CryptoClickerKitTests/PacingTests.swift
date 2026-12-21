@@ -442,7 +442,7 @@ struct PacingTests {
         // end of the second week: past fifty points they add production with their square root, so
         // each takes about two days.
         #expect(player.firstBought[.dataCenter].map { (1 * 86_400...3 * 86_400).contains($0) } == true)
-        // Immersion Cooling (34 million) about the third day, before Fiber Uplink (100 million).
+        // Immersion Cooling (about 110 million) about the third day, before Fiber Uplink (660 million).
         #expect(player.firstUpgrade[.immersionCooling].map { (2 * 86_400...5.5 * 86_400).contains($0) } == true)
         #expect(player.firstPointAt.map { (3 * 86_400...6.5 * 86_400).contains($0) } == true)
         let tenthTier = player.firstBought[.spaceColony]
