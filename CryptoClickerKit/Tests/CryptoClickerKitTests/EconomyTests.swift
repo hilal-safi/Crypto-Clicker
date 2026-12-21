@@ -153,11 +153,11 @@ struct ProductionTests {
 
     @Test func rateCombinesCountMilestonesAndMultipliers() {
         var state = GameState.make(miners: [.chromebook: 25], upgrades: [.overclocking, .fiberUplink])
-        #expect(approx(state.rate(of: .chromebook), 25 * 0.25 * 2 * 1.25 * 2)) // A Chromebook earns a coin every four seconds.
+        #expect(approx(state.rate(of: .chromebook), 25 * 0.25 * 2 * 1.25 * 1.8)) // A Chromebook earns a coin every four seconds.
         state.prestigePoints = 4
         state.achievementTiers = ["miner": 3, "tapper": 2]
         state.difficulty = .easy
-        let expected = 25 * 0.25 * 2 * 1.25 * 2 * 1.2 * 1.05 * 1.5
+        let expected = 25 * 0.25 * 2 * 1.25 * 1.8 * 1.2 * 1.05 * 1.5
         #expect(approx(state.rate(of: .chromebook), expected))
         #expect(approx(state.baseProduction, expected))
         #expect(state.rate(of: .desktop) == 0)
@@ -655,10 +655,12 @@ struct ProductionTests {
         game.stats.prestiges = 1
         #expect(game.isRevealed(.satoshisTouch) && !game.isRevealed(.geothermalPlant))
         game.stats.prestiges = 2
-        #expect(game.isRevealed(.geothermalPlant) && !game.isRevealed(.dysonSwarm))
+        #expect(game.isRevealed(.geothermalPlant) && !game.isRevealed(.dysonSwarm) && !game.isRevealed(.blackHoleEngine))
         game.stats.prestiges = 3
-        #expect(game.isRevealed(.dysonSwarm))
-        #expect(UpgradeID.allCases.filter { $0.prestigesNeeded > 0 } == [.satoshisTouch, .geothermalPlant, .dysonSwarm, .proofOfStride])
+        #expect(game.isRevealed(.dysonSwarm) && game.isRevealed(.blackHoleEngine))
+        game.stats.runCoins = 1.9e17 // Under a tenth of its price.
+        #expect(game.isRevealed(.dysonSwarm) && !game.isRevealed(.blackHoleEngine))
+        #expect(UpgradeID.allCases.filter { $0.prestigesNeeded > 0 } == [.satoshisTouch, .geothermalPlant, .dysonSwarm, .blackHoleEngine, .proofOfStride])
     }
 
     @Test func offlineEfficiencyIsTheFirstPowerUpSoTheShopListsItUnderOfflineMining() {

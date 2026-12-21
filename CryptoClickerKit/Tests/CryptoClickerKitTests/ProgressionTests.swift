@@ -758,8 +758,8 @@ struct AchievementTests {
             #expect((achievement.emoji == nil) != (achievement.imageName == nil))
         }
         // Every upgrade but the step boosters, which a device without Apple Health doesn't offer.
-        #expect(all.first { $0.id == "upgrader" }?.thresholds.last == 20)
-        #expect(UpgradeID.allCases.count == 26)
+        #expect(all.first { $0.id == "upgrader" }?.thresholds.last == 21)
+        #expect(UpgradeID.allCases.count == 27)
         // Fleets need fewer of the dearer tiers: what a long game owns (see `fleetThresholds`).
         #expect(all.first { $0.id == "own-chromebook" }?.thresholds == [25, 100, 250, 440])
         #expect(all.first { $0.id == "own-galacticHashnet" }?.thresholds == [25, 40, 130, 180])

@@ -61,9 +61,9 @@ public enum Tuning {
 
     /// Prestiges before Airdrop Magnet and Bull Run Booster appear in the Shop.
     public static let latePowerUpPrestiges = [2, 3]
-    /// Prestiges before Satoshi's Touch, the Geothermal Plant, the Dyson Swarm and Proof of Stride
-    /// appear in the Shop.
-    public static let lateUpgradePrestiges = [1, 2, 3, 2]
+    /// Prestiges before Satoshi's Touch, the Geothermal Plant, the Dyson Swarm, Proof of Stride and
+    /// the Black Hole Engine appear in the Shop.
+    public static let lateUpgradePrestiges = [1, 2, 3, 2, 3]
 
     // MARK: Prices
     /// Every miner from the Server up (the ones the first half hour doesn't reach) costs this much

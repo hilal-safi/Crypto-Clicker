@@ -33,6 +33,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
     case coinClicker, upgradedClicker, automatedClicker, mechanicalKeyboard, roboticFinger, neuralInterface
     case hapticEngine, satoshisTouch
     case overclocking, liquidCooling, fiberUplink, asicChips, immersionCooling, solarFarm, fusionReactor, geothermalPlant, dysonSwarm
+    case blackHoleEngine
     case stepBooster, upgradedStepBooster, ultimateStepBooster, gigaStepBooster, megaStepBooster, proofOfStride
     case bonusReward1, bonusReward2, bonusReward3
 
@@ -57,6 +58,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .fusionReactor: localized("Fusion Reactor")
         case .geothermalPlant: localized("Geothermal Plant")
         case .dysonSwarm: localized("Dyson Swarm")
+        case .blackHoleEngine: localized("Black Hole Engine")
         case .stepBooster: localized("Step Booster")
         case .upgradedStepBooster: localized("Upgraded Step Booster")
         case .ultimateStepBooster: localized("Ultimate Step Booster")
@@ -89,6 +91,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .fusionReactor: "atom"
         case .geothermalPlant: "mountain.2.fill"
         case .dysonSwarm: "sun.dust.fill"
+        case .blackHoleEngine: "hurricane"
         case .stepBooster: "figure.walk"
         case .upgradedStepBooster: "figure.run"
         case .ultimateStepBooster: "figure.run.circle.fill"
@@ -113,6 +116,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .geothermalPlant: Tuning.lateUpgradePrestiges[1]
         case .dysonSwarm: Tuning.lateUpgradePrestiges[2]
         case .proofOfStride: Tuning.lateUpgradePrestiges[3]
+        case .blackHoleEngine: Tuning.lateUpgradePrestiges[4]
         default: 0
         }
     }
@@ -145,7 +149,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .satoshisTouch: 2_500_000_000_000
         case .overclocking: 7_000
         case .liquidCooling: 800_000
-        // Fiber Uplink doubles production, so it comes after Immersion Cooling (×1.5), at about
+        // Fiber Uplink adds more than Immersion Cooling (×1.5), so it comes after it, at about
         // three times its price.
         case .fiberUplink: 105_000_000
         case .asicChips: 500_000_000
@@ -154,6 +158,8 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .fusionReactor: 500_000_000_000
         case .geothermalPlant: 5_000_000_000_000
         case .dysonSwarm: 55_000_000_000_000
+        // The last, about 2 quintillion in the Shop, for the long runs of later prestiges.
+        case .blackHoleEngine: 870_000_000_000_000_000
         case .stepBooster: 25_000
         case .upgradedStepBooster: 2_500_000
         case .ultimateStepBooster: 2_500_000_000
@@ -183,15 +189,19 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .hapticEngine: .tapPercent(0.25)
         case .satoshisTouch: .tapPercent(0.35)
         // The first two are weaker, so the opening and the second day go slower; Immersion
-        // Cooling makes up for some of that from the third day. The last two are weaker too, so
-        // later runs don't race (automatic taps and Immersion Cooling made them much faster).
+        // Cooling makes up for some of that from the third day. Fiber Uplink adds less than Solar
+        // Farm, so the three in the millions don't race. The last three are weaker too, so later
+        // runs don't race (automatic taps and Immersion Cooling made them much faster). All ten
+        // together: ×85.
         case .overclocking: .production(1.25)
         case .liquidCooling, .immersionCooling: .production(1.5)
-        case .fiberUplink, .solarFarm: .production(2)
+        case .fiberUplink: .production(1.8)
+        case .solarFarm: .production(2)
         // A hundred times Solar Farm's price, so a bigger step.
         case .fusionReactor: .production(2.5)
         case .asicChips, .dysonSwarm: .production(1.5)
         case .geothermalPlant: .production(1.25)
+        case .blackHoleEngine: .production(1.2)
         case .stepBooster: .steps(1.3)
         case .upgradedStepBooster: .steps(1.6)
         case .ultimateStepBooster: .steps(2)
