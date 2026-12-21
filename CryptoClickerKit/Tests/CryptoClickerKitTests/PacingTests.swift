@@ -487,7 +487,7 @@ struct PacingTests {
         // point added 5%, Mk upgrades tripling a miner made it about nineteen prestiges and six
         // million points, nearly all in the second week.)
         #expect((5...9).contains(player.prestigeTimes.count))
-        #expect((3_000...30_000).contains(player.game.prestigePoints))
+        #expect((3_000...40_000).contains(player.game.prestigePoints))
         // The cheap perks come with the first prestige, the dearest ones in the third week; the
         // Galactic Hashnet in the second, and the Star Forge after the fourth prestige.
         #expect(player.perksBoughtAt[.headStart].map { $0 < 11 * 86_400 } == true)

@@ -238,7 +238,7 @@ struct ProductionTests {
         // The first three tiers mine what they're listed at...
         #expect(MinerID.chromebook.baseRate == 0.25)
         #expect(MinerID.desktop.baseRate == 2)
-        #expect(MinerID.gpuRig.baseRate == 6.6)
+        #expect(MinerID.gpuRig.baseRate == 6.765)
         // ...and every tier from the Server 68% more.
         for miner in MinerID.allCases {
             let boost = miner.tier >= MinerID.server.tier ? 1.68 : 1
@@ -246,7 +246,8 @@ struct ProductionTests {
         }
         #expect(approx(MinerID.server.baseRate, 64.68))
         #expect(approx(MinerID.dataCenter.baseRate, 184.8))
-        #expect(approx(MinerID.mineCenter.baseRate, 766.92))
+        #expect(approx(MinerID.mineCenter.baseRate, 813.12))
+        #expect(approx(MinerID.robotAssistant.baseRate, 2_721.6))
         #expect(approx(MinerID.galacticHashnet.baseRate, 246_960_000))
         let state = GameState.make(miners: [.dataCenter: 10])
         #expect(approx(state.rate(of: .dataCenter), 10 * 184.8))

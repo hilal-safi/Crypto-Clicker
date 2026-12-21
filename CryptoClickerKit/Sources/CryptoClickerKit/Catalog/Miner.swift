@@ -173,8 +173,10 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
     /// the Space Mining Colony and beyond 60%. The first hours play as before, but the days from
     /// the Data Center to the first prestige take about twice as long, and reaching the tenth tier
     /// is a big step up again. Then the GPU Rig to the Mine Center got 10% more, so the second day
-    /// moves faster while the first prestige still comes on about the sixth. From the Server up,
-    /// `Tuning.minerRateBoost` is on top.
+    /// moves faster while the first prestige still comes on about the sixth. When the production
+    /// upgrades were spread out, the GPU Rig got 2.5% more again, and the Mine Center to the
+    /// Asteroid Harvester 5% to 8%, most for the Robot Assistant and the AI Miner. From the Server
+    /// up, `Tuning.minerRateBoost` is on top.
     public var baseRate: Double {
         tier >= MinerID.server.tier ? listedRate * Tuning.minerRateBoost : listedRate
     }
@@ -184,16 +186,16 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         switch self {
         case .chromebook: 0.25
         case .desktop: 2
-        case .gpuRig: 6.6
+        case .gpuRig: 6.765
         case .server: 38.5
         case .dataCenter: 110
-        case .mineCenter: 456.5
-        case .robotAssistant: 1_500
-        case .aiMiner: 8_600
-        case .quantumComputer: 49_500
-        case .spaceColony: 750_000
-        case .lunarBase: 4_350_000
-        case .asteroidHarvester: 25_000_000
+        case .mineCenter: 484
+        case .robotAssistant: 1_620
+        case .aiMiner: 9_290
+        case .quantumComputer: 53_000
+        case .spaceColony: 802_500
+        case .lunarBase: 4_610_000
+        case .asteroidHarvester: 26_250_000
         case .galacticHashnet: 147_000_000
         // About twelve times the tier before each, twice the step of the tiers below: with Legacy
         // stopping at nine tiers, the newest hardware carries the late game.
