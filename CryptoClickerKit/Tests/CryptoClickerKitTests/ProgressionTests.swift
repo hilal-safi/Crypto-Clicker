@@ -92,7 +92,7 @@ struct PrestigeTests {
         #expect(game.stats.prestiges == 1)
         #expect(game.unlockedGames == [.blackjack])
         #expect(game.achievementTiers == ["miner": 3])
-        #expect(game.offlineMiningLevel == 2) // 15 minutes, under what a prestige leaves: kept.
+        #expect(game.offlineMiningLevel == 2) // 7 minutes, under what a prestige leaves: kept.
         #expect(game.powerUpLevel(.offlineEfficiency) == 2) // Power-ups are kept.
         #expect(game.runPrestigeMultiplier == 1.5)
         #expect(game.runStart == at(100))

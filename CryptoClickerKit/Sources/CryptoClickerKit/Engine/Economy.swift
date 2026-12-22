@@ -350,12 +350,24 @@ extension GameState {
 
     // MARK: Offline Mining
 
-    /// Time away that Offline Mining pays for at `level`: 10 minutes for the first (the game starts
-    /// with 5, `Tuning.baseAwayTime`), then 5 minutes a level up to 6 hours, 15 minutes up to a day,
-    /// half an hour up to 71 hours and an hour for the last (`Tuning.offlineMiningStages`).
+    /// Time away that Offline Mining pays for at `level`: 6 minutes for the first (the game starts
+    /// with 5, `Tuning.baseAwayTime`), then a minute a level up to 10 minutes, 2 minutes up to 20, 5
+    /// minutes up to 6 hours, 15 minutes up to a day, half an hour up to 71 hours and an hour for the
+    /// last (`Tuning.offlineMiningStages`).
     public static func offlineCap(level: Int) -> TimeInterval {
         staged(level: level, maxLevel: Tuning.offlineMiningMaxLevel, from: Tuning.baseAwayTime, stages: Tuning.offlineMiningStages)
     }
+
+    /// What Offline Mining levels paid for in version 16: 10 minutes for the first, then 5 minutes
+    /// a level up to 6 hours, 15 minutes up to a day, half an hour up to 71 hours and an hour for
+    /// the last, 238 levels in all.
+    static func version16OfflineCap(level: Int) -> TimeInterval {
+        staged(level: level, maxLevel: 238, from: Tuning.baseAwayTime, stages: version16OfflineMiningStages)
+    }
+
+    private static let version16OfflineMiningStages: [(upTo: TimeInterval, step: TimeInterval)] = [
+        (6 * 3_600, 5 * 60), (24 * 3_600, 15 * 60), (71 * 3_600, 30 * 60), (72 * 3_600, 3_600),
+    ]
 
     /// What Offline Mining levels paid for in versions 13 to 15: 7 minutes for the first (the game
     /// started with 6), then a minute a level up to 10 minutes, 5 minutes up to an hour, 15 minutes
@@ -461,8 +473,8 @@ extension GameState {
         return Double(min(level, 48)) * 1_800 + Double(max(0, level - 48)) * 3_600
     }
 
-    /// What Offline Mining's `level` (the first is 1) costs in the Shop, in whole coins: the 5-minute
-    /// levels up to 6 hours their own prices (`Tuning.offlineMiningOpeningGrowth`), then what the
+    /// What Offline Mining's `level` (the first is 1) costs in the Shop, in whole coins: the levels
+    /// up to 6 hours their own prices (`Tuning.offlineMiningOpeningGrowth`), then what the
     /// price curve charges for the limit, for a quarter hour between two of the curve's half hours
     /// midway between them in proportion (see `Tuning.offlineMiningPriceStages`), and for the last
     /// level, an hour, both half hours it joins.
@@ -480,19 +492,18 @@ extension GameState {
         return Tuning.whole(from.price * pow(to.price / from.price, share))
     }
 
-    /// The 5-minute levels' prices, worked out once.
+    /// The prices of the levels up to 6 hours, worked out once: the first ones', then the 5-minute
+    /// curve's from 25 minutes.
     static let offlineMiningOpeningPrices: [Double] = {
         var price = Tuning.offlineMiningFirstLevelPrice
-        var prices = [price]
+        var curve = [price]
         for band in Tuning.offlineMiningOpeningGrowth {
             for _ in band.levels {
                 price *= band.factor
-                prices.append(Tuning.whole(price))
+                curve.append(Tuning.whole(price))
             }
         }
-        let first = Tuning.offlineMiningFirstLevelPrices
-        prices.replaceSubrange(0..<first.count, with: first)
-        return prices
+        return Tuning.offlineMiningFirstLevelPrices + curve.dropFirst(3)
     }()
 
     /// The price curve's levels, worked out once: each one's limit and Shop price.

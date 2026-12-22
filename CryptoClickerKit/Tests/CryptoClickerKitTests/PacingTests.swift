@@ -501,24 +501,24 @@ struct PacingTests {
         #expect(player.perksBoughtAt.count >= 12)
     }
 
-    /// Ten weeks of casual play, the whole late game (runs with the balance tests and takes a few
-    /// minutes): the seven late miners arrive with their prestiges, from the Star Forge in the
-    /// third week to the Infinity Engine in the tenth; runs stay under ten days or so; and at the
+    /// Ten and a half weeks of casual play, the whole late game (runs with the balance tests and takes
+    /// a few minutes): the seven late miners arrive with their prestiges, from the Star Forge at about
+    /// two weeks to the Infinity Engine at about ten; runs stay under ten days or so; and at the
     /// end the newest tier earns the most while Legacy still gives the oldest ten a share.
     @Test func theLateGameUnfoldsOverTenWeeks() {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
-        let player = casualPlayer(days: 72)
+        let player = casualPlayer(days: 74)
         let game = player.game
         let late: [MinerID] = [.starForge, .blackHoleRig, .multiverseMiner, .darkMatterDrill, .quasarEngine, .timeCrystalArray, .infinityEngine]
         let total = game.baseProduction
         let shares = MinerID.allCases.map { game.rate(of: $0) / total }
-        print("Casual 72 days: prestiges", player.prestigeTimes.map(days),
+        print("Casual 74 days: prestiges", player.prestigeTimes.map(days),
               "| late miners", late.map { "\($0.name) \(days(player.firstBought[$0]))" }.joined(separator: ", "),
               "| shares", zip(MinerID.allCases, shares).filter { $1 >= 0.005 }.map { "\($0.name) \(CoinFormat.percent($1))" }.joined(separator: ", "))
-        // Each late miner in its window (in days): about 13, 19, 25, 28, 39, 51 and 62.
+        // Each late miner in its window (in days): about 13, 19, 26, 30, 44, 59 and 73.
         let windows: [MinerID: ClosedRange<Double>] = [
             .starForge: 12...16, .blackHoleRig: 18...23, .multiverseMiner: 23...29, .darkMatterDrill: 26...33,
-            .quasarEngine: 36...47, .timeCrystalArray: 48...62, .infinityEngine: 58...72,
+            .quasarEngine: 36...47, .timeCrystalArray: 48...62, .infinityEngine: 58...74,
         ]
         for miner in late {
             let day = player.firstBought[miner].map { $0 / 86_400 }

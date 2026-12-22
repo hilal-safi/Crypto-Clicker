@@ -112,7 +112,7 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
     public var priceAdjustment: Double {
         switch self {
         case .chromebook: 0.9
-        case .desktop: 0.95
+        case .desktop: 0.95 * 0.95
         case .gpuRig: 1.08
         case .server: 1.2 * 1.16
         case .dataCenter: 1.1

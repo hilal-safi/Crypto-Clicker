@@ -108,7 +108,7 @@ private struct HowToChapter: Identifiable {
         ]),
         HowToTopic("moon.zzz.fill", "Offline Mining", "Keeps your miners earning while the app is closed.", [
             "Without it, miners stop a minute after you leave.",
-            "You start with five minutes of time away. Each level adds 5 minutes up to 6 hours, 15 minutes up to a day, then half an hour, and the last an hour, up to three days. Every level costs more than the last.",
+            "You start with five minutes of time away. Each level adds a minute up to 10 minutes, 2 minutes up to 20, 5 minutes up to 6 hours, 15 minutes up to a day, then half an hour, and the last an hour, up to three days. Every level costs more than the last.",
             "Time away pays 5% of your income. Offline Efficiency, also in Power-ups, adds 1% for each of its 95 levels, up to all of it.",
             "A prestige takes Offline Mining back to 20 minutes and Offline Efficiency to 20%, unless you have the HODL perk.",
         ]),

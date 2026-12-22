@@ -230,8 +230,9 @@ public struct GameState: Codable, Equatable, Sendable {
     /// (202 levels), Offline Efficiency in 38 levels of 2.5% from 5%, and Combo Overdrive's levels
     /// part of Combo Booster's. 14: Offline Efficiency in 95 levels of 1% from 5%. 15: four more
     /// miners and three more perks, which a version before it would drop if it saved over them.
-    /// 16: Offline Mining from five minutes, in 5-minute levels up to 6 hours (238 levels).
-    public static let saveVersion = 16
+    /// 16: Offline Mining from five minutes, in 5-minute levels up to 6 hours (238 levels). 17: its
+    /// first levels add a minute, then 2 minutes from 10 minutes (245 levels).
+    public static let saveVersion = 17
 
     public internal(set) var coins: Double = 0
     public internal(set) var miners: [MinerID: Int] = [:]
@@ -375,7 +376,7 @@ public struct GameState: Codable, Equatable, Sendable {
         runPrestigeMultiplier = Difficulty.allCases.map(\.prestigeMultiplier).contains(multiplier)
             ? multiplier : difficulty.prestigeMultiplier
         boost = c.value(.boost, default: nil)
-        // Offline upgrades bought in earlier versions, and levels from before version 16 (which added
+        // Offline upgrades bought in earlier versions, and levels from before version 17 (which added
         // different amounts of time), become the level that pays for the same time away (or the
         // next, where the levels no longer stop there).
         let legacyCap = (savedUpgrades.compactMap { UpgradeID.legacyOfflineHours[$0] }.max() ?? 0) * 3_600
@@ -387,7 +388,8 @@ public struct GameState: Codable, Equatable, Sendable {
             : version == 9 ? Self.version9OfflineCap(level: savedLevel)
             : version == 10 ? Self.version10OfflineCap(level: savedLevel)
             : version <= 12 ? Self.version12OfflineCap(level: savedLevel)
-            : version <= 15 ? Self.version15OfflineCap(level: savedLevel) : Self.offlineCap(level: savedLevel)
+            : version <= 15 ? Self.version15OfflineCap(level: savedLevel)
+            : version == 16 ? Self.version16OfflineCap(level: savedLevel) : Self.offlineCap(level: savedLevel)
         offlineMiningLevel = Self.offlineMiningLevel(reaching: max(savedCap, legacyCap))
         powerUps = c.enumKeyed(.powerUps, as: PowerUpID.self).mapValues { max(0, $0) }
         // Offline Efficiency paid 10% and 10% more a level before version 11, then 10% and 5% more
