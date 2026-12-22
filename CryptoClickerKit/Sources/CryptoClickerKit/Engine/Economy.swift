@@ -482,14 +482,16 @@ extension GameState {
 
     /// The 5-minute levels' prices, worked out once.
     static let offlineMiningOpeningPrices: [Double] = {
-        var prices = Tuning.offlineMiningFirstLevelPrices
-        var price = prices.last ?? 0
+        var price = Tuning.offlineMiningFirstLevelPrice
+        var prices = [price]
         for band in Tuning.offlineMiningOpeningGrowth {
             for _ in band.levels {
                 price *= band.factor
                 prices.append(Tuning.whole(price))
             }
         }
+        let first = Tuning.offlineMiningFirstLevelPrices
+        prices.replaceSubrange(0..<first.count, with: first)
         return prices
     }()
 

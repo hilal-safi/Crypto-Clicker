@@ -439,9 +439,9 @@ struct ProductionTests {
 
     @Test func offlineMiningsFiveMinuteLevelsClimbInThreeSteps() {
         var state = GameState.make(coins: 1_000)
-        // The first four levels (10 to 25 minutes) cost 5,000, 10,000, 15,000 and 20,000.
+        // The first three levels (10 to 20 minutes) cost 5,000, 10,000 and 20,000.
         let shop = GameState.offlineMiningShopPrice(level:)
-        #expect((1...4).map(shop) == [5_000, 10_000, 15_000, 20_000])
+        #expect((1...4).map(shop) == [5_000, 10_000, 20_000, 54_880])
         state.coins = 900
         #expect(state.offlineMiningPrice == 5_000)
         #expect(state.buyOfflineMining() == false) // Can't afford it yet.
@@ -455,19 +455,19 @@ struct ProductionTests {
         #expect(second)
         #expect(state.coins == 100)
         #expect(state.offlineCap == 15 * 60)
-        // Then each 5-minute level a steady step over the one before (in whole coins): 40% to an
-        // hour, 12.1% to 3 hours and 13.3% to 6 hours.
-        #expect(Tuning.offlineMiningOpeningGrowth.map(\.levels) == [5...11, 12...35, 36...71])
-        var expected = 20_000.0
-        for level in 5...71 {
-            expected *= level <= 11 ? 1.4 : level <= 35 ? 1.121 : 1.133
-            #expect(shop(level) == Tuning.whole(expected), "level \(level)")
+        // From the fourth, each 5-minute level a steady step over the one before (in whole coins),
+        // from 20,000 for the first: 40% to an hour, 7.5% to 3 hours and 13.3% to 6 hours.
+        #expect(Tuning.offlineMiningOpeningGrowth.map(\.levels) == [2...11, 12...35, 36...71])
+        var expected = Tuning.offlineMiningFirstLevelPrice
+        for level in 2...71 {
+            expected *= level <= 11 ? 1.4 : level <= 35 ? 1.075 : 1.133
+            if level >= 4 { #expect(shop(level) == Tuning.whole(expected), "level \(level)") }
         }
-        // Reaching an hour costs about 700,000, 3 hours about 30 million, and 6 hours under 3
+        // Reaching an hour costs about 2 million, 3 hours about 40 million, and 6 hours under 3
         // billion, a fraction of what reaching ten hours costs.
         let toReach: (Int) -> Double = { (1...$0).map(shop).reduce(0, +) }
-        #expect((6e5...8e5).contains(toReach(11)))
-        #expect((2.5e7...3.5e7).contains(toReach(35)))
+        #expect((1.8e6...2.2e6).contains(toReach(11)))
+        #expect((3.5e7...4.5e7).contains(toReach(35)))
         #expect(toReach(71) < 3e9 && toReach(71) < toReach(87) / 100)
         // The last 5-minute level costs a third of the first quarter hour after it, the same price
         // a minute.
