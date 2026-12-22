@@ -515,10 +515,10 @@ struct PacingTests {
         print("Casual 72 days: prestiges", player.prestigeTimes.map(days),
               "| late miners", late.map { "\($0.name) \(days(player.firstBought[$0]))" }.joined(separator: ", "),
               "| shares", zip(MinerID.allCases, shares).filter { $1 >= 0.005 }.map { "\($0.name) \(CoinFormat.percent($1))" }.joined(separator: ", "))
-        // Each late miner in its window (in days): about 14, 20, 26, 29, 42, 56 and 68.
+        // Each late miner in its window (in days): about 13, 19, 25, 28, 39, 51 and 62.
         let windows: [MinerID: ClosedRange<Double>] = [
             .starForge: 12...16, .blackHoleRig: 18...23, .multiverseMiner: 23...29, .darkMatterDrill: 26...33,
-            .quasarEngine: 37...47, .timeCrystalArray: 50...62, .infinityEngine: 62...72,
+            .quasarEngine: 36...47, .timeCrystalArray: 48...62, .infinityEngine: 58...72,
         ]
         for miner in late {
             let day = player.firstBought[miner].map { $0 / 86_400 }

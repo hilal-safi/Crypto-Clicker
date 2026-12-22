@@ -174,9 +174,9 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
     /// the Data Center to the first prestige take about twice as long, and reaching the tenth tier
     /// is a big step up again. Then the GPU Rig to the Mine Center got 10% more, so the second day
     /// moves faster while the first prestige still comes on about the sixth. When the production
-    /// upgrades were spread out, the GPU Rig got 2.5% more again, and the Mine Center to the
-    /// Asteroid Harvester 5% to 8%, most for the Robot Assistant and the AI Miner. From the Server
-    /// up, `Tuning.minerRateBoost` is on top.
+    /// upgrades were spread out, the GPU Rig went to 7 coins a second and the Server to 68, and the
+    /// Mine Center to the Asteroid Harvester got 5% to 8% more, most for the Robot Assistant and the
+    /// AI Miner. From the Server up, `Tuning.minerRateBoost` is on top.
     public var baseRate: Double {
         tier >= MinerID.server.tier ? listedRate * Tuning.minerRateBoost : listedRate
     }
@@ -186,8 +186,9 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         switch self {
         case .chromebook: 0.25
         case .desktop: 2
-        case .gpuRig: 6.765
-        case .server: 38.5
+        case .gpuRig: 7
+        // 68 a second in the Shop, with `Tuning.minerRateBoost`.
+        case .server: 68 / Tuning.minerRateBoost
         case .dataCenter: 110
         case .mineCenter: 484
         case .robotAssistant: 1_620

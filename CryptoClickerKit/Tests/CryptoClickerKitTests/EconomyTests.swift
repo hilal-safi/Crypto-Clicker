@@ -204,7 +204,7 @@ struct ProductionTests {
 
     @Test func ratePerUnitIsTheMarginalRateBeforeMilestones() {
         let state = GameState.make(miners: [.server: 30])
-        #expect(approx(state.ratePerUnit(of: .server), 64.68 * 2))
+        #expect(approx(state.ratePerUnit(of: .server), 68 * 2))
     }
 
     @Test func minersFromTheServerUpAndEveryUpgradeCostMore() {
@@ -238,13 +238,13 @@ struct ProductionTests {
         // The first three tiers mine what they're listed at...
         #expect(MinerID.chromebook.baseRate == 0.25)
         #expect(MinerID.desktop.baseRate == 2)
-        #expect(MinerID.gpuRig.baseRate == 6.765)
+        #expect(MinerID.gpuRig.baseRate == 7)
         // ...and every tier from the Server 68% more.
         for miner in MinerID.allCases {
             let boost = miner.tier >= MinerID.server.tier ? 1.68 : 1
             #expect(miner.baseRate == miner.listedRate * boost, "\(miner.name)")
         }
-        #expect(approx(MinerID.server.baseRate, 64.68))
+        #expect(approx(MinerID.server.baseRate, 68))
         #expect(approx(MinerID.dataCenter.baseRate, 184.8))
         #expect(approx(MinerID.mineCenter.baseRate, 813.12))
         #expect(approx(MinerID.robotAssistant.baseRate, 2_721.6))
@@ -439,36 +439,35 @@ struct ProductionTests {
 
     @Test func offlineMiningsFiveMinuteLevelsClimbInThreeSteps() {
         var state = GameState.make(coins: 1_000)
-        // The first level (10 minutes) costs 20,000 and the second 40% more, 28,000.
-        #expect(Tuning.offlineMiningFirstLevelPrice == 20_000)
-        #expect(state.offlineMiningPrice == 20_000)
-        #expect(state.buyOfflineMining() == false) // Can't afford it yet.
+        // The first four levels (10 to 25 minutes) cost 5,000, 10,000, 15,000 and 20,000.
         let shop = GameState.offlineMiningShopPrice(level:)
-        #expect(shop(2) == 28_000)
-        state.coins = 20_000 + 28_000 + 100
+        #expect((1...4).map(shop) == [5_000, 10_000, 15_000, 20_000])
+        state.coins = 900
+        #expect(state.offlineMiningPrice == 5_000)
+        #expect(state.buyOfflineMining() == false) // Can't afford it yet.
+        state.coins = 5_000 + 10_000 + 100
         let first = state.buyOfflineMining()
         #expect(first)
         #expect(state.offlineMiningLevel == 1)
         #expect(state.offlineCap == 10 * 60)
-        #expect(state.offlineMiningPrice == 28_000)
+        #expect(state.offlineMiningPrice == 10_000)
         let second = state.buyOfflineMining()
         #expect(second)
         #expect(state.coins == 100)
         #expect(state.offlineCap == 15 * 60)
-        // Each 5-minute level a steady step over the one before (in whole coins): 40% to an hour,
-        // 7.5% to 3 hours and 13.3% to 6 hours.
-        #expect(Tuning.offlineMiningOpeningGrowth.map(\.levels) == [2...11, 12...35, 36...71])
+        // Then each 5-minute level a steady step over the one before (in whole coins): 40% to an
+        // hour, 12.1% to 3 hours and 13.3% to 6 hours.
+        #expect(Tuning.offlineMiningOpeningGrowth.map(\.levels) == [5...11, 12...35, 36...71])
         var expected = 20_000.0
-        for level in 2...71 {
-            expected *= level <= 11 ? 1.4 : level <= 35 ? 1.075 : 1.133
+        for level in 5...71 {
+            expected *= level <= 11 ? 1.4 : level <= 35 ? 1.121 : 1.133
             #expect(shop(level) == Tuning.whole(expected), "level \(level)")
         }
-        // Reaching an hour costs about 2 million (it was 3.5 million when the first levels added a
-        // minute each), 3 hours about 40 million (as it was), and 6 hours under 3 billion, a
-        // fraction of what reaching ten hours costs.
+        // Reaching an hour costs about 700,000, 3 hours about 30 million, and 6 hours under 3
+        // billion, a fraction of what reaching ten hours costs.
         let toReach: (Int) -> Double = { (1...$0).map(shop).reduce(0, +) }
-        #expect((1.8e6...2.2e6).contains(toReach(11)))
-        #expect((3.5e7...4.5e7).contains(toReach(35)))
+        #expect((6e5...8e5).contains(toReach(11)))
+        #expect((2.5e7...3.5e7).contains(toReach(35)))
         #expect(toReach(71) < 3e9 && toReach(71) < toReach(87) / 100)
         // The last 5-minute level costs a third of the first quarter hour after it, the same price
         // a minute.
@@ -556,7 +555,7 @@ struct ProductionTests {
         }
         // Every level costs more than the one before.
         #expect((1..<Tuning.offlineMiningMaxLevel).allSatisfy { shop($0 + 1) > shop($0) })
-        #expect(shop(1) == 20_000)
+        #expect(shop(1) == 5_000)
         #expect(shop(0) == shop(1) && shop(999) == shop(Tuning.offlineMiningMaxLevel))
         // The game charges the Shop's price for the next level, moved by the difficulty.
         var state = GameState.make()

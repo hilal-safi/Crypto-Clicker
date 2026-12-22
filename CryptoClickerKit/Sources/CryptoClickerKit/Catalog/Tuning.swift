@@ -184,15 +184,15 @@ public enum Tuning {
     /// The level that reaches three days: 71 + 72 + 94 + 1.
     public static let offlineMiningMaxLevel = 238
 
-    /// The 5-minute levels, up to 6 hours, are priced on their own: the first (10 minutes away)
-    /// costs this...
-    public static let offlineMiningFirstLevelPrice = 20_000.0
-    /// ...and each one after a steady step more than the one before: 40% a level up to an hour, 7.5%
-    /// up to 3 hours and 13.3% up to 6 hours. So reaching an hour costs a little less than it did
-    /// (when the first levels added a minute each) and 3 hours about the same, and the last 5-minute
-    /// level costs a third of the quarter hour after it, the same price a minute.
+    /// The 5-minute levels, up to 6 hours, are priced on their own: the first four (10 to 25 minutes
+    /// away) cost 5,000 more each...
+    public static let offlineMiningFirstLevelPrices: [Double] = [5_000, 10_000, 15_000, 20_000]
+    /// ...and each one after a steady step more than the one before: 40% a level up to an hour, 12.1%
+    /// up to 3 hours and 13.3% up to 6 hours. So reaching an hour costs about 700,000 and 3 hours
+    /// about 30 million, and the last 5-minute level costs a third of the quarter hour after it, the
+    /// same price a minute.
     public static let offlineMiningOpeningGrowth: [(levels: ClosedRange<Int>, factor: Double)] = [
-        (2...11, 1.4), (12...35, 1.075), (36...71, 1.133),
+        (5...11, 1.4), (12...35, 1.121), (36...71, 1.133),
     ]
 
     // The price curve, for the quarter and half hours from 6 hours on. Offline Mining's prices are
