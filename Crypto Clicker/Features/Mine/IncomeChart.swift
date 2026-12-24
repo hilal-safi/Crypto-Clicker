@@ -109,7 +109,7 @@ struct IncomeChartCard: View {
                 .foregroundStyle(Theme.accent)
             Text(hasIncome ? "Your income line starts here" : "Buy a miner to start your income line")
                 .font(.headline)
-            Text("The chart adds a point every minute while you play.")
+            Text("It adds a point every minute you play.")
                 .font(.subheadline)
                 .foregroundStyle(.subtext)
         }

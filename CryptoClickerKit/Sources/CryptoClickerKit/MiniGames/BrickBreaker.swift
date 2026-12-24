@@ -112,7 +112,7 @@ public struct BrickBreakerGame: Sendable {
         public var summary: String {
             switch self {
             case .classic: localized("A plain wall first, then eight familiar shapes.")
-            case .generated: localized("A new wall made up for every level: blobs, waves, rings, skylines and more, never the same twice.")
+            case .generated: localized("A new wall every level, never the same twice.")
             }
         }
     }

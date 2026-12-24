@@ -59,8 +59,6 @@ struct RootView: View {
         }
         .alert("Finish the round first", isPresented: $showingRoundAlert) {
             Button("OK", role: .cancel) {}
-        } message: {
-            Text("You need to complete the round before exiting.")
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         // Mine shows the balance and rates at the top, so the bar is left off there.
@@ -262,7 +260,7 @@ private struct SaveAlerts: ViewModifier {
                 Button("Try Again") { store.retryUnreadableSave() }
                 Button("Start a New Game", role: .destructive) { store.startOverAfterUnreadableSave() }
             } message: {
-                Text("Part of the save file is damaged, so your progress can't be opened right now. Nothing has been deleted: the file is kept on this iPhone as \(store.unreadableSave?.fileName ?? "a backup"), so it can still be recovered. Until you choose, nothing new is saved.")
+                Text("The save file is damaged. Nothing is deleted: it's kept on this iPhone as \(store.unreadableSave?.fileName ?? "a backup"). Nothing new is saved until you choose.")
             }
             // A save from a newer version: never opened here, so nothing it holds can be lost.
             .alert(store.newerSave?.checks ?? 0 > 0 ? "Still saved by a newer version" : "Update Crypto Clicker",
@@ -270,7 +268,7 @@ private struct SaveAlerts: ViewModifier {
                 Button("Check Again") { store.checkNewerSaveAgain() }
                 Button("Set It Aside and Start Over", role: .destructive) { store.startOverAfterNewerSave() }
             } message: {
-                Text("Your game was saved by a newer version of Crypto Clicker, so this version can't open it without losing what's new. Install the latest version to carry on. Until then nothing is saved over it. Starting over keeps the save on this iPhone for the newer version to open.")
+                Text("This game was saved by a newer version. Update the app to carry on. If you start over, the save is kept on this iPhone.")
             }
     }
 }

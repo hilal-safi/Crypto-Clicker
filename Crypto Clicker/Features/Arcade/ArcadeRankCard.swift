@@ -84,7 +84,7 @@ struct StyleView: View {
         NavigationStack {
             List {
                 Section {
-                    Text("Arcade Rank and game achievements unlock new looks. They change how the games look, nothing else.")
+                    Text("Arcade Rank and game achievements unlock new looks.")
                         .font(.subheadline)
                         .foregroundStyle(.subtext)
                 }

@@ -30,7 +30,7 @@ struct Merge2048View: View {
                          status: stats.merge2048Games == 0
                             ? ("Start with a Chromebook or two")
                             : "Best \(CoinFormat.grouped(stats.merge2048BestScore)) · " + ("top miner: \(Merge2048Game.miner(for: stats.merge2048BestTile).name)"),
-                         detail: "Merge miners as far as you can, with goals to climb and \(Merge2048Game.undosPerGame) undos. Building the Lunar Base (\(CoinFormat.grouped(winner))) reaches the Moon: a bonus of \(CoinFormat.short(game.merge2048TileBonus)) coins.",
+                         detail: "Merge miners as far as you can. The Lunar Base (\(CoinFormat.grouped(winner))) pays \(CoinFormat.short(game.merge2048TileBonus)) coins.",
                          note: nil) {
                     NavigationLink(value: Merge2048Route.classic) {
                         Label("Play Classic", systemImage: "play.fill")
@@ -40,7 +40,7 @@ struct Merge2048View: View {
                 }
                 ModeCard(tint: tint, icon: "calendar", title: "Daily Puzzle",
                          status: stars == 0 ? "No stars yet today" : "\(stars) of 3 stars today · best \(CoinFormat.grouped(game.merge2048Daily.bestScore(on: today)))",
-                         detail: "The same start and miners for everyone today: \(Merge2048Game.dailyMoves) moves, stars at \(starScores). Each star pays \(CoinFormat.short(game.merge2048DailyStarReward)) coins the first time today.",
+                         detail: "\(Merge2048Game.dailyMoves) moves, stars at \(starScores). Each star pays \(CoinFormat.short(game.merge2048DailyStarReward)) coins.",
                          note: nil) {
                     VStack(spacing: 12) {
                         StarRow(stars: stars, size: 22)
@@ -52,7 +52,7 @@ struct Merge2048View: View {
                     }
                 }
                 ModeCard(tint: tint, icon: "slider.horizontal.3", title: "Settings", status: "\(slideSpeed.name) slides",
-                         detail: "How quickly the miners slide, and whether each shows its number under its picture. Neither changes the score.",
+                         detail: "Slide speed and numbers. Neither changes the score.",
                          note: nil) {
                     VStack(spacing: 12) {
                         Picker("Slide speed", selection: $slideSpeed) {
@@ -326,7 +326,7 @@ struct Merge2048PlayView: View {
             } else {
                 GamePanel(title: MiniGame.merge2048.name, buttonTitle: "Start", action: start) {
                     GameIntro(best: store.game.stats.merge2048BestScore,
-                              detail: "Build the Lunar Base to reach the Moon: +\(CoinFormat.short(store.game.merge2048TileBonus)) coins.")
+                              detail: "Build the Lunar Base: +\(CoinFormat.short(store.game.merge2048TileBonus)) coins.")
                 }
             }
         }
@@ -370,7 +370,7 @@ struct Merge2048PlayView: View {
         VStack(spacing: 2) {
             Text("🌕 Lunar Base built!")
                 .font(.title2.weight(.heavy))
-            Text("You reached the Moon: +\(CoinFormat.short(store.game.merge2048TileBonus)) coins when the game ends. Keep going!")
+            Text("You reached the Moon: +\(CoinFormat.short(store.game.merge2048TileBonus)) coins when the game ends.")
                 .font(.subheadline.weight(.semibold))
                 .multilineTextAlignment(.center)
         }

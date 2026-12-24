@@ -43,7 +43,7 @@ struct StatsPage: View {
         } header: {
             Text("Income")
         } footer: {
-            SettingsNote("Coins per second from your miners, saved every minute while the game is open. Older points keep the best of each stretch of time, and dips are prestiges.")
+            SettingsNote("Coins per second from your miners. Dips are prestiges.")
         }
 
         Section("Right now") {
@@ -91,7 +91,7 @@ struct StatsPage: View {
             } header: {
                 Text("Miners")
             } footer: {
-                SettingsNote("What each tier mines a second, and its share of what all your miners mine.")
+                SettingsNote("What each tier mines a second, and its share.")
             }
         }
     }
@@ -191,7 +191,7 @@ struct StatsPage: View {
             Text("Airdrops")
         } footer: {
             if !game.recentAirdrops.isEmpty {
-                SettingsNote("The latest airdrops, newest first.")
+                SettingsNote("Newest first.")
             }
         }
     }
@@ -238,7 +238,7 @@ struct StatsPage: View {
             Text("Market")
         } footer: {
             if !tokens.isEmpty {
-                SettingsNote("A token's cost is what the ones you hold that you bought cost. Those are sold first, tokens lost in the casino come out of the ones you won first, and won tokens cost nothing, so they never count as a profit or a loss. A prestige clears it with the tokens. Paid in all and Trading count every purchase and sale since version 2.")
+                SettingsNote("Costs count the tokens you bought, not the ones you won.")
             }
         }
     }
@@ -259,7 +259,7 @@ struct StatsPage: View {
             Text("Casino")
         } footer: {
             if !played.isEmpty {
-                SettingsNote("Bets and payouts count tokens at their list price.")
+                SettingsNote("Tokens count at their list price.")
             }
         }
     }

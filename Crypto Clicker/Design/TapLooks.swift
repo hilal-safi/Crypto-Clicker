@@ -191,7 +191,7 @@ struct TapNumbersPicker: View {
         let game = store.game
         let shownFinish = game.shown(finish)
         let sample = CoinFormat.short(max(1, game.tapValue(at: .now)))
-        LookGrid(selected: $selected, intro: "How the coins each tap earns float up. Tap the big coin to try the one picked.",
+        LookGrid(selected: $selected, intro: "Tap the big coin to try one.",
                  tint: shownFinish.glow, tryIt: { play(game.shown(selected)) }) { style, size in
             if size > 100 {
                 CoinArt(finish: shownFinish)
@@ -361,7 +361,7 @@ struct TapRainPicker: View {
     var body: some View {
         let game = store.game
         let shownFinish = game.shown(finish)
-        LookGrid(selected: $selected, intro: "What rains down behind the Mine tab as you tap. Tap the preview to try the one picked.",
+        LookGrid(selected: $selected, intro: "Rains down on the Mine tab as you tap. Tap the preview to try one.",
                  tint: shownFinish.glow, tryIt: { play(game.shown(selected)) }) { rain, size in
             if size > 100 {
                 let height = size * 1.5

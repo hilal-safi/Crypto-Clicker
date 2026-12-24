@@ -200,8 +200,8 @@ struct MoonView: View {
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         } else {
             Text(rocket == .doubling
-                 ? "The multiplier doubles every \(Int(MoonFlight.doublingTime)) seconds until the market crashes. Every target pays back \(CoinFormat.percent(rocket.returnToPlayer)) on average: it's luck, so bet what you can lose."
-                 : "The 5× rocket climbs fivefold every \(Int(MoonFlight.doublingTime)) seconds and crashes a little more often.")
+                 ? "Cash out before the crash. Every target pays back \(CoinFormat.percent(rocket.returnToPlayer)) on average."
+                 : "The 5× rocket climbs faster and crashes a little more often.")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.7))
                 .multilineTextAlignment(.center)

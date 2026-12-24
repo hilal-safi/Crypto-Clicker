@@ -131,7 +131,7 @@ struct InventoryStrip: View {
                     Image(systemName: "chart.line.uptrend.xyaxis")
                         .font(.headline)
                         .foregroundStyle(Theme.gain)
-                    Text("Buy crypto tokens to bet or trade")
+                    Text("Buy crypto tokens")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.right")

@@ -30,7 +30,7 @@ struct InvadersView: View {
                          status: stats.invadersClassicBestWave == 0
                             ? "Start at wave 1"
                             : "Best: wave \(CoinFormat.grouped(stats.invadersClassicBestWave)) · \(CoinFormat.grouped(stats.invadersBosses)) Bear\(stats.invadersBosses == 1 ? "" : "s") beaten",
-                         detail: "The classic formation: rug pullers on top, then pump bots and meme coins, marching a little faster and lower every wave. The Bear comes every fifth wave.",
+                         detail: "The classic formation, faster and lower every wave. The Bear comes every fifth.",
                          note: nil) {
                     VStack(spacing: 12) {
                         LevelTrack(best: stats.invadersClassicBestWave, bossEvery: InvadersGame.bossEvery, tint: tint,
@@ -45,7 +45,7 @@ struct InvadersView: View {
                     }
                 }
                 ModeCard(tint: tint, icon: "dice.fill", title: "Random Waves", status: "A new formation every wave",
-                         detail: "New formations and server racks every wave, with golden invaders from the first. The Bear still comes every fifth wave.",
+                         detail: "Never the same twice, with golden invaders from the first wave.",
                          note: nil) {
                     NavigationLink(value: InvadersRoute.play(.generated)) {
                         Label("Play Random Waves", systemImage: "play.fill")
@@ -55,7 +55,7 @@ struct InvadersView: View {
                 }
                 ModeCard(tint: tint, icon: "slider.horizontal.3", title: "Difficulty",
                          status: "\(difficulty.name) · \(difficulty.hitsPerShip) hit\(difficulty.hitsPerShip == 1 ? "" : "s") a ship",
-                         detail: "Hits your ship takes, how fast the invaders march and fire, and what a point pays.",
+                         detail: "Changes your ship, the invaders' speed and what points pay.",
                          note: nil) {
                     VStack(alignment: .leading, spacing: 8) {
                         Picker("Difficulty", selection: $difficulty) {

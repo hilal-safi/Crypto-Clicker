@@ -434,7 +434,7 @@ enum StartPay {
     @ViewBuilder
     static func label(start: Int, noun: String, slope: Double) -> some View {
         if start > 1 {
-            Label("From \(noun) \(start), points pay \(percent(start: start, slope: slope))%. \(noun.capitalized) 1 pays them all.",
+            Label("From \(noun) \(start), points pay \(percent(start: start, slope: slope))%.",
                   systemImage: "info.circle.fill")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.subtext)
@@ -798,7 +798,7 @@ struct CasinoModePicker: View {
             Text("Practice").tag(true)
         }
         .pickerStyle(.segmented)
-        .accessibilityHint("Practice plays with chips: no tokens, coins or statistics change")
+        .accessibilityHint("Practice uses free chips")
     }
 }
 

@@ -111,14 +111,14 @@ private struct MarketGuide: View {
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             VStack(alignment: .leading, spacing: 10) {
-                point("gamecontroller.fill", "These are the game's own tokens. Their prices are simulated, not real cryptocurrency prices, and no real money is involved.")
-                point("clock.arrow.2.circlepath", "Prices move every five minutes, and news nudges them up or down. Volatile tokens move the most; Tether hardly at all. Tap a token's icon to see how it moves.")
+                point("gamecontroller.fill", "Prices are simulated. No real money is involved.")
+                point("clock.arrow.2.circlepath", "Prices move every five minutes, and with the news.")
                 if feeShare > 0 {
-                    point("arrow.up.right", "Buy low and sell high. Selling takes a \(CoinFormat.percent(feeShare)) fee, so a token has to rise by more than that before selling it pays.")
+                    point("arrow.up.right", "Buy low, sell high. Selling costs a \(CoinFormat.percent(feeShare)) fee.")
                 } else {
-                    point("arrow.up.right", "Buy low and sell high. Market Insider means selling costs no fee.")
+                    point("arrow.up.right", "Buy low, sell high. No selling fee with Market Insider.")
                 }
-                point("suit.spade.fill", "Tokens are the casino's chips too. They reset when you prestige, so sell or spend them before you do.")
+                point("suit.spade.fill", "Bet tokens in the casino. They reset when you prestige.")
             }
             .padding(.top, 10)
         } label: {
@@ -183,7 +183,7 @@ private struct TradeHistoryView: View {
                     TradeRow(trade: trade)
                 }
             } footer: {
-                Text("The latest \(Tuning.tradeHistoryLimit) trades are kept. A sale's result compares it with the average price you've paid for that token.")
+                Text("The latest \(Tuning.tradeHistoryLimit) trades. Sales are compared with the average price you paid.")
             }
         }
         .navigationTitle("Trades")

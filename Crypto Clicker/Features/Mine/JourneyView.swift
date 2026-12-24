@@ -24,9 +24,9 @@ struct JourneyView: View {
     }
 
     private func footer(_ game: GameState) -> String {
-        var text = "When each first happened, and how long after you started. Firsts stay when you prestige."
+        var text = "Firsts stay when you prestige."
         if let since = game.journey.since, since.timeIntervalSince(game.created) > 60 {
-            text += " Recording began on \(since.formatted(date: .abbreviated, time: .omitted)); firsts from before then weren't kept."
+            text += " Recorded since \(since.formatted(date: .abbreviated, time: .omitted))."
         }
         return text
     }

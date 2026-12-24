@@ -28,7 +28,7 @@ struct TokenSwapView: View {
             VStack(spacing: 14) {
                 ModeCard(tint: MiniGame.tokenSwap.color, icon: "square.grid.3x3.fill", title: "Levels",
                          status: "\(progress.levelsWon) of \(TokenSwapLevel.all.count) won · \(progress.totalStars) of \(TokenSwapLevel.all.count * 3) stars",
-                         detail: allWon ? "Every level won. Replay any of them for three stars."
+                         detail: allWon ? "Every level won. Replay them for three stars."
                                         : "Next: Level \(next.id), \(next.name). \(next.goals.map(\.description).joined(separator: ", ")) in \(next.moves) moves.",
                          note: "Stars pay coins the first time you earn them.") {
                     NavigationLink(value: TokenSwapRoute.level(next.id)) {
@@ -44,8 +44,8 @@ struct TokenSwapView: View {
                 }
                 ModeCard(tint: MiniGame.tokenSwap.color, icon: "calendar", title: "Daily Puzzle",
                          status: progress.hasWonDaily(day: today) ? "Solved today" : "Win for \(CoinFormat.short(store.game.tokenSwapDailyReward)) coins",
-                         detail: "\(daily.name): \(daily.goals.map(\.description).joined(separator: ", ")) in \(daily.moves) moves. The same board for everyone today.",
-                         note: progress.hasWonDaily(day: today) ? "Play again for fun; the reward is once a day." : nil) {
+                         detail: "\(daily.name): \(daily.goals.map(\.description).joined(separator: ", ")) in \(daily.moves) moves.",
+                         note: progress.hasWonDaily(day: today) ? "Already paid today." : nil) {
                     NavigationLink(value: TokenSwapRoute.daily(today)) {
                         Label(progress.hasWonDaily(day: today) ? "Play Again" : "Play Today's Puzzle", systemImage: "play.fill")
                             .frame(maxWidth: .infinity)
@@ -56,7 +56,7 @@ struct TokenSwapView: View {
                          status: store.game.stats.tokenSwapRandomWins > 0
                             ? "\(CoinFormat.grouped(store.game.stats.tokenSwapRandomWins)) won"
                             : "A new level every time",
-                         detail: "A level made up for you: a random goal, board and obstacles, never the same twice. Every point pays coins, and a win pays \(CoinFormat.short(store.game.tokenSwapRandomWinBonus(difficulty))) more.",
+                         detail: "Points pay coins, and a win pays \(CoinFormat.short(store.game.tokenSwapRandomWinBonus(difficulty))) more.",
                          note: nil) {
                     VStack(spacing: 10) {
                         Picker("Difficulty", selection: $randomDifficulty) {
@@ -74,7 +74,7 @@ struct TokenSwapView: View {
                 }
                 ModeCard(tint: MiniGame.tokenSwap.color, icon: "timer", title: "Classic",
                          status: store.game.stats.tokenSwapBestScore > 0 ? "Best \(CoinFormat.grouped(store.game.stats.tokenSwapBestScore))" : "A minute on the clock",
-                         detail: "Score as much as you can in a minute. Every point pays coins.", note: nil) {
+                         detail: "Score as much as you can in a minute. Points pay coins.", note: nil) {
                     NavigationLink(value: TokenSwapRoute.classic) {
                         Label("Play Classic", systemImage: "play.fill")
                             .frame(maxWidth: .infinity)
@@ -106,9 +106,9 @@ struct TokenSwapView: View {
 struct SpecialsGuide: View {
     private static let rows: [(power: TokenSwapGame.Power, kind: Int, title: String, detail: String)] = [
         (.propeller, 2, "Propeller", "A 2×2 square. Clears beside it, then flies to what you need."),
-        (.rocketAcross, 0, "Rocket", "Four in a row. Four across clears its row; four down its column."),
+        (.rocketAcross, 0, "Rocket", "Four in a row. Clears its row or column."),
         (.bomb, 1, "Bomb", "Five in an L or T. Clears the 5×5 square around it."),
-        (.colorClear, 0, "Color Clear", "Five in a row. Swap it with a token to clear that whole color."),
+        (.colorClear, 0, "Color Clear", "Five in a row. Swap it to clear a whole color."),
     ]
 
     var body: some View {
@@ -130,7 +130,7 @@ struct SpecialsGuide: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            Label("A special goes off when it's matched, blasted, or swapped with any neighbor. Swap two specials together for a bigger combination.",
+            Label("Match or swap a special to set it off. Swap two together for a bigger blast.",
                   systemImage: "sparkles")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Theme.accent)

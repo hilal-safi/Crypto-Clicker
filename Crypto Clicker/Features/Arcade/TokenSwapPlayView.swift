@@ -233,7 +233,7 @@ struct TokenSwapPlayView: View {
             } else {
                 GamePanel(title: "Classic", buttonTitle: "Start", action: start) {
                     GameIntro(best: store.game.stats.tokenSwapBestScore,
-                              detail: "A minute on the clock. Every point pays coins.")
+                              detail: "A minute on the clock. Points pay coins.")
                 }
             }
         }
@@ -277,7 +277,7 @@ struct TokenSwapPlayView: View {
 
     private func rewardLine(for level: TokenSwapLevel, isDaily: Bool) -> String {
         if isRandom {
-            return "Every point pays coins, and a win pays \(CoinFormat.short(store.game.tokenSwapRandomWinBonus(level.difficulty))) more."
+            return "Points pay coins, and a win pays \(CoinFormat.short(store.game.tokenSwapRandomWinBonus(level.difficulty))) more."
         }
         if isDaily, case .daily(let day) = route {
             return store.game.tokenSwap.hasWonDaily(day: day)

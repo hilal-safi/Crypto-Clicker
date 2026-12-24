@@ -58,7 +58,7 @@ struct BackupView: View {
             } header: {
                 Text("Save File")
             } footer: {
-                SettingsNote("Export a copy to keep or to move to another iPhone. Importing replaces your game.")
+                SettingsNote("Importing replaces your game.")
             }
         }
         .navigationTitle("Backup")
@@ -111,7 +111,7 @@ struct BackupView: View {
         } header: {
             Text("On This iPhone")
         } footer: {
-            SettingsNote("Backed up every 10 minutes and when you leave the app. Keeps 3 daily, 3 weekly, 3 monthly and 3 yearly copies, plus a snapshot before a restore or reset. Find them in Files › On My iPhone › Crypto Clicker.")
+            SettingsNote("Every 10 minutes and when you leave the app. Keeps 3 daily, weekly, monthly and yearly copies.")
         }
     }
 
@@ -150,8 +150,8 @@ struct BackupView: View {
             Text("iCloud")
         } footer: {
             SettingsNote(backup.isAvailable
-                ? "Backed up every 10 minutes and when you leave the app. A copy that's further on, or of another game, is never replaced unless you choose."
-                : "Needs iCloud turned on for this app. The other backups work without it.")
+                ? "Every 10 minutes and when you leave the app. A copy that's further on, or of another game, is never replaced unless you choose."
+                : "Needs iCloud turned on for this app.")
         }
     }
 
@@ -184,7 +184,7 @@ struct BackupView: View {
         } header: {
             Text("Backup Folder")
         } footer: {
-            SettingsNote("Also back up to a folder in Files, such as iCloud Drive. On a new iPhone, pick the same folder and restore.")
+            SettingsNote("Back up to iCloud Drive or another folder. Pick the same one on a new iPhone to restore.")
         }
     }
 
@@ -203,7 +203,7 @@ struct BackupView: View {
             } header: {
                 Text("Restore")
             } footer: {
-                SettingsNote("Tap a backup to restore it. Your current game is kept as a snapshot.")
+                SettingsNote("Your current game is kept as a snapshot.")
             }
         }
     }
@@ -293,7 +293,7 @@ struct BackupView: View {
 
     private static func explanation(of error: Error) -> String {
         switch error as? SaveTransfer.ReadError {
-        case .newerVersion: "It was saved by a newer version of Crypto Clicker. Update the app, then try again."
+        case .newerVersion: "It was saved by a newer version. Update the app, then try again."
         case .unreadable: "It isn't a Crypto Clicker save, or it's damaged."
         case nil: error.localizedDescription
         }

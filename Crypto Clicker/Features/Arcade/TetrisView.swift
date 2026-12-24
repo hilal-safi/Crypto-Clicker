@@ -30,7 +30,7 @@ struct TetrisView: View {
                          status: stats.tetrisGames == 0
                             ? "Start at level 1"
                             : "Best \(CoinFormat.grouped(stats.tetrisBestScore)) · level \(CoinFormat.grouped(stats.tetrisBestLevel))",
-                         detail: "Mine rows until the stack tops out, faster every 10 rows. Every \(TetrisGame.gasSpikeEvery) pieces a gas spike pushes the stack up a row from below: clear it to collect the fee.",
+                         detail: "Mine rows until the stack tops out. Every \(TetrisGame.gasSpikeEvery) pieces, gas pushes it up a row.",
                          note: nil) {
                     NavigationLink(value: TetrisRoute.endless) {
                         Label("Play Endless", systemImage: "play.fill")
@@ -42,7 +42,7 @@ struct TetrisView: View {
                          status: stats.tetrisBestSprint > 0
                             ? "Fastest \(CoinFormat.stopwatch(stats.tetrisBestSprint)) · \(CoinFormat.grouped(stats.tetrisSprints)) finished"
                             : "No run finished yet",
-                         detail: "Mine \(TetrisGame.sprintLines) rows as fast as you can, with no gas: the record is your time.",
+                         detail: "Mine \(TetrisGame.sprintLines) rows as fast as you can, with no gas.",
                          note: nil) {
                     NavigationLink(value: TetrisRoute.sprint) {
                         Label("Play Block Rush", systemImage: "play.fill")
@@ -52,7 +52,7 @@ struct TetrisView: View {
                 }
                 ModeCard(tint: tint, icon: "calendar", title: "Today's Pieces",
                          status: blockDay.map { "Block Day: \($0)" } ?? "The same pieces for everyone today",
-                         detail: "Endless with today's pieces, dealt the same to everyone all day. Scores count toward your Endless best.",
+                         detail: "Endless with today's pieces. Scores count toward your Endless best.",
                          note: nil) {
                     NavigationLink(value: TetrisRoute.todaysPieces(day: today)) {
                         Label("Play Today's Pieces", systemImage: "play.fill")
@@ -61,7 +61,7 @@ struct TetrisView: View {
                     .buttonStyle(.glassProminent)
                 }
                 ModeCard(tint: tint, icon: "slider.horizontal.3", title: "Settings", status: "\(speed.name) speed",
-                         detail: "How fast pieces fall. Points are worth the same at every speed: Fast scores sooner but is harder to keep up with, and Slow is relaxed.",
+                         detail: "Points are worth the same at every speed.",
                          note: nil) {
                     Picker("Speed", selection: $speed) {
                         ForEach(GameSpeed.allCases) { speed in

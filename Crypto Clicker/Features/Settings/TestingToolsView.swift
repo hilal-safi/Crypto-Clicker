@@ -51,7 +51,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Right now")
         } footer: {
-            SettingsNote("These tools are only in builds you run from Xcode. App Store builds don't include them.")
+            SettingsNote("Only in builds run from Xcode.")
         }
 
         Section {
@@ -80,7 +80,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Coins")
         } footer: {
-            SettingsNote("Added coins count as mined, so upgrades appear, achievements unlock and prestige points build up just as they would in play.")
+            SettingsNote("Added coins count as mined.")
         }
 
         Section {
@@ -94,7 +94,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Shop")
         } footer: {
-            SettingsNote("Added miners include the three that normally wait for the first prestige. Mk upgrades appear at 20, 50, 80, 100, 150, 200, 300, 400 and 500 of a miner.")
+            SettingsNote("Includes the three that wait for the first prestige.")
         }
 
         Section {
@@ -107,7 +107,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Prestige")
         } footer: {
-            SettingsNote("Points added here raise production and can be spent on perks, without starting over. Counted prestiges unlock the coin finishes and achievements that prestiges earn, but don't appear in the run history.")
+            SettingsNote("Adds points without starting over. Counted prestiges don't appear in the run history.")
         }
 
         Section {
@@ -117,7 +117,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Daily")
         } footer: {
-            SettingsNote("A new day makes the daily reward, fresh quests and a new daily challenge available again, and keeps the streak going.")
+            SettingsNote("A new day brings a new reward, quests and challenge, and keeps the streak.")
         }
     }
 
@@ -140,7 +140,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Offline Mining")
         } footer: {
-            SettingsNote("Without it, miners stop a minute after the app closes. Use Pretend I Was Away below to see the welcome-back screen.")
+            SettingsNote("Without it, miners stop after \(CoinFormat.duration(Tuning.baseAwayTime)) away.")
         }
 
         Section {
@@ -160,7 +160,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Looks")
         } footer: {
-            SettingsNote("Rank \(Self.legendRank) and every star unlock every look in Style, and the Mine looks in Settings › Looks that stars unlock. Unlock Every Look also counts prestiges up to \(MineLooks.lastPrestigeMilestone), for the looks prestiges unlock. The stars' production bonus comes with them.")
+            SettingsNote("Stars add their production bonus. Unlock Every Look also counts \(MineLooks.lastPrestigeMilestone) prestiges.")
         }
 
         Section("Arcade") {
@@ -184,7 +184,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Steps")
         } footer: {
-            SettingsNote("Steps unlock after \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps. The Simulator starts with no steps: add some by hand in its Health app (Steps › Add Data), then sync.")
+            SettingsNote("Steps unlock after \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps. In the Simulator, add steps in the Health app, then sync.")
         }
 
         Section {
@@ -204,7 +204,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Events")
         } footer: {
-            SettingsNote("Airdrops and time away close this screen so you can see them. Right now time away pays for up to \(CoinFormat.duration(game.timeAwayLimit)): the first five minutes, or the Offline Mining limit once it's longer.")
+            SettingsNote("Time away pays for up to \(CoinFormat.duration(game.timeAwayLimit)) now.")
         }
     }
 

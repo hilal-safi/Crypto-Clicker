@@ -32,7 +32,7 @@ struct BrickBreakerView: View {
                             ? "Start at level 1"
                             : "Best: level \(CoinFormat.grouped(stats.brickBreakerClassicBestLevel)) · \(CoinFormat.grouped(bosses)) "
                                 + "whale\(bosses == 1 ? "" : "s")" + " beaten",
-                         detail: "The classic walls: cold storage, liquidation and airdrop blocks, and the whale every fifth level.",
+                         detail: "The classic walls, with the whale every fifth level.",
                          note: nil) {
                     VStack(spacing: 12) {
                         LevelTrack(best: stats.brickBreakerClassicBestLevel, bossEvery: BrickBreakerGame.bossEvery, tint: tint,
@@ -48,7 +48,7 @@ struct BrickBreakerView: View {
                     }
                 }
                 ModeCard(tint: tint, icon: "dice.fill", title: "Random Walls", status: "A new wall every level",
-                         detail: "A new wall every level, never the same twice. The whale still comes every fifth level.",
+                         detail: "Never the same twice, with the whale every fifth level.",
                          note: nil) {
                     NavigationLink(value: BrickBreakerRoute.play(.generated)) {
                         Label("Play Random Walls", systemImage: "play.fill")
@@ -57,7 +57,7 @@ struct BrickBreakerView: View {
                     .buttonStyle(.glassProminent)
                 }
                 ModeCard(tint: tint, icon: "slider.horizontal.3", title: "Difficulty", status: difficulty.name,
-                         detail: "The paddle's width, the ball's speed, and what a point pays.",
+                         detail: "Changes the paddle, the ball's speed and what points pay.",
                          note: nil) {
                     VStack(alignment: .leading, spacing: 8) {
                         Picker("Difficulty", selection: $difficulty) {

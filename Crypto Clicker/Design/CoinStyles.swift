@@ -827,7 +827,7 @@ struct CoinTapEffectPicker: View {
         let game = store.game
         let shownFinish = game.shown(finish)
         let shownRim = game.shown(rim)
-        LookGrid(selected: $selected, intro: "Effects for each tap on the coin. Tap the big coin to try the one picked.",
+        LookGrid(selected: $selected, intro: "Tap the big coin to try one.",
                  tint: shownFinish.glow, tryIt: { play(game.shown(selected)) }) { effect, size in
             // The coin keeps its own size; the effects are drawn over it, spilling past its edge
             // without taking any room (in a stack beside the coin, their wider frame would also

@@ -60,7 +60,7 @@ struct GoalsSheet: View {
                         Button {
                             leave(then: openGoalsPage)
                         } label: {
-                            Label("A starter milestone is ready to claim in Trophies › Goals", systemImage: "gift.fill")
+                            Label("A starter milestone is ready", systemImage: "gift.fill")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .rowCard()

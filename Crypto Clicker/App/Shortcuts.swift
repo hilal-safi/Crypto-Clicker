@@ -24,7 +24,7 @@ struct CheckCoinsIntent: AppIntent {
         case .unreadable:
             return .result(dialog: "Your saved game needs a look. Open Crypto Clicker.")
         case .newerVersion:
-            return .result(dialog: "Your game was saved by a newer version of Crypto Clicker. Update the app, then ask again.")
+            return .result(dialog: "Your game was saved by a newer version. Update the app, then ask again.")
         }
     }
 }

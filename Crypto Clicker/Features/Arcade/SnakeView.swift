@@ -25,7 +25,7 @@ struct SnakeView: View {
                          status: stats.snakeGames == 0
                             ? "Pick an arena and play"
                             : "Best \(CoinFormat.grouped(stats.snakeBestScore)) · longest \(CoinFormat.grouped(stats.snakeLongest))",
-                         detail: "Grow the chain until it crashes: every coin adds a block, and the chain speeds up as it grows. Every arena but Open adds walls to steer around.",
+                         detail: "Every coin adds a block and speeds you up. Every arena but Open has walls.",
                          note: nil) {
                     VStack(spacing: 12) {
                         ArenaPicker(selection: $arena, tint: tint)
@@ -40,7 +40,7 @@ struct SnakeView: View {
                          status: stats.snakeRushes == 0
                             ? "One minute, three coins out"
                             : "Best \(CoinFormat.grouped(stats.snakeRushBestScore)) · \(CoinFormat.grouped(stats.snakeRushes)) played",
-                         detail: "One minute in the open arena with three coins out at once: grab as many as you can before the clock runs out. It pays about what Classic does.",
+                         detail: "One minute in the open arena to grab all the coins you can.",
                          note: nil) {
                     NavigationLink(value: SnakeRoute.play(.coinRush)) {
                         Label("Play Coin Rush", systemImage: "play.fill")
@@ -49,7 +49,7 @@ struct SnakeView: View {
                     .buttonStyle(.glassProminent)
                 }
                 ModeCard(tint: tint, icon: "slider.horizontal.3", title: "Settings", status: "\(speed.name) speed",
-                         detail: "How fast the chain moves. A coin is worth the same at every speed: Fast scores sooner, Slow is relaxed.",
+                         detail: "Coins are worth the same at every speed.",
                          note: nil) {
                     Picker("Speed", selection: $speed) {
                         ForEach(GameSpeed.allCases) { speed in

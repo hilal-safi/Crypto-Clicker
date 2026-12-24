@@ -42,7 +42,7 @@ struct PumpDumpView: View {
                         status: best > 0
                             ? "Best on \(board.name): \(CoinFormat.grouped(best)) · furthest round \(game.stats.pumpDumpBestRound)"
                             : "Pick a board and play",
-                        detail: "Tap coins as they list and reach each \(Int(PumpDumpGame.roundLength))-second round's goal. Bigger boards list coins faster and more at once, with bigger goals; their points pay a little less each, so every board pays about the same.",
+                        detail: "Tap coins as they list and reach each round's goal. Bigger boards are faster, and pay about the same.",
                         note: nil) {
             VStack(spacing: 12) {
                 BoardPicker(selection: $board, tint: tint) { game.pumpDumpBest(on: $0) }
@@ -57,7 +57,7 @@ struct PumpDumpView: View {
 
     private var settingsCard: some View {
         ModeCard(tint: tint, icon: "slider.horizontal.3", title: "Settings", status: "\(speed.name) speed",
-                 detail: "How fast coins list and leave. Goals move with the speed, so Fast scores sooner but needs quicker fingers, and Slow is relaxed.",
+                 detail: "How fast coins list and leave. Goals move with it.",
                  note: nil) {
             Picker("Speed", selection: $speed) {
                 ForEach(GameSpeed.allCases) { speed in

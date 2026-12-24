@@ -76,7 +76,7 @@ struct SettingsView: View {
                     Toggle("Daily Reward", isOn: $notifyDaily)
                         .onChange(of: notifyDaily) { _, isOn in checkPermission(isOn) { notifyDaily = false } }
                 } header: {
-                    SettingsHeader("Notifications", info: "Sent only while the game is closed: when Offline Mining runs out (if you have half an hour of it or more), and when a daily reward is waiting to be claimed.")
+                    SettingsHeader("Notifications", info: "When Offline Mining runs out (30 minutes or more), and when a daily reward is ready.")
                 } footer: {
                     SettingsNote("Sent only while the game is closed.")
                 }
@@ -85,9 +85,9 @@ struct SettingsView: View {
                     Toggle("Live Activity", isOn: $liveActivity)
                         .onChange(of: liveActivity) { _, _ in store.liveActivitySettingChanged() }
                 } header: {
-                    SettingsHeader("Lock Screen and Widgets", info: "The Live Activity shows your coin and balance on the Lock Screen, in the Dynamic Island and in CarPlay while the game is closed: what your miners earn a second, how long they keep going, and what you'll have when they stop. It updates each time you leave the game.\n\nThe Balance widget does the same on the Home Screen or the Lock Screen, its number growing as your miners earn. To add it, touch and hold an empty spot, tap Edit, then Add Widget, and pick Crypto Clicker.")
+                    SettingsHeader("Lock Screen and Widgets", info: "The Live Activity shows your balance on the Lock Screen, in the Dynamic Island and in CarPlay while the game is closed.\n\nTo add the Balance widget, touch and hold the Home Screen, tap Edit, then Add Widget.")
                 } footer: {
-                    SettingsNote("Add the Balance widget from the Home Screen or Lock Screen editor.")
+                    SettingsNote("There's a Balance widget too.")
                 }
 
                 difficultySection(game)
@@ -121,7 +121,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Progress")
                 } footer: {
-                    SettingsNote("Backups, restoring, and save files to export and import. Reset erases everything, prestige and achievements included.")
+                    SettingsNote("Reset erases everything, prestige and achievements included.")
                 }
             }
             // The same gap between every pair of sections, footer or not, and room above the
@@ -139,7 +139,7 @@ struct SettingsView: View {
                 Button("Reset Everything", role: .destructive) { store.resetGame() }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Your coins, miners, prestige, achievements and records will be erased. A snapshot is kept in Backup and Save Files.")
+                Text("This erases everything, prestige and achievements included. A snapshot is kept in Backup and Save Files.")
             }
             .alert("Notifications are off", isPresented: $notificationsDenied) {
                 Button("Open Settings") {
@@ -147,7 +147,7 @@ struct SettingsView: View {
                 }
                 Button("Not Now", role: .cancel) {}
             } message: {
-                Text("Allow notifications for Crypto Clicker in the Settings app to get these reminders.")
+                Text("Allow them for Crypto Clicker in the Settings app.")
             }
             #if DEBUG
             .sheet(isPresented: $showingTestingTools) { TestingToolsView() }
@@ -214,7 +214,7 @@ struct SettingsView: View {
                 LabeledContent(LookKind.background.title, value: backgroundsSummary(game))
             }
         } header: {
-            SettingsHeader("Looks", info: "Looks for the Mine tab: the coin's finish and rim, what each tap sets off, how its coins float up and what rains down behind; and a background for each main page (Mine, Shop, Arcade, Trophies and Settings). Achievement stars unlock most of them and prestiging the rest; the prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner unlock a background of where they mine. Looks change nothing else.")
+            SettingsHeader("Looks", info: "Achievement stars and prestiges unlock looks. They change nothing else.")
         } footer: {
             SettingsNote(note)
         }
@@ -239,7 +239,7 @@ struct SettingsView: View {
                     .foregroundStyle(Theme.accent)
             }
         } header: {
-            SettingsHeader("Difficulty", info: "Easy mines faster and costs less, but prestiges pay fewer points; Hard is the reverse.\n\nA run's prestige points use the easiest difficulty picked since it began, unless you switch before your first miner.")
+            SettingsHeader("Difficulty", info: "A run's prestige points use the easiest difficulty picked since it began.")
         }
     }
 
@@ -284,10 +284,10 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            SettingsHeader("Apple Health", info: "Steps are paid as you walk, each time the game syncs with Apple Health, and count toward quests and achievements right away. Your first day's steps are the exception: they're paid the next day, a coin each, so walking can't skip the opening. Steps from your iPhone and Apple Watch are combined by Apple Health, and each one is paid once.\n\nIf no steps appear, allow access in the Health app under Sharing › Apps › Crypto Clicker.")
+            SettingsHeader("Apple Health", info: "Steps from your iPhone and Apple Watch are combined, and each pays once.\n\nNo steps? Allow access in the Health app under Sharing › Apps › Crypto Clicker.")
         } footer: {
             SettingsNote(game.stepsPaidNextDay(today: store.today)
-                         ? "Today's steps are paid tomorrow; after that, as you walk."
+                         ? "Your first day's steps are paid tomorrow."
                          : "Steps are paid as you walk.")
         }
     }

@@ -25,10 +25,10 @@ enum GuideTip: String, CaseIterable {
         switch self {
         case .nextTier:
             let miner = Self.nextTier(in: game) ?? .desktop
-            return "You can afford \(miner.article) \(miner.name). Each new tier earns far more a second than the one before."
+            return "You can afford \(miner.article) \(miner.name), a big step up."
         case .firstPoint:
             let points = CoinFormat.grouped(game.prestigePointsToRecommend)
-            return "Your first prestige point is earned, but prestiging now would barely speed you up. Keep mining: the Shop suggests it at \(points) points."
+            return "Your first prestige point! Wait for \(points) before you prestige."
         default:
             return text
         }
@@ -37,15 +37,15 @@ enum GuideTip: String, CaseIterable {
     private var text: String {
         switch self {
         case .nextTier: ""
-        case .tapCoin: "Tap the coin to mine your first coins."
-        case .buyMiner: "You can afford a Chromebook. Miners earn coins for you every second."
-        case .combo: "Tap quickly to build a combo: up to twice the coins per tap."
-        case .offlineMining: "Miners earn for five minutes after you leave. Offline Mining makes it longer."
-        case .howToPlay: "How to Play is in the Settings tab, with the full rules for every game."
-        case .daily: "A daily reward is waiting. Claim one every day to build a streak, and check the day's quests."
-        case .tokens: "Casino games are played with tokens from the Shop. Their prices move every five minutes, but they're the game's own, not real crypto."
+        case .tapCoin: "Tap the coin to mine."
+        case .buyMiner: "Buy a Chromebook: it mines for you."
+        case .combo: "Tap fast to build a combo, up to ×2."
+        case .offlineMining: "Offline Mining keeps your miners earning after you leave."
+        case .howToPlay: "How to Play is in Settings."
+        case .daily: "Your daily reward is ready."
+        case .tokens: "Casino games are played with tokens from the Shop."
         case .firstPoint: ""
-        case .prestige: "Prestiging now would speed you up a lot. Your points also buy permanent perks."
+        case .prestige: "A prestige now would speed you up a lot."
         }
     }
 

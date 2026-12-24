@@ -102,8 +102,8 @@ struct StepsPage: View {
                             .foregroundStyle(.green)
                     }
                     Text(nextDay
-                         ? "Each step pays \(CoinFormat.short(snapshot.stepValue)) coins the day after, when you open Crypto Clicker on your iPhone."
-                         : "Each step pays \(CoinFormat.short(snapshot.stepValue)) coins, paid when Crypto Clicker on your iPhone syncs your steps.")
+                         ? "Each step pays \(CoinFormat.short(snapshot.stepValue)) coins, paid tomorrow on your iPhone."
+                         : "Each step pays \(CoinFormat.short(snapshot.stepValue)) coins, paid when your iPhone syncs.")
                         .font(.body)
                     if !store.liveStepsEnabled {
                         Button("Show Live Steps") {
@@ -113,7 +113,7 @@ struct StepsPage: View {
                         .padding(.top, 4)
                     }
                 } else {
-                    Text("Turn steps into coins in Crypto Clicker on your iPhone. Steps unlock after \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps.")
+                    Text("Turn steps into coins on your iPhone, after \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps.")
                         .font(.body)
                 }
             }

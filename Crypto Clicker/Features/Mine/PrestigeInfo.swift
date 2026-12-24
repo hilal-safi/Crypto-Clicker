@@ -75,7 +75,7 @@ private struct PrestigeInfoBubble: View {
             Text("\(CoinFormat.grouped(points)) \(points == 1 ? "point" : "points"): production \(CoinFormat.multiplier(game.prestigeBonus))")
                 .font(.title3.bold().monospacedDigit())
                 .foregroundStyle(Theme.accent)
-            Text("From \(CoinFormat.grouped(prestiges)) \(prestiges == 1 ? "prestige" : "prestiges"). Points add production for good: \(CoinFormat.percent(Tuning.productionPerPrestigePoint)) each for the first \(CoinFormat.grouped(Int(Tuning.prestigeFullPoints))), then more slowly, with their square root. Spending them on perks doesn't take any away.")
+            Text("From \(CoinFormat.grouped(prestiges)) \(prestiges == 1 ? "prestige" : "prestiges"). Spending points keeps their bonus.")
                 .font(.footnote)
                 .fixedSize(horizontal: false, vertical: true)
             Text(nextPrestige(game))
@@ -111,14 +111,14 @@ private struct PrestigeInfoBubble: View {
     private func nextPrestige(_ game: GameState) -> String {
         let claimable = game.claimablePrestigePoints
         guard claimable > 0 else {
-            return "Your next point comes at \(CoinFormat.short(game.nextPrestigePointAt)) coins mined in all."
+            return "Next point at \(CoinFormat.short(game.nextPrestigePointAt)) coins mined in all."
         }
-        let ready = "A prestige now earns +\(CoinFormat.grouped(claimable)) \(claimable == 1 ? "point" : "points"): your next run mines \(CoinFormat.multiplier(game.prestigeSpeedUp)) as fast."
+        let ready = "Prestige now: +\(CoinFormat.grouped(claimable)) \(claimable == 1 ? "point" : "points"), next run \(CoinFormat.multiplier(game.prestigeSpeedUp)) as fast."
         if game.isPrestigeRecommended {
-            return ready + " The Shop suggests it now, on its Prestige card."
+            return ready + " It's a good time."
         }
         let wanted = game.prestigePointsToRecommend
-        return ready + " The Shop suggests waiting for \(CoinFormat.multiplier(game.recommendedPrestigeSpeedUp)) (+\(CoinFormat.grouped(wanted)) points)."
+        return ready + " Better at +\(CoinFormat.grouped(wanted))."
     }
 
     /// The cheapest perk not owned yet, and whether the points to spend cover it.
@@ -131,7 +131,7 @@ private struct PrestigeInfoBubble: View {
         }
         let cost = "\(CoinFormat.grouped(next.cost)) \(next.cost == 1 ? "point" : "points")"
         return available >= next.cost
-            ? "\(CoinFormat.grouped(available)) points to spend: \(next.name) costs \(cost). Perks are on the Prestige card."
+            ? "\(CoinFormat.grouped(available)) points to spend: \(next.name) costs \(cost)."
             : "Next perk: \(next.name), \(cost) (\(CoinFormat.grouped(available)) to spend)."
     }
 }

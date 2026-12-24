@@ -2,8 +2,8 @@ import Foundation
 
 /// The balance and what it's earning, for the Home Screen and Lock Screen widgets and the Live
 /// Activity. They can't run the game, so they project the balance forward from here exactly as the
-/// game will credit the time when it next opens: the miners keep earning for a minute after the
-/// app closes, or until the Offline Mining limit, and then stop.
+/// game will credit the time when it next opens: the miners keep earning for the first minutes
+/// away (`Tuning.baseAwayTime`), or until the Offline Mining limit, and then stop.
 public struct BalanceSnapshot: Codable, Hashable, Sendable {
     /// The balance at `anchor`.
     public var coins: Double

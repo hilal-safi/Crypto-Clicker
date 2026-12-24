@@ -260,8 +260,8 @@ struct WelcomeBackView: View {
         return VStack(spacing: 10) {
             Label {
                 Text(hasOfflineMining
-                     ? "Paid for \(CoinFormat.duration(report.credited)) at \(CoinFormat.percent(report.efficiency)) income. Upgrade to earn longer."
-                     : "Miners earn for \(CoinFormat.duration(Tuning.baseAwayTime)) at \(CoinFormat.percent(report.efficiency)) income. Offline Mining adds more.")
+                     ? "Paid for \(CoinFormat.duration(report.credited)) at \(CoinFormat.percent(report.efficiency)) of your income."
+                     : "Paid for the first \(CoinFormat.duration(Tuning.baseAwayTime)) at \(CoinFormat.percent(report.efficiency)) of your income.")
             } icon: {
                 Image(systemName: "moon.zzz.fill")
                     .foregroundStyle(.indigo)

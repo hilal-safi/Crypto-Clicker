@@ -202,8 +202,8 @@ struct SlotsView: View {
             ArcadeXPEarned(award: revealedXP, compact: true)
         } else {
             Text(isSpinning ? "Good luck!" : machine == .classic
-                 ? "Three of a kind wins big, and pairs and Bitcoins pay too."
-                 : "Three or more in a row from the left reel win, on any of five lines. Three Bitcoins anywhere win free spins.")
+                 ? "Three of a kind wins big. Pairs and Bitcoins pay too."
+                 : "Three in a row from the left win, on five lines. Three Bitcoins win free spins.")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.7))
                 .multilineTextAlignment(.center)
@@ -586,12 +586,12 @@ private struct PaytableView: View {
         } header: {
             Text("Free spins")
         } footer: {
-            SettingsNote("A Cardano, a Solana and an Ethereum on the line, in any order, win \(SlotMachine.freeSpinsAwarded) free spins at the same bet, and they can win more. About 1 spin in \(Int((1 / SlotMachine.freeSpinChance).rounded())) wins them.")
+            SettingsNote("About 1 spin in \(Int((1 / SlotMachine.freeSpinChance).rounded())) wins them. They play at the same bet.")
         }
         Section {
             row([.bitcoin], "\(SlotMachine.bitcoinsPerPrize) ₿", note: "Bitcoin collection")
         } footer: {
-            SettingsNote("Every Bitcoin on the line goes into your collection, and every \(SlotMachine.bitcoinsPerPrize) pay a coin prize. It never changes the odds of a spin.\n\nPayouts include your bet. Each spin pays its best line. Winning spins also pay coins, more for bigger wins. Over time the machine returns about \(CoinFormat.percent(SlotMachine.returnToPlayer)) of the tokens bet, free spins included. Every spin is independent: a near miss doesn't make the next win more likely.")
+            SettingsNote("Every \(SlotMachine.bitcoinsPerPrize) Bitcoins on the line pay a coin prize.\n\nPayouts include your bet. Over time the machine returns about \(CoinFormat.percent(SlotMachine.returnToPlayer)) of the tokens bet. Every spin is independent.")
         }
     }
 
@@ -604,7 +604,7 @@ private struct PaytableView: View {
         } header: {
             Text("Three, four or five in a row")
         } footer: {
-            SettingsNote("Pays are times the bet per line, from the left reel along a line. Every winning line pays.")
+            SettingsNote("Times the bet per line, from the left reel. Every winning line pays.")
         }
         Section {
             LinesDiagram()
@@ -613,7 +613,7 @@ private struct PaytableView: View {
         } header: {
             Text("Five lines")
         } footer: {
-            SettingsNote("The middle, top and bottom rows, a V and an upside-down V. A spin bets on all five, so it stakes five times the bet.")
+            SettingsNote("A spin bets on all five, so it stakes five times the bet.")
         }
         Section {
             row([.bitcoin, .bitcoin, .bitcoin], "\(VideoSlots.freeSpins(scatters: 3)) free", note: "Anywhere")
@@ -622,7 +622,7 @@ private struct PaytableView: View {
         } header: {
             Text("Free spins")
         } footer: {
-            SettingsNote("Three or more Bitcoins anywhere on the reels win free spins at the same bet, and they can win more. About 1 spin in \(Int((1 / VideoSlots.freeSpinChance).rounded())) wins them.\n\nBitcoins on the middle reel go into your collection. Over time the machine returns about \(CoinFormat.percent(VideoSlots.returnToPlayer)) of the tokens bet, free spins included. Wins are rarer and bigger than on the classic machine. Every spin is independent.")
+            SettingsNote("About 1 spin in \(Int((1 / VideoSlots.freeSpinChance).rounded())) wins them. They play at the same bet.\n\nOver time the machine returns about \(CoinFormat.percent(VideoSlots.returnToPlayer)) of the tokens bet. Every spin is independent.")
         }
     }
 

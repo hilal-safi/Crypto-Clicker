@@ -17,58 +17,58 @@ public enum MiniGame: String, CaseIterable, Codable, Sendable, Identifiable {
         switch self {
         case .blackjack:
             MiniGameInfo(name: localized("21 Million"), icon: "🃏", category: .casino, listCost: 1_000,
-                         pitch: localized("Get closer to 21 than the dealer, betting tokens. Wins pay a coin bonus that grows with your bet."),
+                         pitch: localized("Get closer to 21 than the dealer."),
                          color: .init(red: 0.05, green: 0.47, blue: 0.25))
         case .slots:
             MiniGameInfo(name: localized("Crypto Slots"), icon: "🎰", category: .casino, listCost: 45e6,
-                         pitch: localized("Spin three reels of crypto. Three Bitcoins pay 500 times your bet."),
+                         pitch: localized("Three Bitcoins pay 500 times your bet."),
                          color: .init(red: 0.60, green: 0.20, blue: 0.75))
         case .moon:
             MiniGameInfo(name: localized("To the Moon"), icon: "🚀", category: .casino, listCost: 250e9,
-                         pitch: localized("Ride the chart as the multiplier climbs. Cash out before the market crashes."),
+                         pitch: localized("Cash out before the market crashes."),
                          color: .init(red: 0.24, green: 0.22, blue: 0.62))
         case .tetris:
             MiniGameInfo(name: localized("Block Chain"), icon: "⛓️", category: .arcade, listCost: 4_000,
-                         pitch: localized("Stack coin blocks into full rows to mine them, before the gas spikes push the stack up."),
+                         pitch: localized("Stack coin blocks into full rows to mine them."),
                          color: .init(red: 0.00, green: 0.46, blue: 0.62),
                          secondsPerPoint: Tuning.tetrisSecondsPerPoint)
         case .merge2048:
             MiniGameInfo(name: localized("Merge Mining"), icon: "⛏️", category: .arcade, listCost: 150e6,
-                         pitch: localized("Slide miners together to upgrade them, from a Chromebook up. Build a Lunar Base for a bonus."),
+                         pitch: localized("Slide miners together to upgrade them."),
                          color: .init(red: 0.75, green: 0.13, blue: 0.42),
                          secondsPerPoint: Tuning.merge2048SecondsPerPoint)
         case .snake:
             MiniGameInfo(name: localized("Hash Chain"), icon: "🔗", category: .arcade, listCost: 35_000,
-                         pitch: localized("Mine coins to add blocks to your chain, but never cross your own blocks."),
+                         pitch: localized("Mine coins to grow your chain, and never cross it."),
                          color: .init(red: 0.22, green: 0.50, blue: 0.08),
                          secondsPerPoint: Tuning.snakeSecondsPerPoint)
         case .brickBreaker:
             MiniGameInfo(name: localized("Hash Smash"), icon: "💥", category: .arcade, listCost: 80e9,
-                         pitch: localized("Smash every hash block with the coin ball. Each level is faster, and the whale comes every fifth."),
+                         pitch: localized("Smash every hash block with the coin ball."),
                          color: .init(red: 0.75, green: 0.33, blue: 0.00),
                          secondsPerPoint: Tuning.brickBreakerSecondsPerPoint)
         case .bubbleBlaster:
             MiniGameInfo(name: localized("Bubble Market"), icon: "🫧", category: .arcade, listCost: 10e9,
-                         pitch: localized("Pop three token bubbles of a kind before the market sinks to the crash line."),
+                         pitch: localized("Pop three of a kind before the market crashes."),
                          color: .init(red: 0.00, green: 0.40, blue: 0.90),
                          secondsPerPoint: Tuning.bubbleSecondsPerPoint)
         case .videoPoker:
             MiniGameInfo(name: localized("Diamond Hands"), icon: "💎", category: .casino, listCost: 300_000,
-                         pitch: localized("HODL the cards you believe in and draw once. A royal flush pays 800 to 1."),
+                         pitch: localized("HODL your best cards and draw once."),
                          color: .init(red: 0.55, green: 0.38, blue: 0.04))
         case .tokenSwap:
             MiniGameInfo(name: localized("Token Swap"), icon: "🪙", category: .arcade, listCost: 6e6,
-                         pitch: localized("Swap neighboring tokens to line up three or more. Big matches leave Blasts behind."),
+                         pitch: localized("Swap tokens to line up three or more."),
                          color: .init(red: 0.00, green: 0.46, blue: 0.38),
                          secondsPerPoint: Tuning.tokenSwapSecondsPerPoint)
         case .invaders:
             MiniGameInfo(name: localized("Scam Invaders"), icon: "👾", category: .arcade, listCost: 1e12,
-                         pitch: localized("Shoot down the scam tokens before they land. Hide behind the server racks."),
+                         pitch: localized("Shoot down the scam tokens before they land."),
                          color: .init(red: 0.32, green: 0.16, blue: 0.92),
                          secondsPerPoint: Tuning.invadersSecondsPerPoint)
         case .pumpDump:
             MiniGameInfo(name: localized("Pump and Dump"), icon: "📈", category: .arcade, listCost: 1.2e9,
-                         pitch: localized("Tap the coins as they list before they're delisted. Dodge scam tokens and rug pulls."),
+                         pitch: localized("Tap coins before they're delisted, and dodge the scams."),
                          color: .init(red: 0.72, green: 0.10, blue: 0.16),
                          secondsPerPoint: Tuning.pumpDumpSecondsPerPoint)
         }

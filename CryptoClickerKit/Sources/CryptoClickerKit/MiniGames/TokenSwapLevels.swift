@@ -89,16 +89,16 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
     public static let all: [TokenSwapLevel] = [
         TokenSwapLevel(id: 1, name: localized("First Swaps"), difficulty: .easy, seed: 101, kinds: 5, moves: 15,
                        goals: [.tokens(kind: 0, count: 20)], starScores: [2_100, 2_900],
-                       tip: localized("Drag a token onto its neighbor to swap them. Line up three of a kind to clear them.")),
+                       tip: localized("Drag a token onto its neighbor to line up three of a kind.")),
         TokenSwapLevel(id: 2, name: localized("Falling Into Place"), difficulty: .easy, seed: 202, kinds: 5, moves: 16,
                        goals: [.tokens(kind: 1, count: 18), .tokens(kind: 2, count: 18)], starScores: [2_400, 3_600],
-                       tip: localized("Tokens that fall into new matches count, and each wave scores more than the last.")),
+                       tip: localized("Tokens that fall into new matches score more each time.")),
         TokenSwapLevel(id: 3, name: localized("Rocket Science"), difficulty: .easy, seed: 303, kinds: 5, moves: 15,
                        goals: [.specials(.rocket, 3)], starScores: [2_300, 3_400],
-                       tip: localized("Line up four to make a Rocket: four across clears its row, four down its column. Match it or swap it to set it off.")),
+                       tip: localized("Line up four to make a Rocket. It clears its row or column.")),
         TokenSwapLevel(id: 4, name: localized("Square Deal"), difficulty: .easy, seed: 404, kinds: 5, moves: 20,
                        goals: [.specials(.propeller, 2), .tokens(kind: 3, count: 15)], starScores: [3_800, 6_000],
-                       tip: localized("A 2×2 square makes a Propeller. It clears the tokens beside it, then flies off to one you need.")),
+                       tip: localized("A 2×2 square makes a Propeller. It flies to a token you need.")),
         TokenSwapLevel(id: 5, name: localized("Thin Ice"), difficulty: .easy, seed: 505, kinds: 5, moves: 16,
                        goals: [.ice(8)],
                        layout: ["........",
@@ -110,10 +110,10 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "........",
                                 "........"],
                        starScores: [2_300, 3_300],
-                       tip: localized("Frozen tokens can't move or match. A match right beside one, or a blast, cracks its ice.")),
+                       tip: localized("Match beside a frozen token to crack its ice.")),
         TokenSwapLevel(id: 6, name: localized("Boom Town"), difficulty: .medium, seed: 606, kinds: 5, moves: 24,
                        goals: [.specials(.bomb, 1), .score(4_000)], starScores: [5_300, 6_700],
-                       tip: localized("Match five in an L or T shape to make a Bomb. It clears the 5×5 square around it.")),
+                       tip: localized("Five in an L or T make a Bomb. It clears a 5×5 square.")),
         TokenSwapLevel(id: 7, name: localized("Gold Rush"), difficulty: .medium, seed: 707, kinds: 5, moves: 22,
                        goals: [.gold(2)],
                        layout: ["..g..g..",
@@ -125,7 +125,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "........",
                                 "........"],
                        starScores: [4_500, 5_700],
-                       tip: localized("Gold bars can't be matched. Clear the tokens under one to bring it down: it's collected on the bottom row.")),
+                       tip: localized("Clear the tokens under a gold bar to bring it to the bottom row.")),
         TokenSwapLevel(id: 8, name: localized("In Chains"), difficulty: .medium, seed: 808, kinds: 5, moves: 16,
                        goals: [.chains(8)],
                        layout: ["........",
@@ -137,7 +137,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "........",
                                 "........"],
                        starScores: [3_300, 4_700],
-                       tip: localized("Chained tokens can't be swapped and don't fall, but they still match: matching one breaks its chain.")),
+                       tip: localized("Chained tokens can't be swapped. Match one to break its chain.")),
         TokenSwapLevel(id: 9, name: localized("Five Alive"), difficulty: .medium, seed: 909, kinds: 5, moves: 20,
                        goals: [.specials(.colorClear, 1), .tokens(kind: 2, count: 40)],
                        layout: ["........",
@@ -149,7 +149,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "........",
                                 "........"],
                        starScores: [4_000, 5_400],
-                       tip: localized("Five in a row makes a Color Clear, and here's one to try. Swap it with any token to clear every token of that color.")),
+                       tip: localized("Five in a row makes a Color Clear. Swap this one to clear a whole color.")),
         TokenSwapLevel(id: 10, name: localized("Crate Expectations"), difficulty: .medium, seed: 1_010, kinds: 5, moves: 22,
                        goals: [.crates(10)],
                        layout: ["........",
@@ -161,7 +161,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "xx....xx",
                                 "xx....xx"],
                        starScores: [4_500, 6_300],
-                       tip: localized("Crates take a hit from every match beside them and every blast that reaches them.")),
+                       tip: localized("Matches beside a crate, and blasts, break it.")),
         TokenSwapLevel(id: 11, name: localized("Double Trouble"), difficulty: .medium, seed: 1_111, kinds: 5, moves: 21,
                        goals: [.ice(10)],
                        layout: ["........",
@@ -176,7 +176,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                        tip: localized("Thick ice takes two hits to break.")),
         TokenSwapLevel(id: 12, name: localized("Combo Lab"), difficulty: .medium, seed: 1_212, kinds: 5, moves: 20,
                        goals: [.specials(.any, 9)], starScores: [3_400, 6_000],
-                       tip: localized("Swap two specials together for a combination: two Rockets clear a row and a column, two Bombs a 7×7 square.")),
+                       tip: localized("Swap two specials together for a bigger blast.")),
         TokenSwapLevel(id: 13, name: localized("Deep Mine"), difficulty: .hard, seed: 1_313, kinds: 5, moves: 30,
                        goals: [.gold(3), .crates(6)],
                        layout: ["...g....",
@@ -188,7 +188,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "xx....xx",
                                 "x......x"],
                        goldToDrop: 2, starScores: [5_600, 7_700],
-                       tip: localized("More gold bars drop in from the top as you collect them. Crates under a bar hold it up.")),
+                       tip: localized("More gold bars drop in as you collect them. Crates hold them up.")),
         TokenSwapLevel(id: 14, name: localized("Locked Vault"), difficulty: .hard, seed: 1_414, kinds: 6, moves: 24,
                        goals: [.chains(10), .tokens(kind: 0, count: 25)],
                        layout: ["........",
@@ -212,7 +212,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "xx....xx",
                                 "xx....xx"],
                        starScores: [3_100, 3_700],
-                       tip: localized("Six colors make matches harder to find: look for specials to do the heavy lifting.")),
+                       tip: localized("Six colors make matches harder. Rely on specials.")),
         TokenSwapLevel(id: 16, name: localized("Frozen Gold"), difficulty: .hard, seed: 1_616, kinds: 5, moves: 27,
                        goals: [.gold(3), .ice(8)],
                        layout: ["..g..g..",
@@ -248,7 +248,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "X......X",
                                 "xx....xx"],
                        goldToDrop: 1, starScores: [7_000, 9_700],
-                       tip: localized("The crates in the corners hold up the gold above them. Break them first.")),
+                       tip: localized("Break the corner crates first: they hold up the gold.")),
         // Chapter 2: the same pieces, harder boards.
         TokenSwapLevel(id: 19, name: localized("Cold Wallet"), difficulty: .hard, seed: 1_919, kinds: 5, moves: 15,
                        goals: [.ice(20)],
@@ -261,7 +261,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 ".iiiiii.",
                                 "........"],
                        starScores: [3_200, 4_100],
-                       tip: localized("A ring of ice: work from the inside out, and let the falling tokens do some of it.")),
+                       tip: localized("Work from the inside out.")),
         TokenSwapLevel(id: 20, name: localized("Whale Watch"), difficulty: .hard, seed: 2_020, kinds: 5, moves: 32,
                        goals: [.gold(3), .chains(4)],
                        layout: ["..g..g..",
@@ -273,7 +273,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "..c..c..",
                                 "........"],
                        goldToDrop: 1, starScores: [5_400, 7_600],
-                       tip: localized("Chained tokens hold the gold bars up. Break the chains under them, then bring one more bar down.")),
+                       tip: localized("Break the chains under the gold bars first.")),
         TokenSwapLevel(id: 21, name: localized("Smart Contract"), difficulty: .hard, seed: 2_121, kinds: 5, moves: 13,
                        goals: [.chains(14)],
                        layout: ["c......c",
@@ -285,7 +285,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 ".c....c.",
                                 "c......c"],
                        starScores: [3_300, 4_100],
-                       tip: localized("Chained tokens don't fall, so the board stays put around them. Rockets break a whole line of chains.")),
+                       tip: localized("Rockets break a whole line of chains.")),
         TokenSwapLevel(id: 22, name: localized("Rug Pull"), difficulty: .hard, seed: 2_222, kinds: 5, moves: 18,
                        goals: [.crates(16)],
                        layout: ["........",
@@ -297,7 +297,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "........",
                                 "........"],
                        starScores: [3_300, 4_300],
-                       tip: localized("A wall of crates splits the board in two. Matches on either side chip at it.")),
+                       tip: localized("Matches on either side chip at the wall.")),
         TokenSwapLevel(id: 23, name: localized("Frozen Assets"), difficulty: .hard, seed: 2_323, kinds: 5, moves: 23,
                        goals: [.ice(12)],
                        layout: ["........",
@@ -309,11 +309,11 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "...II...",
                                 "........"],
                        starScores: [3_900, 4_800],
-                       tip: localized("Every block of ice here is thick: two hits each. Bombs crack a lot of it at once.")),
+                       tip: localized("All the ice is thick: two hits each. Bombs help.")),
         TokenSwapLevel(id: 24, name: localized("Liquidity Pool"), difficulty: .hard, seed: 2_424, kinds: 6, moves: 25,
                        goals: [.specials(.any, 6), .tokens(kind: 4, count: 25)],
                        starScores: [3_300, 4_100],
-                       tip: localized("Six colors and no obstacles: make specials wherever you can, and they'll collect the rest.")),
+                       tip: localized("Make specials wherever you can.")),
         TokenSwapLevel(id: 25, name: localized("Mining Pool"), difficulty: .hard, seed: 2_525, kinds: 5, moves: 32,
                        goals: [.gold(3), .ice(10)],
                        layout: ["...g....",
@@ -325,11 +325,11 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "..iiii..",
                                 "........"],
                        goldToDrop: 2, starScores: [5_400, 6_800],
-                       tip: localized("Frozen tokens hold still, and so does a gold bar resting on one: crack the ice under a bar to bring it down.")),
+                       tip: localized("Crack the ice under a gold bar to bring it down.")),
         TokenSwapLevel(id: 26, name: localized("The Halving"), difficulty: .hard, seed: 2_626, kinds: 5, moves: 22,
                        goals: [.specials(.rocket, 2), .score(3_500)],
                        starScores: [4_300, 5_000],
-                       tip: localized("Fewer moves than you're used to, and a score to reach. Every Rocket you set off scores big.")),
+                       tip: localized("Fewer moves, and a score to reach. Rockets score big.")),
         TokenSwapLevel(id: 27, name: localized("Firewall"), difficulty: .hard, seed: 2_727, kinds: 5, moves: 25,
                        goals: [.crates(10)],
                        layout: ["........",
@@ -341,7 +341,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "..#..#..",
                                 "........"],
                        starScores: [4_000, 5_600],
-                       tip: localized("Three hits for every crate. Blasts that reach them count as hits too.")),
+                       tip: localized("Every crate takes three hits. Blasts count too.")),
         TokenSwapLevel(id: 28, name: localized("Bear Trap"), difficulty: .hard, seed: 2_828, kinds: 5, moves: 29,
                        goals: [.chains(8), .crates(8)],
                        layout: ["........",
@@ -353,7 +353,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "xx.xx.xx",
                                 "x......x"],
                        starScores: [5_400, 6_800],
-                       tip: localized("Chains above, crates below. Break the chains first so the board can move again.")),
+                       tip: localized("Break the chains first so the board can move.")),
         TokenSwapLevel(id: 29, name: localized("Flash Crash"), difficulty: .hard, seed: 2_929, kinds: 5, moves: 32,
                        goals: [.crates(12)],
                        layout: ["........",
@@ -365,7 +365,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "X......X",
                                 "XX....XX"],
                        starScores: [7_000, 9_600],
-                       tip: localized("A Bomb and a Color Clear are waiting. Save them for when they can reach the crates.")),
+                       tip: localized("Save the Bomb and the Color Clear for the crates.")),
         TokenSwapLevel(id: 30, name: localized("The Last Block"), difficulty: .hard, seed: 3_030, kinds: 5, moves: 40,
                        goals: [.gold(3), .crates(6), .ice(8), .chains(4)],
                        layout: [".g....g.",
@@ -377,7 +377,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "xx....xx",
                                 "xx....xx"],
                        goldToDrop: 1, starScores: [8_000, 10_200],
-                       tip: localized("The last level: gold, crates, ice and chains together. Everything you've learned, at once.")),
+                       tip: localized("The last level: everything at once.")),
     ]
 
     /// The chapter the level is in: the first 18 levels, which bring in one idea at a time, then the
@@ -438,7 +438,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "........",
                                 "........"],
                        starScores: [3_100, 4_000],
-                       tip: localized("Crack all the ice: matches beside a frozen token crack it.")),
+                       tip: localized("Match beside frozen tokens to crack the ice.")),
         TokenSwapLevel(id: 0, name: localized("Warehouse"), difficulty: .medium, seed: 0, kinds: 5, moves: 24,
                        goals: [.crates(12)],
                        layout: ["........",
@@ -450,7 +450,7 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "xx....xx",
                                 "........"],
                        starScores: [4_200, 6_200],
-                       tip: localized("Break the crates with matches beside them and with blasts.")),
+                       tip: localized("Match beside the crates, or blast them.")),
         TokenSwapLevel(id: 0, name: localized("Gold Fever"), difficulty: .medium, seed: 0, kinds: 5, moves: 24,
                        goals: [.gold(3)],
                        layout: ["...gg...",
@@ -474,10 +474,10 @@ public struct TokenSwapLevel: Sendable, Identifiable, Equatable {
                                 "...cc...",
                                 "........"],
                        starScores: [4_300, 5_200],
-                       tip: localized("Match chained tokens, or blast them, to break their chains.")),
+                       tip: localized("Match chained tokens to break their chains.")),
         TokenSwapLevel(id: 0, name: localized("Big Score"), difficulty: .medium, seed: 0, kinds: 5, moves: 20,
                        goals: [.score(3_800)], starScores: [4_500, 5_800],
-                       tip: localized("Make specials and swap them together for the big points.")),
+                       tip: localized("Swap specials together for the big points.")),
     ]
 }
 
@@ -538,13 +538,13 @@ private struct RandomPlan {
 
         var tip: String {
             switch self {
-            case .tokens: localized("Big matches and specials clear the most tokens of the color you need.")
-            case .ice: localized("A match right beside a frozen token cracks its ice, and so does a blast.")
-            case .chains: localized("Match chained tokens, or blast them, to break their chains.")
-            case .crates: localized("Crates take a hit from every match beside them and every blast that reaches them.")
-            case .gold: localized("Clear the tokens under a gold bar to bring it down: it's collected on the bottom row.")
-            case .specials: localized("Four in a row makes a Rocket, a 2×2 square a Propeller, an L or T a Bomb.")
-            case .score: localized("Waves that fall into new matches score more each time, and specials score big.")
+            case .tokens: localized("Specials clear the most of the color you need.")
+            case .ice: localized("Match beside frozen tokens to crack their ice.")
+            case .chains: localized("Match chained tokens to break their chains.")
+            case .crates: localized("Matches beside a crate, and blasts, break it.")
+            case .gold: localized("Clear the tokens under a gold bar to bring it to the bottom row.")
+            case .specials: localized("Line up four, a square, an L or a T to make specials.")
+            case .score: localized("Falling waves and specials score big.")
             }
         }
 

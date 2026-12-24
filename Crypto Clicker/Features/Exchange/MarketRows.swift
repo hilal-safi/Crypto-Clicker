@@ -156,8 +156,8 @@ private struct SalePreviewLine: View {
                 .foregroundStyle(.subtext)
             if let profit = preview.profit, let paid = preview.paid, paid > 0 {
                 Text(preview.bought < preview.count
-                     ? "\(profit >= 0 ? "▲" : "▼") \(CoinFormat.short(abs(profit))) (\(CoinFormat.percent(abs(profit) / paid))) on the \(CoinFormat.grouped(preview.bought)) you bought, against what they cost"
-                     : "\(profit >= 0 ? "▲" : "▼") \(CoinFormat.short(abs(profit))) (\(CoinFormat.percent(abs(profit) / paid))) against what they cost")
+                     ? "\(profit >= 0 ? "▲" : "▼") \(CoinFormat.short(abs(profit))) (\(CoinFormat.percent(abs(profit) / paid))) on the \(CoinFormat.grouped(preview.bought)) you bought"
+                     : "\(profit >= 0 ? "▲" : "▼") \(CoinFormat.short(abs(profit))) (\(CoinFormat.percent(abs(profit) / paid))) on what you paid")
                     .foregroundStyle(profit >= 0 ? Theme.gain : Theme.loss)
             }
         }
@@ -272,9 +272,9 @@ extension TokenVolatility {
     /// What the level means, for its pop-up.
     var explanation: String {
         switch self {
-        case .stable: String(localized: "A stablecoin: its price barely moves, news and all. A safe place to keep tokens, with nothing to gain from trading.")
-        case .moderate: String(localized: "Its price drifts up and down over hours and days, and news nudges it. Buying on a dip and selling on a rise can pay, after the fee.")
-        case .volatile: String(localized: "Its price swings hard and jumps about every few minutes: it can halve, or nearly double. The biggest trading gains, and the biggest losses.")
+        case .stable: String(localized: "A stablecoin: its price barely moves.")
+        case .moderate: String(localized: "Its price drifts over hours and days.")
+        case .volatile: String(localized: "Its price swings hard: it can halve, or nearly double.")
         }
     }
 }

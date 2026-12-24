@@ -43,7 +43,7 @@ struct IncomeBreakdownView: View {
 
                 Section {
                     if !sources.contains(where: \.isMiner) {
-                        Text("Buy a miner in the Shop and it shows up here.")
+                        Text("Your miners show up here.")
                             .foregroundStyle(.subtext)
                     }
                     ForEach(sources) { source in
@@ -67,7 +67,7 @@ struct IncomeBreakdownView: View {
                 } header: {
                     Text("Where it comes from")
                 } footer: {
-                    SettingsNote("Biggest share first. Milestones (25, 50, 100… owned) double a miner and Mk upgrades triple it; late in the game Legacy lifts the oldest. Shares include any Bull Run.")
+                    SettingsNote("Milestones double a miner and Mk upgrades triple it.")
                 }
 
                 Section {
@@ -87,7 +87,7 @@ struct IncomeBreakdownView: View {
                 } header: {
                     Text("Production multipliers")
                 } footer: {
-                    SettingsNote("The miners' own output, times every multiplier, makes production. Automatic taps come on top of it.")
+                    SettingsNote("Automatic taps come on top.")
                 }
 
                 Section {
@@ -106,7 +106,7 @@ struct IncomeBreakdownView: View {
                 } header: {
                     Text("What a tap earns")
                 } footer: {
-                    SettingsNote("Tapping upgrades add a share of a second's production to every tap. Quick taps in a row build a combo, and the combo power-ups in the Shop raise how big it gets and how fast it builds.")
+                    SettingsNote("Upgrades raise the share, and power-ups the combo.")
                 }
 
                 Section("Other ways coins arrive") {

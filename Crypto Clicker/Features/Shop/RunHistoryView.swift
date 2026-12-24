@@ -47,7 +47,7 @@ struct RunHistoryView: View {
         } header: {
             Text("Milestones")
         } footer: {
-            SettingsNote("\(done) Each milestone unlocks looks for the Mine tab: pick them in Settings, under Looks.")
+            SettingsNote("\(done) Milestones unlock looks in Settings › Looks.")
         }
     }
 
@@ -108,8 +108,8 @@ struct RunHistoryView: View {
         Section {
             if history.isEmpty {
                 Text(game.stats.prestiges == 0
-                     ? "Each run appears here once you prestige: how long it took, what it mined and the points it earned."
-                     : "Your next prestige starts the history: runs from before version 2 weren't recorded.")
+                     ? "Runs appear here once you prestige."
+                     : "Your next prestige starts the history.")
                     .foregroundStyle(.subtext)
             }
             ForEach(history.reversed()) { run in
@@ -121,8 +121,8 @@ struct RunHistoryView: View {
         } footer: {
             if let first = history.first, first.number > 1 {
                 SettingsNote(history.count >= Tuning.runHistoryLimit
-                             ? "The latest \(Tuning.runHistoryLimit) runs, newest first. Records count every run, including older ones."
-                             : "Newest first. Runs from before version 2 weren't recorded.")
+                             ? "The latest \(Tuning.runHistoryLimit) runs. Records count every run."
+                             : "Runs from before version 2 weren't recorded.")
             }
         }
     }

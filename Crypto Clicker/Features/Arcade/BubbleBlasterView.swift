@@ -71,7 +71,7 @@ struct BubbleBlasterView: View {
                         status: stats.bubbleBestScore > 0
                             ? "Best \(CoinFormat.grouped(stats.bubbleBestScore)) · wave \(stats.bubbleBestWave)"
                             : "Start at wave 1",
-                        detail: "Pop three of a kind and clear the market for the next wave, with another token each time. Every \(BubbleShooterGame.missesPerRow) shots that pop nothing push a new row down; the game ends at the crash line.",
+                        detail: "Clear the market to reach the next wave. Every \(BubbleShooterGame.missesPerRow) misses push a new row down.",
                         note: nil) {
             playLink(.waves, title: "Play Waves")
         }
@@ -81,7 +81,7 @@ struct BubbleBlasterView: View {
         let best = store.game.stats.bubbleFlashBestScore
         return ModeCard(tint: tint, icon: "bolt.fill", title: "Flash Market",
                         status: best > 0 ? "Best \(CoinFormat.grouped(best))" : "\(Int(BubbleShooterGame.flashLength / 60)) minutes on the clock",
-                        detail: "\(Int(BubbleShooterGame.flashLength / 60)) minutes to score all you can. A new row drops every \(Int(BubbleShooterGame.flashRowEvery)) seconds whatever you shoot, a second sooner each wave, and a miss only costs the streak.",
+                        detail: "\(Int(BubbleShooterGame.flashLength / 60)) minutes to score all you can. A new row drops every \(Int(BubbleShooterGame.flashRowEvery)) seconds, sooner each wave.",
                         note: nil) {
             playLink(.flash, title: "Play Flash Market")
         }
@@ -92,7 +92,7 @@ struct BubbleBlasterView: View {
         let popDay = store.game.dailyChallenge(today: today).flatMap { $0.kind == .bubbleBlaster && !$0.isComplete ? $0.goal : nil }
         return ModeCard(tint: tint, icon: "calendar", title: "Today's Market",
                         status: popDay.map { "Pop Day: \($0)" } ?? "The same market for everyone today",
-                        detail: "Waves from today's market: everyone starts with the same bubbles, all day. Scores count toward your Waves best.",
+                        detail: "Waves with today's bubbles. Scores count toward your Waves best.",
                         note: nil) {
             playLink(.todaysMarket(day: today), title: "Play Today's Market")
         }
@@ -101,7 +101,7 @@ struct BubbleBlasterView: View {
     private var settingsCard: some View {
         ModeCard(tint: tint, icon: "slider.horizontal.3", title: "Settings",
                  status: "\(speed.name) shots · \(aimGuide.name)",
-                 detail: "How fast shots fly, and how much of their path the guide shows. Neither changes what a point pays.",
+                 detail: "Shot speed and aiming guide. Points pay the same.",
                  note: nil) {
             VStack(spacing: 12) {
                 Picker("Shot speed", selection: $speed) {

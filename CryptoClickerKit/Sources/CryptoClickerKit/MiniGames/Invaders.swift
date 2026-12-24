@@ -1242,9 +1242,9 @@ extension ArcadeDifficulty {
     /// Scam Invaders' difficulty in a line.
     public var invadersSummary: String {
         switch self {
-        case .easy: localized("Ships take three hits, the invaders march slowly, and points pay 20% less.")
-        case .regular: localized("Ships take two hits, at the usual pace.")
-        case .hard: localized("One hit and the ship is lost, the invaders march fast, and points pay 20% more.")
+        case .easy: localized("Three hits a ship, slower invaders, points pay 20% less.")
+        case .regular: localized("Two hits a ship, at the usual pace.")
+        case .hard: localized("One hit a ship, faster invaders, points pay 20% more.")
         }
     }
 
@@ -1260,9 +1260,9 @@ extension ArcadeDifficulty {
     /// Hash Smash's difficulty in a line.
     public var brickBreakerSummary: String {
         switch self {
-        case .easy: localized("A wider paddle and a slower ball, and points pay 20% less.")
+        case .easy: localized("A wider paddle, a slower ball, points pay 20% less.")
         case .regular: localized("The usual paddle and ball.")
-        case .hard: localized("A narrower paddle and a faster ball, and points pay 20% more.")
+        case .hard: localized("A narrower paddle, a faster ball, points pay 20% more.")
         }
     }
 }

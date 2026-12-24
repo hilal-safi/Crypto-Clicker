@@ -105,13 +105,13 @@ struct PrestigeCard: View {
 
     private func message(claimable: Int, recommended: Bool, speedUp: Double, next: Double) -> String {
         if claimable == 0 {
-            return "Mine \(CoinFormat.cost(next)) coins in all to earn your next prestige point. Points add production forever."
+            return "Next point at \(CoinFormat.cost(next)) coins mined in all. Points add production for good."
         }
         let points = "\(CoinFormat.grouped(claimable)) point\(claimable == 1 ? "" : "s")"
         if recommended {
-            return "Prestige now for \(points): your next run mines \(CoinFormat.multiplier(speedUp)) as fast. Points also buy perks."
+            return "Prestige now for \(points): your next run mines \(CoinFormat.multiplier(speedUp)) as fast."
         }
-        return "Prestiging now earns \(points), making the next run \(CoinFormat.multiplier(speedUp)) as fast. It's usually worth waiting for at least \(CoinFormat.multiplier(store.game.recommendedPrestigeSpeedUp))."
+        return "\(points) ready: your next run mines \(CoinFormat.multiplier(speedUp)) as fast. Better to wait for \(CoinFormat.multiplier(store.game.recommendedPrestigeSpeedUp))."
     }
 }
 
@@ -141,7 +141,7 @@ struct PrestigeSheet: View {
                     }
                     Label(resetUpgradesText(game), systemImage: "sparkles")
                     if !game.hasPerk(.hodl) {
-                        Label("Power-ups: Offline Mining back to 20 minutes, Offline Efficiency to 20%, and the others to half their levels (HODL keeps them all)",
+                        Label("Power-ups: Offline Mining to 20 minutes, Offline Efficiency to 20%, the rest to half",
                               systemImage: "bolt")
                     }
                 }
@@ -160,7 +160,7 @@ struct PrestigeSheet: View {
                 }
                 if game.stats.prestiges == 0 {
                     Section {
-                        Label("Your first prestige also reveals three new miners beyond the Space Mining Colony.",
+                        Label("Your first prestige reveals three new miners.",
                               systemImage: "sparkles")
                     }
                 }
@@ -217,9 +217,9 @@ struct PrestigeSheet: View {
 
     private func resetUpgradesText(_ game: GameState) -> String {
         switch (game.hasPerk(.blueprints), game.hasPerk(.muscleMemory)) {
-        case (true, true): "Step and mini-game upgrades (Blueprints and Muscle Memory keep the rest)"
-        case (true, false): "Tapping, step and mini-game upgrades (Blueprints keeps production upgrades)"
-        case (false, true): "Production, step and mini-game upgrades (Muscle Memory keeps tapping upgrades)"
+        case (true, true): "Step and mini-game upgrades"
+        case (true, false): "Tapping, step and mini-game upgrades"
+        case (false, true): "Production, step and mini-game upgrades"
         case (false, false): "Upgrades"
         }
     }
@@ -257,7 +257,7 @@ struct PerkTreeView: View {
                     LabeledContent("Points to spend", value: CoinFormat.grouped(game.availablePrestigePoints))
                     LabeledContent("Earned in all", value: CoinFormat.grouped(game.prestigePoints))
                 } footer: {
-                    SettingsNote("Points ever earned add production, even after you spend them on perks: \(CoinFormat.percent(Tuning.productionPerPrestigePoint)) each for the first \(CoinFormat.grouped(Int(Tuning.prestigeFullPoints))), then with the square root of your points (\(CoinFormat.grouped(200)) add \(CoinFormat.percent(Tuning.prestigeGain(points: 200))), \(CoinFormat.grouped(5_000)) add \(CoinFormat.percent(Tuning.prestigeGain(points: 5_000)))). Perks last forever.")
+                    SettingsNote("Perks last forever, and spending points keeps their bonus.")
                 }
                 ForEach(PerkBranch.allCases) { branch in
                     Section {

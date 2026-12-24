@@ -322,27 +322,27 @@ private struct MinerInfoBubble: View {
             let gain = game.nextUnitGain(miner)
             let income = game.baseIdleIncome
             if gain > 0, income > 0, let payback = GameState.payback(price: game.price(of: miner, quantity: 1), gain: gain) {
-                Text("One more adds \(CoinFormat.rate(gain)) a second, \(PaybackLine.shareText(gain / income)) of your income, and pays for itself in \(CoinFormat.duration(payback)).")
+                Text("One more: +\(CoinFormat.rate(gain))/s (\(PaybackLine.shareText(gain / income))), pays for itself in \(CoinFormat.duration(payback))")
                     .font(.footnote.weight(.semibold).monospacedDigit())
                     .foregroundStyle(Theme.accent)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // What lifts it: the next milestone, and Legacy from the newer tiers.
             if let milestone = game.nextMilestone(for: miner) {
-                Text("At \(CoinFormat.grouped(milestone)) owned, they all earn \(CoinFormat.multiplier(Tuning.milestoneMultiplier)) more.")
+                Text("At \(CoinFormat.grouped(milestone)) owned: \(CoinFormat.multiplier(Tuning.milestoneMultiplier)) output")
                     .font(.footnote)
                     .foregroundStyle(.subtext)
                     .fixedSize(horizontal: false, vertical: true)
             }
             let legacy = game.legacyTiers(for: miner)
             if legacy > 0 {
-                Text("Legacy \(CoinFormat.multiplier(game.legacyMultiplier(miner))): \(CoinFormat.multiplier(Tuning.legacyMultiplier)) for each of \(legacy) newer \(legacy == 1 ? "tier" : "tiers") with \(CoinFormat.grouped(Tuning.legacyUnits)) or more owned.")
+                Text("Legacy \(CoinFormat.multiplier(game.legacyMultiplier(miner))), from \(legacy) newer \(legacy == 1 ? "tier" : "tiers")")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.legacy)
                     .fixedSize(horizontal: false, vertical: true)
             } else if miner.tier + Tuning.legacyTierGap < MinerID.allCases.count {
                 let first = MinerID.allCases[miner.tier + Tuning.legacyTierGap]
-                Text("Legacy: earns \(CoinFormat.multiplier(Tuning.legacyMultiplier)) more for each tier from \(first.name) up with \(CoinFormat.grouped(Tuning.legacyUnits)) owned.")
+                Text("Legacy: \(CoinFormat.multiplier(Tuning.legacyMultiplier)) for each tier from \(first.name) up with \(CoinFormat.grouped(Tuning.legacyUnits)) owned")
                     .font(.footnote)
                     .foregroundStyle(.subtext)
                     .fixedSize(horizontal: false, vertical: true)
@@ -505,11 +505,11 @@ struct LockedMinerRow: View {
                 if needsPrestige {
                     Group {
                         if !hasPrestiged {
-                            Text("Prestige once to discover new miners beyond the stars.")
+                            Text("Prestige to discover new miners.")
                         } else if prestigesLeft == 1 {
-                            Text("Prestige once more to discover a new miner.")
+                            Text("One more prestige to discover a new miner.")
                         } else {
-                            Text("Prestige \(prestigesLeft) more times to discover a new miner.")
+                            Text("\(prestigesLeft) more prestiges to discover a new miner.")
                         }
                     }
                     .font(.subheadline)
@@ -612,7 +612,7 @@ struct OfflineMiningRow: View {
                     MaxedBadge()
                 }
             }
-            Text("Each level pays for more time away, and Offline Efficiency sets how much of your income the miners earn.")
+            Text("Your miners earn for longer while the app is closed.")
                 .font(.subheadline)
                 .foregroundStyle(.subtext)
                 .fixedSize(horizontal: false, vertical: true)

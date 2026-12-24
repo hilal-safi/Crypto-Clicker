@@ -232,7 +232,7 @@ private struct StepInfoBubble: View {
                     .accessibilityHidden(true)
             }
             if firstDay {
-                Text("Today's steps pay 1 coin each, tomorrow. From then on, steps pay \(CoinFormat.short(value)) \(value == 1 ? "coin" : "coins") each as you walk.")
+                Text("Today's steps pay 1 coin each, tomorrow. After that, \(CoinFormat.short(value)) each.")
                     .font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -241,17 +241,17 @@ private struct StepInfoBubble: View {
                     .foregroundStyle(Theme.steps)
             }
             Text(boost > 1
-                 ? "A step is worth \(share)% of a second's income (\(CoinFormat.rate(game.rewardIncome)) a second), at least a coin, \(CoinFormat.multiplier(boost)) from step boosters."
-                 : "A step is worth \(share)% of a second's income (\(CoinFormat.rate(game.rewardIncome)) a second), at least a coin.")
+                 ? "\(share)% of a second's income (at least 1 coin), \(CoinFormat.multiplier(boost)) from boosters."
+                 : "\(share)% of a second's income, at least 1 coin.")
                 .font(.footnote)
                 .fixedSize(horizontal: false, vertical: true)
             if let next, case .steps(let factor) = next.effect {
-                Text("Next: \(next.name), \(CoinFormat.multiplier(factor)), for \(CoinFormat.short(game.upgradePrice(next))) coins in the Shop.")
+                Text("Next: \(next.name), \(CoinFormat.multiplier(factor)) for \(CoinFormat.short(game.upgradePrice(next))) coins.")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.subtext)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Every step booster is bought.")
+                Text("Every booster bought.")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.subtext)
             }
@@ -379,15 +379,13 @@ struct StepsIntroView: View {
 
     private let points: [(icon: String, title: String, text: String)] = [
         ("figure.walk", "Walk with iPhone or Apple Watch",
-         "Apple Health counts your steps from both and combines them, so nothing is counted twice."),
+         "Apple Health combines them, so each step pays once."),
         ("bitcoinsign.circle.fill", "Every step pays coins",
-         "Steps are paid as you walk, at least a coin a step, and more as your mining income grows. Only your first day's steps wait until the next day. Steps count toward quests and achievements right away."),
-        ("checkmark.seal.fill", "Each step is paid once",
-         "Steps are added up by day. Syncing again, or late steps from your watch, never pays the same step twice."),
+         "More as your income grows. Your first day's are paid the next day."),
         ("bolt.fill", "Boost your stride",
-         "Step Boosters in the Shop multiply what every step earns."),
+         "Step boosters in the Shop multiply your steps."),
         ("lock.shield.fill", "Private",
-         "Crypto Clicker only reads your step count. It never writes to Apple Health or shares your data."),
+         "The game only reads your step count, and never shares it."),
     ]
 
     var body: some View {
@@ -397,7 +395,7 @@ struct StepsIntroView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Earn coins from steps!")
                             .font(.largeTitle.bold())
-                        Text("Turn your daily walks into coins for your mining empire.")
+                        Text("Turn your walks into coins.")
                             .font(.title3)
                             .foregroundStyle(.subtext)
                     }

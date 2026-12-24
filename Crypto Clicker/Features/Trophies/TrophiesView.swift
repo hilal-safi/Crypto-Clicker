@@ -341,8 +341,8 @@ private struct DailyPage: View {
                           play: canPlay ? openChallenge : nil)
         }
         Text(game.hasPerk(.luckyStreak)
-             ? "Lucky Streak doubles every daily reward. Coin rewards grow with your income, up to three times over the day and twice once a quest is finished."
-             : "Coin rewards grow with your income, up to three times over the day and twice once a quest is finished. Quests finished but not claimed are paid at midnight.")
+             ? "Lucky Streak doubles every daily reward."
+             : "Finished quests are paid at midnight if you don't claim them.")
             .font(.subheadline)
             .foregroundStyle(.subtext)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -428,8 +428,8 @@ private struct DailyRewardCard: View {
             }
             if !isReady || streak == 0 {
                 Text(isFirstDay
-                     ? "Daily rewards, quests and challenges start on your second day. Claim a reward every day to keep your streak: day 7 pays an hour of income."
-                     : "Claim a reward every day to keep your streak. Day 7 pays an hour of income, then the week starts over.")
+                     ? "Daily rewards start tomorrow. Day 7 of a streak pays an hour of income."
+                     : "Claim every day to keep your streak. Day 7 pays an hour of income.")
                     .font(.subheadline)
                     .foregroundStyle(.subtext)
                     .fixedSize(horizontal: false, vertical: true)

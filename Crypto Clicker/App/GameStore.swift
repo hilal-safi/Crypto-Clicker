@@ -390,7 +390,7 @@ final class GameStore {
         case .unavailable:
             // Unlocked and still unreadable: a real error. Keep the file safe and say so.
             if UIApplication.shared.isProtectedDataAvailable && errorMessage == nil {
-                errorMessage = "Your saved game couldn't be opened, so progress isn't being saved. Try restarting Crypto Clicker."
+                errorMessage = "Your save couldn't be opened, so progress isn't being saved. Try restarting the app."
             }
             return
         }
@@ -509,7 +509,7 @@ final class GameStore {
             publish()
         case .toast:
             let message = report.offlineCap == 0
-                ? "+\(CoinFormat.short(report.earned)) coins · miners stop a minute after you leave"
+                ? "+\(CoinFormat.short(report.earned)) coins · miners stop after \(CoinFormat.duration(Tuning.baseAwayTime)) away"
                 : "+\(CoinFormat.short(report.earned)) coins while you were away"
             show(Toast(icon: "⏱️", title: "Welcome back", message: message))
         }
