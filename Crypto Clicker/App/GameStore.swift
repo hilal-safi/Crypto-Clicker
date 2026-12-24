@@ -49,6 +49,9 @@ struct PurchaseNote: Identifiable, Equatable {
     /// "Desktop milestone: 50 owned, output ×2".
     private(set) var milestones: [String] = []
 
+    /// Coins the purchases paid for reaching goals (`GameState.goalReward`).
+    private(set) var goalCoins = 0.0
+
     /// A purchase worth celebrating: the first miner of a tier ever bought, or a milestone.
     enum Highlight: Hashable {
         /// The miner's name.
@@ -94,7 +97,7 @@ struct PurchaseNote: Identifiable, Equatable {
     }
 
     mutating func add(_ name: String, count: Int, effect: String?, milestones reached: [String] = [],
-                      highlight: Highlight? = nil, measure measured: Measure? = nil) {
+                      goalCoins reward: Double = 0, highlight: Highlight? = nil, measure measured: Measure? = nil) {
         if let measured {
             if measure?.label == measured.label { measure?.now = measured.now } else { measure = measured }
         }
@@ -105,6 +108,7 @@ struct PurchaseNote: Identifiable, Equatable {
             items.append(Item(name: name, count: count, effect: effect))
         }
         milestones.append(contentsOf: reached)
+        goalCoins += reward
         if let highlight { self.highlight = highlight }
     }
 
@@ -534,8 +538,8 @@ final class GameStore {
         publish(at: now, ticking: quiet)
         hasUnsavedChanges = true
         if !challengeWasComplete, game.daily.challenge?.isComplete == true { announceChallenge() }
-        announceAchievements()
-        announceArcade(award, rankBefore: rankBefore)
+        let achievementRanks = announceAchievements()
+        announceArcade(award, rankBefore: rankBefore, reward: (award?.rankReward ?? 0) + achievementRanks)
         refreshDailyStatus(at: now)
         if !isInForeground { save() }
         return result
@@ -568,13 +572,14 @@ final class GameStore {
     /// Adds a purchase to the popup: to the one on screen if the last purchase was under nine
     /// seconds ago, else to a new one measured from `before` (`purchaseBaseline` before buying).
     func notePurchase(_ name: String, count: Int = 1, effect: String? = nil, milestones: [String] = [],
-                      highlight: PurchaseNote.Highlight? = nil, measure: PurchaseNote.Measure? = nil,
+                      goalCoins: Double = 0, highlight: PurchaseNote.Highlight? = nil, measure: PurchaseNote.Measure? = nil,
                       before: (income: Double, tap: Double, step: Double)) {
         let now = Date.now
         var note = purchaseNote.flatMap { now.timeIntervalSince($0.updatedAt) < PurchaseNote.lifetime ? $0 : nil }
             ?? PurchaseNote(incomeBefore: before.income, tapBefore: before.tap, stepBefore: before.step,
                             showsSteps: state.steps.isConnected, at: now)
-        note.add(name, count: count, effect: effect, milestones: milestones, highlight: highlight, measure: measure)
+        note.add(name, count: count, effect: effect, milestones: milestones, goalCoins: goalCoins,
+                 highlight: highlight, measure: measure)
         note.incomeNow = state.baseIdleIncome
         note.tapNow = state.baseTapValue
         note.stepNow = state.stepValue

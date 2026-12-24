@@ -129,7 +129,7 @@ struct MineView: View {
                 Spacer(minLength: 0)
             }
             GuideTipCard(openShop: openShop, openPowerUps: openPowerUps, openTokens: openTokens, openDaily: openDaily,
-                         openHowToPlay: openHowToPlay, openGoal: openGoal)
+                         openHowToPlay: openHowToPlay, openGoal: openGoal, openGoalsPage: openGoalsPage)
             InventoryStrip(game: game, market: store.market, openShop: openShop, openTokens: openTokens,
                            openGoals: { showingGoals = true })
             StepsCard(learnMore: { showingStepsIntro = true })

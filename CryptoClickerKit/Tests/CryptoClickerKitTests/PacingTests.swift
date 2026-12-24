@@ -362,9 +362,8 @@ struct PacingTests {
         // from 50,000 coins mined, don't help this early).
         #expect(player.gamesUnlockedAt[.blackjack].map { $0 < 15 * 60 } == true)
         #expect(player.gamesUnlockedAt[.tetris].map { $0 < 25 * 60 } == true)
-        // No daily reward or quests on the first day: the only coins counted with them are the
-        // starter milestones' rewards, which are capped (900, 1,800, 3,600 and 5,400 coins).
-        #expect(player.game.stats.earnedFromDaily <= 900 + 1_800 + 3_600 + 5_400)
+        // No daily reward or quests on the first day.
+        #expect(player.game.stats.earnedFromDaily == 0)
         #expect(player.game.daily.streak == 0)
     }
 

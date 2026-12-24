@@ -18,6 +18,8 @@ public struct ArcadeAward: Equatable, Sendable {
     public let rankAfter: Int
     /// Coins the week's variety goal paid, when this game reached it (0 otherwise).
     public let weeklyReward: Double
+    /// Coins the ranks it reached paid (0 otherwise).
+    public let rankReward: Double
     /// Where the XP came from, in the order it was earned, without the empty parts.
     public var parts: [ArcadeXPPart] = []
     /// Whether a casino round found today's casino XP already used up.
@@ -157,11 +159,11 @@ extension GameState {
             weeklyReward = payDailyCoins(seconds: Tuning.weeklyVarietySeconds * earlyArcadeShare)
             add(1, times: Tuning.arcadeXPWeeklyGoal, for: .weeklyGoal)
         }
-        arcade.xp = arcade.xp.addingCount(xp)
+        let rankReward = addArcadeXP(xp)
         let parts = ArcadeXPPart.Reason.allCases.compactMap { reason in
             earned[reason].flatMap { $0 > 0 ? ArcadeXPPart(reason: reason, xp: $0) : nil }
         }
-        return ArcadeAward(xp: xp, rankBefore: rankBefore, rankAfter: arcadeRank, weeklyReward: weeklyReward,
+        return ArcadeAward(xp: xp, rankBefore: rankBefore, rankAfter: arcadeRank, weeklyReward: weeklyReward, rankReward: rankReward,
                            parts: parts, isCasinoCapReached: isCasinoCapReached)
     }
 
@@ -180,11 +182,11 @@ extension GameState {
         return xp
     }
 
-    /// XP for game achievement tiers, from `refreshAchievements`.
+    /// XP for game achievement tiers, from `refreshAchievements`, with the coins of any rank reached.
     mutating func awardAchievementXP(_ tiers: [EarnedTier]) {
         let count = tiers.filter { AchievementCatalog.arcadeIDs.contains($0.achievement.id) }.count
         let (xp, overflow) = count.multipliedReportingOverflow(by: Tuning.arcadeXPPerAchievementTier)
-        arcade.xp = arcade.xp.addingCount(overflow ? .max : xp)
+        addArcadeXP(overflow ? .max : xp)
     }
 
     // MARK: Cosmetics

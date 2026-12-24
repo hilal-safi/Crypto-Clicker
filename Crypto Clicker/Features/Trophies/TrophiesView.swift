@@ -3,7 +3,7 @@ import CryptoClickerKit
 
 /// What to work toward next, daily rewards and quests, and the achievements that add production.
 struct TrophiesView: View {
-    /// The page another tab asked for last: Daily (the Mine tab's tip) or Achievements (a goal).
+    /// The page another tab asked for last: Goals or Daily (the Mine tab's tips) or Achievements (a goal).
     var request = TabRequest(Page.daily)
     /// Opens today's challenge in the Arcade.
     let openChallenge: () -> Void
@@ -138,7 +138,8 @@ private struct GoalsPage: View {
                     .padding(.horizontal, 4)
                 ForEach(StarterMilestone.allCases) { milestone in
                     StarterMilestoneCard(milestone: milestone, progress: game.progress(of: milestone),
-                                         reward: game.payout(of: milestone), isReached: game.isReached(milestone),
+                                         reward: game.isClaimed(milestone) ? game.paidReward(of: milestone) : game.payout(of: milestone),
+                                         largest: game.largestPayout(of: milestone), isReached: game.isReached(milestone),
                                          isClaimed: game.isClaimed(milestone))
                 }
             }
@@ -162,7 +163,10 @@ private struct GoalsPage: View {
 private struct StarterMilestoneCard: View {
     let milestone: StarterMilestone
     let progress: Double
-    let reward: StarterPayout
+    /// What claiming it pays now, or what it paid (`nil` when claimed before that was recorded).
+    let reward: StarterPayout?
+    /// The most coins it can pay: the reward grows with the income until it's claimed.
+    let largest: Double?
     let isReached: Bool
     let isClaimed: Bool
     @Environment(GameStore.self) private var store
@@ -181,10 +185,12 @@ private struct StarterMilestoneCard: View {
                 Text(milestone.title)
                     .font(.headline)
                     .fixedSize(horizontal: false, vertical: true)
-                Label(reward.text, systemImage: rewardSymbol)
-                    .font(.subheadline)
-                    .foregroundStyle(.subtext)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let reward {
+                    Label(text(for: reward), systemImage: symbol(for: reward))
+                        .font(.subheadline)
+                        .foregroundStyle(.subtext)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if !isReached {
                     ProgressView(value: progress)
                         .tint(Theme.accent)
@@ -210,7 +216,13 @@ private struct StarterMilestoneCard: View {
         .sensoryFeedback(.success, trigger: claims) { _, _ in haptics }
     }
 
-    private var rewardSymbol: String {
+    /// "90 coins, up to 900" while it can still grow, else just the reward.
+    private func text(for reward: StarterPayout) -> String {
+        guard !isClaimed, case .coins(let amount) = reward, let largest, amount < largest else { return reward.text }
+        return String(localized: "\(reward.text), up to \(CoinFormat.short(largest))")
+    }
+
+    private func symbol(for reward: StarterPayout) -> String {
         switch reward {
         case .coins: "bitcoinsign.circle.fill"
         case .bullRun: "flame.fill"
@@ -218,8 +230,8 @@ private struct StarterMilestoneCard: View {
     }
 }
 
-/// A goal: what to do, what it brings, and how close it is. On the Goals page and in the Mine
-/// tab's goals pop-up.
+/// A goal: what to do, what it brings, the coins it pays, and how close it is. On the Goals page
+/// and in the Mine tab's goals pop-up.
 struct GoalCard: View {
     let goal: Goal
 
@@ -245,6 +257,11 @@ struct GoalCard: View {
                     .font(.subheadline)
                     .foregroundStyle(.subtext)
                     .fixedSize(horizontal: false, vertical: true)
+                if let reward = goal.reward {
+                    Label("+\(CoinFormat.short(reward)) coins", systemImage: "bitcoinsign.circle.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.subtext)
+                }
                 ProgressView(value: goal.progress)
                     .tint(goal.kind.color)
             }

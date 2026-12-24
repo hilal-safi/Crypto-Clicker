@@ -83,7 +83,7 @@ public enum AirdropReward: Equatable, Sendable {
 }
 
 enum CreditSource {
-    case tap, idle, offline, steps, games, airdrop, daily
+    case tap, idle, offline, steps, games, airdrop, daily, goals
 }
 
 /// Every way the player can change the game. Each method validates its own rules,
@@ -251,6 +251,7 @@ extension GameState {
         guard quantity > 0, isRevealed(miner) else { return false }
         let cost = price(of: miner, quantity: quantity)
         guard cost.isFinite, cost <= coins else { return false }
+        let reward = goalReward(buying: miner, quantity: quantity)
         spend(cost)
         let count = owned(miner) + quantity
         miners[miner] = count
@@ -258,6 +259,7 @@ extension GameState {
         stats.minersBought += quantity
         stats.maxOwned[miner] = max(stats.maxOwned[miner, default: 0], count)
         stats.maxTotalMiners = max(stats.maxTotalMiners, totalMiners)
+        credit(reward, source: .goals)
         return true
     }
 
@@ -275,9 +277,11 @@ extension GameState {
     public mutating func buy(_ upgrade: UpgradeID) -> Bool {
         let price = upgradePrice(upgrade)
         guard !upgrades.contains(upgrade), isRevealed(upgrade), price <= coins else { return false }
+        let reward = goalReward(.upgrade)
         spend(price)
         upgrades.insert(upgrade)
         stats.maxUpgrades = max(stats.maxUpgrades, upgrades.count)
+        credit(reward, source: .goals)
         return true
     }
 
@@ -502,6 +506,7 @@ extension GameState {
         case .games: stats.earnedFromGames += amount
         case .airdrop: stats.earnedFromAirdrops += amount
         case .daily: stats.earnedFromDaily += amount
+        case .goals: stats.earnedFromGoals += amount
         }
     }
 

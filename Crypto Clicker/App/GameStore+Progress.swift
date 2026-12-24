@@ -90,8 +90,9 @@ extension GameStore {
 
     // MARK: Announcements
 
-    /// Celebrates the weekly variety goal and a new Arcade Rank, with what the rank unlocked.
-    func announceArcade(_ award: ArcadeAward?, rankBefore: Int) {
+    /// Celebrates the weekly variety goal and a new Arcade Rank, with the coins it paid and what it
+    /// unlocked.
+    func announceArcade(_ award: ArcadeAward?, rankBefore: Int, reward rankReward: Double) {
         if let reward = award?.weeklyReward, reward > 0 {
             show(Toast(icon: "🎲", title: "Weekly variety goal!",
                        message: "\(Tuning.weeklyVarietyGames) different games this week · +\(CoinFormat.short(reward)) coins"))
@@ -99,17 +100,24 @@ extension GameStore {
         let rank = game.arcadeRank
         guard rank > rankBefore else { return }
         let unlocked = game.cosmeticsUnlocked(sinceRank: rankBefore)
+        var message = rankReward > 0 ? ["+\(CoinFormat.short(rankReward)) coins"] : []
+        if !unlocked.isEmpty { message.append("New look: " + unlocked.map(\.name).joined(separator: ", ")) }
         show(Toast(icon: "🕹️", title: "Arcade Rank \(rank) · \(game.arcadeTitle)",
-                   message: unlocked.isEmpty ? "Keep playing to rank up" : "New look: " + unlocked.map(\.name).joined(separator: ", ")))
+                   message: message.joined(separator: " · ")))
     }
 
-    func announceAchievements() {
+    /// Records new achievement stars and celebrates each. Returns the coins paid for any Arcade
+    /// Rank their XP reached, for its own banner.
+    @discardableResult
+    func announceAchievements() -> Double {
         let before = (income: state.baseIdleIncome, tap: state.baseTapValue, step: state.stepValue)
+        let goalsBefore = state.stats.earnedFromGoals
+        let starReward = state.goalReward(.achievement)
         let tiers = state.refreshAchievements()
         // After the achievements' own banners (and for stars earned anywhere else, like the
         // welcome-back screen's), the looks their stars unlocked.
         defer { announceStarLooks() }
-        guard !tiers.isEmpty else { return }
+        guard !tiers.isEmpty else { return 0 }
         publish()
         // The banner shows the numbers with the stars' boost in (the last one carries them, so
         // several at once don't repeat them).
@@ -119,9 +127,10 @@ extension GameStore {
                 ? " · +\(Tuning.arcadeXPPerAchievementTier) Arcade XP" : ""
             show(Toast(icon: earned.achievement.emoji ?? "🏆",
                        title: "\(earned.achievement.name) · \(earned.tierName)",
-                       message: "Achievement unlocked · +\(CoinFormat.percent(game.productionPerAchievementTier)) production\(xp)",
+                       message: "+\(CoinFormat.short(starReward)) coins · +\(CoinFormat.percent(game.productionPerAchievementTier)) production\(xp)",
                        gains: index == tiers.count - 1 ? gains : [], lifetime: Toast.achievementLifetime))
         }
+        return max(0, state.stats.earnedFromGoals - goalsBefore - starReward * Double(tiers.count))
     }
 
     /// Announces the Mine looks new achievement stars unlocked, once each.

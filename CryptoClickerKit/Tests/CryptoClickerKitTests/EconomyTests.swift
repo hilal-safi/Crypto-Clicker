@@ -192,10 +192,11 @@ struct ProductionTests {
             let mk = try #require(game.availableMinerUpgrade(.server))
             let normalMk = try #require(normal.availableMinerUpgrade(.server))
             #expect(abs(mk.price - normalMk.price * factor) <= 1)
-            // Buying charges the price shown.
+            // Buying charges the price shown, and pays the goal's reward.
             let before = game.coins
+            let reward = game.goalReward(.upgrade)
             #expect(game.buy(.upgrade(.overclocking)) == true)
-            #expect(game.coins == before - game.upgradePrice(.overclocking))
+            #expect(game.coins == before - game.upgradePrice(.overclocking) + reward)
             #expect(game.unlock(.snake) == true)
         }
         #expect(Difficulty.normal.costMultiplier == 1)
@@ -804,7 +805,7 @@ struct ShopTests {
         var state = GameState.make(coins: 300)
         #expect(state.buy(.chromebook, quantity: 2) == true)
         #expect(state.owned(.chromebook) == 2)
-        #expect(state.coins == 300 - 177) // 82 + 94.3, rounded up.
+        #expect(state.coins == 300 - 177 + 30) // 82 + 94.3, rounded up; the first of a miner pays 30.
         #expect(state.stats.spent == 177)
         #expect(state.stats.maxOwned[.chromebook] == 2)
         #expect(state.stats.maxTotalMiners == 2)
@@ -826,7 +827,7 @@ struct ShopTests {
         state.stats.runCoins = 1_000
         #expect(state.buy(.coinClicker) == true)
         #expect(state.buy(.coinClicker) == false)
-        #expect(state.coins == 1_000 - UpgradeID.coinClicker.cost)
+        #expect(state.coins == 1_000 - UpgradeID.coinClicker.cost + 20) // An upgrade pays 20 on day one.
         #expect(state.stats.maxUpgrades == 1)
         #expect(state.buy(.upgradedClicker) == false) // Revealed, but costs more than is left.
     }
@@ -855,7 +856,8 @@ struct ShopTests {
         #expect(state.isUnlocked(.blackjack))
         #expect(state.unlock(.blackjack) == false)
         #expect(state.unlock(.tetris) == false)
-        #expect(state.coins == 5_000 - 1_898) // A list price of 1,000, about 1.9 times that for the opening's pace.
+        // An unlock pays 30 on day one.
+        #expect(state.coins == 5_000 - 1_898 + 30) // A list price of 1,000, about 1.9 times that for the opening's pace.
         #expect(MiniGame.tetris.unlockCost == 7_590)
     }
 

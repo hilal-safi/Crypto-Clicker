@@ -11,6 +11,7 @@ extension GameState {
         spend(price)
         unlockedGames.insert(game)
         if journey.games[game] == nil { journey.games[game] = lastUpdate }
+        credit(goalReward(.game), source: .goals)
         return true
     }
 

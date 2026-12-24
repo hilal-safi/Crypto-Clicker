@@ -18,13 +18,22 @@ extension GameStore {
 
     // Every Shop purchase shows the purchase popup (see `notePurchase`).
 
+    /// Runs a purchase, and also returns the coins it paid for reaching a goal.
+    private func purchase(_ action: (inout GameState) -> Bool) -> (bought: Bool, goalCoins: Double) {
+        perform { game, _ in
+            let before = game.stats.earnedFromGoals
+            let bought = action(&game)
+            return (bought, game.stats.earnedFromGoals - before)
+        }
+    }
+
     @discardableResult
     func buy(_ miner: MinerID, quantity: Int) -> Bool {
         let before = purchaseBaseline
         let ownedBefore = state.owned(miner)
         let isFirstEver = state.stats.maxOwned[miner, default: 0] == 0
         let offerBefore = state.availableMinerUpgrade(miner)?.level
-        let bought = perform { game, _ in game.buy(miner, quantity: quantity) }
+        let (bought, goalCoins) = purchase { $0.buy(miner, quantity: quantity) }
         if bought {
             // The first of a tier ever, or a milestone, gets a celebration.
             let crossed = Tuning.milestones.last { $0 > ownedBefore && $0 <= state.owned(miner) }
@@ -33,7 +42,7 @@ extension GameStore {
                 : crossed.map { .milestone("\(CoinFormat.grouped($0)) \(miner.pluralName)") }
             notePurchase(miner.name, count: quantity,
                          milestones: milestones(of: miner, from: ownedBefore, offerBefore: offerBefore),
-                         highlight: highlight, before: before)
+                         goalCoins: goalCoins, highlight: highlight, before: before)
         }
         return bought
     }
@@ -66,8 +75,10 @@ extension GameStore {
     @discardableResult
     func buy(_ upgrade: UpgradeID) -> Bool {
         let before = purchaseBaseline
-        let bought = perform { game, _ in game.buy(upgrade) }
-        if bought { notePurchase(upgrade.name, effect: upgrade.addsCoins ? nil : upgrade.summary, before: before) }
+        let (bought, goalCoins) = purchase { $0.buy(upgrade) }
+        if bought {
+            notePurchase(upgrade.name, effect: upgrade.addsCoins ? nil : upgrade.summary, goalCoins: goalCoins, before: before)
+        }
         return bought
     }
 
@@ -76,8 +87,8 @@ extension GameStore {
     func buy(_ purchase: Purchase) -> Bool {
         let before = purchaseBaseline
         let name = state.name(of: purchase)
-        let bought = perform { game, _ in game.buy(purchase) }
-        if bought { notePurchase(name, before: before) }
+        let (bought, goalCoins) = self.purchase { $0.buy(purchase) }
+        if bought { notePurchase(name, goalCoins: goalCoins, before: before) }
         return bought
     }
 
@@ -119,7 +130,11 @@ extension GameStore {
 
     @discardableResult
     func unlock(_ miniGame: MiniGame) -> Bool {
-        perform { game, _ in game.unlock(miniGame) }
+        let (unlocked, goalCoins) = purchase { $0.unlock(miniGame) }
+        if unlocked && goalCoins > 0 {
+            show(Toast(icon: "🎮", title: "\(miniGame.name) unlocked", message: "+\(CoinFormat.short(goalCoins)) coins"))
+        }
+        return unlocked
     }
 
     func setDifficulty(_ difficulty: Difficulty) {

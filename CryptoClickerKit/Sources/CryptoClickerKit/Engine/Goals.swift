@@ -14,14 +14,17 @@ public struct Goal: Equatable, Sendable, Identifiable {
     public let detail: String
     /// From 0 to 1.
     public let progress: Double
+    /// The coins it pays when it's reached, at today's income; nil when it pays something else.
+    public let reward: Double?
 
     public var id: String { kind.rawValue }
 
-    init(_ kind: Kind, _ title: String, _ detail: String, progress: Double) {
+    init(_ kind: Kind, _ title: String, _ detail: String, progress: Double, reward: Double? = nil) {
         self.kind = kind
         self.title = title
         self.detail = detail
         self.progress = progress.isFinite ? min(max(progress, 0), 1) : 0
+        self.reward = reward
     }
 }
 
@@ -49,7 +52,7 @@ extension GameState {
             let price = price(of: miner, quantity: 1)
             return Goal(.miner, localized("Buy \(miner.article) \(miner.name)"),
                         localized("Mines \(CoinFormat.rate(rate(ofOneMore: miner))) a second · \(CoinFormat.short(price)) coins"),
-                        progress: coins / price)
+                        progress: coins / price, reward: goalReward(.miner))
         }
         if stats.prestiges < miner.prestigesNeeded {
             let left = miner.prestigesNeeded - stats.prestiges
@@ -74,7 +77,7 @@ extension GameState {
         let previous = Tuning.milestones.last { $0 <= count } ?? 0
         return Goal(.milestone, localized("Own \(CoinFormat.grouped(best.next)) \(best.miner.pluralName)"),
                     localized("\(CoinFormat.grouped(best.left)) more doubles what they mine"),
-                    progress: Double(count - previous) / Double(max(1, best.next - previous)))
+                    progress: Double(count - previous) / Double(max(1, best.next - previous)), reward: goalReward(.milestone))
     }
 
     /// The cheapest upgrade on offer.
@@ -83,7 +86,7 @@ extension GameState {
         guard let upgrade = offered.min(by: { $0.cost < $1.cost }) else { return nil }
         let price = upgradePrice(upgrade)
         return Goal(.upgrade, localized("Buy \(upgrade.name)"), localized("\(CoinFormat.short(price)) coins in the Shop"),
-                    progress: coins / price)
+                    progress: coins / price, reward: goalReward(.upgrade))
     }
 
     /// The cheapest game still locked.
@@ -93,7 +96,7 @@ extension GameState {
         }
         let price = unlockPrice(game)
         return Goal(.game, localized("Unlock \(game.name)"), localized("\(CoinFormat.short(price)) coins in the Arcade"),
-                    progress: coins / price)
+                    progress: coins / price, reward: goalReward(.game))
     }
 
     /// The achievement closest to its next star. The arcade's wait until there's a game to play
@@ -112,7 +115,7 @@ extension GameState {
         let next = nextThreshold(achievement) ?? closest.value
         return Goal(.achievement, "\(tier) star: \(achievement.name)",
                     localized("\(achievement.detail): \(CoinFormat.short(closest.value)) of \(CoinFormat.short(next))"),
-                    progress: closest.share)
+                    progress: closest.share, reward: goalReward(.achievement))
     }
 
     /// The next Arcade Rank, once a game is unlocked.
@@ -120,8 +123,8 @@ extension GameState {
         guard !unlockedGames.isEmpty else { return nil }
         let progress = arcadeRankProgress
         return Goal(.arcadeRank, localized("Arcade Rank \(arcadeRank + 1)"),
-                    localized("\(CoinFormat.grouped(max(0, progress.needed - progress.xp))) XP to go · playing games earns XP"),
-                    progress: Double(progress.xp) / Double(max(1, progress.needed)))
+                    localized("\(CoinFormat.grouped(max(0, progress.needed - progress.xp))) XP to go"),
+                    progress: Double(progress.xp) / Double(max(1, progress.needed)), reward: goalReward(.arcadeRank))
     }
 
     /// The next Token Swap level to win, once Token Swap is unlocked.

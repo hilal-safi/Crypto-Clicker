@@ -286,7 +286,8 @@ struct MiniGameRewardTests {
             #expect(unlocked)
             #expect(game.isUnlocked(miniGame))
         }
-        #expect(game.coins == 0)
+        // Every coin spent, but for what unlocking each paid.
+        #expect(game.coins == game.stats.earnedFromGoals)
         #expect(MiniGame.allCases.filter(\.isCasino) == [.blackjack, .slots, .moon, .videoPoker])
     }
 

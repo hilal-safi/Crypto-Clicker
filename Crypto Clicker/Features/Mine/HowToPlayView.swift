@@ -134,6 +134,7 @@ private struct HowToChapter: Identifiable {
     private static let progress = HowToChapter(title: "Progress", topics: [
         HowToTopic("flag.fill", "Goals", "Trophies › Goals shows what to aim for next.", [
             "The flag on the Mine tab fills as the closest one nears.",
+            "Most goals pay a few coins. Starter milestones pay more, and wait there to be claimed.",
         ]),
         HowToTopic("rosette", "Prestige and perks", "After 15 billion coins mined in all, start over for prestige points.", [
             "Points add production for good and buy perks.",

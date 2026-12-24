@@ -136,6 +136,7 @@ struct StatsPage: View {
             sourceRow("Mini-games", stats.earnedFromGames, of: total)
             sourceRow("Airdrops", stats.earnedFromAirdrops, of: total)
             sourceRow("Daily rewards", stats.earnedFromDaily, of: total)
+            sourceRow("Goals", stats.earnedFromGoals, of: total)
         }
 
         Section("Tapping") {

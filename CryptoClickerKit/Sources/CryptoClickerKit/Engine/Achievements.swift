@@ -71,13 +71,13 @@ extension GameState {
         return earned < achievement.thresholds.count ? achievement.thresholds[earned] : nil
     }
 
-    /// Records any newly reached tiers and returns them (for the unlock banner).
+    /// Records any newly reached tiers, pays for each star (`goalReward(.achievement)`) and returns
+    /// them (for the unlock banner).
     /// Earned tiers are stored, so they stay earned even if a metric could ever drop.
     @discardableResult
     public mutating func refreshAchievements() -> [EarnedTier] {
-        // The same look locks in what any starter milestone completed since the last one is worth.
-        lockStarterRewards()
         var newlyEarned: [EarnedTier] = []
+        var reward = 0.0
         for achievement in AchievementCatalog.all {
             let current = value(of: achievement.metric)
             let reached = achievement.thresholds.lazy.filter { current >= $0 }.count
@@ -86,8 +86,11 @@ extension GameState {
             for tier in earned..<reached {
                 newlyEarned.append(EarnedTier(achievement: achievement, tier: tier))
             }
+            if reward == 0 { reward = goalReward(.achievement) } // Before the stars raise the income.
             achievementTiers[achievement.id] = reached
         }
+        guard !newlyEarned.isEmpty else { return [] }
+        credit(reward * Double(newlyEarned.count), source: .goals)
         awardAchievementXP(newlyEarned)
         return newlyEarned
     }

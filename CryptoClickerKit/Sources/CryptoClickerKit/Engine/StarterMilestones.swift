@@ -35,33 +35,30 @@ extension GameState {
         }
     }
 
-    /// What a coin reward of `seconds` is worth at today's income: its seconds of the reward income
-    /// (the same one the daily rewards use, with its floor on day one), but never more than
-    /// `Tuning.starterRewardCapMultiple` times its seconds at the floor.
-    private func coinReward(seconds: Double) -> Double {
-        let cap = seconds * Tuning.minimumRewardIncome * Tuning.starterRewardCapMultiple
-        return Self.wholeCoins(min(seconds * rewardIncome, cap), minimum: 1)
+    /// The most `milestone` can pay in coins, however big the income (`nil` for a Bull Run).
+    public func largestPayout(of milestone: StarterMilestone) -> Double? {
+        guard case .coins(let seconds) = milestone.reward else { return nil }
+        return Self.wholeCoins(seconds * Tuning.minimumRewardIncome * Tuning.starterRewardCapMultiple, minimum: 1)
     }
 
-    /// What claiming `milestone` pays: the coins it was worth when it was completed (see
-    /// `lockStarterRewards`), or its Bull Run. A milestone nobody has looked at since it was
-    /// completed pays what it is worth now.
+    /// What claiming `milestone` pays now: seconds of the reward income (the same one the daily
+    /// rewards use, with its floor on day one), but never more than `Tuning.starterRewardCapMultiple`
+    /// times what they pay at the floor; or its Bull Run. It follows the income until it's claimed.
     public func payout(of milestone: StarterMilestone) -> StarterPayout {
         switch milestone.reward {
-        case .coins(let seconds): .coins(starterRewardsLocked[milestone] ?? coinReward(seconds: seconds))
-        case .bullRun(let seconds): .bullRun(seconds: seconds)
+        case .coins(let seconds):
+            let earned = Self.wholeCoins(seconds * rewardIncome, minimum: 1)
+            return .coins(min(earned, largestPayout(of: milestone) ?? earned))
+        case .bullRun(let seconds):
+            return .bullRun(seconds: seconds)
         }
     }
 
-    /// Locks in what every milestone completed since the last look is worth at today's income, so
-    /// waiting to claim it (with the income growing) doesn't change it. Claiming stays manual.
-    public mutating func lockStarterRewards() {
-        for milestone in StarterMilestone.allCases
-        where isReached(milestone) && !isClaimed(milestone) && starterRewardsLocked[milestone] == nil {
-            if case .coins(let seconds) = milestone.reward {
-                starterRewardsLocked[milestone] = coinReward(seconds: seconds)
-            }
-        }
+    /// What a claimed `milestone` paid, or `nil` for coins claimed before that was recorded.
+    public func paidReward(of milestone: StarterMilestone) -> StarterPayout? {
+        guard isClaimed(milestone) else { return nil }
+        if case .bullRun(let seconds) = milestone.reward { return .bullRun(seconds: seconds) }
+        return starterRewardsPaid[milestone].map { .coins($0) }
     }
 
     /// The milestones reached and not yet claimed.
@@ -81,9 +78,10 @@ extension GameState {
         guard isReached(milestone), !isClaimed(milestone) else { return nil }
         let paid = payout(of: milestone)
         starterMilestonesClaimed.insert(milestone)
-        starterRewardsLocked[milestone] = nil
         switch paid {
-        case .coins(let amount): credit(amount, source: .daily)
+        case .coins(let amount):
+            starterRewardsPaid[milestone] = amount
+            credit(amount, source: .goals)
         case .bullRun(let seconds): startBullRun(duration: seconds, at: now)
         }
         return paid

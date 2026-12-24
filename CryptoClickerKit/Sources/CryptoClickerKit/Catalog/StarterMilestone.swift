@@ -44,7 +44,8 @@ public enum StarterMilestone: String, CaseIterable, Codable, Sendable, Identifia
 
 /// What a starter milestone is worth.
 public enum StarterReward: Equatable, Sendable {
-    /// Coins worth this many seconds of income when claimed.
+    /// Coins worth this many seconds of income when claimed, up to `Tuning.starterRewardCapMultiple`
+    /// times what they pay at the income floor.
     case coins(seconds: Double)
     /// A Bull Run of this many seconds.
     case bullRun(seconds: TimeInterval)

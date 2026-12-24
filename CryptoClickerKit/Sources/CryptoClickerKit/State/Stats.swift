@@ -213,6 +213,9 @@ public struct Stats: Codable, Equatable, Sendable {
     public internal(set) var earnedFromAirdrops: Double = 0
     /// Daily quests and the daily reward.
     public internal(set) var earnedFromDaily: Double = 0
+    /// The starter milestones and the other goals (from before they were counted apart, the starter
+    /// milestones are with the daily rewards).
+    public internal(set) var earnedFromGoals: Double = 0
 
     public init() {}
 
@@ -261,7 +264,7 @@ public struct Stats: Codable, Equatable, Sendable {
         case prestiges = "forksPerformed" // Saved under its old Hard Fork name.
         case bestRunPoints, quickRuns
         case earnedFromTaps, earnedFromIdle, earnedOffline, earnedFromSteps, earnedFromGames, earnedFromAirdrops
-        case earnedFromDaily, challengesCompleted
+        case earnedFromDaily, earnedFromGoals, challengesCompleted
     }
 
     public init(from decoder: Decoder) throws {
@@ -353,6 +356,7 @@ public struct Stats: Codable, Equatable, Sendable {
         earnedFromGames = c.value(.earnedFromGames, default: 0)
         earnedFromAirdrops = c.value(.earnedFromAirdrops, default: 0)
         earnedFromDaily = c.value(.earnedFromDaily, default: 0)
+        earnedFromGoals = c.value(.earnedFromGoals, default: 0)
         blackjackStreak = c.value(.blackjackStreak, default: 0)
         blackjackBestStreak = c.value(.blackjackBestStreak, default: 0)
         blackjackBiggestWin = c.value(.blackjackBiggestWin, default: 0)
@@ -500,6 +504,7 @@ public struct Stats: Codable, Equatable, Sendable {
         try c.encode(earnedFromGames, forKey: .earnedFromGames)
         try c.encode(earnedFromAirdrops, forKey: .earnedFromAirdrops)
         try c.encode(earnedFromDaily, forKey: .earnedFromDaily)
+        try c.encode(earnedFromGoals, forKey: .earnedFromGoals)
         try c.encode(blackjackStreak, forKey: .blackjackStreak)
         try c.encode(blackjackBestStreak, forKey: .blackjackBestStreak)
         try c.encode(blackjackBiggestWin, forKey: .blackjackBiggestWin)

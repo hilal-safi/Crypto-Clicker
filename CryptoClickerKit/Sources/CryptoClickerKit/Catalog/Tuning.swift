@@ -456,10 +456,18 @@ public enum Tuning {
     public static let starterUpgradeSeconds = 360.0
     public static let starterGamePlayedSeconds = 540.0
     public static let starterGameBullRun: TimeInterval = 20
-    /// A starter reward is locked in when its milestone is completed, and never worth more than
-    /// this many times what it pays at the income floor (the first Chromebook: 90 coins, at most
-    /// 900), so a late finish or a big income doesn't turn a small reward into a big one.
+    /// A starter reward grows with the income until it's claimed, up to this many times what it pays
+    /// at the income floor (the first Chromebook: 90 coins, at most 900), so a late claim or a big
+    /// income doesn't turn a small reward into a big one.
     public static let starterRewardCapMultiple = 10.0
+
+    // MARK: Goals
+    /// What the other goals pay when they're reached, by themselves, in seconds of income: far less
+    /// than the starter milestones' 90 to 540. The first of a miner tier each run, a game unlocked
+    /// and a new Arcade Rank...
+    public static let bigGoalSeconds = 30.0
+    /// ...and a miner milestone (25, 50, 75 owned...), an upgrade and an achievement star.
+    public static let smallGoalSeconds = 20.0
     /// With the Bull Market perk.
     public static let bullMarketDuration: TimeInterval = 120
     /// An ordinary coin airdrop pays this share of the balance, up to this many seconds of income

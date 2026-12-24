@@ -131,6 +131,11 @@ struct PurchaseNoteView: View {
                         .foregroundStyle(Theme.gold)
                 }
             }
+            if note.goalCoins > 0 {
+                Label("Goal reached: +\(CoinFormat.short(note.goalCoins)) coins", systemImage: "gift.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.gain)
+            }
             if !effects.isEmpty {
                 Label {
                     Text(effects.prefix(Self.effectsShown).joined(separator: " · ")

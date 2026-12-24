@@ -4,12 +4,13 @@ import CryptoClickerKit
 /// Tips for a new player, one at a time, each shown when the game reaches the moment it's about.
 /// A tip goes away once it no longer applies, or for good when the player closes it.
 enum GuideTip: String, CaseIterable {
-    case tapCoin, buyMiner, combo, offlineMining, nextTier, howToPlay, daily, tokens, firstPoint, prestige
+    case tapCoin, buyMiner, milestone, combo, offlineMining, nextTier, howToPlay, daily, tokens, firstPoint, prestige
 
     var icon: String {
         switch self {
         case .tapCoin: "👆"
         case .buyMiner: "💻"
+        case .milestone: "🏁"
         case .combo: "🔥"
         case .offlineMining: "🌙"
         case .nextTier: "🚀"
@@ -26,6 +27,9 @@ enum GuideTip: String, CaseIterable {
         case .nextTier:
             let miner = Self.nextTier(in: game) ?? .desktop
             return "You can afford \(miner.article) \(miner.name), a big step up."
+        case .milestone:
+            return game.claimableStarterMilestones.count > 1
+                ? "Milestones reached! Claim your rewards." : "Milestone reached! Claim your reward."
         case .firstPoint:
             let points = CoinFormat.grouped(game.prestigePointsToRecommend)
             return "Your first prestige point! Wait for \(points) before you prestige."
@@ -36,7 +40,7 @@ enum GuideTip: String, CaseIterable {
 
     private var text: String {
         switch self {
-        case .nextTier: ""
+        case .nextTier, .milestone: ""
         case .tapCoin: "Tap the coin to mine."
         case .buyMiner: "Buy a Chromebook: it mines for you."
         case .combo: "Tap fast to build a combo, up to ×2."
@@ -54,6 +58,7 @@ enum GuideTip: String, CaseIterable {
         switch self {
         case .tapCoin, .combo: nil
         case .buyMiner, .nextTier: "Shop"
+        case .milestone: "Goals"
         case .offlineMining: "Get It"
         case .howToPlay: "Open"
         case .daily: "Daily"
@@ -70,6 +75,8 @@ enum GuideTip: String, CaseIterable {
             game.stats.taps < 15 && game.totalMiners == 0 && game.stats.prestiges == 0
         case .buyMiner:
             game.totalMiners == 0 && game.stats.prestiges == 0 && game.coins >= game.price(of: .chromebook, quantity: 1)
+        case .milestone:
+            !game.claimableStarterMilestones.isEmpty
         case .combo:
             game.stats.bestCombo < 10 && game.stats.taps >= 60
         case .offlineMining:
@@ -93,6 +100,13 @@ enum GuideTip: String, CaseIterable {
 }
 
 extension GuideTip {
+    /// What closing the tip records. Closing the milestone tip covers the ones ready now, so it's
+    /// back for the next one; every other tip closes for good.
+    func closingKeys(in game: GameState) -> [String] {
+        guard self == .milestone else { return [rawValue] }
+        return game.claimableStarterMilestones.map { "\(rawValue).\($0.rawValue)" }
+    }
+
     /// The first of the early tiers (Desktop to Data Center) not owned yet, once it shows in the Shop.
     static func nextTier(in game: GameState) -> MinerID? {
         MinerID.allCases.prefix(5).dropFirst().first { game.isRevealed($0) && game.owned($0) == 0 }
@@ -107,6 +121,8 @@ struct GuideTipCard: View {
     let openDaily: () -> Void
     let openHowToPlay: () -> Void
     let openGoal: (Goal.Kind) -> Void
+    /// Opens Trophies › Goals.
+    let openGoalsPage: () -> Void
     @Environment(GameStore.self) private var store
     @AppStorage(Preferences.dismissedTipsKey) private var dismissed = ""
     @AppStorage(Preferences.howToPlaySeenKey) private var seenHowToPlay = false
@@ -115,7 +131,8 @@ struct GuideTipCard: View {
         let game = store.game
         let closed = Set(dismissed.split(separator: ",").map(String.init) + (seenHowToPlay ? [GuideTip.howToPlay.rawValue] : []))
         let tip = GuideTip.allCases.first {
-            !closed.contains($0.rawValue) && $0.applies(to: game, dailyRewardReady: store.isDailyRewardReady)
+            $0.applies(to: game, dailyRewardReady: store.isDailyRewardReady)
+                && !closed.isSuperset(of: $0.closingKeys(in: game))
         }
         Group {
             if let tip {
@@ -158,13 +175,14 @@ struct GuideTipCard: View {
         case .tokens: openTokens()
         case .daily: openDaily()
         case .howToPlay: openHowToPlay()
+        case .milestone: openGoalsPage()
         case .tapCoin, .combo: break
         }
     }
 
     private func close(_ tip: GuideTip) {
         var closed = dismissed.split(separator: ",").map(String.init)
-        closed.append(tip.rawValue)
+        closed.append(contentsOf: tip.closingKeys(in: store.game))
         withAnimation(.smooth) { dismissed = closed.joined(separator: ",") }
     }
 }
