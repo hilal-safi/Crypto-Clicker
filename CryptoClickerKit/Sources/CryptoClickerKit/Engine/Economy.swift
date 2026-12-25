@@ -493,7 +493,7 @@ extension GameState {
     }
 
     /// The prices of the levels up to 6 hours, worked out once: the first ones', then the 5-minute
-    /// curve's from 25 minutes.
+    /// curve's from 2 hours.
     static let offlineMiningOpeningPrices: [Double] = {
         var price = Tuning.offlineMiningFirstLevelPrice
         var curve = [price]
@@ -503,7 +503,8 @@ extension GameState {
                 curve.append(Tuning.whole(price))
             }
         }
-        return Tuning.offlineMiningFirstLevelPrices + curve.dropFirst(3)
+        // The curve's levels go up 5 minutes at a time from 10, so its 23rd is 2 hours.
+        return Tuning.offlineMiningFirstLevelPrices + curve.dropFirst(22)
     }()
 
     /// The price curve's levels, worked out once: each one's limit and Shop price.

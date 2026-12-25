@@ -446,36 +446,41 @@ struct ProductionTests {
     }
 
     @Test func offlineMiningsFiveMinuteLevelsClimbInThreeSteps() {
-        var state = GameState.make(coins: 1_000)
-        // The levels up to 20 minutes have their own prices, then 25 minutes costs 54,880.
+        var state = GameState.make(coins: 2_900)
+        // The levels under 2 hours have their own prices.
         let shop = GameState.offlineMiningShopPrice(level:)
-        #expect((1...11).map(shop) == [1_000, 5_000, 6_000, 7_500, 10_000, 11_000, 12_000, 14_000, 17_000, 20_000, 54_880])
-        state.coins = 900
-        #expect(state.offlineMiningPrice == 1_000)
+        #expect((1...18).map(shop) == [3_000, 15_000, 18_000, 22_500, 30_000, 33_000, 36_000, 42_000, 51_000, 60_000,
+                                       73_000, 87_000, 140_000, 230_000, 360_000, 540_000, 770_000, 974_000])
+        #expect(state.offlineMiningPrice == 3_000)
         #expect(state.buyOfflineMining() == false) // Can't afford it yet.
-        state.coins = 1_000 + 5_000 + 100
+        state.coins = 3_000 + 15_000 + 100
         let first = state.buyOfflineMining()
         #expect(first)
         #expect(state.offlineMiningLevel == 1)
         #expect(state.offlineCap == 6 * 60)
-        #expect(state.offlineMiningPrice == 5_000)
+        #expect(state.offlineMiningPrice == 15_000)
         let second = state.buyOfflineMining()
         #expect(second)
         #expect(state.coins == 100)
         #expect(state.offlineCap == 7 * 60)
-        // From 25 minutes, each 5-minute level a steady step over the one before (in whole coins),
-        // on a curve from 20,000 at 10 minutes: 40% to an hour, 7.5% to 3 hours and 13.3% to 6
-        // hours.
+        // The second hour climbs 2% to 5% a level, up to the curve.
+        let twoHours = GameState.offlineMiningLevel(reaching: 2 * 3_600)
+        #expect(twoHours == Tuning.offlineMiningFirstLevelPrices.count + 1)
+        for level in 19...twoHours {
+            #expect((1.02...1.05).contains(shop(level) / shop(level - 1)), "level \(level)")
+        }
+        // From 2 hours, each 5-minute level a steady step over the one before (in whole coins), on a
+        // curve from 20,000 at 10 minutes: 40% to an hour, 7.5% to 3 hours and 13.3% to 6 hours.
         #expect(Tuning.offlineMiningOpeningGrowth.map(\.levels) == [2...11, 12...35, 36...71])
         var expected = Tuning.offlineMiningFirstLevelPrice
         for curveLevel in 2...71 {
             expected *= curveLevel <= 11 ? 1.4 : curveLevel <= 35 ? 1.075 : 1.133
-            if curveLevel >= 4 { #expect(shop(curveLevel + 7) == Tuning.whole(expected), "level \(curveLevel + 7)") }
+            if curveLevel >= 23 { #expect(shop(curveLevel + 7) == Tuning.whole(expected), "level \(curveLevel + 7)") }
         }
-        // Reaching an hour costs about 2 million, 3 hours about 40 million, and 6 hours under 3
-        // billion, a fraction of what reaching ten hours costs.
+        // Reaching 20 minutes costs 310,500, 30 minutes 470,500, an hour about 3.5 million, 3 hours
+        // about 45 million, and 6 hours under 3 billion, a fraction of what reaching ten hours costs.
         let toReach: (Int) -> Double = { (1...$0).map(shop).reduce(0, +) }
-        #expect((1.8e6...2.2e6).contains(toReach(18)))
+        #expect(toReach(10) == 310_500 && toReach(12) == 470_500 && toReach(18) == 3_484_500)
         #expect((3.5e7...4.5e7).contains(toReach(42)))
         #expect(toReach(78) < 3e9 && toReach(78) < toReach(94) / 100)
         // The last 5-minute level costs a third of the first quarter hour after it, the same price
@@ -564,7 +569,7 @@ struct ProductionTests {
         }
         // Every level costs more than the one before.
         #expect((1..<Tuning.offlineMiningMaxLevel).allSatisfy { shop($0 + 1) > shop($0) })
-        #expect(shop(1) == 1_000)
+        #expect(shop(1) == 3_000)
         #expect(shop(0) == shop(1) && shop(999) == shop(Tuning.offlineMiningMaxLevel))
         // The game charges the Shop's price for the next level, moved by the difficulty.
         var state = GameState.make()
@@ -710,12 +715,12 @@ struct ProductionTests {
     }
 
     @Test func offlineEfficiencyIsBoughtInNinetyFiveLevelsAtTheShopsPrices() {
-        // 5,000 for the first (6%) to 1.7 quintillion for the 95th (all of it); no pace or premium.
+        // 15,000 for the first (6%) to 1.7 quintillion for the 95th (all of it); no pace or premium.
         let prices: [Double] = [
-            5_000, 7_400, 11_000, 16_000, 24_000, 33_000, 47_000, 67_000,
-            94_000, 130_000, 200_000, 270_000, 360_000, 480_000, 650_000, 880_000,
-            1.2e6, 1.6e6, 2.2e6, 2.9e6, 4e6, 5.3e6, 6.2e6, 7.2e6,
-            1.1e7, 1.6e7, 2.4e7, 3.5e7, 4.6e7, 6.1e7, 9.1e7, 1.3e8,
+            15_000, 22_200, 33_000, 48_000, 72_000, 95_000, 130_000, 170_000,
+            220_000, 290_000, 390_000, 520_000, 680_000, 900_000, 1.2e6, 1.6e6,
+            2.1e6, 2.8e6, 3.7e6, 4.9e6, 6.3e6, 8.3e6, 1.1e7, 1.4e7,
+            1.9e7, 2.3e7, 2.8e7, 3.5e7, 4.6e7, 6.1e7, 9.1e7, 1.3e8,
             2e8, 3e8, 4.4e8, 6.6e8, 9.8e8, 1.5e9, 2.2e9, 3.2e9,
             4.8e9, 7.2e9, 1.1e10, 1.6e10, 2.4e10, 3.5e10, 5.2e10, 7.8e10,
             1.2e11, 1.7e11, 2.1e11, 2.5e11, 3e11, 3.6e11, 4.3e11, 5.2e11,
@@ -730,8 +735,10 @@ struct ProductionTests {
         for (level, expected) in prices.enumerated() {
             #expect(PowerUpID.offlineEfficiency.shopPrice(afterLevel: level) == expected, "level \(level + 1)")
         }
-        // Up to 65%, each level costs 13% to 55% more than the one before, the climb Offline Mining's
-        // levels had when they added a minute at first (at half their price, to two figures).
+        // Reaching 10% costs 190,200, 20% about 4.8 million and 30% about 78 million.
+        let toReach: (Int) -> Double = { prices.prefix($0).reduce(0, +) }
+        #expect(toReach(5) == 190_200 && toReach(15) == 4_785_200 && toReach(25) == 78_485_200)
+        // Up to 65%, each level costs 13% to 55% more than the one before.
         for index in 1..<60 {
             #expect((1.13...1.55).contains(prices[index] / prices[index - 1]), "level \(index + 1)")
         }
@@ -742,14 +749,14 @@ struct ProductionTests {
         #expect(prices[94] / prices[93] > 1.8)
         // Every level costs more than the one before.
         #expect(zip(prices, prices.dropFirst()).allSatisfy { $0 < $1 })
-        #expect(prices.reduce(0, +) == 3_688_477_937_927_874_560) // All 95 levels.
+        #expect(prices.reduce(0, +) == 3_688_477_937_972_485_120) // All 95 levels.
         // It shows in the Shop from the start of the game (the five minutes away are paid at its
         // share), once lifetime coins reach a tenth of its first price.
         var state = GameState.make(coins: 4e18)
         #expect(!state.isRevealed(.offlineEfficiency))
-        state.stats.lifetimeCoins = 499
+        state.stats.lifetimeCoins = 1_499
         #expect(!state.isRevealed(.offlineEfficiency))
-        state.stats.lifetimeCoins = 500
+        state.stats.lifetimeCoins = 1_500
         #expect(state.isRevealed(.offlineEfficiency))
         #expect(state.offlineMiningLevel == 0) // No Offline Mining needed.
         for (level, price) in prices.enumerated() {
@@ -805,7 +812,7 @@ struct ShopTests {
         var state = GameState.make(coins: 300)
         #expect(state.buy(.chromebook, quantity: 2) == true)
         #expect(state.owned(.chromebook) == 2)
-        #expect(state.coins == 300 - 177 + 30) // 82 + 94.3, rounded up; the first of a miner pays 30.
+        #expect(state.coins == 300 - 177 + 20) // 82 + 94.3, rounded up; the first of a miner pays 20.
         #expect(state.stats.spent == 177)
         #expect(state.stats.maxOwned[.chromebook] == 2)
         #expect(state.stats.maxTotalMiners == 2)
@@ -856,8 +863,8 @@ struct ShopTests {
         #expect(state.isUnlocked(.blackjack))
         #expect(state.unlock(.blackjack) == false)
         #expect(state.unlock(.tetris) == false)
-        // An unlock pays 30 on day one.
-        #expect(state.coins == 5_000 - 1_898 + 30) // A list price of 1,000, about 1.9 times that for the opening's pace.
+        // An unlock pays 20 on day one.
+        #expect(state.coins == 5_000 - 1_898 + 20) // A list price of 1,000, about 1.9 times that for the opening's pace.
         #expect(MiniGame.tetris.unlockCost == 7_590)
     }
 

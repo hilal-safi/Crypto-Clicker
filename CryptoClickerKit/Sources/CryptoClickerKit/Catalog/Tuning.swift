@@ -185,17 +185,22 @@ public enum Tuning {
     /// The level that reaches three days: 5 + 5 + 68 + 72 + 94 + 1.
     public static let offlineMiningMaxLevel = 245
 
-    /// The levels up to 20 minutes cost these...
+    /// The levels up to 1 hour 55 minutes cost these. Reaching 20 minutes takes 310,500 coins in
+    /// all, 30 minutes 470,500 and an hour about 3.5 million; the second hour then climbs gently
+    /// (about 3% a level) to meet the curve below...
     public static let offlineMiningFirstLevelPrices: [Double] = [
-        1_000, 5_000, 6_000, 7_500, 10_000, 11_000, 12_000, 14_000, 17_000, 20_000,
+        3_000, 15_000, 18_000, 22_500, 30_000, // 6 to 10 minutes
+        33_000, 36_000, 42_000, 51_000, 60_000, // 12 to 20 minutes
+        73_000, 87_000, 140_000, 230_000, 360_000, 540_000, 770_000, 974_000, // 25 minutes to an hour
+        1e6, 1.03e6, 1.06e6, 1.09e6, 1.12e6, 1.15e6, 1.18e6, 1.21e6, 1.25e6, 1.29e6, 1.33e6,
     ]
-    /// ...and the 5-minute levels from 25 minutes to 6 hours follow a curve that starts from this
-    /// at 10 minutes (its first three levels, 10 to 20 minutes, aren't sold)...
+    /// ...which the 5-minute levels from 2 to 6 hours follow. It starts from this at 10 minutes (its
+    /// levels under 2 hours aren't sold)...
     public static let offlineMiningFirstLevelPrice = 20_000.0
     /// ...each level a steady step more than the one before: 40% up to an hour, 7.5% up to 3 hours
-    /// and 13.3% up to 6 hours. So 25 minutes costs 54,880, reaching an hour about 2 million and 3
-    /// hours about 40 million, and the last 5-minute level a third of the quarter hour after it,
-    /// the same price a minute.
+    /// and 13.3% up to 6 hours. So 2 hours costs about 1.4 million, reaching 3 hours about 45
+    /// million, and the last 5-minute level a third of the quarter hour after it, the same price a
+    /// minute.
     public static let offlineMiningOpeningGrowth: [(levels: ClosedRange<Int>, factor: Double)] = [
         (2...11, 1.4), (12...35, 1.075), (36...71, 1.133),
     ]
@@ -266,17 +271,18 @@ public enum Tuning {
     /// ...and each level of the Offline Efficiency power-up adds this many points, up to all of it
     /// at the 95th.
     public static let offlineEfficiencyStepPercent = 1.0
-    /// The Shop's price for each level of Offline Efficiency, in coins, from 5,000 for the first (6% of
-    /// the income) to 1.7 quintillion for the 95th (all of it). Up to 65% each level costs half
+    /// The Shop's price for each level of Offline Efficiency, in coins, from 15,000 for the first (6%
+    /// of the income) to 1.7 quintillion for the 95th (all of it). Reaching 10% takes 190,200 coins
+    /// in all, 20% about 4.8 million and 30% about 78 million. From 33% to 65% each level costs half
     /// what the same level of Offline Mining did when its first levels added a minute each, rounded
     /// to two figures; after that each level's step grows a little, from about 1.2 times the one
     /// before to 1.9 at the last, so the last levels last into the late game. These are the Shop's
     /// prices: the pace and the Shop's premium don't apply.
     public static let offlineEfficiencyPrices: [Double] = [
-        5_000, 7_400, 11_000, 16_000, 24_000, 33_000, 47_000, 67_000,
-        94_000, 130_000, 200_000, 270_000, 360_000, 480_000, 650_000, 880_000,
-        1.2e6, 1.6e6, 2.2e6, 2.9e6, 4e6, 5.3e6, 6.2e6, 7.2e6,
-        1.1e7, 1.6e7, 2.4e7, 3.5e7, 4.6e7, 6.1e7, 9.1e7, 1.3e8,
+        15_000, 22_200, 33_000, 48_000, 72_000, 95_000, 130_000, 170_000,
+        220_000, 290_000, 390_000, 520_000, 680_000, 900_000, 1.2e6, 1.6e6,
+        2.1e6, 2.8e6, 3.7e6, 4.9e6, 6.3e6, 8.3e6, 1.1e7, 1.4e7,
+        1.9e7, 2.3e7, 2.8e7, 3.5e7, 4.6e7, 6.1e7, 9.1e7, 1.3e8,
         2e8, 3e8, 4.4e8, 6.6e8, 9.8e8, 1.5e9, 2.2e9, 3.2e9,
         4.8e9, 7.2e9, 1.1e10, 1.6e10, 2.4e10, 3.5e10, 5.2e10, 7.8e10,
         1.2e11, 1.7e11, 2.1e11, 2.5e11, 3e11, 3.6e11, 4.3e11, 5.2e11,
@@ -462,12 +468,11 @@ public enum Tuning {
     public static let starterRewardCapMultiple = 10.0
 
     // MARK: Goals
-    /// What the other goals pay when they're reached, by themselves, in seconds of income: far less
-    /// than the starter milestones' 90 to 540. The first of a miner tier each run, a game unlocked
-    /// and a new Arcade Rank...
-    public static let bigGoalSeconds = 30.0
-    /// ...and a miner milestone (25, 50, 75 owned...), an upgrade and an achievement star.
-    public static let smallGoalSeconds = 20.0
+    /// What each of the other goals pays when it's reached, by itself, in seconds of income: far
+    /// less than the starter milestones' 90 to 540. The first of a miner tier each run, a miner
+    /// milestone (25, 50, 75 owned...), an upgrade, a game unlocked, an achievement star and a new
+    /// Arcade Rank.
+    public static let goalSeconds = 20.0
     /// With the Bull Market perk.
     public static let bullMarketDuration: TimeInterval = 120
     /// An ordinary coin airdrop pays this share of the balance, up to this many seconds of income

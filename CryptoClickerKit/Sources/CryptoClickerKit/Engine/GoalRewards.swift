@@ -7,8 +7,7 @@ extension Goal.Kind {
     /// prestige pays points.
     var rewardSeconds: Double? {
         switch self {
-        case .miner, .game, .arcadeRank: Tuning.bigGoalSeconds
-        case .milestone, .upgrade, .achievement: Tuning.smallGoalSeconds
+        case .miner, .milestone, .upgrade, .game, .achievement, .arcadeRank: Tuning.goalSeconds
         case .tokenSwap, .prestige: nil
         }
     }
