@@ -1,99 +1,103 @@
-# Crypto Clicker
+<p align="center">
+  <img src=".github/images/coin.png" width="160" alt="The game's gold coin">
+</p>
 
-An idle mining game for iPhone, iPad and Apple Watch, written in SwiftUI for iOS 26. No real
-cryptocurrency, ads or purchases.
+<h1 align="center">Crypto Clicker</h1>
 
-## The game in brief
+<p align="center">
+  <b>Tap a coin. Build a mining empire. Start over, richer.</b><br>
+  An idle game for iPhone, iPad and Apple Watch.
+</p>
 
-Tap the coin and buy miners to earn coins; upgrades and power-ups speed that up, and Offline
-Mining keeps the miners earning while the app is closed. A prestige starts a new run for points
-that add production and buy permanent perks, and unlocks later miners. Tokens, a casino and eight
-arcade games pay coins too, and achievements, Arcade Rank and daily rewards give goals.
-Settings › How to Play in the app has the full rules.
+<p align="center">
+  <img src="https://img.shields.io/badge/iOS_%26_iPadOS-26-F7931A" alt="iOS and iPadOS 26">
+  <img src="https://img.shields.io/badge/watchOS-26-F7931A" alt="watchOS 26">
+  <img src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white" alt="Swift 6">
+  <a href="https://github.com/hilal-safi/Crypto-Clicker/actions/workflows/kit-tests.yml"><img src="https://github.com/hilal-safi/Crypto-Clicker/actions/workflows/kit-tests.yml/badge.svg?branch=main&event=push" alt="Kit tests"></a>
+</p>
 
-## Requirements
+<p align="center">No ads. No purchases. No real crypto.</p>
 
-- Xcode 26 or later, for iOS/iPadOS 26 and watchOS 26.
-- Automatic signing. The app and its widgets share the app group
-  `group.Hilal-Safi.Crypto-Clicker`; if Xcode reports it isn't set up, tick it under App Groups in
-  both targets' Signing & Capabilities.
-- Optional: the iCloud capability with Key-value storage on the app target, for iCloud backups
-  (it needs a paid developer account). Without it the game keeps its file backups only.
+## The game
 
-## Folder structure
+- 👆 **Tap** fast to build a combo, up to ×15.
+- ⛏️ **Mine** with 20 miners, from a Chromebook to the Infinity Engine.
+- 🌙 **Leave** and your miners keep earning, for up to three days.
+- ✨ **Prestige** to start over with points that boost production and buy perks.
+- 📈 **Trade** 11 tokens on a simulated market.
+- 🚶 **Walk** and your steps earn coins.
+- 🏆 **Collect** daily rewards, achievements and over 70 looks.
+- ⌚ **Glance** at your balance on your watch, Home Screen or Lock Screen, or ask Siri.
 
+### Mini-games
+
+**Arcade:** your score pays coins.
+
+- ⛓️ **Block Chain:** stack coin blocks into full rows.
+- 🔗 **Hash Chain:** grow your chain and never cross it.
+- 🪙 **Token Swap:** line up three or more.
+- ⛏️ **Merge Mining:** slide miners together to upgrade them.
+- 📈 **Pump and Dump:** tap the coins, dodge the scams.
+- 🫧 **Bubble Market:** pop three of a kind.
+- 💥 **Hash Smash:** smash every hash block.
+- 👾 **Scam Invaders:** shoot down the scam tokens.
+
+**Casino:** bet the game's own tokens, never real money.
+
+- 🃏 **21 Million:** get closer to 21 than the dealer.
+- 💎 **Diamond Hands:** keep your best cards and draw once.
+- 🎰 **Crypto Slots:** three Bitcoins pay the most.
+- 🚀 **To the Moon:** cash out before the crash.
+
+## Run it
+
+You need Xcode 26 or later.
+
+```sh
+git clone https://github.com/hilal-safi/Crypto-Clicker.git
+cd Crypto-Clicker
+open "Crypto Clicker.xcodeproj"
 ```
-Crypto Clicker/                 iPhone and iPad app
-  App/                          entry point, GameStore (the app's model) and its actions,
-                                preferences, Siri shortcuts
-  Services/                     Apple Health steps, backups, the watch link, widgets, notifications,
-                                sounds
-  Design/                       theme, shared components, coin and page looks, tap effects
-  Features/                     one folder per area of the app
-    Root/                       tabs, notifications, the welcome-back report
-    Mine/                       the coin, the steps and prestige cards, statistics, goals, How to Play
-    Shop/                       miners, upgrades, power-ups, prestige, run history
-    Arcade/                     the arcade and casino screens, Arcade Rank, the daily challenge
-    Exchange/                   the token market
-    Trophies/                   achievements and dailies
-    Settings/                   settings, backups, Testing Tools (debug builds)
-Crypto Clicker Watch App/       Apple Watch app: tapping, the balance, steps
-Crypto Clicker Widgets/         Home and Lock Screen widgets, the Live Activity
-Shared/                         code the app and the widgets both compile
-CryptoClickerKit/               Swift package with every game rule, used by all three targets
-  Sources/CryptoClickerKit/
-    Catalog/                    what exists (miners, upgrades, power-ups, perks, tokens, achievements,
-                                looks) and Tuning.swift, which holds every balance number
-    State/                      GameState, the whole saved game, and the records it keeps
-    Engine/                     the rules, as GameState methods: economy, actions, prestige, dailies,
-                                market, goals
-    MiniGames/                  each arcade and casino game's engine
-    Storage/                    saving, save files, backup rotation
-    Sync/                       balance snapshots for the watch and widgets
-    Support/                    formatting, coding helpers, seeded randomness
-  Tests/CryptoClickerKitTests/  Swift Testing suite, with the balance simulations
-Config/                         entitlements
-.github/workflows/              CI for the kit
-```
 
-## How it fits together
+Pick the **Crypto Clicker** scheme and an iOS 26 simulator or device, then run.
 
-- **One value holds the game.** `GameState` is a `Codable` struct in the kit, and every rule is a
-  method on it, so the rules run and are tested without a device and every target shares them.
-- **One model drives the app.** `GameStore` is the `@Observable` model: it runs the clock, calls
-  the kit's actions, saves the game as an atomic JSON file and connects Apple Health, the watch and
-  the widgets. Views read it and act through it.
-- **Time is paid once.** The live clock and coming back from the background share one path.
-- **No server.** Token prices, news, quests and daily seeds are worked out from the clock, so every
-  device agrees offline.
-- **Saves are versioned.** `GameState.saveVersion` goes up whenever what's saved changes, and
-  `GameState.init(from:)` brings older saves forward. A save from a newer version is never opened
-  or overwritten, one that can't be read is set aside rather than deleted, and each save carries its
-  game's id and revision, so a backup only replaces an earlier copy of the same game.
-- **The watch and widgets** project the balance from a snapshot the app shares; watch taps are
-  numbered, so each is paid exactly once.
+- **On a device:** the app and its widgets share an app group. If Xcode says it isn't set up, tick
+  `group.Hilal-Safi.Crypto-Clicker` in both targets' Signing & Capabilities.
+- **iCloud backups** need a paid developer account. Without one, the game backs up to files only.
 
-## Working on it
+## How it's built
 
-- **Balance:** change the numbers in `Catalog/Tuning.swift` (and the catalog files), then run the
-  balance simulations, which play the game as casual, active, light and walking players.
-- **Saved data:** raise `saveVersion`, migrate the old form in `GameState.init(from:)` and add a
-  case to `SaveTests`.
-- **Files:** the Xcode groups follow the folders, so new Swift files are included on their own.
-- **Text:** in String Catalogs: `Localizable.xcstrings` in the app, the widgets and the kit's
-  `Resources`.
+SwiftUI and Swift 6, with no third-party packages and no server.
 
-## Tests
+| Folder | What's inside |
+|---|---|
+| `Crypto Clicker/` | The iPhone and iPad app, with its screens in `Features/` |
+| `Crypto Clicker Watch App/` | The Apple Watch app |
+| `Crypto Clicker Widgets/` | Widgets and the Live Activity |
+| `CryptoClickerKit/` | Every game rule, shared by all three |
+| `Shared/` | Code the app and widgets both use |
+
+- **`GameState`** is the whole saved game, and every rule is a method on it, so the rules can be
+  tested without a device.
+- **`GameStore`** runs the app: the clock, saving, Apple Health, the watch and the widgets.
+- **The clock** sets token prices, news and quests, so every device agrees offline.
+
+## Change it
+
+- **Balance:** the numbers are in the kit's [`Tuning.swift`](CryptoClickerKit/Sources/CryptoClickerKit/Catalog/Tuning.swift)
+  and the catalog files beside it.
+- **Saved data:** raise `GameState.saveVersion`, update older saves in `GameState.init(from:)`, and
+  add a test to `SaveTests`.
+- **Text:** it's in the `Localizable.xcstrings` files.
+- **Testing Tools:** debug builds add coins, prestiges and more at the bottom of Settings.
+
+## Test it
 
 ```sh
 cd CryptoClickerKit
-swift test                          # the rules, every game with random input, older saves
-RUN_BALANCE_TESTS=1 swift test      # plus pacing, casino and arcade simulations (several minutes)
+swift test                        # every rule
+RUN_BALANCE_TESTS=1 swift test    # plus weeks of simulated play (slow)
 ```
 
-The kit uses no Apple frameworks, so it builds and tests on Linux too. GitHub Actions runs the
-suite on every push and pull request, and the simulations every Monday
-(`.github/workflows/kit-tests.yml`).
-
-Debug builds add Testing Tools at the bottom of Settings (coins, tokens, miners, prestiges, a new
-day, every look); it's compiled out of Release builds.
+The kit also builds on Linux. GitHub runs the tests on every push to `main` and every pull request,
+and the simulations every Monday.
