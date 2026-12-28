@@ -1,10 +1,20 @@
 import SwiftUI
 import CryptoClickerKit
 
-enum AppTab: Hashable, CaseIterable, Identifiable {
+enum AppTab: String, Hashable, CaseIterable, Identifiable {
     case mine, shop, arcade, trophies, settings
 
     var id: Self { self }
+
+    /// The tab the app opens on: Mine. Debug builds open on the one named by the launch argument
+    /// `-openTab arcade`, for the screenshots the app check takes (see `.github/workflows`).
+    static var atLaunch: AppTab {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "openTab").flatMap(AppTab.init(rawValue:)) ?? .mine
+        #else
+        .mine
+        #endif
+    }
 }
 
 /// A short message that slides in at the top of the screen.

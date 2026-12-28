@@ -5,7 +5,7 @@ import CryptoClickerKit
 struct RootView: View {
     @Environment(GameStore.self) private var store
     @Environment(\.requestReview) private var requestReview
-    @State private var tab = AppTab.mine
+    @State private var tab = AppTab.atLaunch
     @State private var showingIncome = false
     /// Set when a tap on the greyed-out tab bar is turned away because a card round is on.
     @State private var showingRoundAlert = false

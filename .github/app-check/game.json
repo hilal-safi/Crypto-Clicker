@@ -1,0 +1,298 @@
+{
+ "achievementTiers": {
+  "airdrop-hunter": 1,
+  "collector": 1,
+  "combo-king": 1,
+  "exchanger": 1,
+  "line-clearer": 1,
+  "miner": 2,
+  "own-chromebook": 1,
+  "tapper": 1,
+  "token-safeMoon": 2,
+  "token-shibaInu": 1,
+  "upgrader": 1,
+  "whale-spotter": 1
+ },
+ "arcade": {
+  "casinoXPToday": 0,
+  "equipped": {},
+  "gamesThisWeek": [],
+  "gamesToday": [],
+  "isWeekPaid": false,
+  "weeklyGoals": 0,
+  "xp": 25
+ },
+ "boughtTokens": {
+  "safeMoon": {
+   "cost": 3080,
+   "count": 40
+  },
+  "shibaInu": {
+   "cost": 5394,
+   "count": 6
+  }
+ },
+ "coins": 13700000,
+ "created": 820175358.484449,
+ "daily": {
+  "challengesThisWeek": 0,
+  "daysIssued": 0,
+  "firstDay": "2026-12-28",
+  "quests": [],
+  "streak": 0
+ },
+ "difficulty": "normal",
+ "forkPointsClaimed": 0,
+ "forks": 0,
+ "gameID": "9156FB3C-D68C-4E7F-8FDB-0D0BBEFEF511",
+ "incomeHistory": [],
+ "journey": {
+  "coins": {},
+  "games": {
+   "blackjack": 820175358.484449,
+   "snake": 820175358.484449,
+   "tetris": 820175358.484449,
+   "videoPoker": 820175358.484449
+  },
+  "miners": {
+   "chromebook": 820175358.484449
+  },
+  "offlineMining": 820175358.484449
+ },
+ "lastUpdate": 820175358.484449,
+ "merge2048Daily": {
+  "bestScore": 0,
+  "stars": 0,
+  "totalStars": 0,
+  "wins": 0
+ },
+ "minerUpgrades": {},
+ "miners": {
+  "chromebook": 60
+ },
+ "offlineMiningLevel": 14,
+ "perks": [],
+ "powerUps": {
+  "offlineEfficiency": 12
+ },
+ "prestigePointsSpent": 0,
+ "recentAirdrops": [
+  {
+   "caught": true,
+   "coins": 68445,
+   "date": 820175358.499273,
+   "kind": "coins"
+  },
+  {
+   "caught": true,
+   "coins": 273780,
+   "date": 820175358.499273,
+   "kind": "whale"
+  }
+ ],
+ "recentTrades": [
+  {
+   "coins": 3080,
+   "date": 820175358.499273,
+   "quantity": 40,
+   "token": "safeMoon"
+  },
+  {
+   "coins": 5394,
+   "date": 820175358.499273,
+   "quantity": 6,
+   "token": "shibaInu"
+  }
+ ],
+ "recentWatchBatches": [],
+ "revision": 0,
+ "runForkMultiplier": 1,
+ "runStart": 820175358.484449,
+ "starterMilestones": [
+  "firstChromebook",
+  "firstGamePlayed",
+  "firstGameUnlocked",
+  "threeMiners"
+ ],
+ "starterPaid": {
+  "firstChromebook": 900,
+  "firstGamePlayed": 5400,
+  "threeMiners": 1800
+ },
+ "stats": {
+  "airdrops": 2,
+  "airdropsMissed": 0,
+  "bestAirdrop": 273780,
+  "bestCombo": 220,
+  "bestDaySteps": 0,
+  "bestTap": 2,
+  "blackjackBestStreak": 2,
+  "blackjackBiggestWin": 710,
+  "blackjackHands": 3,
+  "blackjackNaturals": 0,
+  "blackjackStreak": 0,
+  "blackjackWins": 2,
+  "brickBreakerBestLevel": 0,
+  "brickBreakerBestScore": 0,
+  "brickBreakerBestStreak": 0,
+  "brickBreakerBosses": 0,
+  "brickBreakerClassicBestLevel": 0,
+  "brickBreakerGames": 0,
+  "brickBreakerLevelsCleared": 0,
+  "brickBreakerPowerUps": 0,
+  "bricksBroken": 0,
+  "bubbleBestScore": 0,
+  "bubbleBestShot": 0,
+  "bubbleBestStreak": 0,
+  "bubbleBestWave": 0,
+  "bubbleBonuses": 0,
+  "bubbleFlashBestScore": 0,
+  "bubbleFlashes": 0,
+  "bubbleGames": 0,
+  "bubblesPopped": 0,
+  "bullRuns": 0,
+  "challengesCompleted": 0,
+  "coinsFromSales": 0,
+  "coinsSpentOnTokens": {
+   "safeMoon": 3080,
+   "shibaInu": 5394
+  },
+  "earnedFromAirdrops": 342225,
+  "earnedFromDaily": 0,
+  "earnedFromGames": 27912,
+  "earnedFromGoals": 41876,
+  "earnedFromIdle": 0,
+  "earnedFromSteps": 0,
+  "earnedFromTaps": 5000,
+  "earnedOffline": 0,
+  "forksPerformed": 0,
+  "invadersBestScore": 0,
+  "invadersBestStreak": 0,
+  "invadersBestWave": 0,
+  "invadersBosses": 0,
+  "invadersClassicBestWave": 0,
+  "invadersDestroyed": 0,
+  "invadersGames": 0,
+  "invadersPowerUps": 0,
+  "invadersVolleys": 0,
+  "invadersVolleysHit": 0,
+  "invadersWhales": 0,
+  "lifetimeCoins": 17391147,
+  "lifetimeSteps": 0,
+  "longestStreak": 0,
+  "maxOwned": {
+   "chromebook": 60
+  },
+  "maxTotalMiners": 60,
+  "maxUpgrades": 5,
+  "merge2048BestScore": 0,
+  "merge2048BestTile": 0,
+  "merge2048Games": 0,
+  "merge2048Goals": 0,
+  "merge2048Points": 0,
+  "minerUpgradesBought": 0,
+  "minersBought": 60,
+  "moonBestMultiplier": 0,
+  "moonBiggestWin": 0,
+  "moonCashOuts": 0,
+  "moonFlights": 0,
+  "moonPaidOut": 0,
+  "moonWagered": 0,
+  "peakIncome": 0,
+  "pokerBestHand": 0,
+  "pokerBiggestWin": 0,
+  "pokerHands": 0,
+  "pokerPaidOut": 0,
+  "pokerRoyals": 0,
+  "pokerWagered": 0,
+  "pokerWins": 0,
+  "powerUpLevelsBought": 12,
+  "pumpDumpBestCombo": 0,
+  "pumpDumpBestRound": 0,
+  "pumpDumpBestScore": 0,
+  "pumpDumpCoinsHit": 0,
+  "pumpDumpGames": 0,
+  "pumpDumpRoundsCleared": 0,
+  "pumpDumpScamsHit": 0,
+  "questsCompleted": 0,
+  "runCoins": 17391147,
+  "slotsBestMultiple": 0,
+  "slotsBiggestWin": 0,
+  "slotsBitcoins": 0,
+  "slotsFreeSpinRounds": 0,
+  "slotsFreeSpinsPlayed": 0,
+  "slotsJackpots": 0,
+  "slotsPaidOut": 0,
+  "slotsSpins": 0,
+  "slotsWagered": 0,
+  "slotsWins": 0,
+  "snakeBestCoins": 0,
+  "snakeBestScore": 0,
+  "snakeCoinsEaten": 0,
+  "snakeGames": 0,
+  "snakeLongest": 0,
+  "snakeLongestTime": 0,
+  "snakePowerUps": 0,
+  "snakeRushBestScore": 0,
+  "snakeRushes": 0,
+  "spent": 3691147,
+  "stepsPaid": 0,
+  "taps": 2500,
+  "tetrisBestCombo": 0,
+  "tetrisBestLevel": 4,
+  "tetrisBestScore": 4820,
+  "tetrisBestSprint": 0,
+  "tetrisGames": 1,
+  "tetrisLines": 31,
+  "tetrisSprints": 0,
+  "tetrisTetrises": 0,
+  "tokenSwapBestChain": 0,
+  "tokenSwapBestScore": 0,
+  "tokenSwapBlasts": 0,
+  "tokenSwapGames": 0,
+  "tokenSwapLevelWins": 0,
+  "tokenSwapLevelsPlayed": 0,
+  "tokenSwapRandomPlayed": 0,
+  "tokenSwapRandomWins": 0,
+  "tokenSwapTokens": 0,
+  "tokensBought": {
+   "safeMoon": 40,
+   "shibaInu": 6
+  },
+  "tokensBoughtWithPrice": {
+   "safeMoon": 40,
+   "shibaInu": 6
+  },
+  "tokensSold": 0,
+  "whaleAirdrops": 1
+ },
+ "steps": {
+  "counted": {},
+  "credited": {},
+  "isConnected": false,
+  "todaySteps": 0
+ },
+ "tokenSwap": {
+  "bestScores": [],
+  "dailyWins": 0,
+  "stars": []
+ },
+ "tokens": {
+  "safeMoon": 45,
+  "shibaInu": 6
+ },
+ "unlockedGames": [
+  "blackjack",
+  "snake",
+  "tetris",
+  "videoPoker"
+ ],
+ "upgrades": [
+  "automatedClicker",
+  "coinClicker",
+  "overclocking",
+  "stepBooster",
+  "upgradedClicker"
+ ],
+ "version": 18
+}

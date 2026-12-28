@@ -1,0 +1,38 @@
+# Builds the app, its widgets and the watch app with Xcode, then opens every tab in a simulator with
+# a sample game. The job fails if the app doesn't build or stops running; the screenshots are kept
+# with the run for a week.
+name: App check
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: app-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: xcodebuild -version && xcrun simctl list runtimes
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project "Crypto Clicker.xcodeproj" -scheme "Crypto Clicker" \
+            -configuration Debug -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: .*\.swift|BUILD" || true
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Open every tab
+        run: .github/app-check/screenshots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
+          retention-days: 7
