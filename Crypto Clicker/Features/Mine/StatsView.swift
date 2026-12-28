@@ -148,7 +148,7 @@ struct StatsPage: View {
             row("Biggest combo", CoinFormat.multiplier(game.comboMaxMultiplier))
             row("Combo speed", "\(CoinFormat.compact(game.comboSpeed))× · +0.1 every \(CoinFormat.compact(game.comboTapsPerStep)) taps")
             row("Power-up levels bought", CoinFormat.grouped(stats.powerUpLevelsBought))
-            row("Automatic taps", "\(CoinFormat.rate(game.autoTapsPerSecond)) a second · \(CoinFormat.percent(game.autoTapStrength)) of a tap")
+            row("Automatic taps", "\(CoinFormat.rate(game.autoTapsPerSecond)) a second · \(CoinFormat.percent(game.autoTapShare)) of a tap")
         }
 
         airdropSection(game)

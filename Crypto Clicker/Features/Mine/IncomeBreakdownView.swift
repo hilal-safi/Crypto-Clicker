@@ -56,7 +56,7 @@ struct IncomeBreakdownView: View {
                             }
                         case .autoTaps(let tapsRate):
                             IncomeSourceRow(title: String(localized: "Automatic taps"),
-                                            detail: String(localized: "\(CoinFormat.rate(game.autoTapsPerSecond)) a second · \(CoinFormat.percent(game.autoTapStrength)) of a tap each"),
+                                            detail: String(localized: "\(CoinFormat.rate(game.autoTapsPerSecond)) a second · \(CoinFormat.percent(game.autoTapShare)) of a tap each"),
                                             rate: rate(tapsRate), share: idle > 0 ? tapsRate / idle : 0) {
                                 Image(systemName: "hand.tap.fill")
                                     .font(.title3)
@@ -96,6 +96,9 @@ struct IncomeBreakdownView: View {
                     if game.tapPerkMultiplier != 1 {
                         row("Strong Fingers", CoinFormat.multiplier(game.tapPerkMultiplier))
                     }
+                    if game.tapBoosterMultiplier != 1 {
+                        row("Tap Booster", CoinFormat.multiplier(game.tapBoosterMultiplier))
+                    }
                     row("Each tap", amount(game.tapValue(at: now)), bold: true)
                     row("With the biggest combo (\(CoinFormat.multiplier(game.comboMaxMultiplier)))",
                         amount((game.tapValue(at: now) * game.comboMaxMultiplier).rounded()))
@@ -106,7 +109,7 @@ struct IncomeBreakdownView: View {
                 } header: {
                     Text("What a tap earns")
                 } footer: {
-                    SettingsNote("Upgrades raise the share, and power-ups the combo.")
+                    SettingsNote("Upgrades raise the share, power-ups the rest.")
                 }
 
                 Section("Other ways coins arrive") {

@@ -596,6 +596,23 @@ struct ProductionTests {
         #expect(approx(magnet.whaleAmount, plain.whaleAmount * 1.4, tolerance: 1))
     }
 
+    @Test func tapBoosterRaisesYourOwnTapsAndNotTheAutomaticOnes() {
+        #expect((0..<3).map { PowerUpID.tapBooster.shopPrice(afterLevel: $0) } == [1e7, 1e10, 1e13])
+        var game = GameState.make(coins: 2e13, miners: [.server: 100], upgrades: [.automatedClicker, .neuralInterface])
+        #expect(!game.isRevealed(.tapBooster))
+        game.stats.lifetimeCoins = 1e6
+        #expect(game.isRevealed(.tapBooster)) // No prestige needed.
+        let tap = game.tapValue(at: t0), idle = game.baseIdleIncome, share = game.autoTapShare
+        for level in 1...3 {
+            let bought = game.buyPowerUp(.tapBooster)
+            #expect(bought)
+            #expect(approx(game.tapValue(at: t0), tap * pow(1.25, Double(level)), tolerance: 1e-3), "level \(level)")
+            #expect(game.baseIdleIncome == idle, "level \(level)")
+        }
+        #expect(game.powerUpPrice(.tapBooster) == nil)
+        #expect(approx(game.autoTapShare, share / 1.953125)) // The same coins are less of a bigger tap.
+    }
+
     @Test func theDearestUpgradesWaitForPrestiges() {
         var game = GameState.make()
         game.stats.runCoins = 1e18
@@ -609,12 +626,19 @@ struct ProductionTests {
         #expect(game.isRevealed(.dysonSwarm) && game.isRevealed(.blackHoleEngine))
         game.stats.runCoins = 1.9e17 // Under a tenth of its price.
         #expect(game.isRevealed(.dysonSwarm) && !game.isRevealed(.blackHoleEngine))
-        #expect(UpgradeID.allCases.filter { $0.prestigesNeeded > 0 } == [.satoshisTouch, .geothermalPlant, .dysonSwarm, .blackHoleEngine, .proofOfStride])
+        #expect(UpgradeID.allCases.filter { $0.prestigesNeeded > 0 } == [.satoshisTouch, .geothermalPlant, .dysonSwarm, .blackHoleEngine, .proofOfStride, .bonusReward4])
+        // Bonus Reward IV is the late game's: about 10 quintillion, after the fifth prestige.
+        game.stats.runCoins = 1e19
+        game.unlockedGames = [.tetris] // Its upgrades wait for a game to play.
+        #expect(!game.isRevealed(.bonusReward4))
+        game.stats.prestiges = 5
+        #expect(game.isRevealed(.bonusReward4))
+        #expect((0.95e19...1.05e19).contains(UpgradeID.bonusReward4.cost))
     }
 
     @Test func offlineEfficiencyIsTheFirstPowerUpSoTheShopListsItUnderOfflineMining() {
         #expect(PowerUpID.allCases.first == .offlineEfficiency)
-        #expect(Array(PowerUpID.allCases.dropFirst()) == [.comboBooster, .quickCombos, .comboKeeper, .airdropMagnet, .bullRunBooster])
+        #expect(Array(PowerUpID.allCases.dropFirst()) == [.comboBooster, .quickCombos, .comboKeeper, .tapBooster, .airdropMagnet, .bullRunBooster])
     }
 
     @Test func offlineEfficiencyStartsAt5PercentAndAddsHalfAPercentPerLevel() {
@@ -699,9 +723,9 @@ struct ProductionTests {
 
     @Test func multipliersStackMultiplicatively() {
         let state = GameState.make(upgrades: [.stepBooster, .upgradedStepBooster, .ultimateStepBooster, .proofOfStride, .megaStepBooster,
-                                              .gigaStepBooster, .bonusReward1, .bonusReward2, .bonusReward3])
+                                              .gigaStepBooster, .bonusReward1, .bonusReward2, .bonusReward3, .bonusReward4])
         #expect(approx(state.stepMultiplier, 187.2)) // 1.3 × 1.6 × 2 × 3 × 3 × 5
-        #expect(approx(state.miniGameMultiplier, 10.5)) // 2 × 1.75 × 3
+        #expect(approx(state.miniGameMultiplier, 45)) // 2 × 2.5 × 3 × 3
     }
 }
 

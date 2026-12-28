@@ -829,6 +829,7 @@ extension PowerUpID {
         case .quickCombos: Color(red: 0.05, green: 0.62, blue: 0.62)
         case .comboKeeper: Color(red: 0.18, green: 0.48, blue: 0.95)
         case .offlineEfficiency: Color(red: 0.36, green: 0.34, blue: 0.84)
+        case .tapBooster: Color(red: 0.78, green: 0.46, blue: 0.02)
         case .airdropMagnet: Color(red: 0.80, green: 0.22, blue: 0.62)
         case .bullRunBooster: Color(red: 0.10, green: 0.62, blue: 0.30)
         }

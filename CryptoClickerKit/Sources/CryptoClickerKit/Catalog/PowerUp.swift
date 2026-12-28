@@ -7,12 +7,13 @@ import Foundation
 /// so the Shop lists it right under Offline Mining. Three build up the coin's combo: Combo Booster
 /// raises the biggest combo from ×2 to ×15 (half a step a level for six levels, then a whole one
 /// for ten), Quick Combos makes each step of a combo come sooner, up to 6 times as fast, and
-/// Combo Keeper gives more time between taps before a combo ends, up to 3 seconds. The last two
+/// Combo Keeper gives more time between taps before a combo ends, up to 3 seconds. Tap Booster makes
+/// the player's own taps (not the automatic ones) earn a quarter more, three times. The last two
 /// are for the late game: Airdrop Magnet makes coin and whale airdrops pay up to twice as much,
 /// and Bull Run Booster raises a Bull Run's multiplier from ×7 to ×12. Each climbs at its own
 /// steady rate to the end, so the last levels of the combo power-ups cost 1.3 to 13 quintillion.
 public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
-    case offlineEfficiency, comboBooster, quickCombos, comboKeeper, airdropMagnet, bullRunBooster
+    case offlineEfficiency, comboBooster, quickCombos, comboKeeper, tapBooster, airdropMagnet, bullRunBooster
 
     public var id: String { rawValue }
 
@@ -33,6 +34,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .comboBooster: localized("Combo Booster")
         case .quickCombos: localized("Quick Combos")
         case .comboKeeper: localized("Combo Keeper")
+        case .tapBooster: localized("Tap Booster")
         case .offlineEfficiency: localized("Offline Efficiency")
         case .airdropMagnet: localized("Airdrop Magnet")
         case .bullRunBooster: localized("Bull Run Booster")
@@ -45,6 +47,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .comboBooster: "flame.fill"
         case .quickCombos: "hare.fill"
         case .comboKeeper: "timer"
+        case .tapBooster: "hand.point.up.left.fill"
         case .offlineEfficiency: "gauge.with.dots.needle.67percent"
         case .airdropMagnet: "gift.fill"
         case .bullRunBooster: "chart.line.uptrend.xyaxis"
@@ -59,6 +62,8 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
             localized("Combos build faster, up to \(CoinFormat.compact(Self.quickTop))× as fast.")
         case .comboKeeper:
             localized("A combo waits longer for your next tap, up to \(Self.seconds(Self.keeperTop)).")
+        case .tapBooster:
+            localized("Your own taps earn more, up to \(CoinFormat.compact(amount(atLevel: maxLevel)))×.")
         case .offlineEfficiency:
             localized("Miners earn more while the app is closed, up to your full income.")
         case .airdropMagnet:
@@ -74,6 +79,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .quickCombos: Tuning.quickCombosLevels + Tuning.quickCombosTopLevels
         case .comboKeeper: Tuning.comboKeeperLevels + Tuning.comboKeeperTopLevels
         case .offlineEfficiency: Tuning.offlineEfficiencyPrices.count
+        case .tapBooster: Tuning.tapBoosterPrices.count
         case .airdropMagnet: Tuning.airdropMagnetPrices.count
         case .bullRunBooster: Tuning.bullRunBoosterPrices.count
         }
@@ -100,7 +106,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .comboBooster: Tuning.comboBoosterLevels
         case .quickCombos: Tuning.quickCombosLevels
         case .comboKeeper: Tuning.comboKeeperLevels
-        case .offlineEfficiency, .airdropMagnet, .bullRunBooster: 0
+        case .offlineEfficiency, .tapBooster, .airdropMagnet, .bullRunBooster: 0
         }
     }
 
@@ -124,6 +130,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
             staged(Tuning.comboKeeperLevels, Tuning.comboKeeperBaseCost, Tuning.comboKeeperCostGrowth,
                    Tuning.comboKeeperTopBaseCost, Tuning.comboKeeperTopCostGrowth)
         case .offlineEfficiency: listed(Tuning.offlineEfficiencyPrices)
+        case .tapBooster: listed(Tuning.tapBoosterPrices)
         case .airdropMagnet: listed(Tuning.airdropMagnetPrices)
         case .bullRunBooster: listed(Tuning.bullRunBoosterPrices)
         }
@@ -142,6 +149,8 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
             localized("Combos wait \(Self.seconds(Self.keeperWindow(level: level))) between taps")
         case .offlineEfficiency:
             localized("Time away pays \(Self.percent(level: level)) of your income")
+        case .tapBooster:
+            localized("Your own taps earn \(CoinFormat.compact(amount(atLevel: Int(level))))× as much")
         case .airdropMagnet:
             localized("Coin and whale airdrops pay \(CoinFormat.compact(amount(atLevel: Int(level))))× as much")
         case .bullRunBooster:
@@ -158,7 +167,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     /// An `amount(atLevel:)` written as `value(atLevel:)` writes it, for the ends of the Shop's bar.
     public func valueText(_ amount: Double) -> String {
         switch self {
-        case .comboBooster, .bullRunBooster: "×\(CoinFormat.compact(amount))"
+        case .comboBooster, .tapBooster, .bullRunBooster: "×\(CoinFormat.compact(amount))"
         case .quickCombos: localized("\(CoinFormat.compact(amount))× as fast")
         case .comboKeeper: Self.seconds(amount)
         case .offlineEfficiency: CoinFormat.percent(amount)
@@ -169,7 +178,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     /// What `value(atLevel:)` shows, as a number, so the purchase popup can say how many times a
     /// level raised it and the Shop's bar how far along it is: the biggest combo, how fast combos
     /// build, the seconds a combo waits, the share of the income time away pays, how many times
-    /// airdrops pay, or a Bull Run's multiplier.
+    /// taps or airdrops pay, or a Bull Run's multiplier.
     public func amount(atLevel level: Int) -> Double {
         let level = Double(min(max(0, level), maxLevel))
         return switch self {
@@ -177,6 +186,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .quickCombos: 1 + level * Tuning.quickComboStep
         case .comboKeeper: Self.keeperWindow(level: level)
         case .offlineEfficiency: Tuning.offlineEfficiencyPercent(level: Int(level)) / 100
+        case .tapBooster: pow(Tuning.tapBoosterFactor, level)
         case .airdropMagnet: 1 + level * Tuning.airdropMagnetStep
         case .bullRunBooster: Tuning.bullRunMultiplier + level * Tuning.bullRunBoosterStep
         }
@@ -189,6 +199,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .quickCombos: localized("Combo speed")
         case .comboKeeper: localized("Time between taps")
         case .offlineEfficiency: localized("Income while away")
+        case .tapBooster: localized("Your taps")
         case .airdropMagnet: localized("Airdrop coins")
         case .bullRunBooster: localized("Bull Run")
         }

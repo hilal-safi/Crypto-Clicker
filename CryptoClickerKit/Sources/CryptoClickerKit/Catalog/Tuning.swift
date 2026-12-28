@@ -20,7 +20,7 @@ import Foundation
 /// - A minute of skilled arcade play pays about four minutes of income before its reward bonuses,
 ///   level with what 21 Million pays at its cap, and the other casino games pay a little less
 ///   (`ArcadeBalanceTests`, `CasinoReturnTests`). The Bonus Rewards and Arcade Champion multiply
-///   it up to 15.75 times, so an average player's minute then pays about half what a minute of
+///   it up to 67.5 times, so an average player's minute then pays about what a minute of
 ///   tapping at the top combo does.
 ///
 /// Prices in the catalogs are list prices: `scaledPrice` sets the pace. Coin amounts here are whole
@@ -61,9 +61,9 @@ public enum Tuning {
 
     /// Prestiges before Airdrop Magnet and Bull Run Booster appear in the Shop.
     public static let latePowerUpPrestiges = [2, 3]
-    /// Prestiges before Satoshi's Touch, the Geothermal Plant, the Dyson Swarm, Proof of Stride and
-    /// the Black Hole Engine appear in the Shop.
-    public static let lateUpgradePrestiges = [1, 2, 3, 2, 3]
+    /// Prestiges before Satoshi's Touch, the Geothermal Plant, the Dyson Swarm, Proof of Stride, the
+    /// Black Hole Engine and Bonus Reward IV appear in the Shop.
+    public static let lateUpgradePrestiges = [1, 2, 3, 2, 3, 5]
 
     // MARK: Prices
     /// Every miner from the Server up (the ones the first half hour doesn't reach) costs this much
@@ -152,6 +152,12 @@ public enum Tuning {
     /// two, its last around the first prestige.
     public static let comboKeeperBaseCost = 75_000.0
     public static let comboKeeperCostGrowth = 10.0
+
+    // MARK: Tap Booster
+    /// Each level makes the player's own taps earn this many times as much, to 1.95 times at the
+    /// third. Automatic taps stay as they are. Its Shop prices, on Normal.
+    public static let tapBoosterFactor = 1.25
+    public static let tapBoosterPrices: [Double] = [1e7, 1e10, 1e13]
 
     // MARK: Late power-ups
     /// Airdrop Magnet: each level makes coin and whale airdrops pay this much more (0.2 is 20%), to

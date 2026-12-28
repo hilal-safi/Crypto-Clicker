@@ -542,6 +542,9 @@ struct ComboTests {
         #expect(PowerUpID.bullRunBooster.effect(atLevel: 5) == "Bull Runs multiply production ×12")
         #expect(PowerUpID.quickCombos.effect(atLevel: 2) == "Combos build 2× as fast")
         #expect(PowerUpID.comboKeeper.effect(atLevel: 2) == "Combos wait 1s between taps")
+        #expect((0...3).map(PowerUpID.tapBooster.value) == ["×1", "×1.25", "×1.56", "×1.95"])
+        #expect(PowerUpID.tapBooster.effect(atLevel: 1) == "Your own taps earn 1.25× as much")
+        #expect(PowerUpID.tapBooster.summary == "Your own taps earn more, up to 1.95×.")
         #expect(PowerUpID.comboBooster.summary.contains("×15"))
         #expect(PowerUpID.quickCombos.summary.contains("6×"))
         #expect(PowerUpID.comboKeeper.summary.contains("3s"))
@@ -758,8 +761,8 @@ struct AchievementTests {
             #expect((achievement.emoji == nil) != (achievement.imageName == nil))
         }
         // Every upgrade but the step boosters, which a device without Apple Health doesn't offer.
-        #expect(all.first { $0.id == "upgrader" }?.thresholds.last == 21)
-        #expect(UpgradeID.allCases.count == 27)
+        #expect(all.first { $0.id == "upgrader" }?.thresholds.last == 22)
+        #expect(UpgradeID.allCases.count == 28)
         // Fleets need fewer of the dearer tiers: what a long game owns (see `fleetThresholds`).
         #expect(all.first { $0.id == "own-chromebook" }?.thresholds == [25, 100, 250, 440])
         #expect(all.first { $0.id == "own-galacticHashnet" }?.thresholds == [25, 40, 130, 180])

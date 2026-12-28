@@ -35,7 +35,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
     case overclocking, liquidCooling, fiberUplink, asicChips, immersionCooling, solarFarm, fusionReactor, geothermalPlant, dysonSwarm
     case blackHoleEngine
     case stepBooster, upgradedStepBooster, ultimateStepBooster, gigaStepBooster, megaStepBooster, proofOfStride
-    case bonusReward1, bonusReward2, bonusReward3
+    case bonusReward1, bonusReward2, bonusReward3, bonusReward4
 
     public var id: String { rawValue }
 
@@ -68,6 +68,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .bonusReward1: localized("Bonus Reward I")
         case .bonusReward2: localized("Bonus Reward II")
         case .bonusReward3: localized("Bonus Reward III")
+        case .bonusReward4: localized("Bonus Reward IV")
         }
     }
 
@@ -101,6 +102,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .bonusReward1: "gift.fill"
         case .bonusReward2: "star.fill"
         case .bonusReward3: "crown.fill"
+        case .bonusReward4: "trophy.fill"
         }
     }
 
@@ -117,6 +119,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .dysonSwarm: Tuning.lateUpgradePrestiges[2]
         case .proofOfStride: Tuning.lateUpgradePrestiges[3]
         case .blackHoleEngine: Tuning.lateUpgradePrestiges[4]
+        case .bonusReward4: Tuning.lateUpgradePrestiges[5]
         default: 0
         }
     }
@@ -174,6 +177,8 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .bonusReward1: 50_000
         case .bonusReward2: 50_000_000
         case .bonusReward3: 50_000_000_000
+        // The late game's: about 10 quintillion in the Shop, after the fifth prestige.
+        case .bonusReward4: 4_350_000_000_000_000_000
         }
     }
 
@@ -208,9 +213,10 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .gigaStepBooster, .megaStepBooster: .steps(3)
         case .proofOfStride: .steps(5)
         case .bonusReward1: .miniGames(2)
-        case .bonusReward2: .miniGames(1.75)
-        // All three together make mini-game rewards 10.5 times as big: 2 × 1.75 × 3.
-        case .bonusReward3: .miniGames(3)
+        case .bonusReward2: .miniGames(2.5)
+        // The first three together make mini-game rewards 15 times as big, and the fourth, for the
+        // late game, 45 times: 2 × 2.5 × 3 × 3.
+        case .bonusReward3, .bonusReward4: .miniGames(3)
         }
     }
 

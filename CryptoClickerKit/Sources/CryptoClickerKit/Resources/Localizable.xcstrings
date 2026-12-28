@@ -435,6 +435,9 @@
     "Bonus Reward III" : {
 
     },
+    "Bonus Reward IV" : {
+
+    },
     "Boom Town" : {
 
     },
@@ -2483,6 +2486,9 @@
     "Tap a coin the moment it lists, before it's delisted. A tap counts as soon as your finger touches." : {
 
     },
+    "Tap Booster" : {
+
+    },
     "Tap cards to HODL · Draw" : {
 
     },
@@ -2902,6 +2908,15 @@
 
     },
     "Your next prestige point" : {
+
+    },
+    "Your own taps earn %@× as much" : {
+
+    },
+    "Your own taps earn more, up to %@×." : {
+
+    },
+    "Your taps" : {
 
     }
   },

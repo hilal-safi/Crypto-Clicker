@@ -267,9 +267,19 @@ extension GameState {
     /// Strong Fingers makes every tap earn 50% more.
     public var tapPerkMultiplier: Double { hasPerk(.strongFingers) ? 1.5 : 1 }
 
-    /// Coins one tap earns with `production` coins per second: the flat part plus a share of
-    /// production, rounded to a whole coin and never less than one.
+    /// Tap Booster makes the player's own taps earn more.
+    public var tapBoosterMultiplier: Double {
+        PowerUpID.tapBooster.amount(atLevel: powerUpLevel(.tapBooster))
+    }
+
+    /// Coins one of the player's taps earns with `production` coins per second: the flat part plus
+    /// a share of production, with Tap Booster, rounded to a whole coin and never less than one.
     func tapValue(production: Double) -> Double {
+        Self.wholeCoins((tapBase + tapShare * production) * tapPerkMultiplier * tapBoosterMultiplier, minimum: 1)
+    }
+
+    /// The same without Tap Booster, which automatic taps don't get.
+    private func plainTapValue(production: Double) -> Double {
         Self.wholeCoins((tapBase + tapShare * production) * tapPerkMultiplier, minimum: 1)
     }
 
@@ -278,14 +288,18 @@ extension GameState {
     /// What a tap earns without a boost: what purchases change, for the Shop's purchase popup.
     public var baseTapValue: Double { tapValue(production: baseProduction) }
 
-    /// What an automatic tap is worth, as a share of a tap: Auto Clicker Pro doubles it.
-    public var autoTapStrength: Double {
+    /// What an automatic tap is worth, as a share of a tap without Tap Booster: Auto Clicker Pro
+    /// doubles it.
+    var autoTapStrength: Double {
         Tuning.autoTapStrength * (hasPerk(.autoClickerPro) ? 2 : 1)
     }
 
+    /// What an automatic tap is worth, as a share of one of the player's taps now.
+    public var autoTapShare: Double { autoTapStrength / tapBoosterMultiplier }
+
     /// Coins per second from automatic taps.
     func autoTapIncome(production: Double) -> Double {
-        autoTapsPerSecond * autoTapStrength * tapValue(production: production)
+        autoTapsPerSecond * autoTapStrength * plainTapValue(production: production)
     }
 
     /// Income that arrives without any input: miners plus automatic taps.

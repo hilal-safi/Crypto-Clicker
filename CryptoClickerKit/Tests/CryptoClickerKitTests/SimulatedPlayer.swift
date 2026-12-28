@@ -157,7 +157,7 @@ struct SimulatedPlayer {
 
     /// An average player's arcade game: the same score whatever they've bought, worth about 90
     /// seconds of income per minute played before the reward bonuses (the Bonus Rewards and Arcade
-    /// Champion, up to ×15.75), paid through the game's own reward, so the bonuses, quests,
+    /// Champion, up to ×67.5), paid through the game's own reward, so the bonuses, quests,
     /// challenges, Arcade Rank and the week's variety goal all count.
     private mutating func playArcade(minutes: Double) {
         let games = MiniGame.allCases.filter { !$0.isCasino && game.isUnlocked($0) }
