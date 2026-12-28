@@ -280,6 +280,8 @@ final class GameStore {
     /// When airdrops fall and go.
     @ObservationIgnored var airdrops = AirdropSchedule()
     @ObservationIgnored var lastTapAt = Date.distantPast
+    /// The combo as of that tap. What's left of it now is `comboStreak`.
+    @ObservationIgnored var lastTapStreak = 0
     /// What the last action earned toward Arcade Rank (`nil` when it finished no game), for the
     /// result screen that action leads to. Read right after a game's finish call.
     @ObservationIgnored private(set) var lastArcadeAward: ArcadeAward?
@@ -364,7 +366,7 @@ final class GameStore {
             if isInForeground { catchUp(to: .now) }
             isInForeground = false
             clearAirdrop()
-            comboStreak = 0
+            endCombo()
             // Backed up as the app leaves, before the save (which backs up at most every ten
             // minutes, so it doesn't again now).
             if !isSaveLocked {
@@ -486,7 +488,10 @@ final class GameStore {
     private func tick(at now: Date) {
         guard isInForeground else { return }
         catchUp(to: now)
-        if comboStreak > 0 && now.timeIntervalSince(lastTapAt) > state.comboWindow { comboStreak = 0 }
+        if comboStreak > 0 {
+            let left = state.comboStreak(lastTapStreak, after: now.timeIntervalSince(lastTapAt))
+            if left != comboStreak { comboStreak = left }
+        }
         updateAirdrop(at: now)
         refreshMarket(at: now)
         refreshDaily(at: now)
@@ -684,7 +689,7 @@ final class GameStore {
         toasts = []
         clearAirdrop()
         welcomeBack = nil
-        comboStreak = 0
+        endCombo()
         scheduleAirdrop(from: .now)
         refreshDaily(at: .now, force: true)
         backups.backUp(state, force: true)
@@ -702,7 +707,7 @@ final class GameStore {
         toasts = []
         clearAirdrop()
         welcomeBack = nil
-        comboStreak = 0
+        endCombo()
         scheduleAirdrop(from: .now)
         refreshDaily(at: .now, force: true)
         save()

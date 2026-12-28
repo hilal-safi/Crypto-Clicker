@@ -50,7 +50,7 @@ extension GameState {
 
     /// How many times faster production would run after prestiging now, from the bonus alone.
     public var prestigeSpeedUp: Double {
-        (1 + prestigeGain(prestigePoints + claimablePrestigePoints)) / prestigeBonus
+        (1 + prestigeGain(prestigePoints + claimablePrestigePoints)) * veteranBonus(prestiges: stats.prestiges + 1) / prestigeBonus
     }
 
     /// How much faster a prestige's points must make production before the Shop suggests it
@@ -102,11 +102,12 @@ extension GameState {
         if !hasPerk(.engineeringTeam) { minerUpgrades = [:] }
         let keepsProduction = hasPerk(.blueprints)
         let keepsTapping = hasPerk(.muscleMemory)
+        let keepsOthers = hasPerk(.seasonPass)
         upgrades = upgrades.filter { upgrade in
             switch upgrade.category {
             case .production: keepsProduction
             case .tapping: keepsTapping
-            case .steps, .miniGames: false
+            case .steps, .miniGames: keepsOthers
             }
         }
         boost = nil
@@ -115,12 +116,14 @@ extension GameState {
         runStart = now
         lastUpdate = now
         for (miner, count) in startingMiners { give(miner, count: count) }
+        if hasPerk(.openingBell) { startBullRun(duration: Tuning.openingBellDuration, at: now) }
         rescaleQuestsForNewRun(previousIncome: previousIncome)
         return gained
     }
 
     /// The miners a run starts with: the biggest start a perk gives, or none.
     public var startingMiners: [MinerID: Int] {
+        if hasPerk(.grandStart) { return Tuning.grandStartMiners }
         if hasPerk(.flyingStart) { return Tuning.flyingStartMiners }
         if hasPerk(.biggerHeadStart) { return Tuning.biggerHeadStartMiners }
         return hasPerk(.headStart) ? Tuning.headStartMiners : [:]

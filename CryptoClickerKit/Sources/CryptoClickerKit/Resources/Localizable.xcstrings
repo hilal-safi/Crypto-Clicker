@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "+%@ production for every prestige, up to +%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "+%1$@ production for every prestige, up to +%2$@"
+          }
+        }
+      }
+    },
     ", then the Asteroid Harvester and the Galactic Hashnet." : {
 
     },
@@ -136,6 +146,16 @@
     "+1 automatic tap per second, worth %@ of a tap" : {
 
     },
+    "1 tap in %lld pays %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1 tap in %1$lld pays %2$@"
+          }
+        }
+      }
+    },
     "2× Rocket" : {
 
     },
@@ -205,6 +225,9 @@
 
     },
     "A mining network across the galaxy." : {
+
+    },
+    "A missed beat halves your combo instead of ending it" : {
 
     },
     "A narrower paddle and a faster ball, and points pay 20% more." : {
@@ -1245,6 +1268,9 @@
     "GPU Rig" : {
 
     },
+    "Grand Start" : {
+
+    },
     "Green" : {
 
     },
@@ -1400,6 +1426,9 @@
 
     },
     "Keep miner Mk upgrades when you prestige" : {
+
+    },
+    "Keep mini-game and step upgrades when you prestige" : {
 
     },
     "Keep one column open: gas rows leave their gap under it, so one long piece clears them with your own rows." : {
@@ -1790,6 +1819,9 @@
 
     },
     "Open" : {
+
+    },
+    "Opening Bell" : {
 
     },
     "Or on the well: tap to rotate, drag sideways to move, swipe down to drop at once, and swipe up to hold." : {
@@ -2184,6 +2216,9 @@
     "Score in a single Hash Chain game" : {
 
     },
+    "Season Pass" : {
+
+    },
     "Sell %@ tokens on the market" : {
 
     },
@@ -2397,6 +2432,12 @@
 
     },
     "Start every run with 10 Chromebooks, 10 Desktops and 5 GPU Rigs" : {
+
+    },
+    "Start every run with 100 of each miner up to the AI Miner" : {
+
+    },
+    "Start every run with a %lld-minute Bull Run" : {
 
     },
     "Started mining" : {
@@ -2740,6 +2781,9 @@
     "Ultimate Step Booster" : {
 
     },
+    "Unbroken" : {
+
+    },
     "Undo" : {
 
     },
@@ -2768,6 +2812,9 @@
 
     },
     "Velvet" : {
+
+    },
+    "Veteran" : {
 
     },
     "Video 5×3" : {

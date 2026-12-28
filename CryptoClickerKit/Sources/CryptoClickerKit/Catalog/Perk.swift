@@ -22,9 +22,9 @@ public enum PerkBranch: String, CaseIterable, Sendable, Identifiable {
 /// bonus they give: that bonus counts every point ever earned. Some perks need another first.
 public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
     case headStart, blueprints, bulkDiscount, engineeringTeam, compoundInterest
-    case biggerHeadStart, flyingStart, hodl
-    case strongFingers, muscleMemory, comboMaster, autoClickerPro
-    case airdropRadar, bullMarket, whaleWatcher, marketInsider, arcadeChampion, marathon, luckyStreak
+    case biggerHeadStart, flyingStart, hodl, grandStart, veteran
+    case strongFingers, muscleMemory, comboMaster, autoClickerPro, unbroken, goldenTouch
+    case airdropRadar, bullMarket, whaleWatcher, marketInsider, arcadeChampion, marathon, luckyStreak, seasonPass, openingBell
 
     public var id: String { rawValue }
 
@@ -38,10 +38,14 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .biggerHeadStart: localized("Bigger Head Start")
         case .flyingStart: localized("Flying Start")
         case .hodl: localized("HODL")
+        case .grandStart: localized("Grand Start")
+        case .veteran: localized("Veteran")
         case .strongFingers: localized("Strong Fingers")
         case .muscleMemory: localized("Muscle Memory")
         case .comboMaster: localized("Combo Master")
         case .autoClickerPro: localized("Auto Clicker Pro")
+        case .unbroken: localized("Unbroken")
+        case .goldenTouch: localized("Golden Touch")
         case .airdropRadar: localized("Airdrop Radar")
         case .bullMarket: localized("Bull Market")
         case .whaleWatcher: localized("Whale Watcher")
@@ -49,6 +53,8 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .arcadeChampion: localized("Arcade Champion")
         case .marathon: localized("Marathon")
         case .luckyStreak: localized("Lucky Streak")
+        case .seasonPass: localized("Season Pass")
+        case .openingBell: localized("Opening Bell")
         }
     }
 
@@ -62,10 +68,16 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .biggerHeadStart: localized("Start every run with 25 Chromebooks, 25 Desktops, 20 GPU Rigs, 10 Servers and 5 Data Centers")
         case .flyingStart: localized("Start every run with 50 of each miner up to the Data Center, and 25 Mine Centers and Robot Assistants")
         case .hodl: localized("Keep every power-up when you prestige")
+        case .grandStart: localized("Start every run with 100 of each miner up to the AI Miner")
+        case .veteran:
+            localized("+\(CoinFormat.percent(Tuning.veteranStep)) production for every prestige, up to +\(CoinFormat.percent(Tuning.veteranStep * Double(Tuning.veteranPrestiges)))")
         case .strongFingers: localized("Taps earn 50% more")
         case .muscleMemory: localized("Keep tapping upgrades when you prestige")
         case .comboMaster: localized("Combos build twice as fast and reach at least ×3")
         case .autoClickerPro: localized("Automatic taps are worth twice as much: \(CoinFormat.percent(Tuning.autoTapStrength * 2)) of a tap")
+        case .unbroken: localized("A missed beat halves your combo instead of ending it")
+        case .goldenTouch:
+            localized("1 tap in \(Tuning.goldenTapOdds) pays \(CoinFormat.multiplier(Tuning.goldenTapMultiplier))")
         case .airdropRadar: localized("Airdrops come every 2–4 minutes and stay for 30 seconds")
         case .bullMarket: localized("Bull Runs last 2 minutes")
         case .whaleWatcher: localized("Whale airdrops are three times as likely")
@@ -73,6 +85,8 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .arcadeChampion: localized("Mini-game and casino coin rewards ×1.5")
         case .marathon: localized("Steps earn ×2")
         case .luckyStreak: localized("Daily quest and streak rewards ×2")
+        case .seasonPass: localized("Keep mini-game and step upgrades when you prestige")
+        case .openingBell: localized("Start every run with a \(Int(Tuning.openingBellDuration / 60))-minute Bull Run")
         }
     }
 
@@ -83,6 +97,8 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .biggerHeadStart: "flag.2.crossed.fill"
         case .flyingStart: "airplane.departure"
         case .hodl: "hand.raised.fill"
+        case .grandStart: "building.2.fill"
+        case .veteran: "medal.fill"
         case .blueprints: "doc.text.fill"
         case .bulkDiscount: "tag.fill"
         case .engineeringTeam: "wrench.and.screwdriver.fill"
@@ -91,6 +107,8 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .muscleMemory: "brain.fill"
         case .comboMaster: "flame.fill"
         case .autoClickerPro: "cursorarrow.click.2"
+        case .unbroken: "link"
+        case .goldenTouch: "sparkles"
         case .airdropRadar: "dot.radiowaves.left.and.right"
         case .bullMarket: "chart.bar.fill"
         case .whaleWatcher: "binoculars.fill"
@@ -98,12 +116,14 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .arcadeChampion: "gamecontroller.fill"
         case .marathon: "figure.run"
         case .luckyStreak: "calendar.badge.checkmark"
+        case .seasonPass: "ticket.fill"
+        case .openingBell: "bell.fill"
         }
     }
 
     /// Price in prestige points: each perk costs about half again to twice the one before, as points
-    /// grow. The first prestige affords a few cheap perks, and the last one comes after about three
-    /// weeks of prestiging.
+    /// grow. The first prestige affords a few cheap perks, and Flying Start comes after about three weeks
+    /// of prestiging. The last six are for the late game, one every prestige or two from there.
     public var cost: Int {
         switch self {
         case .headStart: 1
@@ -125,6 +145,12 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .compoundInterest: 6_000
         case .hodl: 12_000
         case .flyingStart: 24_000
+        case .seasonPass: 200_000
+        case .grandStart: 1_000_000
+        case .unbroken: 2_500_000
+        case .openingBell: 7_000_000
+        case .veteran: 15_000_000
+        case .goldenTouch: 40_000_000
         }
     }
 
@@ -137,18 +163,26 @@ public enum PerkID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .compoundInterest: .bulkDiscount
         case .biggerHeadStart: .headStart
         case .flyingStart: .biggerHeadStart
+        case .grandStart: .flyingStart
+        case .veteran: .compoundInterest
         case .muscleMemory, .comboMaster: .strongFingers
         case .autoClickerPro: .muscleMemory
+        case .unbroken: .comboMaster
+        case .goldenTouch: .autoClickerPro
         case .bullMarket, .whaleWatcher: .airdropRadar
+        case .seasonPass: .arcadeChampion
+        case .openingBell: .bullMarket
         default: nil
         }
     }
 
     public var branch: PerkBranch {
         switch self {
-        case .headStart, .blueprints, .bulkDiscount, .engineeringTeam, .compoundInterest, .biggerHeadStart, .flyingStart, .hodl: .mining
-        case .strongFingers, .muscleMemory, .comboMaster, .autoClickerPro: .tapping
-        case .airdropRadar, .bullMarket, .whaleWatcher, .marketInsider, .arcadeChampion, .marathon, .luckyStreak: .fortune
+        case .headStart, .blueprints, .bulkDiscount, .engineeringTeam, .compoundInterest, .biggerHeadStart, .flyingStart, .hodl,
+             .grandStart, .veteran: .mining
+        case .strongFingers, .muscleMemory, .comboMaster, .autoClickerPro, .unbroken, .goldenTouch: .tapping
+        case .airdropRadar, .bullMarket, .whaleWatcher, .marketInsider, .arcadeChampion, .marathon, .luckyStreak,
+             .seasonPass, .openingBell: .fortune
         }
     }
 }

@@ -5,15 +5,25 @@ import CryptoClickerKit
 extension GameStore {
     // MARK: Actions
 
-    /// Taps the coin. Taps in quick succession build a combo. Returns the coins this tap earned.
+    /// Taps the coin. Taps in quick succession build a combo. Returns the coins this tap earned, and
+    /// whether it was a golden one (Golden Touch).
     @discardableResult
-    func tap() -> Double {
+    func tap() -> (coins: Double, isGolden: Bool) {
         let now = Date.now
-        comboStreak = now.timeIntervalSince(lastTapAt) <= state.comboWindow ? comboStreak + 1 : 1
-        if comboStreak == 1 { comboRecordBefore = state.stats.bestCombo }
+        let kept = state.comboStreak(lastTapStreak, after: now.timeIntervalSince(lastTapAt))
+        if kept < lastTapStreak || kept == 0 { comboRecordBefore = state.stats.bestCombo }
+        let streak = kept + 1
+        comboStreak = streak
+        lastTapStreak = streak
         lastTapAt = now
-        let streak = comboStreak
-        return perform(quiet: true) { game, now in game.tap(at: now, combo: streak) }
+        let isGolden = state.isGoldenTap(state.stats.taps + 1)
+        return (perform(quiet: true) { game, now in game.tap(at: now, combo: streak) }, isGolden)
+    }
+
+    /// Ends the combo at once, as when the app leaves the screen or a new run begins.
+    func endCombo() {
+        comboStreak = 0
+        lastTapStreak = 0
     }
 
     // Every Shop purchase shows the purchase popup (see `notePurchase`).
@@ -149,7 +159,7 @@ extension GameStore {
         let gained = perform { game, now in game.prestige(at: now) }
         guard gained > 0 else { return 0 }
         clearAirdrop()
-        comboStreak = 0
+        endCombo()
         // What the points did to the prestige bonus: ×1.85 reads "production ×1.85".
         show(Toast(icon: "🌟", title: "Prestige complete",
                    message: "+\(CoinFormat.grouped(gained)) points · production \(CoinFormat.multiplier(game.prestigeBonus / max(bonusBefore, 1)))"))

@@ -139,7 +139,9 @@ struct PrestigeSheet: View {
                     if !game.hasPerk(.engineeringTeam) {
                         Label("Miner Mk upgrades", systemImage: "arrow.up.forward.circle")
                     }
-                    Label(resetUpgradesText(game), systemImage: "sparkles")
+                    if let upgrades = resetUpgradesText(game) {
+                        Label(upgrades, systemImage: "sparkles")
+                    }
                     if !game.hasPerk(.hodl) {
                         Label("Power-ups: Offline Mining to 20 minutes, Offline Efficiency to 20%, the rest to half",
                               systemImage: "bolt")
@@ -154,8 +156,12 @@ struct PrestigeSheet: View {
                     Label("Unlocked mini-games", systemImage: "gamecontroller")
                     Label("Your daily streak and quests", systemImage: "calendar")
                     Label("Steps already rewarded", systemImage: "figure.walk")
-                    if let start = [PerkID.flyingStart, .biggerHeadStart, .headStart].first(where: game.hasPerk) {
-                        Label("\(start.name): \(Self.minersText(game.startingMiners))", systemImage: start.symbol)
+                    if let start = [PerkID.grandStart, .flyingStart, .biggerHeadStart, .headStart].first(where: game.hasPerk) {
+                        let miners = start == .grandStart ? "100 of each miner up to the AI Miner" : Self.minersText(game.startingMiners)
+                        Label("\(start.name): \(miners)", systemImage: start.symbol)
+                    }
+                    if game.hasPerk(.openingBell) {
+                        Label("\(PerkID.openingBell.name): a \(Int(Tuning.openingBellDuration / 60))-minute Bull Run", systemImage: PerkID.openingBell.symbol)
                     }
                 }
                 if game.stats.prestiges == 0 {
@@ -215,13 +221,16 @@ struct PrestigeSheet: View {
         return parts.dropLast().joined(separator: ", ") + " and " + last
     }
 
-    private func resetUpgradesText(_ game: GameState) -> String {
-        switch (game.hasPerk(.blueprints), game.hasPerk(.muscleMemory)) {
-        case (true, true): "Step and mini-game upgrades"
-        case (true, false): "Tapping, step and mini-game upgrades"
-        case (false, true): "Production, step and mini-game upgrades"
-        case (false, false): "Upgrades"
-        }
+    /// The upgrades no perk keeps: "Step and mini-game upgrades". Nil when perks keep them all.
+    private func resetUpgradesText(_ game: GameState) -> String? {
+        var kinds: [String] = []
+        if !game.hasPerk(.muscleMemory) { kinds.append("tapping") }
+        if !game.hasPerk(.blueprints) { kinds.append("production") }
+        if !game.hasPerk(.seasonPass) { kinds += ["step", "mini-game"] }
+        guard let last = kinds.last else { return nil }
+        guard kinds.count < 4 else { return "Upgrades" }
+        let list = kinds.count > 1 ? kinds.dropLast().joined(separator: ", ") + " and " + last : last
+        return list.prefix(1).uppercased() + list.dropFirst() + " upgrades"
     }
 }
 
@@ -351,7 +360,7 @@ private struct PerkRow: View {
             Button {
                 if store.buyPerk(perk) { purchases += 1 } else { refusals += 1 }
             } label: {
-                Text("\(CoinFormat.grouped(perk.cost)) \(perk.cost == 1 ? "pt" : "pts")")
+                Text("\(perk.cost < 100_000 ? CoinFormat.grouped(perk.cost) : CoinFormat.short(Double(perk.cost))) \(perk.cost == 1 ? "pt" : "pts")")
                     .font(.subheadline.weight(.bold).monospacedDigit())
                     .frame(minWidth: 64)
             }

@@ -318,8 +318,8 @@ struct CoinButton: View {
     var tapEffect = CoinTapEffect.none
     var numberStyle = TapNumberStyle.classic
     var maxSize = CoinButton.maximumSize
-    /// Taps the coin and returns what that tap earned.
-    let onTap: () -> Double
+    /// Taps the coin and returns what that tap earned, and whether it was a golden one.
+    let onTap: () -> (coins: Double, isGolden: Bool)
     @AppStorage(Preferences.hapticsKey) private var haptics = true
     @AppStorage(Preferences.tapHapticStrengthKey) private var hapticStrength = TapHapticStrength.strong
     @AppStorage(Preferences.soundsKey) private var sounds = false
@@ -402,7 +402,7 @@ struct CoinButton: View {
         let earned = onTap()
         if sounds { TapSound.play() }
         if !reduceMotion {
-            spawnFloater(earned)
+            spawnFloater(earned.coins, isGolden: earned.isGolden)
             spawnBurst()
         }
     }
@@ -425,9 +425,9 @@ struct CoinButton: View {
         }
     }
 
-    private func spawnFloater(_ earned: Double) {
+    private func spawnFloater(_ earned: Double, isGolden: Bool) {
         // Spread across 210 points (half as wide again as the 140 they had), so quick taps don't stack.
-        let floater = Floater(id: taps, text: text(earned), style: numberStyle, xOffset: .random(in: -126...126),
+        let floater = Floater(id: taps, text: text(earned) + (isGolden ? " ✨" : ""), style: numberStyle, xOffset: .random(in: -126...126),
                               seed: .random(in: 0...1))
         floaters.append(floater)
         if floaters.count > 12 { floaters.removeFirst(floaters.count - 12) }

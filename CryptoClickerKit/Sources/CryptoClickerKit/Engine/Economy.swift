@@ -157,7 +157,13 @@ extension GameState {
     }
 
     /// Production multiplier from every prestige point ever earned (spent or not).
-    public var prestigeBonus: Double { 1 + prestigeGain(prestigePoints) }
+    public var prestigeBonus: Double { (1 + prestigeGain(prestigePoints)) * veteranBonus(prestiges: stats.prestiges) }
+
+    /// What Veteran multiplies production by after `prestiges` prestiges: 3% for each, up to 50.
+    func veteranBonus(prestiges: Int) -> Double {
+        guard hasPerk(.veteran) else { return 1 }
+        return 1 + Double(min(max(0, prestiges), Tuning.veteranPrestiges)) * Tuning.veteranStep
+    }
 
     public var earnedAchievementTiers: Int { achievementTiers.values.reduce(0, +) }
 
@@ -278,6 +284,15 @@ extension GameState {
         Self.wholeCoins((tapBase + tapShare * production) * tapPerkMultiplier * tapBoosterMultiplier, minimum: 1)
     }
 
+    /// Whether the `number`-th tap of the game is a golden one, which pays
+    /// `Tuning.goldenTapMultiplier` times as much with Golden Touch. They come at random, but the
+    /// same tap always is or isn't one, so reopening the app can't change it.
+    public func isGoldenTap(_ number: Int) -> Bool {
+        guard hasPerk(.goldenTouch) else { return false }
+        var generator = SeededGenerator(seed: UInt64(clamping: number))
+        return generator.next() % UInt64(Tuning.goldenTapOdds) == 0
+    }
+
     /// The same without Tap Booster, which automatic taps don't get.
     private func plainTapValue(production: Double) -> Double {
         Self.wholeCoins((tapBase + tapShare * production) * tapPerkMultiplier, minimum: 1)
@@ -360,6 +375,17 @@ extension GameState {
         let steps = (Double(streak - 1) / comboTapsPerStep + 1e-9).rounded(.down)
         // Steps over ten, rather than steps times 0.1, keeps the tenths exact (1.3, not 1.3000000000000003).
         return min(comboMaxMultiplier, 1 + steps / (1 / Tuning.comboStep).rounded())
+    }
+
+    /// The quick taps that still count toward the combo `gap` after the last one, when it was the
+    /// `streak`-th in a row. All of them until the combo's time is up; then none, or with Unbroken
+    /// half of those the combo needed, halved again each time as long passes without a tap.
+    public func comboStreak(_ streak: Int, after gap: TimeInterval) -> Int {
+        guard gap > comboWindow else { return streak }
+        guard hasPerk(.unbroken), streak > 1 else { return 0 }
+        let missed = Int(min(gap / comboWindow, 32))
+        let left = min(streak, comboTapsToMax) >> missed
+        return left > 1 ? left : 0
     }
 
     // MARK: Offline Mining

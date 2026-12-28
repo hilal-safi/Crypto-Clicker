@@ -606,11 +606,11 @@ struct ProductionTests {
         for level in 1...3 {
             let bought = game.buyPowerUp(.tapBooster)
             #expect(bought)
-            #expect(approx(game.tapValue(at: t0), tap * pow(1.25, Double(level)), tolerance: 1e-3), "level \(level)")
+            #expect(approx(game.tapValue(at: t0), tap * [1.25, 1.5625, 2.34375][level - 1], tolerance: 1e-3), "level \(level)")
             #expect(game.baseIdleIncome == idle, "level \(level)")
         }
         #expect(game.powerUpPrice(.tapBooster) == nil)
-        #expect(approx(game.autoTapShare, share / 1.953125)) // The same coins are less of a bigger tap.
+        #expect(approx(game.autoTapShare, share / 2.34375)) // The same coins are less of a bigger tap.
     }
 
     @Test func theDearestUpgradesWaitForPrestiges() {

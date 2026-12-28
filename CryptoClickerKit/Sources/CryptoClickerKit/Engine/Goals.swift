@@ -157,7 +157,7 @@ extension GameState {
     /// noise can't ask for one point too many.
     public var prestigePointsToRecommend: Int {
         // The bonus to reach, and the fewest new points that reach it (it grows with points).
-        let target = recommendedPrestigeSpeedUp * prestigeBonus - 1
+        let target = recommendedPrestigeSpeedUp * prestigeBonus / veteranBonus(prestiges: stats.prestiges + 1) - 1
         var low = 0, high = 1
         while high < Tuning.maxPrestigePoints, prestigeGain(prestigePoints + high) < target - 1e-9 { high = min(high * 2, Tuning.maxPrestigePoints) }
         while low + 1 < high {

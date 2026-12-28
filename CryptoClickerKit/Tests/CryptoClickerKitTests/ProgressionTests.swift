@@ -273,10 +273,91 @@ struct PerkTests {
                 #expect(required.branch == perk.branch)
             }
         }
-        #expect(PerkID.allCases.reduce(0) { $0 + $1.cost } == 48_805)
-        // Each perk costs no more than twice the one before it.
+        #expect(PerkID.allCases.reduce(0) { $0 + $1.cost } == 65_748_805)
+        // Each perk costs no more than twice the one before it, up to the six for the late game, which
+        // follow the points: they grow two or three times with each prestige there.
         let costs = PerkID.allCases.map(\.cost).sorted()
-        for (cheaper, dearer) in zip(costs, costs.dropFirst()) { #expect(dearer <= cheaper * 2) }
+        for (cheaper, dearer) in zip(costs, costs.dropFirst()) where dearer <= 24_000 { #expect(dearer <= cheaper * 2) }
+        #expect(costs.suffix(6) == [200_000, 1_000_000, 2_500_000, 7_000_000, 15_000_000, 40_000_000])
+    }
+
+    @Test func seasonPassKeepsStepAndMiniGameUpgrades() {
+        var game = rich(points: 10_000)
+        game.perks = [.seasonPass]
+        game.upgrades = [.coinClicker, .overclocking, .stepBooster, .bonusReward1, .bonusReward4]
+        game.stats.lifetimeCoins = 1e18
+        #expect(game.prestige(at: t0) > 0)
+        #expect(game.upgrades == [.stepBooster, .bonusReward1, .bonusReward4])
+    }
+
+    @Test func grandStartGivesAHundredOfTheFirstEightMiners() {
+        var game = rich(points: 10_000)
+        game.perks = [.headStart, .biggerHeadStart, .flyingStart, .grandStart]
+        game.stats.lifetimeCoins = 1e18
+        #expect(game.prestige(at: t0) > 0)
+        #expect(MinerID.allCases.filter { game.owned($0) == 100 } == Array(MinerID.allCases.prefix(8)))
+        #expect(game.totalMiners == 800)
+    }
+
+    @Test func openingBellStartsEveryRunWithABullRun() {
+        var game = rich(points: 10_000)
+        game.perks = [.bullMarket, .openingBell]
+        game.powerUps[.bullRunBooster] = 4
+        game.stats.lifetimeCoins = 1e18
+        #expect(game.boost == nil)
+        #expect(game.prestige(at: t0) > 0)
+        #expect(game.activeBoost(at: at(599))?.multiplier == 9) // Bull Run Booster kept half its levels.
+        #expect(game.activeBoost(at: at(601)) == nil)
+    }
+
+    @Test func veteranAddsProductionForEveryPrestigeUpToFifty() {
+        var game = GameState.make(miners: [.server: 10])
+        let plain = game.baseProduction
+        game.perks = [.veteran]
+        #expect(game.baseProduction == plain)
+        for (prestiges, factor) in [(1, 1.03), (20, 1.6), (50, 2.5), (5_000, 2.5)] {
+            game.stats.prestiges = prestiges
+            #expect(approx(game.baseProduction, plain * factor), "\(prestiges) prestiges")
+        }
+        // The Shop counts the next prestige's share in the speed it promises.
+        game.stats.prestiges = 10
+        game.stats.lifetimeCoins = 1e15
+        let promised = game.prestigeSpeedUp, before = game.prestigeBonus
+        #expect(game.prestige(at: t0) > 0)
+        #expect(approx(game.prestigeBonus / before, promised))
+    }
+
+    @Test func unbrokenHalvesACombosTapsInsteadOfEndingIt() {
+        var game = GameState.make()
+        game.powerUps = [.comboBooster: 16, .comboKeeper: 2] // ×15, with a second between taps.
+        let top = game.comboTapsToMax
+        #expect(game.comboStreak(top, after: 0.9) == top && game.comboStreak(top, after: 1.1) == 0)
+        game.perks = [.unbroken]
+        #expect(game.comboStreak(top, after: 0.9) == top)
+        #expect(game.comboStreak(top, after: 1.1) == top / 2)
+        #expect((7.5...8.5).contains(game.comboMultiplier(streak: top / 2)))
+        #expect(game.comboStreak(top, after: 2.1) == top / 4) // Another missed beat, half again.
+        #expect(game.comboStreak(top * 10, after: 1.1) == top / 2) // Taps past the top don't pile up.
+        #expect(game.comboStreak(top, after: 3_600) == 0 && game.comboStreak(1, after: 1.1) == 0)
+        #expect(game.comboStreak(40, after: -5) == 40) // The clock moved back.
+    }
+
+    @Test func oneTapInFiftyIsGolden() {
+        var game = GameState.make(miners: [.server: 10], upgrades: [.neuralInterface])
+        #expect(!(1...1_000).contains { game.isGoldenTap($0) })
+        game.perks = [.goldenTouch]
+        let golden = (1...100_000).filter { game.isGoldenTap($0) }
+        #expect((1_850...2_150).contains(golden.count))
+        let first = golden[0], value = game.tapValue(at: t0)
+        game.stats.taps = first - 1
+        #expect(game.tap(at: t0) == value * 25)
+        #expect(game.stats.bestTap == value * 25)
+        #expect(game.tap(at: t0) == (golden[1] == first + 1 ? value * 25 : value))
+        // Many at once (from the watch, say) pay the same as one by one.
+        var one = game, many = game
+        for _ in 0..<500 { one.tap(at: t0) }
+        many.tap(count: 500, at: t0)
+        #expect(approx(one.coins, many.coins) && one.stats.taps == many.stats.taps)
     }
 
     @Test func keepPerksSurviveAPrestige() {
@@ -542,9 +623,9 @@ struct ComboTests {
         #expect(PowerUpID.bullRunBooster.effect(atLevel: 5) == "Bull Runs multiply production ×12")
         #expect(PowerUpID.quickCombos.effect(atLevel: 2) == "Combos build 2× as fast")
         #expect(PowerUpID.comboKeeper.effect(atLevel: 2) == "Combos wait 1s between taps")
-        #expect((0...3).map(PowerUpID.tapBooster.value) == ["×1", "×1.25", "×1.56", "×1.95"])
+        #expect((0...3).map(PowerUpID.tapBooster.value) == ["×1", "×1.25", "×1.56", "×2.34"])
         #expect(PowerUpID.tapBooster.effect(atLevel: 1) == "Your own taps earn 1.25× as much")
-        #expect(PowerUpID.tapBooster.summary == "Your own taps earn more, up to 1.95×.")
+        #expect(PowerUpID.tapBooster.summary == "Your own taps earn more, up to 2.34×.")
         #expect(PowerUpID.comboBooster.summary.contains("×15"))
         #expect(PowerUpID.quickCombos.summary.contains("6×"))
         #expect(PowerUpID.comboKeeper.summary.contains("3s"))

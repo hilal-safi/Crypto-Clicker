@@ -151,36 +151,37 @@ struct PacingTests {
 
     /// Three weeks of casual play take a while to simulate, so this runs with the balance tests:
     /// `RUN_BALANCE_TESTS=1 swift test --filter PacingTests`.
-    @Test func perksKeepComingForAboutThreeWeeks() {
+    @Test func perksKeepComingForThreeWeeks() {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
         let player = casualPlayer(days: 21)
         let perks = PerkID.allCases.sorted { $0.cost < $1.cost }.map { "\($0.name) \(days(player.perksBoughtAt[$0]))" }
         print("Casual 21 days: prestiges", player.prestigeTimes.map(days), "| points", player.game.prestigePoints,
               "| Lunar Base", days(player.firstBought[.lunarBase]), "| Galactic Hashnet", days(player.firstBought[.galacticHashnet]),
               "| Star Forge", days(player.firstBought[.starForge]), "| perks", perks.joined(separator: ", "))
-        // Without steps, about seven prestiges in three weeks, one every two or three days after
+        // Without steps, about eight prestiges in three weeks, one every two or three days after
         // the first: past fifty points they add production with their square
         // root, and later prestiges wait until they would nearly double production. (When every
         // point added 5%, Mk upgrades tripling a miner made it about nineteen prestiges and six
         // million points, nearly all in the second week.)
         #expect((5...9).contains(player.prestigeTimes.count))
-        #expect((3_000...40_000).contains(player.game.prestigePoints))
+        #expect((8_000...200_000).contains(player.game.prestigePoints))
         // The cheap perks come with the first prestige, the dearest ones in the third week; the
         // Galactic Hashnet in the second, and the Star Forge after the fourth prestige.
         #expect(player.perksBoughtAt[.headStart].map { $0 < 11 * 86_400 } == true)
         #expect(player.firstBought[.lunarBase] != nil)
         #expect(player.firstBought[.galacticHashnet].map { $0 < 14 * 86_400 } == true)
         #expect(player.firstBought[.starForge] != nil)
-        // The Black Hole Rig waits for the 7th prestige, about day 20.
-        #expect(player.firstBought[.blackHoleRig].map { $0 > 18 * 86_400 } ?? true)
-        #expect(player.perksBoughtAt[.engineeringTeam].map { $0 > 15 * 86_400 } ?? true)
-        #expect(player.perksBoughtAt[.compoundInterest].map { $0 > 18 * 86_400 } ?? true)
+        // The Black Hole Rig waits for the 7th prestige, about day 18, and the late perks for the 9th.
+        #expect(player.firstBought[.blackHoleRig].map { $0 > 15 * 86_400 } ?? true)
+        #expect(player.perksBoughtAt[.engineeringTeam].map { $0 > 12 * 86_400 } ?? true)
+        #expect(player.perksBoughtAt[.compoundInterest].map { $0 > 15 * 86_400 } ?? true)
+        #expect(player.perksBoughtAt[.grandStart] == nil)
         #expect(player.perksBoughtAt.count >= 12)
     }
 
     /// Ten and a half weeks of casual play, the whole late game (runs with the balance tests and takes
     /// a few minutes): the seven late miners arrive with their prestiges, from the Star Forge at about
-    /// two weeks to the Infinity Engine at under nine; runs stay under a week or so; and at the
+    /// two weeks to the Infinity Engine at about seven, and the last perk by then too; runs stay under a week until then; and at the
     /// end the newest tier earns the most while Legacy still gives the oldest ten a share.
     @Test func theLateGameUnfoldsOverTenWeeks() {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
@@ -192,20 +193,24 @@ struct PacingTests {
         print("Casual 74 days: prestiges", player.prestigeTimes.map(days),
               "| late miners", late.map { "\($0.name) \(days(player.firstBought[$0]))" }.joined(separator: ", "),
               "| shares", zip(MinerID.allCases, shares).filter { $1 >= 0.005 }.map { "\($0.name) \(CoinFormat.percent($1))" }.joined(separator: ", "))
-        // Each late miner in its window (in days): about 12, 20, 29, 32, 40, 50 and 60.
+        // Each late miner in its window (in days): about 12, 18, 24, 27, 35, 43 and 47.
         let windows: [MinerID: ClosedRange<Double>] = [
-            .starForge: 11...15, .blackHoleRig: 18...23, .multiverseMiner: 26...32, .darkMatterDrill: 29...36,
-            .quasarEngine: 37...46, .timeCrystalArray: 45...56, .infinityEngine: 55...68,
+            .starForge: 10.5...14, .blackHoleRig: 15.5...21, .multiverseMiner: 21...28, .darkMatterDrill: 23...31,
+            .quasarEngine: 30...40, .timeCrystalArray: 38...48, .infinityEngine: 42...53,
         ]
         for miner in late {
             let day = player.firstBought[miner].map { $0 / 86_400 }
             #expect(day.map { windows[miner]!.contains($0) } == true, "\(miner.name) on \(days(player.firstBought[miner]))")
         }
-        // Seventeen prestiges or more, none of the runs after the first longer than nine days.
+        #expect(player.perksBoughtAt.count == PerkID.allCases.count)
+        // Seventeen prestiges or more. While there's something new to reach, up to the Infinity Engine,
+        // no run is longer than a week; after it they stretch.
         let times = player.prestigeTimes
         #expect(times.count >= 17)
-        let longest = zip(times, times.dropFirst()).map { $1 - $0 }.max() ?? 0
-        #expect(longest <= 9 * 86_400, "longest run \(days(longest))")
+        let runs = zip(times, times.dropFirst()).map { $1 - $0 }
+        let longest = runs.prefix(16).max() ?? 0
+        #expect(longest <= 7 * 86_400, "longest run \(days(longest))")
+        #expect(runs.max().map { $0 <= 12 * 86_400 } == true)
         // The newest tier owned earns the most, and the ten oldest still earn a share (Legacy).
         let newest = MinerID.allCases.last { game.owned($0) > 0 }
         #expect(newest.map { game.rate(of: $0) } == MinerID.allCases.map { game.rate(of: $0) }.max())

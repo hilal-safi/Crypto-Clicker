@@ -8,7 +8,7 @@ import Foundation
 /// raises the biggest combo from ×2 to ×15 (half a step a level for six levels, then a whole one
 /// for ten), Quick Combos makes each step of a combo come sooner, up to 6 times as fast, and
 /// Combo Keeper gives more time between taps before a combo ends, up to 3 seconds. Tap Booster makes
-/// the player's own taps (not the automatic ones) earn a quarter more, three times. The last two
+/// the player's own taps (not the automatic ones) earn up to 2.34 times as much. The last two
 /// are for the late game: Airdrop Magnet makes coin and whale airdrops pay up to twice as much,
 /// and Bull Run Booster raises a Bull Run's multiplier from ×7 to ×12. Each climbs at its own
 /// steady rate to the end, so the last levels of the combo power-ups cost 1.3 to 13 quintillion.
@@ -186,7 +186,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .quickCombos: 1 + level * Tuning.quickComboStep
         case .comboKeeper: Self.keeperWindow(level: level)
         case .offlineEfficiency: Tuning.offlineEfficiencyPercent(level: Int(level)) / 100
-        case .tapBooster: pow(Tuning.tapBoosterFactor, level)
+        case .tapBooster: Tuning.tapBoosterFactors.prefix(Int(level)).reduce(1, *)
         case .airdropMagnet: 1 + level * Tuning.airdropMagnetStep
         case .bullRunBooster: Tuning.bullRunMultiplier + level * Tuning.bullRunBoosterStep
         }

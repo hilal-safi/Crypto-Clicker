@@ -216,10 +216,13 @@ extension GameState {
         guard count > 0 else { return 0 }
         let value = combo > 1 ? Self.wholeCoins(tapValue(at: now) * comboMultiplier(streak: combo), minimum: 1)
                               : tapValue(at: now)
-        let earned = value * Double(count)
+        // Golden Touch: a tap among them now and then pays many times over.
+        let golden = hasPerk(.goldenTouch)
+            ? (1...min(count, Tuning.maxWatchTapsPerBatch)).count { isGoldenTap(stats.taps.addingCount($0)) } : 0
+        let earned = value * (Double(count) + Double(golden) * (Tuning.goldenTapMultiplier - 1))
         credit(earned, source: .tap)
         stats.taps = stats.taps.addingCount(count)
-        stats.bestTap = max(stats.bestTap, value)
+        stats.bestTap = max(stats.bestTap, golden > 0 ? value * Tuning.goldenTapMultiplier : value)
         stats.bestCombo = max(stats.bestCombo, combo)
         return earned
     }

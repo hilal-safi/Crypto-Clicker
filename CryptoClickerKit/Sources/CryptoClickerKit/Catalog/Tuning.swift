@@ -8,9 +8,9 @@ import Foundation
 /// - Casual play (four ten-minute visits a day, catching most airdrops, claiming the dailies and
 ///   playing some arcade with its reward bonuses) reaches the Data Center in under two days, the
 ///   first prestige point in about four and the tenth miner in under six; the Shop suggests the
-///   first prestige after five to six days, then about seven by three weeks, ten by the end of the
-///   fourth and seventeen in the ninth, when the Infinity Engine arrives (`lateMinerPrestiges`).
-///   Perks keep arriving until about the third week.
+///   first prestige after five to six days, then about eight by three weeks, eleven by the end of
+///   the fourth and seventeen in the seventh, when the Infinity Engine arrives
+///   (`lateMinerPrestiges`). Perks keep arriving until then too.
 /// - A light player (two five-minute looks a day, no arcade) still moves: the first four tiers in
 ///   two days, the Data Center in about a week, a first prestige point at about three weeks and a
 ///   first prestige at about five.
@@ -20,8 +20,8 @@ import Foundation
 /// - A minute of skilled arcade play pays about four minutes of income before its reward bonuses,
 ///   level with what 21 Million pays at its cap, and the other casino games pay a little less
 ///   (`ArcadeBalanceTests`, `CasinoReturnTests`). The Bonus Rewards and Arcade Champion multiply
-///   it up to 67.5 times, so an average player's minute then pays about what a minute of
-///   tapping at the top combo does.
+///   it up to 67.5 times, so an average player's minute then pays most of what a minute
+///   of tapping at the top combo does.
 ///
 /// Prices in the catalogs are list prices: `scaledPrice` sets the pace. Coin amounts here are whole
 /// numbers; only rates may be fractional.
@@ -54,7 +54,7 @@ public enum Tuning {
     // MARK: Late miners
     /// Prestiges before the Star Forge, the Black Hole Rig, the Multiverse Miner, the Dark Matter
     /// Drill, the Quasar Engine, the Time Crystal Array and the Infinity Engine appear. A simulated
-    /// casual player reaches them about days 12, 20, 29, 32, 40, 50 and 60: each earns about twelve
+    /// casual player reaches them about days 12, 18, 24, 27, 35, 43 and 47: each earns about twelve
     /// times the tier before and keeps production growing until the next, so the late game keeps
     /// prestiging every few days to a week (see `PacingTests`).
     public static let lateMinerPrestiges = [4, 7, 10, 11, 13, 15, 17]
@@ -154,9 +154,9 @@ public enum Tuning {
     public static let comboKeeperCostGrowth = 10.0
 
     // MARK: Tap Booster
-    /// Each level makes the player's own taps earn this many times as much, to 1.95 times at the
-    /// third. Automatic taps stay as they are. Its Shop prices, on Normal.
-    public static let tapBoosterFactor = 1.25
+    /// How many times as much each level makes the player's own taps earn: 2.34 times with all three.
+    /// Automatic taps stay as they are. Its Shop prices, on Normal.
+    public static let tapBoosterFactors = [1.25, 1.25, 1.5]
     public static let tapBoosterPrices: [Double] = [1e7, 1e10, 1e13]
 
     // MARK: Late power-ups
@@ -410,6 +410,19 @@ public enum Tuning {
     public static let biggerHeadStartMiners: [MinerID: Int] = [.chromebook: 25, .desktop: 25, .gpuRig: 20, .server: 10, .dataCenter: 5]
     public static let flyingStartMiners: [MinerID: Int] = [.chromebook: 50, .desktop: 50, .gpuRig: 50, .server: 50, .dataCenter: 50,
                                                            .mineCenter: 25, .robotAssistant: 25]
+    public static let grandStartMiners = Dictionary(uniqueKeysWithValues:
+        MinerID.allCases.filter { $0.tier <= MinerID.aiMiner.tier }.map { ($0, 100) })
+
+    // MARK: Late perks
+    /// Opening Bell starts every run with a Bull Run this long.
+    public static let openingBellDuration: TimeInterval = 600
+    /// Veteran adds this much production for every prestige, for this many at most, so prestiging
+    /// over and over in minutes doesn't pay forever.
+    public static let veteranStep = 0.03
+    public static let veteranPrestiges = 50
+    /// Golden Touch makes one tap in this many, on average, pay this many times as much.
+    public static let goldenTapOdds = 50
+    public static let goldenTapMultiplier = 25.0
     /// What a prestige leaves of the power-ups, unless HODL keeps them all: Offline Mining goes back
     /// to 20 minutes and Offline Efficiency to 20%, and every other power-up to half its level
     /// (rounded up).
