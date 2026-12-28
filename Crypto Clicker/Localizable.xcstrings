@@ -7,6 +7,15 @@
     " " : {
 
     },
+    "%@ caught" : {
+
+    },
+    "%@ earned" : {
+
+    },
+    "%@ played" : {
+
+    },
     "-%@ %@" : {
       "localizations" : {
         "en" : {
@@ -1131,7 +1140,13 @@
     "Coin Tap Strength" : {
 
     },
+    "Coins by mini-game are on the cards below." : {
+
+    },
     "Coins come quicker, with more scams." : {
+
+    },
+    "Coins earned" : {
 
     },
     "Coins hit" : {
@@ -1200,6 +1215,15 @@
 
     },
     "CRYPTO SLOTS" : {
+
+    },
+    "Earlier rewards" : {
+
+    },
+    "Mini-games" : {
+
+    },
+    "Rewards" : {
 
     },
     "Ð" : {

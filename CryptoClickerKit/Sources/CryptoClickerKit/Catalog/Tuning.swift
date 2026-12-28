@@ -185,33 +185,34 @@ public enum Tuning {
     /// The level that reaches three days: 55 + 24 + 48 + 36 + 48 + 48 + 24.
     public static let offlineMiningMaxLevel = offlineMiningPrices.count
     /// The Shop's price for each level of Offline Mining, in coins, from 3,000 for the first to 300
-    /// sextillion for the last. Reaching 10 minutes takes 88,500 coins in all, an hour about 3.5
-    /// million, 6 hours 2.5 billion, a day 20 quadrillion and three days a septillion. Each level
-    /// costs more than the one before, most of all where a level starts to add more time. These are
-    /// the Shop's prices: the pace and the Shop's premium don't apply.
+    /// sextillion for the last. Reaching 10 minutes takes 88,500 coins in all, 20 minutes 500,000,
+    /// 30 minutes 2 million and an hour 12 million: the first hour lifts a new game most. Then 6
+    /// hours take 3.6 billion, a day 20 quadrillion and three days a septillion. Each level costs
+    /// more than the one before, most of all where a level starts to add more time. These are the
+    /// Shop's prices: the pace and the Shop's premium don't apply.
     public static let offlineMiningPrices: [Double] = [
         // 6 minutes to an hour, a minute a level:
-        3_000, 19_000, 21_500, 22_000, 23_000, 23_700, 24_200, 24_600, 24_800, 25_100, 25_300,
-        25_600, 25_800, 26_100, 26_300, 26_600, 26_900, 27_200, 27_500, 27_900, 28_400, 28_900,
-        29_700, 30_500, 31_500, 32_700, 34_100, 35_600, 37_400, 39_400, 41_600, 44_100, 46_900,
-        50_100, 53_500, 57_400, 61_600, 66_200, 71_400, 76_900, 83_000, 89_600, 96_800, 104_000,
-        113_000, 121_000, 130_000, 140_000, 149_000, 159_000, 168_000, 177_000, 186_000, 194_000,
-        200_000,
+        3_000, 19_000, 21_500, 22_000, 23_000, 24_400, 26_200, 28_500, 31_400, 35_100, 39_600,
+        45_100, 51_800, 59_900, 69_500, 80_700, 93_600, 108_000, 124_000, 141_000, 157_900,
+        175_000, 191_900, 207_000, 220_900, 233_000, 244_000, 253_000, 260_000, 266_000, 272_000,
+        278_000, 283_000, 289_000, 295_000, 301_100, 307_000, 313_100, 320_000, 326_100, 333_000,
+        339_100, 346_000, 353_100, 360_000, 368_100, 375_000, 383_100, 390_000, 398_100, 406_000,
+        414_100, 423_000, 431_100, 440_000,
         // To 2 hours, 2.5 minutes a level:
-        514_000, 525_000, 534_000, 541_000, 547_000, 551_000, 555_000, 558_000, 560_000, 563_000,
-        565_000, 568_000, 572_000, 577_000, 583_000, 590_000, 598_000, 608_000, 620_000, 634_000,
-        651_000, 669_000, 690_000, 714_000,
+        1.12e6, 1.13e6, 1.14e6, 1.16e6, 1.17e6, 1.19e6, 1.21e6, 1.23e6, 1.25e6, 1.28e6, 1.3e6,
+        1.33e6, 1.36e6, 1.4e6, 1.43e6, 1.47e6, 1.51e6, 1.55e6, 1.6e6, 1.65e6, 1.7e6, 1.75e6,
+        1.81e6, 1.87e6,
         // To 6 hours, 5 minutes a level:
-        1.49e6, 1.6e6, 1.72e6, 1.85e6, 1.98e6, 2.13e6, 2.29e6, 2.46e6, 2.65e6, 2.84e6, 3.06e6,
-        3.29e6, 3.72e6, 4.22e6, 4.78e6, 5.41e6, 6.13e6, 6.95e6, 7.87e6, 8.92e6, 1.01e7, 1.15e7,
-        1.3e7, 1.47e7, 1.67e7, 1.89e7, 2.14e7, 2.42e7, 2.75e7, 3.11e7, 3.52e7, 3.99e7, 4.52e7,
-        5.12e7, 5.8e7, 6.58e7, 7.45e7, 8.44e7, 9.56e7, 1.09e8, 1.23e8, 1.39e8, 1.58e8, 1.79e8,
-        2.03e8, 2.3e8, 2.6e8, 2.95e8,
+        3.93e6, 4.22e6, 4.53e6, 4.89e6, 5.28e6, 5.71e6, 6.2e6, 6.74e6, 7.34e6, 8e6, 8.74e6, 9.56e6,
+        1.05e7, 1.15e7, 1.26e7, 1.38e7, 1.52e7, 1.67e7, 1.84e7, 2.03e7, 2.23e7, 2.46e7, 2.72e7,
+        3e7, 3.32e7, 3.66e7, 4.05e7, 4.47e7, 4.95e7, 5.47e7, 6.05e7, 6.68e7, 7.39e7, 8.18e7,
+        9.04e7, 1e8, 1.11e8, 1.23e8, 1.36e8, 1.51e8, 1.67e8, 1.86e8, 2.06e8, 2.29e8, 2.55e8,
+        2.85e8, 3.18e8, 3.55e8,
         // To 12 hours, 10 minutes a level:
-        6.84e8, 8.16e8, 9.95e8, 1.24e9, 1.56e9, 2e9, 2.59e9, 3.39e9, 4.47e9, 5.91e9, 7.85e9,
-        1.04e10, 1.38e10, 1.83e10, 2.42e10, 3.18e10, 4.15e10, 5.38e10, 6.92e10, 8.81e10, 1.11e11,
-        1.38e11, 1.7e11, 2.07e11, 2.49e11, 2.95e11, 3.45e11, 3.98e11, 4.54e11, 5.13e11, 5.75e11,
-        6.41e11, 7.13e11, 7.94e11, 8.91e11, 1.01e12,
+        8.39e8, 1.05e9, 1.33e9, 1.69e9, 2.14e9, 2.73e9, 3.48e9, 4.45e9, 5.7e9, 7.29e9, 9.33e9,
+        1.19e10, 1.53e10, 1.95e10, 2.48e10, 3.14e10, 3.97e10, 5e10, 6.27e10, 7.82e10, 9.7e10,
+        1.19e11, 1.46e11, 1.77e11, 2.14e11, 2.55e11, 3.03e11, 3.57e11, 4.17e11, 4.84e11, 5.58e11,
+        6.41e11, 7.31e11, 8.3e11, 9.38e11, 1.06e12,
         // To a day, 15 minutes a level:
         1.77e12, 2.1e12, 2.5e12, 2.97e12, 3.53e12, 4.18e12, 4.95e12, 5.86e12, 6.91e12, 8.16e12,
         9.88e12, 1.2e13, 1.41e13, 1.66e13, 1.95e13, 2.28e13, 2.68e13, 3.14e13, 3.67e13, 4.29e13,
@@ -238,30 +239,30 @@ public enum Tuning {
     /// at the 190th.
     public static let offlineEfficiencyStepPercent = 0.5
     /// The Shop's price for each level of Offline Efficiency, in coins, from 8,780 for the first (5.5%
-    /// of the income) to 10 quintillion for the 190th (all of it). Reaching 10% takes 190,180 coins
-    /// in all, 20% about 4.8 million, 30% 78 million, 50% 73 billion and 80% 220 trillion. The last
-    /// levels climb fastest, 43% a level, so they last into the late game. These are the Shop's
-    /// prices: the pace and the Shop's premium don't apply.
+    /// of the income) to 10 quintillion for the 190th (all of it). Reaching 10% takes about 190,000
+    /// coins in all, 20% 6 million, 30% 90 million and 50% 80 billion. From 40% on each level costs
+    /// about 22% more than the one before. These are the Shop's prices: the pace and the Shop's
+    /// premium don't apply.
     public static let offlineEfficiencyPrices: [Double] = [
-        8_780, 10_200, 11_900, 13_800, 16_100, 18_700, 21_800, 25_300, 29_400, 34_200, 39_800,
-        46_300, 53_800, 62_500, 72_700, 84_400, 98_000, 114_000, 132_000, 153_000, 178_000,
-        206_000, 239_000, 276_000, 320_000, 370_000, 428_000, 494_000, 570_000, 658_000, 758_000,
-        873_000, 1.01e6, 1.16e6, 1.33e6, 1.52e6, 1.75e6, 2e6, 2.3e6, 2.63e6, 3e6, 3.43e6, 3.92e6,
-        4.47e6, 5.1e6, 5.82e6, 6.63e6, 7.56e6, 8.62e6, 9.83e6, 1.12e7, 1.28e7, 1.47e7, 1.68e7,
-        1.93e7, 2.22e7, 2.56e7, 2.96e7, 3.43e7, 4e7, 4.66e7, 5.46e7, 6.43e7, 7.59e7, 8.99e7,
-        1.07e8, 1.28e8, 1.53e8, 1.85e8, 2.23e8, 2.71e8, 3.3e8, 4.03e8, 4.93e8, 6.04e8, 7.43e8,
-        9.15e8, 1.13e9, 1.39e9, 1.72e9, 2.12e9, 2.61e9, 3.22e9, 3.97e9, 4.89e9, 6.01e9, 7.36e9,
-        9.01e9, 1.1e10, 1.34e10, 1.62e10, 1.96e10, 2.35e10, 2.82e10, 3.36e10, 3.99e10, 4.71e10,
-        5.54e10, 6.47e10, 7.52e10, 8.69e10, 9.99e10, 1.14e11, 1.3e11, 1.46e11, 1.64e11, 1.83e11,
-        2.04e11, 2.25e11, 2.47e11, 2.71e11, 2.96e11, 3.22e11, 3.49e11, 3.78e11, 4.09e11, 4.42e11,
-        4.77e11, 5.16e11, 5.57e11, 6.03e11, 6.53e11, 7.09e11, 7.72e11, 8.42e11, 9.22e11, 1.01e12,
-        1.12e12, 1.24e12, 1.38e12, 1.54e12, 1.73e12, 1.95e12, 2.21e12, 2.53e12, 2.9e12, 3.34e12,
-        3.88e12, 4.52e12, 5.31e12, 6.27e12, 7.45e12, 8.91e12, 1.07e13, 1.3e13, 1.58e13, 1.94e13,
-        2.4e13, 2.98e13, 3.73e13, 4.69e13, 5.95e13, 7.58e13, 9.71e13, 1.25e14, 1.62e14, 2.12e14,
-        2.77e14, 3.65e14, 4.83e14, 6.43e14, 8.59e14, 1.15e15, 1.55e15, 2.11e15, 2.86e15, 3.9e15,
-        5.35e15, 7.35e15, 1.01e16, 1.4e16, 1.95e16, 2.71e16, 3.78e16, 5.29e16, 7.42e16, 1.04e17,
-        1.47e17, 2.08e17, 2.93e17, 4.16e17, 5.89e17, 8.37e17, 1.19e18, 1.69e18, 2.41e18, 3.44e18,
-        4.91e18, 7e18, 1e19,
+        8_780, 10_220, 11_800, 13_600, 15_900, 18_500, 21_600, 25_300, 29_700, 34_900, 41_200,
+        48_700, 57_600, 68_200, 80_800, 95_800, 113_000, 134_000, 159_000, 187_000, 221_000,
+        260_000, 304_100, 356_200, 414_100, 481_200, 557_200, 643_200, 739_200, 848_200, 970_000,
+        1.1e6, 1.26e6, 1.43e6, 1.62e6, 1.83e6, 2.07e6, 2.35e6, 2.66e6, 3.01e6, 3.39e6, 3.86e6,
+        4.37e6, 4.98e6, 5.67e6, 6.48e6, 7.4e6, 8.5e6, 9.76e6, 1.129e7, 1.31e7, 1.52e7, 1.76e7,
+        2.04e7, 2.38e7, 2.79e7, 3.25e7, 3.82e7, 4.5e7, 5.31e7, 6.27e7, 7.43e7, 8.82e7, 1.06e8,
+        1.26e8, 1.5e8, 1.78e8, 2.13e8, 2.55e8, 3.06e8, 3.67e8, 4.42e8, 5.32e8, 6.42e8, 7.75e8,
+        9.36e8, 1.13e9, 1.37e9, 1.66e9, 2.02e9, 2.44e9, 2.97e9, 3.59e9, 4.36e9, 5.3e9, 6.45e9,
+        7.84e9, 9.54e9, 1.16e10, 1.41e10, 1.72e10, 2.09e10, 2.55e10, 3.11e10, 3.79e10, 4.62e10,
+        5.63e10, 6.86e10, 8.37e10, 1.02e11, 1.25e11, 1.52e11, 1.85e11, 2.26e11, 2.76e11, 3.38e11,
+        4.12e11, 5.04e11, 6.15e11, 7.52e11, 9.19e11, 1.12e12, 1.37e12, 1.68e12, 2.05e12, 2.51e12,
+        3.07e12, 3.76e12, 4.6e12, 5.63e12, 6.89e12, 8.44e12, 1.03e13, 1.27e13, 1.55e13, 1.9e13,
+        2.33e13, 2.85e13, 3.49e13, 4.28e13, 5.25e13, 6.43e13, 7.89e13, 9.67e13, 1.19e14, 1.45e14,
+        1.78e14, 2.19e14, 2.69e14, 3.3e14, 4.04e14, 4.96e14, 6.09e14, 7.48e14, 9.18e14, 1.13e15,
+        1.38e15, 1.7e15, 2.09e15, 2.56e15, 3.15e15, 3.87e15, 4.75e15, 5.84e15, 7.17e15, 8.81e15,
+        1.08e16, 1.33e16, 1.64e16, 2.01e16, 2.47e16, 3.04e16, 3.74e16, 4.59e16, 5.65e16, 6.94e16,
+        8.54e16, 1.05e17, 1.29e17, 1.59e17, 1.95e17, 2.4e17, 2.95e17, 3.63e17, 4.47e17, 5.5e17,
+        6.76e17, 8.32e17, 1.02e18, 1.26e18, 1.55e18, 1.9e18, 2.34e18, 2.88e18, 3.55e18, 4.36e18,
+        5.37e18, 6.61e18, 8.13e18, 1e19,
     ]
 
     /// What share of the income time away pays at `level` of Offline Efficiency, in percent: 5,
@@ -443,7 +444,7 @@ public enum Tuning {
     /// less than the starter milestones' 90 to 540. The first of a miner tier each run, a miner
     /// milestone (25, 50, 75 owned...), an upgrade, a game unlocked, an achievement star and a new
     /// Arcade Rank.
-    public static let goalSeconds = 20.0
+    public static let goalSeconds = 30.0
     /// With the Bull Market perk.
     public static let bullMarketDuration: TimeInterval = 120
     /// An ordinary coin airdrop pays this share of the balance, up to this many seconds of income

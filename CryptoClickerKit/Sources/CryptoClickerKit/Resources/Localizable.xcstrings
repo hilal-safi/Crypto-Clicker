@@ -270,6 +270,9 @@
     "Aces" : {
 
     },
+    "Achievements" : {
+
+    },
     "After every slide a Chromebook (2) appears in an empty cell, or now and then a Desktop (4)." : {
 
     },
@@ -316,6 +319,9 @@
 
     },
     "Arcade Rank %lld" : {
+
+    },
+    "Arcade Ranks" : {
 
     },
     "Arcade Star" : {
@@ -802,7 +808,13 @@
     "Daily challenge" : {
 
     },
+    "Daily challenges" : {
+
+    },
     "Daily quest and streak rewards ×2" : {
+
+    },
+    "Daily rewards" : {
 
     },
     "Daily rewards claimed in a row" : {
@@ -1162,6 +1174,9 @@
 
     },
     "Game played" : {
+
+    },
+    "Games unlocked" : {
 
     },
     "Gas Limit" : {
@@ -1632,6 +1647,9 @@
     "Miner" : {
 
     },
+    "Miner milestones" : {
+
+    },
     "Miners cost 10% less" : {
 
     },
@@ -1961,6 +1979,9 @@
 
     },
     "Questions about Tether's reserves resurface" : {
+
+    },
+    "Quests" : {
 
     },
     "Quick Combos" : {
@@ -2378,6 +2399,9 @@
     "Started mining" : {
 
     },
+    "Starter milestones" : {
+
+    },
     "Stay near the middle early and keep the edges for a long chain." : {
 
     },
@@ -2734,6 +2758,9 @@
     "Upgrader" : {
 
     },
+    "Upgrades" : {
+
+    },
     "Velvet" : {
 
     },
@@ -2780,6 +2807,9 @@
 
     },
     "Weekly goal" : {
+
+    },
+    "Weekly goals" : {
 
     },
     "Whale" : {

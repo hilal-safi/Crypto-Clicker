@@ -11,7 +11,7 @@ extension GameState {
         spend(price)
         unlockedGames.insert(game)
         if journey.games[game] == nil { journey.games[game] = lastUpdate }
-        credit(goalReward(.game), source: .goals)
+        credit(goalReward(.game), source: .reward(.gameUnlock))
         return true
     }
 
@@ -60,9 +60,12 @@ extension GameState {
     @discardableResult
     public mutating func settleBlackjack(_ results: [BlackjackResult], insurance: BlackjackInsurance? = nil,
                                          token: TokenID, rules: BlackjackRules = .standsOnSoft17) -> Double {
-        guard blackjackStake != nil else { return 0 }
+        guard let stake = blackjackStake else { return 0 }
         blackjackStake = nil
-        giveTokens(token, amount: results.reduce(max(0, insurance?.payout ?? 0)) { $0.addingCount($1.payout) })
+        let paid = results.reduce(max(0, insurance?.payout ?? 0)) { $0.addingCount($1.payout) }
+        giveTokens(token, amount: paid)
+        stats.blackjackWagered += Double(stake.amount) * token.price
+        stats.blackjackPaidOut += Double(paid) * token.price
         settleBoughtTokens(token)
         stats.blackjackHands += 1
         var bonus = 0.0
@@ -89,7 +92,7 @@ extension GameState {
             }
         }
         stats.blackjackWins += wins
-        credit(bonus, source: .games)
+        credit(bonus, source: .game(.blackjack))
         let net = Double(results.reduce(insurance?.net ?? 0) { $0 + $1.net }) * token.price + bonus
         stats.blackjackBiggestWin = max(stats.blackjackBiggestWin, net)
         // The natural challenge counts naturals; the usual one counts hands won.
@@ -161,7 +164,7 @@ extension GameState {
         giveTokens(token, amount: paid)
         settleBoughtTokens(token)
         let bonus = slotsBonus(bet: bet, token: token, multiple: multiple, machine: machine)
-        credit(bonus, source: .games)
+        credit(bonus, source: .game(.slots))
 
         // Free spins: this one is used up, and a trio (or three Bitcoins on the video machine) wins more.
         var freeLeft = max(0, (free?.left ?? 0) - 1)
@@ -174,7 +177,7 @@ extension GameState {
         stats.slotsBitcoins = stats.slotsBitcoins.addingCount(bitcoins)
         let prizes = stats.slotsBitcoins / SlotMachine.bitcoinsPerPrize - before / SlotMachine.bitcoinsPerPrize
         let prize = Double(max(0, prizes)) * slotsCollectionPrize
-        credit(prize, source: .games)
+        credit(prize, source: .game(.slots))
 
         stats.slotsSpins += 1
         if free != nil {
@@ -253,7 +256,7 @@ extension GameState {
         giveTokens(round.token, amount: won)
         settleBoughtTokens(round.token)
         let bonus = moonBonus(bet: round.bet, token: round.token, multiplier: multiplier, rocket: round.rocket)
-        credit(bonus, source: .games)
+        credit(bonus, source: .game(.moon))
         stats.moonCashOuts += 1
         stats.moonBestMultiplier = max(stats.moonBestMultiplier, multiplier)
         stats.moonPaidOut += Double(won) * round.token.price
@@ -318,7 +321,7 @@ extension GameState {
         giveTokens(round.token, amount: won)
         settleBoughtTokens(round.token)
         let bonus = pokerBonus(bet: round.bet, token: round.token, hand: hand)
-        credit(bonus, source: .games)
+        credit(bonus, source: .game(.videoPoker))
         result.bonus = bonus
         if won > 0 { stats.pokerWins += 1 }
         stats.pokerBestHand = max(stats.pokerBestHand, hand.rawValue)
@@ -529,7 +532,7 @@ extension GameState {
         stats.merge2048Points = stats.merge2048Points.addingCount(score)
         stats.merge2048Goals = stats.merge2048Goals.addingCount(Merge2048Game.goalsReached(bestTile: bestTile))
         let bonus = bestTile >= Merge2048Game.winningValue ? merge2048TileBonus : 0
-        credit(bonus, source: .games)
+        credit(bonus, source: .game(.merge2048))
         return payArcade(.merge2048, score: score, isNewBest: isNewBest, challengeValue: bestTile, tileBonus: bonus)
     }
 
@@ -546,7 +549,7 @@ extension GameState {
         let stars = Merge2048Game.dailyStars(score: score)
         let newStars = day.map { merge2048Daily.record(day: $0, score: score, stars: stars) } ?? 0
         let starCoins = Double(newStars) * merge2048DailyStarReward
-        credit(starCoins, source: .games)
+        credit(starCoins, source: .game(.merge2048))
         let paid = payArcade(.merge2048, score: score, isNewBest: false, challengeValue: bestTile)
         let payout = ArcadePayout(coins: paid.coins + starCoins, isNewBest: false, challenge: paid.challenge)
         return Merge2048DailyPayout(stars: stars, newStars: newStars, starCoins: starCoins, payout: payout)
@@ -645,7 +648,7 @@ extension GameState {
         if stars > before {
             for star in (before + 1)...stars { coins += tokenSwapStarReward(level, star: star) }
         }
-        credit(coins, source: .games)
+        credit(coins, source: .game(.tokenSwap))
         return TokenSwapLevelPayout(stars: stars, newStars: max(0, stars - before), coins: coins,
                                     isNewBest: wasBest > 0 && score > wasBest)
     }
@@ -661,7 +664,7 @@ extension GameState {
         tokenSwap.dailyWonDay = day
         tokenSwap.dailyWins += 1
         let coins = tokenSwapDailyReward
-        credit(coins, source: .games)
+        credit(coins, source: .game(.tokenSwap))
         return coins
     }
 
@@ -685,7 +688,7 @@ extension GameState {
             stats.tokenSwapRandomWins = stats.tokenSwapRandomWins.addingCount(1)
         }
         let coins = arcadeReward(.tokenSwap, score: score) + (won ? tokenSwapRandomWinBonus(level.difficulty) : 0)
-        credit(coins, source: .games)
+        credit(coins, source: .game(.tokenSwap))
         return coins
     }
 
@@ -702,7 +705,7 @@ extension GameState {
                                     challengeValue: Int, tileBonus: Double = 0) -> ArcadePayout {
         unfinishedRun = nil // A finished game is never paid again from the hold.
         let reward = arcadeReward(game, score: paidPoints ?? score, multiplier: isNewBest ? 1 + Tuning.newBestBonus : 1)
-        credit(reward, source: .games)
+        credit(reward, source: .game(game))
         let challenge = recordChallenge(game, value: challengeValue, scored: score > 0)
         return ArcadePayout(coins: reward + tileBonus, isNewBest: isNewBest, tileBonus: tileBonus, challenge: challenge)
     }

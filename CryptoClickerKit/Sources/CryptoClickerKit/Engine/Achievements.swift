@@ -90,7 +90,7 @@ extension GameState {
             achievementTiers[achievement.id] = reached
         }
         guard !newlyEarned.isEmpty else { return [] }
-        credit(reward * Double(newlyEarned.count), source: .goals)
+        credit(reward * Double(newlyEarned.count), source: .reward(.achievement), count: newlyEarned.count)
         awardAchievementXP(newlyEarned)
         return newlyEarned
     }

@@ -255,7 +255,7 @@ extension GameState {
         tokens[token] = tokenCount(token) - quantity
         settleBoughtTokens(token)
         coins += value
-        stats.tokensSold += quantity
+        stats.tokensSold = stats.tokensSold.addingCount(quantity)
         stats.coinsFromSales += value
         if let profit = preview.profit {
             stats.tradingProfit = Self.finite(stats.tradingProfit + profit)

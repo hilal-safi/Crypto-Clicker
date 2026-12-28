@@ -334,8 +334,8 @@ struct MarketTests {
         var rng = SystemRandomNumberGenerator()
         #expect(game.launchMoon(.dogecoin, bet: 5, autoCashOut: nil, using: &rng) == true)
         playHand(&game, .dogecoin, bet: 5, payout: 0) // Another game loses the other 5 meanwhile.
-        #expect(game.tokenCount(.dogecoin) == 0 && game.boughtTokens[.dogecoin]?.count == 10)
-        // Saved and loaded mid-flight, the 5 in the air are still bought.
+        #expect(game.tokenCount(.dogecoin) == 0 && game.boughtTokens[.dogecoin]?.count == 5)
+        // The 5 in the air are still bought, saved and loaded mid-flight too.
         let loaded = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(game))
         #expect(loaded.boughtTokens[.dogecoin] == TokenLot(count: 5, cost: price * 5))
         game.refundMoonRound()
@@ -433,5 +433,29 @@ struct MarketTests {
             #expect(Market.price(token, at: early) == prices.0, "\(token)")
             #expect(Market.price(token, at: late) == prices.1, "\(token)")
         }
+    }
+
+    @Test func aLostBetLeavesTheBoughtTokensRightWhileAnotherRoundIsOpen() throws {
+        var game = GameState.make(coins: 1e9)
+        game.buyTokens(.dogecoin, quantity: 40, at: t0)
+        let average = try #require(game.boughtTokens[.dogecoin]).averageCost
+        var rng = SeededGenerator(seed: 1)
+        #expect(game.launchMoon(.dogecoin, bet: 15, autoCashOut: nil, using: &rng) == true)
+        #expect(game.placeBlackjackBet(.dogecoin, amount: 5) == true)
+        #expect(game.boughtTokens[.dogecoin]?.count == 40) // Both bets may still come back.
+        game.settleMoon(after: 1e6) // Crashed long ago.
+        let lot = try #require(game.boughtTokens[.dogecoin])
+        #expect(lot.count == 25 && approx(lot.averageCost, average)) // 20 held and 5 on the hand.
+        let saved = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(game))
+        #expect(saved.boughtTokens == game.boughtTokens)
+        game.settleBlackjack([BlackjackResult(outcome: .lose, bet: 5, payout: 0)], token: .dogecoin)
+        #expect(game.boughtTokens[.dogecoin]?.count == 20)
+    }
+
+    @Test func tokenCountsStopAtTheLargestNumberInsteadOfCrashing() {
+        var game = GameState.make(coins: 1e40)
+        game.buyTokens(.safeMoon, quantity: .max, at: t0)
+        game.buyTokens(.shibaInu, quantity: .max, at: t0)
+        #expect(game.stats.totalTokensBought == .max)
     }
 }

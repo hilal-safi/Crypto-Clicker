@@ -156,7 +156,7 @@ extension GameState {
         if !arcade.isWeekPaid && arcade.gamesThisWeek.count >= Tuning.weeklyVarietyGames {
             arcade.isWeekPaid = true
             arcade.weeklyGoals += 1
-            weeklyReward = payDailyCoins(seconds: Tuning.weeklyVarietySeconds * earlyArcadeShare)
+            weeklyReward = payDailyCoins(seconds: Tuning.weeklyVarietySeconds * earlyArcadeShare, as: .weeklyGoal)
             add(1, times: Tuning.arcadeXPWeeklyGoal, for: .weeklyGoal)
         }
         let rankReward = addArcadeXP(xp)

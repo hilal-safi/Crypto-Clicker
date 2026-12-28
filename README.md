@@ -85,7 +85,9 @@ CryptoClickerKit/               Swift package with every game rule, used by all 
     Support/                    formatting, coding helpers, seeded randomness
   Tests/CryptoClickerKitTests/  Swift Testing suite, with the balance simulations
 Config/                         entitlements
-.github/workflows/              CI for the kit
+scripts/test.sh                 the tests, the balance simulations and the balance report
+.github/workflows/              tests, balance and app checks on GitHub
+.github/app-check/              the sample game and script the app check opens every tab with
 ```
 
 ## How it fits together
@@ -107,8 +109,8 @@ Config/                         entitlements
 
 ## Working on it
 
-- **Balance:** change the numbers in `Catalog/Tuning.swift` (and the catalog files), then run the
-  balance simulations, which play the game as casual, active, light and walking players.
+- **Balance:** change the numbers in `Catalog/Tuning.swift` (and the catalog files), then run
+  `scripts/test.sh balance`, and `scripts/test.sh report` to see how a player gets on.
 - **Saved data:** raise `saveVersion`, migrate the old form in `GameState.init(from:)` and add a
   case to `SaveTests`.
 - **Files:** the Xcode groups follow the folders, so new Swift files are included on their own.
@@ -118,14 +120,27 @@ Config/                         entitlements
 ## Tests
 
 ```sh
-cd CryptoClickerKit
-swift test                          # the rules, every game with random input, older saves
-RUN_BALANCE_TESTS=1 swift test      # plus pacing, casino and arcade simulations (several minutes)
+scripts/test.sh                     # every quick test
+scripts/test.sh balance             # plus the long simulations: pacing, casino, arcade
+scripts/test.sh report casual 60    # a player's 60 days as a table: light, casual, walker or active
 ```
 
-The kit uses no Apple frameworks, so it builds and tests on Linux too. GitHub Actions runs the
-suite on every push to `main` and every pull request, and the simulations every Monday
-(`.github/workflows/kit-tests.yml`).
+- **The rules** are tested one by one, and older saves are opened and brought forward.
+- **Random play** presses everything in any order, with senseless amounts too, and checks after every
+  action that the books balance: each coin came from a source Statistics lists, each reward was
+  counted once, a refused action changed nothing, and the save opens as the same game.
+- **Simulated players** play for weeks the way people do. The pacing tests fail if a miner or a
+  prestige comes too early or too late.
+- **The report** shows, day by day, what a player mined, where it came from, and when each miner,
+  upgrade, perk and prestige arrived. `REPORT_DIFFICULTY` and `REPORT_SEED` change the game.
+
+The kit uses no Apple frameworks, so all of this runs on Linux too. On GitHub:
+
+| Workflow | Runs | Does |
+|---|---|---|
+| `kit-tests.yml` | every push | the quick tests |
+| `balance.yml` | when a price or reward changes, and on Mondays | the simulations, and a report for each kind of player |
+| `app-check.yml` | every push | builds the app with Xcode, opens every tab in a simulator and keeps the screenshots |
 
 Debug builds add Testing Tools at the bottom of Settings (coins, tokens, miners, prestiges, a new
 day, every look); it's compiled out of Release builds.

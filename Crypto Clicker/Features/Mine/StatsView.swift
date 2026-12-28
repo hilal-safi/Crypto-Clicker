@@ -139,6 +139,8 @@ struct StatsPage: View {
             sourceRow("Goals", stats.earnedFromGoals, of: total)
         }
 
+        rewardsSection(game)
+
         Section("Tapping") {
             row("Taps", CoinFormat.grouped(stats.taps))
             row("Best tap", amount(stats.bestTap))
@@ -174,6 +176,33 @@ struct StatsPage: View {
             }
             row("Best week", "\(CoinFormat.grouped(stats.bestWeekSteps)) steps")
         }
+    }
+
+    /// Every kind of reward earned, with the coins it has paid: the goals and dailies one by one,
+    /// then the mini-games and airdrops as a whole.
+    @ViewBuilder
+    private func rewardsSection(_ game: GameState) -> some View {
+        let stats = game.stats
+        let kinds = RewardKind.allCases.filter { game.rewardCount($0) > 0 }
+        let played = MiniGame.allCases.reduce(0) { $0 + game.timesPlayed($1) }
+        Section {
+            ForEach(kinds) { kind in
+                rewardRow(kind.name, stats.rewardCoins[kind, default: 0], "\(CoinFormat.grouped(game.rewardCount(kind))) earned")
+            }
+            if stats.earlierRewardCoins > 0 {
+                row("Earlier rewards", amount(stats.earlierRewardCoins)) // From before they were counted by kind.
+            }
+            rewardRow("Mini-games", stats.earnedFromGames, "\(CoinFormat.grouped(played)) played")
+            rewardRow("Airdrops", stats.earnedFromAirdrops, "\(CoinFormat.grouped(stats.airdrops)) caught")
+        } header: {
+            Text("Rewards")
+        } footer: {
+            SettingsNote("Coins by mini-game are on the cards below.")
+        }
+    }
+
+    private func rewardRow(_ title: String, _ coins: Double, _ detail: String) -> some View {
+        ValueRow(title: title, value: coins > 0 ? amount(coins) : "–", detail: detail)
     }
 
     /// Airdrops caught and missed, what they paid, and the latest few.

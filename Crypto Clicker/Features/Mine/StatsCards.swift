@@ -87,7 +87,7 @@ struct GameStatsCard: View {
     let plays: String
     /// The record that leads: "Best" 12,345, or "Biggest win" 1.2M.
     let headline: StatItem
-    let items: [StatItem]
+    var items: [StatItem]
     var note: String? = nil
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -147,6 +147,11 @@ extension GameStatsCard {
     /// one game's in a sheet. Coin amounts are short, or every digit with `exactNumbers`.
     init(_ miniGame: MiniGame, in game: GameState, exactNumbers: Bool) {
         self = Self.make(miniGame, in: game, exactNumbers: exactNumbers)
+        // What it has paid in coins, counted from version 2 on.
+        let coins = game.stats.coinsFromGame[miniGame, default: 0]
+        if coins > 0 {
+            items.insert(StatItem("Coins earned", exactNumbers ? CoinFormat.exact(coins) : CoinFormat.short(coins)), at: 0)
+        }
     }
 
     private static func make(_ miniGame: MiniGame, in game: GameState, exactNumbers: Bool) -> GameStatsCard {
@@ -168,7 +173,9 @@ extension GameStatsCard {
                                          StatItem("Win rate", percentage(s.blackjackWins, of: s.blackjackHands)),
                                          StatItem("Naturals", CoinFormat.grouped(s.blackjackNaturals)),
                                          StatItem("Streak now", CoinFormat.grouped(s.blackjackStreak)),
-                                         StatItem("Best streak", CoinFormat.grouped(s.blackjackBestStreak))])
+                                         StatItem("Best streak", CoinFormat.grouped(s.blackjackBestStreak)),
+                                         StatItem("Paid back", paidBack(s.blackjackPaidOut, of: s.blackjackWagered))],
+                                 note: betNote(s.blackjackWagered, paid: s.blackjackPaidOut))
         case .slots:
             return GameStatsCard(game: miniGame, plays: counted(plays, "spin"),
                                  headline: StatItem("Biggest win", amount(s.slotsBiggestWin)),

@@ -24,7 +24,8 @@ for tab in mine shop arcade trophies settings; do
   xcrun simctl launch "$device" "$bundle" -openTab "$tab" > /dev/null
   sleep 8
   xcrun simctl io "$device" screenshot "screenshots/$tab.png"
-  if ! xcrun simctl spawn "$device" launchctl list | grep -q "$bundle"; then
+  running=$(xcrun simctl spawn "$device" launchctl list)
+  if [[ "$running" != *"$bundle"* ]]; then
     echo "::error::The app stopped running on the $tab tab"
     exit 1
   fi

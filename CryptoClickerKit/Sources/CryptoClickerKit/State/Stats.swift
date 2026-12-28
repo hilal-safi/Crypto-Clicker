@@ -39,6 +39,9 @@ public struct Stats: Codable, Equatable, Sendable {
     public internal(set) var blackjackBestStreak = 0
     /// The most a round has won, in coins: tokens at list price plus the coin bonus.
     public internal(set) var blackjackBiggestWin: Double = 0
+    /// Tokens bet and paid at Blackjack, valued in coins at list price (from version 2).
+    public internal(set) var blackjackWagered: Double = 0
+    public internal(set) var blackjackPaidOut: Double = 0
     public internal(set) var tetrisGames = 0
     public internal(set) var tetrisLines = 0
     public internal(set) var tetrisBestScore = 0
@@ -216,10 +219,16 @@ public struct Stats: Codable, Equatable, Sendable {
     /// The starter milestones and the other goals (from before they were counted apart, the starter
     /// milestones are with the daily rewards).
     public internal(set) var earnedFromGoals: Double = 0
+    /// Goals and daily rewards by kind: how many were earned, and the coins they paid (both from
+    /// version 2).
+    public internal(set) var rewardCounts: [RewardKind: Int] = [:]
+    public internal(set) var rewardCoins: [RewardKind: Double] = [:]
+    /// Coins each mini-game has paid (from version 2).
+    public internal(set) var coinsFromGame: [MiniGame: Double] = [:]
 
     public init() {}
 
-    public var totalTokensBought: Int { tokensBought.values.reduce(0, +) }
+    public var totalTokensBought: Int { tokensBought.values.reduce(0) { $0.addingCount($1) } }
     /// Coins paid for tokens on the market since version 2.
     public var totalCoinsSpentOnTokens: Double { coinsSpentOnTokens.values.reduce(0, +) }
 
@@ -265,6 +274,7 @@ public struct Stats: Codable, Equatable, Sendable {
         case bestRunPoints, quickRuns
         case earnedFromTaps, earnedFromIdle, earnedOffline, earnedFromSteps, earnedFromGames, earnedFromAirdrops
         case earnedFromDaily, earnedFromGoals, challengesCompleted
+        case rewardCounts, rewardCoins, coinsFromGame, blackjackWagered, blackjackPaidOut
     }
 
     public init(from decoder: Decoder) throws {
@@ -357,6 +367,11 @@ public struct Stats: Codable, Equatable, Sendable {
         earnedFromAirdrops = c.value(.earnedFromAirdrops, default: 0)
         earnedFromDaily = c.value(.earnedFromDaily, default: 0)
         earnedFromGoals = c.value(.earnedFromGoals, default: 0)
+        rewardCounts = c.enumKeyed(.rewardCounts, as: RewardKind.self).mapValues { max(0, $0) }
+        rewardCoins = c.enumKeyed(.rewardCoins, as: RewardKind.self)
+        coinsFromGame = c.enumKeyed(.coinsFromGame, as: MiniGame.self)
+        blackjackWagered = c.value(.blackjackWagered, default: 0)
+        blackjackPaidOut = c.value(.blackjackPaidOut, default: 0)
         blackjackStreak = c.value(.blackjackStreak, default: 0)
         blackjackBestStreak = c.value(.blackjackBestStreak, default: 0)
         blackjackBiggestWin = c.value(.blackjackBiggestWin, default: 0)
@@ -505,6 +520,13 @@ public struct Stats: Codable, Equatable, Sendable {
         try c.encode(earnedFromAirdrops, forKey: .earnedFromAirdrops)
         try c.encode(earnedFromDaily, forKey: .earnedFromDaily)
         try c.encode(earnedFromGoals, forKey: .earnedFromGoals)
+        if !rewardCounts.isEmpty { try c.encode(rewardCounts.stringKeyed, forKey: .rewardCounts) }
+        if !rewardCoins.isEmpty { try c.encode(rewardCoins.stringKeyed, forKey: .rewardCoins) }
+        if !coinsFromGame.isEmpty { try c.encode(coinsFromGame.stringKeyed, forKey: .coinsFromGame) }
+        if blackjackWagered > 0 {
+            try c.encode(blackjackWagered, forKey: .blackjackWagered)
+            try c.encode(blackjackPaidOut, forKey: .blackjackPaidOut)
+        }
         try c.encode(blackjackStreak, forKey: .blackjackStreak)
         try c.encode(blackjackBestStreak, forKey: .blackjackBestStreak)
         try c.encode(blackjackBiggestWin, forKey: .blackjackBiggestWin)

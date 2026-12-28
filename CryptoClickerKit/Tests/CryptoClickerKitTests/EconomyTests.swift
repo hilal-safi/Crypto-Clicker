@@ -488,14 +488,16 @@ struct ProductionTests {
         for level in stageStarts where level > 2 {
             #expect((0.6...1.4).contains(aMinute(level) / aMinute(level - 1)), "level \(level)")
         }
-        // What reaching each limit costs in all.
-        let toReach: (Double) -> Double = { hours in (1...GameState.offlineMiningLevel(reaching: hours * 3_600)).map(shop).reduce(0, +) }
-        #expect(toReach(1.0 / 6) == 88_500)
-        #expect((3.3e5...3.5e5).contains(toReach(1.0 / 3)) && (6e5...6.5e5).contains(toReach(0.5)))
-        #expect((3.4e6...3.6e6).contains(toReach(1)) && (4.4e7...4.6e7).contains(toReach(3)))
-        #expect((2.4e9...2.6e9).contains(toReach(6)) && (7.7e12...8.1e12).contains(toReach(12)))
-        #expect((1.9e16...2e16).contains(toReach(24)) && (3.5e20...3.7e20).contains(toReach(48)))
-        #expect((1e24...1.1e24).contains(toReach(72)))
+        // What reaching each limit costs in all: the first hour is what lifts a new game most.
+        let toReach: (Double) -> Double = { minutes in (1...GameState.offlineMiningLevel(reaching: minutes * 60)).map(shop).reduce(0, +) }
+        let totals: [(minutes: Double, coins: Double)] = [
+            (10, 88_500), (20, 500_000), (30, 2e6), (60, 1.2e7), (180, 1.21e8), (360, 3.6e9), (720, 7.7e12),
+            (1_440, 1.95e16), (2_880, 3.6e20), (4_320, 1.05e24),
+        ]
+        for (minutes, coins) in totals {
+            let isExact = minutes <= 60
+            #expect(isExact ? toReach(minutes) == coins : (0.95...1.05).contains(toReach(minutes) / coins), "\(minutes) minutes")
+        }
         // The game charges the Shop's price for the next level, and nothing after the last.
         state.offlineMiningLevel = 105
         #expect(state.offlineMiningPrice == shop(106))
@@ -652,16 +654,18 @@ struct ProductionTests {
             #expect(PowerUpID.offlineEfficiency.shopPrice(afterLevel: level) == expected, "level \(level + 1)")
             #expect(expected == expected.rounded())
         }
-        // Each level costs 6% to 45% more than the one before.
+        // Each level costs more than the one before, by no more than 41%.
         for index in 1..<190 {
-            #expect((1.06...1.45).contains(prices[index] / prices[index - 1]), "level \(index + 1)")
+            #expect((1.05...1.41).contains(prices[index] / prices[index - 1]), "level \(index + 1)")
         }
         // What reaching each share costs in all.
         let toReach: (Int) -> Double = { percent in prices.prefix((percent - 5) * 2).reduce(0, +) }
-        #expect(toReach(10) == 190_180)
-        #expect((4.7e6...4.9e6).contains(toReach(20)) && (7.7e7...7.9e7).contains(toReach(30)))
-        #expect((7.1e10...7.4e10).contains(toReach(50)) && (2.1e14...2.2e14).contains(toReach(80)))
-        #expect((3.2e19...3.5e19).contains(toReach(100)))
+        let totals: [(percent: Int, coins: Double)] = [
+            (10, 190_300), (20, 6e6), (30, 9e7), (50, 8e10), (80, 1.38e16), (100, 5.34e19),
+        ]
+        for (percent, coins) in totals {
+            #expect(percent <= 50 ? toReach(percent) == coins : (0.99...1.01).contains(toReach(percent) / coins), "\(percent)%")
+        }
         // It shows in the Shop from the start of the game (the five minutes away are paid at its
         // share), once lifetime coins reach a tenth of its first price.
         var state = GameState.make()
@@ -724,7 +728,7 @@ struct ShopTests {
         var state = GameState.make(coins: 300)
         #expect(state.buy(.chromebook, quantity: 2) == true)
         #expect(state.owned(.chromebook) == 2)
-        #expect(state.coins == 300 - 177 + 20) // 82 + 94.3, rounded up; the first of a miner pays 20.
+        #expect(state.coins == 300 - 177 + 30) // 82 + 94.3, rounded up; the first of a miner pays 30.
         #expect(state.stats.spent == 177)
         #expect(state.stats.maxOwned[.chromebook] == 2)
         #expect(state.stats.maxTotalMiners == 2)
@@ -746,7 +750,7 @@ struct ShopTests {
         state.stats.runCoins = 1_000
         #expect(state.buy(.coinClicker) == true)
         #expect(state.buy(.coinClicker) == false)
-        #expect(state.coins == 1_000 - UpgradeID.coinClicker.cost + 20) // An upgrade pays 20 on day one.
+        #expect(state.coins == 1_000 - UpgradeID.coinClicker.cost + 30) // An upgrade pays 30 on day one.
         #expect(state.stats.maxUpgrades == 1)
         #expect(state.buy(.upgradedClicker) == false) // Revealed, but costs more than is left.
     }
@@ -776,7 +780,7 @@ struct ShopTests {
         #expect(state.unlock(.blackjack) == false)
         #expect(state.unlock(.tetris) == false)
         // An unlock pays 20 on day one.
-        #expect(state.coins == 5_000 - 1_898 + 20) // A list price of 1,000, about 1.9 times that for the opening's pace.
+        #expect(state.coins == 5_000 - 1_898 + 30) // A list price of 1,000, about 1.9 times that for the opening's pace.
         #expect(MiniGame.tetris.unlockCost == 7_590)
     }
 

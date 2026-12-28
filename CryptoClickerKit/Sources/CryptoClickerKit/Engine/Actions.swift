@@ -83,7 +83,10 @@ public enum AirdropReward: Equatable, Sendable {
 }
 
 enum CreditSource {
-    case tap, idle, offline, steps, games, airdrop, daily, goals
+    case tap, idle, offline, steps, airdrop
+    case game(MiniGame)
+    /// A goal or a daily reward.
+    case reward(RewardKind)
 }
 
 /// Every way the player can change the game. Each method validates its own rules,
@@ -215,7 +218,7 @@ extension GameState {
                               : tapValue(at: now)
         let earned = value * Double(count)
         credit(earned, source: .tap)
-        stats.taps += count
+        stats.taps = stats.taps.addingCount(count)
         stats.bestTap = max(stats.bestTap, value)
         stats.bestCombo = max(stats.bestCombo, combo)
         return earned
@@ -251,15 +254,18 @@ extension GameState {
         guard quantity > 0, isRevealed(miner) else { return false }
         let cost = price(of: miner, quantity: quantity)
         guard cost.isFinite, cost <= coins else { return false }
-        let reward = goalReward(buying: miner, quantity: quantity)
+        let isFirst = owned(miner) == 0
+        let milestones = milestonesReached(buying: miner, quantity: quantity)
+        let each = goalReward(.miner), eachMilestone = goalReward(.milestone) // Before it adds income.
         spend(cost)
         let count = owned(miner) + quantity
         miners[miner] = count
         if journey.miners[miner] == nil { journey.miners[miner] = lastUpdate }
-        stats.minersBought += quantity
+        stats.minersBought = stats.minersBought.addingCount(quantity)
         stats.maxOwned[miner] = max(stats.maxOwned[miner, default: 0], count)
         stats.maxTotalMiners = max(stats.maxTotalMiners, totalMiners)
-        credit(reward, source: .goals)
+        if isFirst { credit(each, source: .reward(.newMiner)) }
+        credit(eachMilestone * Double(milestones), source: .reward(.minerMilestone), count: milestones)
         return true
     }
 
@@ -281,7 +287,7 @@ extension GameState {
         spend(price)
         upgrades.insert(upgrade)
         stats.maxUpgrades = max(stats.maxUpgrades, upgrades.count)
-        credit(reward, source: .goals)
+        credit(reward, source: .reward(.upgrade))
         return true
     }
 
@@ -493,7 +499,9 @@ extension GameState {
 
     // MARK: Ledger
 
-    mutating func credit(_ amount: Double, source: CreditSource) {
+    /// Adds coins to the balance, the totals and their source's own count. `count` is how many
+    /// rewards the amount pays for.
+    mutating func credit(_ amount: Double, source: CreditSource, count: Int = 1) {
         guard amount.isFinite, amount > 0 else { return }
         coins += amount
         stats.lifetimeCoins += amount
@@ -503,10 +511,13 @@ extension GameState {
         case .idle: stats.earnedFromIdle += amount
         case .offline: stats.earnedOffline += amount
         case .steps: stats.earnedFromSteps += amount
-        case .games: stats.earnedFromGames += amount
         case .airdrop: stats.earnedFromAirdrops += amount
-        case .daily: stats.earnedFromDaily += amount
-        case .goals: stats.earnedFromGoals += amount
+        case .game(let game):
+            stats.earnedFromGames += amount
+            stats.coinsFromGame[game, default: 0] += amount
+        case .reward(let kind):
+            if kind.isDaily { stats.earnedFromDaily += amount } else { stats.earnedFromGoals += amount }
+            stats.noteReward(kind, count: count, coins: amount)
         }
     }
 
@@ -529,12 +540,18 @@ extension GameState {
     }
 
     /// Once a round settles: the tokens it lost come out of the won ones first, and only once
-    /// those are gone out of the bought ones, which take their share of the cost with them. While
-    /// another round still holds some of the kind, it waits for that one.
+    /// those are gone out of the bought ones, which take their share of the cost with them.
     mutating func settleBoughtTokens(_ token: TokenID) {
-        guard let lot = boughtTokens[token], blackjackStake?.token != token, moonRound?.token != token,
-              pokerRound?.token != token else { return }
-        boughtTokens[token] = lot.removing(lot.count - min(lot.count, tokenCount(token)))
+        guard let lot = boughtTokens[token] else { return }
+        boughtTokens[token] = lot.removing(lot.count - min(lot.count, tokensInPlay(token)))
+    }
+
+    /// Tokens of a kind in the wallet or riding on an open round, which may still come back.
+    private func tokensInPlay(_ token: TokenID) -> Int {
+        tokenCount(token)
+            .addingCount(blackjackStake.map { $0.token == token ? $0.amount : 0 } ?? 0)
+            .addingCount(moonRound.map { $0.token == token ? $0.bet : 0 } ?? 0)
+            .addingCount(pokerRound.map { $0.token == token ? $0.bet : 0 } ?? 0)
     }
 
     /// How many of a kind held were bought for coins (`boughtTokens`); the rest were won or given.

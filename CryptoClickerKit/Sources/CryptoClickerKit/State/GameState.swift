@@ -44,6 +44,7 @@ public struct TokenLot: Codable, Equatable, Sendable {
     func removing(_ removed: Int) -> TokenLot? {
         let left = count - max(0, removed)
         guard left > 0, count > 0 else { return nil }
+        guard left < count else { return self }
         return TokenLot(count: left, cost: cost * Double(left) / Double(count))
     }
 }
@@ -442,14 +443,7 @@ public struct GameState: Codable, Equatable, Sendable {
         // held in a save from before costs were kept count as won: nothing is guessed from
         // lifetime averages.
         let lots: [TokenID: TokenLot] = c.enumKeyed(.boughtTokens, as: TokenID.self)
-        var kept: [TokenID: TokenLot] = [:]
-        for (token, lot) in lots where lot.count > 0 && lot.cost.isFinite && lot.cost > 0 {
-            let inPlay = tokens[token, default: 0].addingCount(blackjackStake?.token == token ? blackjackStake?.amount ?? 0 : 0)
-                .addingCount(moonRound?.token == token ? moonRound?.bet ?? 0 : 0)
-                .addingCount(pokerRound?.token == token ? pokerRound?.bet ?? 0 : 0)
-            if let fitted = lot.removing(lot.count - min(lot.count, inPlay)) { kept[token] = fitted }
-        }
-        boughtTokens = kept
+        boughtTokens = lots.filter { $1.count > 0 && $1.cost.isFinite && $1.cost > 0 }
         // A save from before games had ids gets one now, which it keeps from its next save on.
         gameID = c.value(.gameID, default: UUID())
         revision = max(0, c.value(.revision, default: 0))
@@ -459,6 +453,7 @@ public struct GameState: Codable, Equatable, Sendable {
         created = c.value(.created, default: now)
         // A save from before Arcade Rank starts with XP for the games already played.
         if !c.contains(.arcade) { arcade.xp = legacyArcadeXP }
+        for token in lots.keys { settleBoughtTokens(token) }
     }
 
     public func encode(to encoder: Encoder) throws {

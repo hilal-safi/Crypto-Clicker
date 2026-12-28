@@ -23,10 +23,14 @@ extension GameState {
     /// The coins buying `quantity` more of `miner` pays in goals: its first of the run, and every
     /// milestone the purchase reaches.
     public func goalReward(buying miner: MinerID, quantity: Int) -> Double {
+        goalReward(.miner, count: owned(miner) == 0 ? 1 : 0)
+            + goalReward(.milestone, count: milestonesReached(buying: miner, quantity: quantity))
+    }
+
+    /// How many milestones (25, 50, 75 owned...) buying `quantity` more of `miner` reaches.
+    func milestonesReached(buying miner: MinerID, quantity: Int) -> Int {
         let count = owned(miner)
-        let reached = Tuning.milestones.filter { $0 > count && $0 - count <= quantity }.count
-        guard count == 0 || reached > 0 else { return 0 }
-        return goalReward(.miner, count: count == 0 ? 1 : 0) + goalReward(.milestone, count: reached)
+        return Tuning.milestones.filter { $0 > count && $0 - count <= quantity }.count
     }
 
     /// Adds Arcade XP, and pays for the ranks it reaches. Returns the coins.
@@ -34,8 +38,9 @@ extension GameState {
     mutating func addArcadeXP(_ xp: Int) -> Double {
         let before = arcadeRank
         arcade.xp = arcade.xp.addingCount(xp)
-        let reward = goalReward(.arcadeRank, count: arcadeRank - before)
-        credit(reward, source: .goals)
+        let ranks = arcadeRank - before
+        let reward = goalReward(.arcadeRank, count: ranks)
+        credit(reward, source: .reward(.arcadeRank), count: ranks)
         return reward
     }
 }

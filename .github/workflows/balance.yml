@@ -1,0 +1,43 @@
+# Checks the balance whenever a price or reward changes, every Monday, and by hand: the long
+# simulations (pacing, casino and arcade), then a report on how each kind of player gets on, shown
+# on the run's page.
+name: Balance
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths: ["CryptoClickerKit/Sources/CryptoClickerKit/Catalog/**"]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: balance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulations:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulations
+        run: scripts/test.sh balance
+
+  report:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { player: light, days: 28 }
+          - { player: casual, days: 60 }
+          - { player: walker, days: 28 }
+          - { player: active, days: 28 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report on a ${{ matrix.player }} player
+        run: scripts/test.sh report ${{ matrix.player }} ${{ matrix.days }} | tee -a "$GITHUB_STEP_SUMMARY"

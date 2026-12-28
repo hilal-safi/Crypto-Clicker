@@ -81,8 +81,10 @@ extension GameState {
         switch paid {
         case .coins(let amount):
             starterRewardsPaid[milestone] = amount
-            credit(amount, source: .goals)
-        case .bullRun(let seconds): startBullRun(duration: seconds, at: now)
+            credit(amount, source: .reward(.starterMilestone))
+        case .bullRun(let seconds):
+            startBullRun(duration: seconds, at: now)
+            stats.noteReward(.starterMilestone)
         }
         return paid
     }

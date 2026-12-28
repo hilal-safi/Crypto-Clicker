@@ -96,7 +96,7 @@ extension GameState {
             noteCompletion(at: index)
             daily.quests[index].isClaimed = true
             stats.questsCompleted += 1
-            paid.append(pay(daily.quests[index].reward, income: rewardIncome(for: daily.quests[index]), at: now))
+            paid.append(pay(daily.quests[index].reward, as: .quest, income: rewardIncome(for: daily.quests[index]), at: now))
         }
         daily.dayIncome = rewardIncome
         daily.daysIssued = daily.daysIssued.addingCount(1)
@@ -252,7 +252,7 @@ extension GameState {
         noteCompletion(at: index)
         daily.quests[index].isClaimed = true
         stats.questsCompleted += 1
-        return pay(daily.quests[index].reward, income: rewardIncome(for: daily.quests[index]), at: now)
+        return pay(daily.quests[index].reward, as: .quest, income: rewardIncome(for: daily.quests[index]), at: now)
     }
 
     // MARK: Daily reward
@@ -308,36 +308,38 @@ extension GameState {
         daily.streak = streak
         daily.lastRewardDay = today
         stats.longestStreak = max(stats.longestStreak, streak)
-        return pay(reward, income: streakRewardIncome, at: now)
+        return pay(reward, as: .dailyReward, income: streakRewardIncome, at: now)
     }
 
     // MARK: Paying rewards
 
     /// Pays a quest or streak reward. Coins are worth `seconds` of `income` (today's, capped); Lucky
     /// Streak doubles coins and tokens, and makes a Bull Run last twice as long.
-    mutating func pay(_ reward: QuestReward, income: Double, at now: Date) -> RewardPayout {
+    mutating func pay(_ reward: QuestReward, as kind: RewardKind, income: Double, at now: Date) -> RewardPayout {
         let multiplier = dailyRewardMultiplier
         switch reward {
         case .coins(let seconds):
             let amount = Self.wholeCoins(seconds * income * multiplier, minimum: 1)
-            credit(amount, source: .daily)
+            credit(amount, source: .reward(kind))
             return .coins(amount)
         case .tokens(let token, let count):
             let amount = Int(Double(count) * multiplier)
             giveTokens(token, amount: amount)
+            stats.noteReward(kind)
             return .tokens(token, amount)
         case .bullRun:
             let duration = bullRunDuration * multiplier
             startBullRun(duration: duration, at: now)
+            stats.noteReward(kind)
             return .bullRun(multiplier: bullRunMultiplier, duration: duration)
         }
     }
 
     /// Coins worth `seconds` of the challenge's income, paid as a daily reward (Lucky Streak
     /// doubles them).
-    mutating func payDailyCoins(seconds: Double) -> Double {
+    mutating func payDailyCoins(seconds: Double, as kind: RewardKind) -> Double {
         let amount = Self.wholeCoins(seconds * challengeRewardIncome * dailyRewardMultiplier, minimum: 1)
-        credit(amount, source: .daily)
+        credit(amount, source: .reward(kind))
         return amount
     }
 
@@ -413,7 +415,7 @@ extension GameState {
     /// `Tuning.weeklyChallengeGoal`th.
     private mutating func payChallenge(day: String) -> ChallengeReward {
         stats.challengesCompleted += 1
-        let coins = payDailyCoins(seconds: Tuning.challengeRewardSeconds * earlyDailyShare)
+        let coins = payDailyCoins(seconds: Tuning.challengeRewardSeconds * earlyDailyShare, as: .challenge)
         let week = StepDay.weekKey(of: day)
         if daily.challengeWeek != week {
             daily.challengeWeek = week
@@ -421,7 +423,7 @@ extension GameState {
         }
         daily.challengesThisWeek += 1
         let bonus = daily.challengesThisWeek == Tuning.weeklyChallengeGoal
-            ? payDailyCoins(seconds: Tuning.weeklyChallengeBonusSeconds) : 0
+            ? payDailyCoins(seconds: Tuning.weeklyChallengeBonusSeconds, as: .weeklyGoal) : 0
         return ChallengeReward(coins: coins, weeklyBonus: bonus)
     }
 
