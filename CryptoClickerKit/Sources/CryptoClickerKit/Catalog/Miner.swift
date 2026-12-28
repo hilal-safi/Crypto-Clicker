@@ -116,7 +116,16 @@ public enum MinerID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .gpuRig: 1.08
         case .server: 1.2 * 1.16
         case .dataCenter: 1.1
-        default: 1
+        // From the AI Miner up, each tier is raised more than the one before, to six times. Tap
+        // Booster and Bonus Reward IV nearly doubled what late play earns, and this keeps the
+        // prestiges on about the same days (see `PacingTests`).
+        case .aiMiner: 1.4
+        case .quantumComputer: 2
+        case .spaceColony: 2.7
+        case .lunarBase: 3.8
+        case .asteroidHarvester: 5.4
+        case .galacticHashnet, .starForge, .blackHoleRig, .multiverseMiner, .darkMatterDrill, .quasarEngine, .timeCrystalArray, .infinityEngine: 6
+        case .mineCenter, .robotAssistant: 1
         }
     }
 

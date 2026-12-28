@@ -111,7 +111,7 @@ struct PacingTests {
         // Center cost more, and the first production upgrades give less, though the first few
         // Servers cost less, the miners from the Server up mine 68% more than listed, and the arcade
         // pays well:
-        // the Bonus Rewards make it 3.5 times, then 7 times, its base). Time away pays a share of the income (5% to begin with, 1% more a
+        // the Bonus Rewards make it 5 times, then 15 times, its base). Time away pays a share of the income (5% to begin with, 1% more a
         // level). Mk upgrades triple a miner, so from the Robot Assistant on the tiers come about
         // every half day or so: the first prestige point (15 billion mined) in about four days, the
         // tenth tier in about six, and the Shop suggests the first prestige at about six and a half
@@ -180,7 +180,7 @@ struct PacingTests {
 
     /// Ten and a half weeks of casual play, the whole late game (runs with the balance tests and takes
     /// a few minutes): the seven late miners arrive with their prestiges, from the Star Forge at about
-    /// two weeks to the Infinity Engine at about ten; runs stay under ten days or so; and at the
+    /// two weeks to the Infinity Engine at under nine; runs stay under a week or so; and at the
     /// end the newest tier earns the most while Legacy still gives the oldest ten a share.
     @Test func theLateGameUnfoldsOverTenWeeks() {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
@@ -192,20 +192,20 @@ struct PacingTests {
         print("Casual 74 days: prestiges", player.prestigeTimes.map(days),
               "| late miners", late.map { "\($0.name) \(days(player.firstBought[$0]))" }.joined(separator: ", "),
               "| shares", zip(MinerID.allCases, shares).filter { $1 >= 0.005 }.map { "\($0.name) \(CoinFormat.percent($1))" }.joined(separator: ", "))
-        // Each late miner in its window (in days): about 13, 19, 26, 30, 44, 59 and 73.
+        // Each late miner in its window (in days): about 12, 20, 29, 32, 40, 50 and 60.
         let windows: [MinerID: ClosedRange<Double>] = [
-            .starForge: 12...16, .blackHoleRig: 18...23, .multiverseMiner: 23...29, .darkMatterDrill: 26...33,
-            .quasarEngine: 36...47, .timeCrystalArray: 48...62, .infinityEngine: 58...74,
+            .starForge: 11...15, .blackHoleRig: 18...23, .multiverseMiner: 26...32, .darkMatterDrill: 29...36,
+            .quasarEngine: 37...46, .timeCrystalArray: 45...56, .infinityEngine: 55...68,
         ]
         for miner in late {
             let day = player.firstBought[miner].map { $0 / 86_400 }
             #expect(day.map { windows[miner]!.contains($0) } == true, "\(miner.name) on \(days(player.firstBought[miner]))")
         }
-        // Seventeen prestiges or more, none of the runs after the first longer than eleven days.
+        // Seventeen prestiges or more, none of the runs after the first longer than nine days.
         let times = player.prestigeTimes
         #expect(times.count >= 17)
         let longest = zip(times, times.dropFirst()).map { $1 - $0 }.max() ?? 0
-        #expect(longest <= 11 * 86_400, "longest run \(days(longest))")
+        #expect(longest <= 9 * 86_400, "longest run \(days(longest))")
         // The newest tier owned earns the most, and the ten oldest still earn a share (Legacy).
         let newest = MinerID.allCases.last { game.owned($0) > 0 }
         #expect(newest.map { game.rate(of: $0) } == MinerID.allCases.map { game.rate(of: $0) }.max())
@@ -240,7 +240,7 @@ struct PacingTests {
     /// first day's steps pay a coin each, so the first days' walks pay little and can't race the
     /// opening. The Giga and Mega Step Boosters (×3 each, from about the sixth day) are where
     /// walking starts to pay, and Proof of Stride (×5, once the second prestige opens it) makes it
-    /// pay a lot: the first prestige comes at about six days either way, and steps pay a tenth to a
+    /// pay a lot: the first prestige comes after five to six days either way, and steps pay a tenth to a
     /// fifth of three weeks' coins at 2,500 and 5,000 steps and about a third at 10,000, with seven
     /// to nine prestiges (less just after a prestige, before the boosters are bought again). Runs
     /// with the balance tests.
@@ -257,8 +257,8 @@ struct PacingTests {
               "| points", walker.game.prestigePoints, "| steps paid", String(format: "%.1f%%", share * 100),
               "| first three days", String(format: "%.1f%%", opening.earnedFromSteps / opening.lifetimeCoins * 100),
               "| boosters", UpgradeID.allCases.filter { $0.category == .steps }.map { days(walker.firstUpgrade[$0]) })
-        // About six days, walking or not (see the casual player): close enough.
-        let firstPrestige: ClosedRange<Double> = 5.5...7
+        // Between five and six days, walking or not (see the casual player): close enough.
+        let firstPrestige: ClosedRange<Double> = 4.75...6.75
         #expect(walker.firstPrestigeAt.map { firstPrestige.contains($0 / 86_400) } == true)
         #expect((6...11).contains(walker.prestigeTimes.count))
         // Steps pay a real share over three weeks, and never much more than half, even at 10,000.
@@ -272,7 +272,7 @@ struct PacingTests {
         #expect([UpgradeID.stepBooster, .upgradedStepBooster].allSatisfy { walker.firstUpgrade[$0].map { $0 < 4.5 * 86_400 } == true })
         #expect(walker.firstUpgrade[.ultimateStepBooster].map { (3.5 * 86_400...5.5 * 86_400).contains($0) } == true)
         #expect(walker.firstUpgrade[.gigaStepBooster].map { (4.5 * 86_400...7 * 86_400).contains($0) } == true)
-        #expect(walker.firstUpgrade[.megaStepBooster].map { (5 * 86_400...10 * 86_400).contains($0) } == true)
+        #expect(walker.firstUpgrade[.megaStepBooster].map { (4.5 * 86_400...10 * 86_400).contains($0) } == true)
         #expect(walker.firstUpgrade[.proofOfStride].map { (8 * 86_400...12.5 * 86_400).contains($0) } == true)
     }
 

@@ -8,8 +8,8 @@ import Foundation
 /// - Casual play (four ten-minute visits a day, catching most airdrops, claiming the dailies and
 ///   playing some arcade with its reward bonuses) reaches the Data Center in under two days, the
 ///   first prestige point in about four and the tenth miner in under six; the Shop suggests the
-///   first prestige at about six days, then about seven by three weeks, ten by the end of the
-///   fourth and seventeen in the tenth, when the Infinity Engine arrives (`lateMinerPrestiges`).
+///   first prestige after five to six days, then about seven by three weeks, ten by the end of the
+///   fourth and seventeen in the ninth, when the Infinity Engine arrives (`lateMinerPrestiges`).
 ///   Perks keep arriving until about the third week.
 /// - A light player (two five-minute looks a day, no arcade) still moves: the first four tiers in
 ///   two days, the Data Center in about a week, a first prestige point at about three weeks and a
@@ -54,9 +54,9 @@ public enum Tuning {
     // MARK: Late miners
     /// Prestiges before the Star Forge, the Black Hole Rig, the Multiverse Miner, the Dark Matter
     /// Drill, the Quasar Engine, the Time Crystal Array and the Infinity Engine appear. A simulated
-    /// casual player reaches them about days 14, 20, 26, 29, 42, 56 and 68: each earns about twelve
+    /// casual player reaches them about days 12, 20, 29, 32, 40, 50 and 60: each earns about twelve
     /// times the tier before and keeps production growing until the next, so the late game keeps
-    /// prestiging every few days to a week and a half (see `PacingTests`).
+    /// prestiging every few days to a week (see `PacingTests`).
     public static let lateMinerPrestiges = [4, 7, 10, 11, 13, 15, 17]
 
     /// Prestiges before Airdrop Magnet and Bull Run Booster appear in the Shop.
