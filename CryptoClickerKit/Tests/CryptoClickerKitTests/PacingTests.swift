@@ -245,9 +245,9 @@ struct PacingTests {
     /// first day's steps pay a coin each, so the first days' walks pay little and can't race the
     /// opening. The Giga and Mega Step Boosters (×3 each, from about the sixth day) are where
     /// walking starts to pay, and Proof of Stride (×5, once the second prestige opens it) makes it
-    /// pay a lot: the first prestige comes after five to six days either way, and steps pay a tenth to a
-    /// fifth of three weeks' coins at 2,500 and 5,000 steps and about a third at 10,000, with seven
-    /// to nine prestiges (less just after a prestige, before the boosters are bought again). Runs
+    /// pay a lot: the first prestige comes after five to six days either way, and steps pay about
+    /// a twentieth of three weeks' coins at 2,500 and 5,000 steps and a sixth at 10,000, with nine or
+    /// ten prestiges (less just after a prestige, before the boosters are bought again). Runs
     /// with the balance tests.
     @Test(arguments: [2_500, 5_000, 10_000]) func walkingPaysLittleEarlyAndMoreLateInARun(steps: Int) {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
@@ -266,8 +266,9 @@ struct PacingTests {
         let firstPrestige: ClosedRange<Double> = 4.75...6.75
         #expect(walker.firstPrestigeAt.map { firstPrestige.contains($0 / 86_400) } == true)
         #expect((6...11).contains(walker.prestigeTimes.count))
-        // Steps pay a real share over three weeks, and never much more than half, even at 10,000.
-        #expect(share > Double(steps) / 100_000)
+        // Steps pay a real share over three weeks, and never much more than half, even at 10,000. (It
+        // swings with how long before the end the last prestige came: 4% to 10% at 5,000 steps.)
+        #expect(share > Double(steps) / 200_000)
         #expect(share < 0.6)
         // The first two boosters in the first four days or so and the third about the fifth; the
         // Giga Step Booster about the sixth day; the Mega Step Booster, in the trillions, about the

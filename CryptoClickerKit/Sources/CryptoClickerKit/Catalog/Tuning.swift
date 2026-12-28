@@ -14,9 +14,9 @@ import Foundation
 /// - A light player (two five-minute looks a day, no arcade) still moves: the first four tiers in
 ///   two days, the Data Center in about a week, a first prestige point at about three weeks and a
 ///   first prestige at about five.
-/// - Steps pay little in the first days and a lot late in a run: walking 2,500 or 5,000 steps a
-///   day pays about a quarter of three weeks' coins, 10,000 steps about half, and the first
-///   prestige still comes at about eight days.
+/// - Steps pay little in the first days and more late in a run: walking 2,500 or 5,000 steps a day
+///   pays about a twentieth of three weeks' coins, 10,000 steps about a sixth, and the first
+///   prestige still comes after about five days.
 /// - A minute of skilled arcade play pays about four minutes of income before its reward bonuses,
 ///   level with what 21 Million pays at its cap, and the other casino games pay a little less
 ///   (`ArcadeBalanceTests`, `CasinoReturnTests`). The Bonus Rewards and Arcade Champion multiply
