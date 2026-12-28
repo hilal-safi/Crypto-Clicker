@@ -346,6 +346,7 @@ struct MiniGameRow: View {
     let showStats: () -> Void
     @Environment(GameStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(Preferences.hapticsKey) private var haptics = true
     @State private var refusals = 0
 
@@ -354,23 +355,28 @@ struct MiniGameRow: View {
     private static let gap: CGFloat = 14
 
     var body: some View {
-        // The name runs over the buttons and the records under them, both to the card's edge, so
-        // a two-word name with its New badge and star, or a long record ("BEST HAND Jacks or
-        // Better"), keeps to one line; only the description shares its width with the buttons.
-        HStack(spacing: Self.gap) {
-            Text(miniGame.icon)
-                .font(.system(size: 32))
-                .frame(width: Self.iconWidth, height: Self.iconWidth)
-                .background(miniGame.color.opacity(0.18), in: .rect(cornerRadius: 16))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) {
-                title
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                mainRow
-                if isUnlocked && !record.isEmpty {
-                    RecordLine(facts: record, tint: miniGame.textColor(in: colorScheme))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+        // The name and description stand beside the buttons, which are about as tall as the two
+        // together. The record runs under them to the card's edge, so a long one ("BEST HAND Jacks
+        // or Better") keeps to one line.
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: Self.gap) {
+                icon
+                VStack(alignment: .leading, spacing: 4) {
+                    title
+                    Text(miniGame.pitch)
+                        .font(.subheadline)
+                        .foregroundStyle(.subtext)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // 10 points between the text and the buttons (the row's gap of 14 less 4).
+                .padding(.trailing, -4)
+                buttons
+            }
+            if isUnlocked && !record.isEmpty {
+                RecordLine(facts: record, tint: miniGame.textColor(in: colorScheme))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, Self.iconWidth + Self.gap)
             }
         }
         .rowCard()
@@ -382,19 +388,36 @@ struct MiniGameRow: View {
         }
     }
 
-    /// The name, with a New badge until the game is first played and the favorite star.
+    /// The icon, with a New badge over its top edge until the game is first played.
+    private var icon: some View {
+        Text(miniGame.icon)
+            .font(.system(size: 32))
+            .frame(width: Self.iconWidth, height: Self.iconWidth)
+            .background(miniGame.color.opacity(0.18), in: .rect(cornerRadius: 16))
+            .overlay(alignment: .top) {
+                if isNew {
+                    Text("New")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(miniGame.color, in: .capsule)
+                        .fixedSize()
+                        .offset(y: -8)
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge) // The icon doesn't grow.
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
+    /// The name and the favorite star.
     private var title: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(miniGame.name)
                 .font(.headline)
-            if isNew {
-                Text("New")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(miniGame.color, in: .capsule)
-            }
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                .minimumScaleFactor(0.8)
+                .accessibilityLabel(isNew ? "\(miniGame.name), new" : miniGame.name)
             if isUnlocked, let toggleFavorite {
                 Button(action: toggleFavorite) {
                     Image(systemName: isFavorite ? "star.fill" : "star")
@@ -410,54 +433,46 @@ struct MiniGameRow: View {
         }
     }
 
-    /// The description beside Play and Stats (or Unlock).
-    private var mainRow: some View {
-        HStack(spacing: Self.gap) {
-            Text(miniGame.pitch)
-                .font(.subheadline)
-                .foregroundStyle(.subtext)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // 10 points between the text and the buttons (the row's gap of 14 less 4).
-                .padding(.trailing, -4)
-            if isUnlocked {
-                VStack(spacing: 8) {
-                    NavigationLink(value: miniGame) {
-                        Text("Play")
-                            .font(.subheadline.weight(.bold))
-                            .frame(minWidth: 56)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(miniGame.color)
-                    .accessibilityLabel("Play \(miniGame.name)")
-                    Button(action: showStats) {
-                        Label("Stats", systemImage: "chart.bar.fill")
-                            .font(.footnote.weight(.semibold))
-                            .frame(minWidth: 56)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .tint(miniGame.textColor(in: colorScheme))
-                    .accessibilityLabel("\(miniGame.name) stats")
+    /// Play with Stats under it, or Unlock.
+    @ViewBuilder
+    private var buttons: some View {
+        if isUnlocked {
+            VStack(spacing: 8) {
+                NavigationLink(value: miniGame) {
+                    Text("Play")
+                        .font(.subheadline.weight(.bold))
+                        .frame(minWidth: 56)
                 }
-                .fixedSize()
-            } else {
-                Button {
-                    if !store.unlock(miniGame) { refusals += 1 }
-                } label: {
-                    VStack(spacing: 1) {
-                        Image(systemName: canAfford ? "lock.open.fill" : "lock.fill")
-                            .font(.footnote.weight(.bold))
-                        Text(CoinFormat.cost(price))
-                            .font(.subheadline.weight(.bold).monospacedDigit())
-                    }
-                    .frame(minWidth: 72)
+                .buttonStyle(.borderedProminent)
+                .tint(miniGame.color)
+                .accessibilityLabel("Play \(miniGame.name)")
+                Button(action: showStats) {
+                    Label("Stats", systemImage: "chart.bar.fill")
+                        .font(.footnote.weight(.semibold))
+                        .frame(minWidth: 56)
                 }
-                .priceButtonStyle(canAfford: canAfford, tint: Theme.arcadeButton)
-                .fixedSize()
-                .sensoryFeedback(.warning, trigger: refusals) { _, _ in haptics }
-                .accessibilityLabel("Unlock \(miniGame.name) for \(CoinFormat.cost(price)) coins")
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .tint(miniGame.textColor(in: colorScheme))
+                .accessibilityLabel("\(miniGame.name) stats")
             }
+            .fixedSize()
+        } else {
+            Button {
+                if !store.unlock(miniGame) { refusals += 1 }
+            } label: {
+                VStack(spacing: 1) {
+                    Image(systemName: canAfford ? "lock.open.fill" : "lock.fill")
+                        .font(.footnote.weight(.bold))
+                    Text(CoinFormat.cost(price))
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                }
+                .frame(minWidth: 72)
+            }
+            .priceButtonStyle(canAfford: canAfford, tint: Theme.arcadeButton)
+            .fixedSize()
+            .sensoryFeedback(.warning, trigger: refusals) { _, _ in haptics }
+            .accessibilityLabel("Unlock \(miniGame.name) for \(CoinFormat.cost(price)) coins")
         }
     }
 }
