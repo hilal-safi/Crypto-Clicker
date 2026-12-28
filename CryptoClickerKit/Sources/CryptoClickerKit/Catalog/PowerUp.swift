@@ -3,7 +3,7 @@ import Foundation
 /// Power-ups bought in levels with coins, like Offline Mining (which keeps its own rules: see
 /// `GameState.offlineMiningLevel`). A prestige halves their levels, and takes Offline Efficiency
 /// back to 20%, unless the HODL perk keeps them all. Offline Efficiency raises the share
-/// of the income that time away pays, from 5% to all of it, in 95 levels of 1%; it comes first
+/// of the income that time away pays, from 5% to all of it, in 190 levels of half a percent; it comes first
 /// so the Shop lists it right under Offline Mining. Three build up the coin's combo: Combo Booster
 /// raises the biggest combo from ×2 to ×15 (half a step a level for six levels, then a whole one
 /// for ten), Quick Combos makes each step of a combo come sooner, up to 6 times as fast, and
@@ -194,7 +194,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
-    /// The share of the income that time away pays at Offline Efficiency's `level`: "5%", "12%".
+    /// The share of the income that time away pays at Offline Efficiency's `level`: "5%", "12.5%".
     static func percent(level: Double) -> String {
         CoinFormat.percent(Tuning.offlineEfficiencyPercent(level: Int(level)) / 100)
     }

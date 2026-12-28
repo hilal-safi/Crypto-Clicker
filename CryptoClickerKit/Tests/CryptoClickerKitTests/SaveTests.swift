@@ -125,7 +125,7 @@ struct SaveTests {
 
     @Test func offlineUpgradesFromEarlierVersionsBecomeOfflineMiningLevels() throws {
         // Cloud Backup gave 4 hours, Server Lease 8 and the Always-On Rig a day.
-        #expect(try decode(#"{"upgrades": ["coinClicker", "cloudBackup"]}"#).offlineMiningLevel == 54)
+        #expect(try decode(#"{"upgrades": ["coinClicker", "cloudBackup"]}"#).offlineMiningLevel == 103)
         #expect(try decode(#"{"upgrades": ["cloudBackup", "serverLease"]}"#).offlineCap == 8 * 3_600)
         let rig = try decode(#"{"upgrades": ["alwaysOnRig", "overclocking"]}"#)
         #expect(rig.offlineCap == 24 * 3_600)
@@ -140,16 +140,16 @@ struct SaveTests {
     @Test func offlineMiningLevelsFromBeforeVersionElevenKeepTheirTimeAway() throws {
         // Levels used to add half an hour each up to a day, then an hour each.
         #expect(try decode(#"{"version": 5, "offlineMiningLevel": 1}"#).offlineCap == 30 * 60)
-        #expect(try decode(#"{"version": 5, "offlineMiningLevel": 2}"#).offlineMiningLevel == 18)
+        #expect(try decode(#"{"version": 5, "offlineMiningLevel": 2}"#).offlineMiningLevel == 55)
         #expect(try decode(#"{"version": 5, "offlineMiningLevel": 20}"#).offlineCap == 10 * 3_600)
-        #expect(try decode(#"{"version": 5, "offlineMiningLevel": 48}"#).offlineMiningLevel == 150)
+        #expect(try decode(#"{"version": 5, "offlineMiningLevel": 48}"#).offlineMiningLevel == 211)
         #expect(try decode(#"{"version": 5, "offlineMiningLevel": 50}"#).offlineCap == 26 * 3_600)
         #expect(try decode(#"{"version": 5, "offlineMiningLevel": 96}"#).offlineMiningLevel == Tuning.offlineMiningMaxLevel)
         // Version 6's levels were five minutes to an hour, then half an hour.
         // (Five minutes is what the game starts with now, so that level is the starting level.)
         #expect(try decode(#"{"version": 6, "offlineMiningLevel": 1}"#).offlineMiningLevel == 0)
         #expect(try decode(#"{"version": 6, "offlineMiningLevel": 2}"#).offlineCap == 10 * 60)
-        #expect(try decode(#"{"version": 6, "offlineMiningLevel": 12}"#).offlineMiningLevel == 18)
+        #expect(try decode(#"{"version": 6, "offlineMiningLevel": 12}"#).offlineMiningLevel == 55)
         #expect(try decode(#"{"version": 6, "offlineMiningLevel": 30}"#).offlineCap == 10 * 3_600)
         #expect(try decode(#"{"version": 6, "offlineMiningLevel": 154}"#).offlineMiningLevel == Tuning.offlineMiningMaxLevel)
         // Version 7 had no free first minute under its levels: a minute a level up to 10 minutes.
@@ -157,7 +157,7 @@ struct SaveTests {
         #expect(try decode(#"{"version": 7, "offlineMiningLevel": 5}"#).offlineMiningLevel == 0)
         #expect(try decode(#"{"version": 7, "offlineMiningLevel": 6}"#).offlineMiningLevel == 1) // Six minutes.
         #expect(try decode(#"{"version": 7, "offlineMiningLevel": 7}"#).offlineCap == 7 * 60)
-        #expect(try decode(#"{"version": 7, "offlineMiningLevel": 20}"#).offlineMiningLevel == 18)
+        #expect(try decode(#"{"version": 7, "offlineMiningLevel": 20}"#).offlineMiningLevel == 55)
         #expect(try decode(#"{"version": 7, "offlineMiningLevel": 70}"#).offlineCap == 24 * 3_600)
         #expect(try decode(#"{"version": 7, "offlineMiningLevel": 900}"#).offlineMiningLevel == Tuning.offlineMiningMaxLevel)
         // Version 8 had the whole table, from two minutes: up to five minutes is the start now, six
@@ -166,7 +166,7 @@ struct SaveTests {
         #expect(try decode(#"{"version": 8, "offlineMiningLevel": 4}"#).offlineMiningLevel == 0)
         #expect(try decode(#"{"version": 8, "offlineMiningLevel": 5}"#).offlineMiningLevel == 1)
         #expect(try decode(#"{"version": 8, "offlineMiningLevel": 6}"#).offlineMiningLevel == 2)
-        #expect(try decode(#"{"version": 8, "offlineMiningLevel": 20}"#).offlineMiningLevel == 21) // 75 minutes.
+        #expect(try decode(#"{"version": 8, "offlineMiningLevel": 20}"#).offlineMiningLevel == 61) // 75 minutes.
         #expect(try decode(#"{"version": 8, "offlineMiningLevel": 69}"#).offlineCap == 24 * 3_600)
         #expect(try decode(#"{"version": 8, "offlineMiningLevel": 165}"#).offlineMiningLevel == Tuning.offlineMiningMaxLevel)
         #expect(try decode(#"{"version": 8, "offlineMiningLevel": 0}"#).offlineMiningLevel == 0)
@@ -174,17 +174,17 @@ struct SaveTests {
         #expect(try decode(#"{"version": 9, "offlineMiningLevel": 1}"#).offlineMiningLevel == 0)
         #expect(try decode(#"{"version": 9, "offlineMiningLevel": 2}"#).offlineMiningLevel == 1)
         #expect(try decode(#"{"version": 9, "offlineMiningLevel": 3}"#).offlineMiningLevel == 2)
-        #expect(try decode(#"{"version": 9, "offlineMiningLevel": 17}"#).offlineMiningLevel == 21) // 75 minutes.
+        #expect(try decode(#"{"version": 9, "offlineMiningLevel": 17}"#).offlineMiningLevel == 61) // 75 minutes.
         // Version 10 had six minutes for its first level: ten now.
         #expect(try decode(#"{"version": 10, "offlineMiningLevel": 1}"#).offlineMiningLevel == 1)
         #expect(try decode(#"{"version": 10, "offlineMiningLevel": 2}"#).offlineMiningLevel == 2)
-        #expect(try decode(#"{"version": 10, "offlineMiningLevel": 16}"#).offlineMiningLevel == 21) // 75 minutes.
+        #expect(try decode(#"{"version": 10, "offlineMiningLevel": 16}"#).offlineMiningLevel == 61) // 75 minutes.
         // Offline Efficiency was in levels of 10% before version 11: the same share is twice the level.
-        #expect(try decode(#"{"version": 10, "powerUps": {"offlineEfficiency": 4}}"#).powerUpLevel(.offlineEfficiency) == 45)
+        #expect(try decode(#"{"version": 10, "powerUps": {"offlineEfficiency": 4}}"#).powerUpLevel(.offlineEfficiency) == 90)
         #expect(try decode(#"{"version": 10, "powerUps": {"offlineEfficiency": 4}}"#).offlineEfficiency == 0.5)
         #expect(try decode(#"{"version": 9, "powerUps": {"offlineEfficiency": 9}}"#).offlineEfficiency == 1)
         // Versions 11 and 12 had the same levels up to 3 hours, then half an hour a level.
-        #expect(try decode(#"{"version": 11, "offlineMiningLevel": 20}"#).offlineMiningLevel == 36) // 2.5 hours.
+        #expect(try decode(#"{"version": 11, "offlineMiningLevel": 20}"#).offlineMiningLevel == 85) // 2.5 hours.
         #expect(try decode(#"{"version": 11, "powerUps": {"offlineEfficiency": 4}}"#).offlineEfficiency == 0.3)
         // A save from before Offline Efficiency has none of it: a tenth of the income.
         #expect(try decode(#"{"version": 8, "offlineMiningLevel": 20}"#).offlineEfficiency == 0.1)
@@ -199,26 +199,22 @@ struct SaveTests {
         // level now.
         let v12 = { (level: Int) in try decode(#"{"version": 12, "offlineMiningLevel": \#(level)}"#) }
         #expect(try v12(1).offlineCap == 7 * 60)
-        #expect(try v12(22).offlineMiningLevel == 42) // 3 hours.
-        #expect(try v12(23).offlineMiningLevel == 48) // 3.5 hours.
+        #expect(try v12(22).offlineMiningLevel == 91) // 3 hours.
+        #expect(try v12(23).offlineMiningLevel == 97) // 3.5 hours.
         #expect(try v12(23).offlineCap == 3.5 * 3_600)
-        #expect(try v12(36).offlineMiningLevel == 94) // 10 hours.
-        #expect(try v12(64).offlineMiningLevel == 150) // A day.
+        #expect(try v12(36).offlineMiningLevel == 151) // 10 hours.
+        #expect(try v12(64).offlineMiningLevel == 211) // A day.
         #expect(try v12(65).offlineCap == 24.5 * 3_600)
         #expect(try v12(160).offlineMiningLevel == Tuning.offlineMiningMaxLevel) // Three days.
         for level in 0...160 {
-            // The same time away, but where the levels no longer stop: 15 minutes becomes 16, and
-            // 71 and a half hours three days.
-            let before = GameState.version12OfflineCap(level: level)
-            let now = before == 15 * 60 ? 16 * 60 : before == 71.5 * 3_600 ? 72 * 3_600 : before
-            #expect(try v12(level).offlineCap == now, "level \(level)")
+            #expect(try v12(level).offlineCap == kept(GameState.version12OfflineCap(level: level)), "level \(level)")
         }
-        // Offline Efficiency was 10% and 5% a level; the same share is five times the level and five more.
-        #expect(try decode(#"{"version": 12}"#).powerUpLevel(.offlineEfficiency) == 5)
+        // Offline Efficiency was 10% and 5% a level; the same share is ten times the level and ten more.
+        #expect(try decode(#"{"version": 12}"#).powerUpLevel(.offlineEfficiency) == 10)
         #expect(try decode(#"{"version": 12}"#).offlineEfficiency == 0.1)
         for level in 0...18 {
             let game = try decode(#"{"version": 12, "powerUps": {"offlineEfficiency": \#(level)}}"#)
-            #expect(game.powerUpLevel(.offlineEfficiency) == 5 * level + 5)
+            #expect(game.powerUpLevel(.offlineEfficiency) == 10 * level + 10)
             #expect(approx(game.offlineEfficiency, Double(10 + 5 * level) / 100), "level \(level)")
         }
         // Combo Overdrive's levels carry on Combo Booster's.
@@ -237,36 +233,56 @@ struct SaveTests {
         #expect(try decode(#"{"version": 13, "offlineMiningLevel": 23}"#).offlineCap == 3.25 * 3_600)
         let v15 = { (level: Int) in try decode(#"{"version": 15, "offlineMiningLevel": \#(level)}"#) }
         #expect(try v15(1).offlineCap == 7 * 60)
-        #expect(try v15(14).offlineMiningLevel == 18) // An hour.
-        #expect(try v15(23).offlineMiningLevel == 45) // 3.25 hours.
-        #expect(try v15(106).offlineMiningLevel == 150) // A day.
+        #expect(try v15(14).offlineMiningLevel == 55) // An hour.
+        #expect(try v15(23).offlineMiningLevel == 94) // 3.25 hours.
+        #expect(try v15(106).offlineMiningLevel == 211) // A day.
         #expect(try v15(107).offlineCap == 24.5 * 3_600)
         #expect(try v15(201).offlineMiningLevel == Tuning.offlineMiningMaxLevel) // 71.5 hours: three days now.
-        for level in (1...200).filter({ $0 != 5 }) { // Its fifth level, 15 minutes, is 16 now.
-            #expect(try v15(level).offlineCap == GameState.version15OfflineCap(level: level), "level \(level)")
+        for level in 0...202 {
+            #expect(try v15(level).offlineCap == kept(GameState.version15OfflineCap(level: level)), "level \(level)")
         }
-        // Version 16 went from 10 minutes, 5 minutes a level to 6 hours: 15 minutes is 16 now.
+        // Version 16 went from 10 minutes, 5 minutes a level to 6 hours.
         let v16 = { (level: Int) in try decode(#"{"version": 16, "offlineMiningLevel": \#(level)}"#) }
         #expect(try v16(1).offlineMiningLevel == 5) // 10 minutes.
-        #expect(try v16(2).offlineCap == 16 * 60)
-        #expect(try v16(23).offlineMiningLevel == 30) // 2 hours.
+        #expect(try v16(2).offlineMiningLevel == 10) // 15 minutes.
         #expect(try v16(238).offlineMiningLevel == Tuning.offlineMiningMaxLevel)
-        for level in 3...238 {
-            #expect(try v16(level).offlineMiningLevel == level + 7, "level \(level)")
+        for level in 0...238 {
+            #expect(try v16(level).offlineCap == kept(GameState.version16OfflineCap(level: level)), "level \(level)")
         }
-        // From version 17 on, Offline Mining's levels are saved as they are.
-        #expect(try decode(#"{"version": 17, "offlineMiningLevel": 30}"#).offlineCap == 2 * 3_600)
+        // Version 17 went 2 minutes a level from 10 minutes to 20, then 5 to 6 hours and 15 to a day.
+        let v17 = { (level: Int) in try decode(#"{"version": 17, "offlineMiningLevel": \#(level)}"#) }
+        #expect(try v17(10).offlineMiningLevel == 15) // 20 minutes.
+        #expect(try v17(18).offlineMiningLevel == 55) // An hour.
+        #expect(try v17(79).offlineCap == 380 * 60) // 6 hours 15 minutes: 20 now.
+        #expect(try v17(245).offlineMiningLevel == Tuning.offlineMiningMaxLevel)
+        for level in 0...245 {
+            #expect(try v17(level).offlineCap == kept(GameState.version17OfflineCap(level: level)), "level \(level)")
+        }
+        // From version 18 on, Offline Mining's levels are saved as they are.
+        #expect(try decode(#"{"version": 18, "offlineMiningLevel": 30}"#).offlineCap == 35 * 60)
         #expect(try decode(#"{"version": 13}"#).offlineEfficiency == 0.05)
         #expect(try decode(#"{"version": 13, "powerUps": {"comboBooster": 11, "comboOverdrive": 5}}"#).powerUpLevel(.comboBooster) == 11)
-        // Version 13's Offline Efficiency levels were 2.5% each: the same share is 2.5 times the
-        // level, a half percent rounded up (12.5% becomes 13%, 77.5% 78%).
+        // Version 13's Offline Efficiency levels were 2.5% each: the same share is five times the level.
         #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 2}}"#).offlineEfficiency == 0.1)
-        #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 3}}"#).powerUpLevel(.offlineEfficiency) == 8)
-        #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 29}}"#).offlineEfficiency == 0.78)
+        #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 3}}"#).offlineEfficiency == 0.125)
+        #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 29}}"#).offlineEfficiency == 0.775)
         #expect(try decode(#"{"version": 13, "powerUps": {"offlineEfficiency": 38}}"#).offlineEfficiency == 1)
-        // From version 14 on, levels are saved as they are.
-        #expect(try decode(#"{"version": 14, "powerUps": {"offlineEfficiency": 29}}"#).offlineEfficiency == 0.34)
-        #expect(GameState.saveVersion == 17)
+        // Versions 14 to 17 had 1% a level: the same share is twice the level.
+        for version in 14...17 {
+            #expect(try decode(#"{"version": \#(version), "powerUps": {"offlineEfficiency": 29}}"#).offlineEfficiency == 0.34)
+            #expect(try decode(#"{"version": \#(version), "powerUps": {"offlineEfficiency": 95}}"#).offlineEfficiency == 1)
+        }
+        // From version 18 on, levels are saved as they are.
+        #expect(try decode(#"{"version": 18, "powerUps": {"offlineEfficiency": 29}}"#).offlineEfficiency == 0.195)
+        #expect(GameState.saveVersion == 18)
+    }
+
+    /// The time away an earlier version's limit becomes: the same, or a little more where the levels
+    /// no longer stop there (they go up 10 minutes from 6 hours to 12, and an hour from two days).
+    private func kept(_ cap: TimeInterval) -> TimeInterval {
+        guard cap > Tuning.baseAwayTime else { return 0 }
+        let step: TimeInterval = (6 * 3_600...12 * 3_600).contains(cap) ? 600 : cap > 48 * 3_600 ? 3_600 : 1
+        return (cap / step).rounded(.up) * step
     }
 
     @Test func corruptFieldsFallBackToDefaults() throws {

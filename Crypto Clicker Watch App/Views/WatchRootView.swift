@@ -152,7 +152,7 @@ struct StatsPage: View {
                 if let snapshot = store.snapshot {
                     row("Income", "\(CoinFormat.rate(snapshot.income(at: .now)))/s")
                     row("Per tap", CoinFormat.short(snapshot.tapValue))
-                    row("Offline Mining", snapshot.offlineCap > 0 ? CoinFormat.duration(snapshot.offlineCap) : "Off")
+                    row("Offline Mining", snapshot.offlineCap > 0 ? CoinFormat.timeLimit(snapshot.offlineCap) : "Off")
                     if store.queue.pendingTaps > 0 {
                         row("Taps sending", CoinFormat.grouped(store.queue.pendingTaps))
                     }

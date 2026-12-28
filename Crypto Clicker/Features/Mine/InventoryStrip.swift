@@ -70,7 +70,7 @@ struct InventoryStrip: View {
                             .frame(height: 40 * scale)
                     }
                     if game.offlineMiningLevel > 0 {
-                        InventoryChip(count: CoinFormat.duration(game.offlineCap)) {
+                        InventoryChip(count: CoinFormat.timeLimit(game.offlineCap)) {
                             symbol("moon.zzz.fill", color: .indigo)
                         }
                     }
@@ -158,7 +158,7 @@ struct InventoryStrip: View {
     private func minersLabel(_ miners: [MinerID]) -> String {
         var parts = miners.map { "\(game.owned($0)) \($0.name)" }
         if game.offlineMiningLevel > 0 {
-            parts.append("Offline Mining \(CoinFormat.duration(game.offlineCap)) at \(CoinFormat.percent(game.offlineEfficiency))")
+            parts.append("Offline Mining \(CoinFormat.timeLimit(game.offlineCap)) at \(CoinFormat.percent(game.offlineEfficiency))")
         }
         if PowerUpID.allCases.contains(where: { $0.isCombo && game.powerUpLevel($0) > 0 }) {
             parts.append("combos up to \(CoinFormat.multiplier(game.comboMaxMultiplier))")

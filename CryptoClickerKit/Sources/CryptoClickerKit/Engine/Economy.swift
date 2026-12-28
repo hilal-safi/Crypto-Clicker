@@ -351,12 +351,23 @@ extension GameState {
     // MARK: Offline Mining
 
     /// Time away that Offline Mining pays for at `level`: 6 minutes for the first (the game starts
-    /// with 5, `Tuning.baseAwayTime`), then a minute a level up to 10 minutes, 2 minutes up to 20, 5
-    /// minutes up to 6 hours, 15 minutes up to a day, half an hour up to 71 hours and an hour for the
-    /// last (`Tuning.offlineMiningStages`).
+    /// with 5, `Tuning.baseAwayTime`), then more a level the longer it gets, up to three days
+    /// (`Tuning.offlineMiningStages`).
     public static func offlineCap(level: Int) -> TimeInterval {
         staged(level: level, maxLevel: Tuning.offlineMiningMaxLevel, from: Tuning.baseAwayTime, stages: Tuning.offlineMiningStages)
     }
+
+    /// What Offline Mining levels paid for in version 17: 6 minutes for the first, a minute a level up
+    /// to 10 minutes, 2 minutes up to 20, 5 minutes up to 6 hours, 15 minutes up to a day, half an
+    /// hour up to 71 hours and an hour for the last, 245 levels in all.
+    static func version17OfflineCap(level: Int) -> TimeInterval {
+        staged(level: level, maxLevel: 245, from: Tuning.baseAwayTime, stages: version17OfflineMiningStages)
+    }
+
+    private static let version17OfflineMiningStages: [(upTo: TimeInterval, step: TimeInterval)] = [
+        (10 * 60, 60), (20 * 60, 2 * 60), (6 * 3_600, 5 * 60), (24 * 3_600, 15 * 60), (71 * 3_600, 30 * 60),
+        (72 * 3_600, 3_600),
+    ]
 
     /// What Offline Mining levels paid for in version 16: 10 minutes for the first, then 5 minutes
     /// a level up to 6 hours, 15 minutes up to a day, half an hour up to 71 hours and an hour for
@@ -395,20 +406,19 @@ extension GameState {
         return cap
     }
 
-    /// Time away at `level` of the table behind Offline Mining's price curve (and its levels before
-    /// version 13), whose first level is two minutes (`Tuning.offlineMiningPriceStages`).
+    /// Time away at `level` of the table that versions 8 to 12 took their levels from: a minute a
+    /// level from two minutes to 10, 5 minutes to an hour, 15 minutes to 3 hours, then half an hour
+    /// up to three days.
     static func tableCap(level: Int) -> TimeInterval {
-        var levels = min(max(0, level), Tuning.offlineMiningTableLevels)
-        guard levels > 0 else { return 0 }
-        // The free first minute is the base every level builds on.
-        var cap: TimeInterval = Tuning.awayThreshold
-        for stage in Tuning.offlineMiningPriceStages where levels > 0 {
-            let inStage = min(levels, Int(((stage.upTo - cap) / stage.step).rounded()))
-            cap += Double(inStage) * stage.step
-            levels -= inStage
-        }
-        return cap
+        staged(level: level, maxLevel: tableLevels, from: 60, stages: tableStages)
     }
+
+    private static let tableStages: [(upTo: TimeInterval, step: TimeInterval)] = [
+        (10 * 60, 60), (3_600, 5 * 60), (3 * 3_600, 15 * 60), (72 * 3_600, 30 * 60),
+    ]
+
+    /// Levels in that table: 9 + 10 + 8 + 138.
+    static let tableLevels = 165
 
     /// What Offline Mining levels paid for in version 8: the whole table, from two minutes, up to
     /// 165 levels.
@@ -419,22 +429,21 @@ extension GameState {
     /// What Offline Mining levels paid for in version 9: the table from its fourth level, so the
     /// first paid for five minutes.
     static func version9OfflineCap(level: Int) -> TimeInterval {
-        let level = min(max(0, level), Tuning.offlineMiningTableLevels - 3)
+        let level = min(max(0, level), tableLevels - 3)
         return level > 0 ? tableCap(level: level + 3) : 0
     }
 
     /// What Offline Mining levels paid for in versions 11 and 12: the table from its sixth level, so
-    /// the first paid for seven minutes, and half an hour a level from three hours. These are also
-    /// the levels of the price curve.
+    /// the first paid for seven minutes, and half an hour a level from three hours.
     static func version12OfflineCap(level: Int) -> TimeInterval {
-        let level = min(max(0, level), Tuning.offlineMiningCurveLevels)
-        return level > 0 ? tableCap(level: level + Tuning.offlineMiningSkippedLevels) : 0
+        let level = min(max(0, level), tableLevels - 5)
+        return level > 0 ? tableCap(level: level + 5) : 0
     }
 
     /// What Offline Mining levels paid for in version 10: the table from its fifth level, so the
     /// first paid for six minutes.
     static func version10OfflineCap(level: Int) -> TimeInterval {
-        let level = min(max(0, level), Tuning.offlineMiningTableLevels - 4)
+        let level = min(max(0, level), tableLevels - 4)
         return level > 0 ? tableCap(level: level + 4) : 0
     }
 
@@ -473,134 +482,19 @@ extension GameState {
         return Double(min(level, 48)) * 1_800 + Double(max(0, level - 48)) * 3_600
     }
 
-    /// What Offline Mining's `level` (the first is 1) costs in the Shop, in whole coins: the levels
-    /// up to 6 hours their own prices (`Tuning.offlineMiningOpeningGrowth`), then what the
-    /// price curve charges for the limit, for a quarter hour between two of the curve's half hours
-    /// midway between them in proportion (see `Tuning.offlineMiningPriceStages`), and for the last
-    /// level, an hour, both half hours it joins.
+    /// What Offline Mining's `level` (the first is 1) costs in the Shop, in whole coins, on Normal.
     public static func offlineMiningShopPrice(level: Int) -> Double {
-        let level = min(max(1, level), Tuning.offlineMiningMaxLevel)
-        if level <= offlineMiningOpeningPrices.count { return offlineMiningOpeningPrices[level - 1] }
-        let cap = offlineCap(level: level)
-        let curve = offlineMiningCurve
-        let joined = curve.filter { $0.cap > offlineCap(level: level - 1) + 1e-6 && $0.cap <= cap + 1e-6 }
-        if joined.count > 1 { return joined.map(\.price).reduce(0, +) }
-        guard let next = curve.firstIndex(where: { $0.cap >= cap - 1e-6 }) else { return curve.last?.price ?? 0 }
-        if next == 0 || abs(curve[next].cap - cap) < 1e-6 { return curve[next].price }
-        let from = curve[next - 1], to = curve[next]
-        let share = (cap - from.cap) / (to.cap - from.cap)
-        return Tuning.whole(from.price * pow(to.price / from.price, share))
-    }
-
-    /// The prices of the levels up to 6 hours, worked out once: the first ones', then the 5-minute
-    /// curve's from 2 hours.
-    static let offlineMiningOpeningPrices: [Double] = {
-        var price = Tuning.offlineMiningFirstLevelPrice
-        var curve = [price]
-        for band in Tuning.offlineMiningOpeningGrowth {
-            for _ in band.levels {
-                price *= band.factor
-                curve.append(Tuning.whole(price))
-            }
-        }
-        // The curve's levels go up 5 minutes at a time from 10, so its 23rd is 2 hours.
-        return Tuning.offlineMiningFirstLevelPrices + curve.dropFirst(22)
-    }()
-
-    /// The price curve's levels, worked out once: each one's limit and Shop price.
-    static let offlineMiningCurve: [(cap: TimeInterval, price: Double)] =
-        (1...Tuning.offlineMiningCurveLevels).map { (version12OfflineCap(level: $0), offlineMiningCurveShopPrice(curveLevel: $0)) }
-
-    /// What the price curve's `level` (the first is seven minutes) costs, in whole coins: the price
-    /// of the same time away in the table (the opening price, then a steady climb a level up to
-    /// three and a half hours (`Tuning.offlineMiningGrowth`), the curve's step to ten hours, then a
-    /// step that eases (`Tuning.offlineMiningEasing` and `Tuning.offlineMiningLateEasing`)), less the
-    /// discount (`Tuning.offlineMiningDiscounts`) and the cut (`Tuning.offlineMiningPriceCut`).
-    static func offlineMiningCurveShopPrice(curveLevel level: Int) -> Double {
-        let table = min(max(1, level), Tuning.offlineMiningCurveLevels) + Tuning.offlineMiningSkippedLevels
-        return Tuning.whole(offlineMiningFullPrices[table - 1] * offlineMiningDiscount(level: table) * Tuning.offlineMiningPriceCut)
-    }
-
-    /// Every table level's price before the discount, worked out once.
-    static let offlineMiningFullPrices: [Double] = {
-        let opening = Tuning.offlineMiningOpeningPrices
-        let late = Tuning.offlineMiningLateEasing
-        let maxLevel = Tuning.offlineMiningTableLevels
-        var prices = opening
-        for level in (opening.count + 1)..<late.levels.lowerBound {
-            prices.append(prices[level - 2] * offlineMiningStep(level: level))
-        }
-        // From the late easing on, the step (in logs) falls in a straight line from where the early
-        // easing would take it to a steady step, which then holds to the last level; the steady step
-        // is the one that makes the last level cost `lastPrice` in the Shop.
-        let start = log(earlyEasingStep(level: late.levels.lowerBound))
-        let easing = Double(late.levels.count)
-        let steady = Double(maxLevel - late.levels.upperBound)
-        let climb = log(late.lastPrice / offlineMiningDiscount(level: maxLevel) / prices[prices.count - 1])
-        let end = (climb - easing * start / 2) / (easing / 2 + steady)
-        for level in late.levels.lowerBound...maxLevel {
-            let step = level <= late.levels.upperBound
-                ? start + (end - start) * Double(level - late.levels.lowerBound) / (easing - 1)
-                : end
-            prices.append(prices[level - 2] * exp(step))
-        }
-        return prices
-    }()
-
-    /// How many times the level before `level` costs (before the discount), up to the late easing.
-    static func offlineMiningStep(level: Int) -> Double {
-        if let band = Tuning.offlineMiningGrowth.first(where: { $0.levels.contains(level) }) { return band.factor }
-        if Tuning.offlineMiningEasing.levels.contains(level) { return earlyEasingStep(level: level) }
-        return offlineMiningListPrice(level: level) / offlineMiningListPrice(level: level - 1)
-    }
-
-    /// The early easing's step at `level` (carried on past its last level).
-    static func earlyEasingStep(level: Int) -> Double {
-        let easing = Tuning.offlineMiningEasing
-        return easing.from - easing.perLevel * Double(level - easing.levels.lowerBound)
-    }
-
-    /// The share of the price the Shop charges at `level` (`Tuning.offlineMiningDiscounts`).
-    static func offlineMiningDiscount(level: Int) -> Double {
-        Tuning.offlineMiningDiscounts.first { $0.levels.contains(level) }?.factor ?? 1
-    }
-
-    /// List price of Offline Mining's `level` on the curve, read off `Tuning.offlineMiningPrices` by
-    /// the limit it reaches, with its premium. The Shop uses it from three and a half hours on.
-    static func offlineMiningListPrice(level: Int) -> Double {
-        let level = min(max(1, level), Tuning.offlineMiningTableLevels)
-        // Each level at least a step above the one before (see `Tuning.offlineMiningMinimumStep`).
-        var price = 0.0
-        for step in 1...level {
-            price = max(offlineMiningCurvePrice(level: step) * offlineMiningPremium(level: step),
-                        price * Tuning.offlineMiningMinimumStep)
-        }
-        return price
-    }
-
-    /// The price curve at a level's cap: log-interpolated between `Tuning.offlineMiningPrices`.
-    static func offlineMiningCurvePrice(level: Int) -> Double {
-        let hours = tableCap(level: level) / 3_600
-        let prices = Tuning.offlineMiningPrices
-        guard let next = prices.firstIndex(where: { $0.hours >= hours }) else { return prices.last?.price ?? 0 }
-        guard next > 0 else { return prices[next].price }
-        let from = prices[next - 1], to = prices[next]
-        return from.price * pow(to.price / from.price, (hours - from.hours) / (to.hours - from.hours))
-    }
-
-    /// How much more than the curve a level costs (see `Tuning.offlineMiningPremiums`).
-    static func offlineMiningPremium(level: Int) -> Double {
-        Tuning.offlineMiningPremiums.first { $0.levels.contains(level) }?.factor ?? 1
+        Tuning.offlineMiningPrices[min(max(1, level), Tuning.offlineMiningMaxLevel) - 1]
     }
 
     /// How long miners keep earning while the app is closed: nothing until Offline Mining is bought.
     public var offlineCap: TimeInterval { Self.offlineCap(level: offlineMiningLevel) }
 
-    /// The most time away one absence pays: the Offline Mining limit, but never less than the six
+    /// The most time away one absence pays: the Offline Mining limit, but never less than the five
     /// minutes the game starts with.
     public var timeAwayLimit: TimeInterval { max(offlineCap, Tuning.baseAwayTime) }
 
-    /// The share of the income that time away pays, from 0.05 up to 1: 5%, and 1% more for
+    /// The share of the income that time away pays, from 0.05 up to 1: 5%, and 0.5% more for
     /// each level of Offline Efficiency.
     public var offlineEfficiency: Double {
         Tuning.offlineEfficiencyPercent(level: powerUpLevel(.offlineEfficiency)) / 100
@@ -611,8 +505,7 @@ extension GameState {
         Tuning.awayPaidSeconds(away, efficiency: offlineEfficiency)
     }
 
-    /// Price of the next Offline Mining level, or `nil` once it is at the maximum. Its own curve
-    /// sets it, with the pace but not the Shop's premium.
+    /// Price of the next Offline Mining level, or `nil` once it is at the maximum.
     public var offlineMiningPrice: Double? {
         guard offlineMiningLevel < Tuning.offlineMiningMaxLevel else { return nil }
         return Self.wholePrice(Self.offlineMiningShopPrice(level: offlineMiningLevel + 1) * difficulty.costMultiplier)

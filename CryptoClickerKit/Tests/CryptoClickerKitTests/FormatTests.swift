@@ -95,6 +95,15 @@ struct FormatTests {
         #expect(CoinFormat.duration(seconds) == expected)
     }
 
+    @Test func timeLimitKeepsHalfMinutes() {
+        #expect(CoinFormat.timeLimit(6 * 60) == "6m")
+        #expect(CoinFormat.timeLimit(3_600) == "1h")
+        #expect(CoinFormat.timeLimit(62.5 * 60) == "1h 2m 30s")
+        #expect(CoinFormat.timeLimit(65 * 60) == "1h 5m")
+        #expect(CoinFormat.timeLimit(24.5 * 3_600) == "1d 30m")
+        #expect(CoinFormat.timeLimit(72 * 3_600) == "3d" && CoinFormat.timeLimit(.infinity) == "∞")
+    }
+
     @Test func grouped() {
         #expect(CoinFormat.grouped(0) == "0")
         #expect(CoinFormat.grouped(999) == "999")

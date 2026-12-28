@@ -456,7 +456,7 @@ struct PacingTests {
         // Offline Mining covers the longest absence (ten hours) by about the twelfth day, and
         // Offline Efficiency, bought from the first day, is past half of the income by the end.
         #expect(player.game.offlineCap >= 10 * 3_600)
-        #expect(player.game.powerUpLevel(.offlineEfficiency) >= 8)
+        #expect(player.game.offlineEfficiency >= 0.13)
         // Every starter milestone is done and claimed on the first day.
         #expect(player.starterClaimedAt.count == StarterMilestone.allCases.count)
         #expect(player.starterClaimedAt.values.max().map { $0 < 86_400 } == true)
@@ -464,8 +464,8 @@ struct PacingTests {
 
     @Test func offlineMiningGrowsOverTheFirstWeekNotTheFirstDay() {
         let player = casualPlayer(days: 1)
-        // The game starts with five minutes away and the first levels add five minutes each, so the
-        // first day ends with a few of them and a few levels of Offline Efficiency.
+        // The game starts with five minutes away and the first levels add a minute each, so the
+        // first day ends within two hours, with a dozen or two levels of Offline Efficiency.
         print("Casual 1 day: time away", CoinFormat.duration(player.game.timeAwayLimit), "| level",
               player.game.offlineMiningLevel, "| efficiency", player.game.powerUpLevel(.offlineEfficiency))
         #expect((5 * 60...2 * 3_600).contains(player.game.timeAwayLimit))

@@ -175,126 +175,97 @@ public enum Tuning {
 
     // MARK: Offline Mining
     /// Without Offline Mining, time away pays for `baseAwayTime` (five minutes). Each level adds
-    /// `step` more until the limit reaches `upTo`, then the next stage's: a minute a level to 10
-    /// minutes, 2 minutes to 20, 5 minutes to 6 hours, 15 minutes to a day, half an hour to 71
-    /// hours, and the last level an hour, to three days.
+    /// `step` more until the limit reaches `upTo`, then the next stage's: a minute a level to an
+    /// hour, 2.5 minutes to 2 hours, 5 to 6 hours, 10 to 12 hours, 15 to a day, half an hour to two
+    /// days and an hour to three.
     public static let offlineMiningStages: [(upTo: TimeInterval, step: TimeInterval)] = [
-        (10 * 60, 60), (20 * 60, 2 * 60), (6 * 3_600, 5 * 60), (24 * 3_600, 15 * 60), (71 * 3_600, 30 * 60),
-        (72 * 3_600, 3_600),
+        (3_600, 60), (2 * 3_600, 2.5 * 60), (6 * 3_600, 5 * 60), (12 * 3_600, 10 * 60),
+        (24 * 3_600, 15 * 60), (48 * 3_600, 30 * 60), (72 * 3_600, 3_600),
     ]
-    /// The level that reaches three days: 5 + 5 + 68 + 72 + 94 + 1.
-    public static let offlineMiningMaxLevel = 245
-
-    /// The levels up to 1 hour 55 minutes cost these. Reaching 20 minutes takes 310,500 coins in
-    /// all, 30 minutes 470,500 and an hour about 3.5 million; the second hour then climbs gently
-    /// (about 3% a level) to meet the curve below...
-    public static let offlineMiningFirstLevelPrices: [Double] = [
-        3_000, 15_000, 18_000, 22_500, 30_000, // 6 to 10 minutes
-        33_000, 36_000, 42_000, 51_000, 60_000, // 12 to 20 minutes
-        73_000, 87_000, 140_000, 230_000, 360_000, 540_000, 770_000, 974_000, // 25 minutes to an hour
-        1e6, 1.03e6, 1.06e6, 1.09e6, 1.12e6, 1.15e6, 1.18e6, 1.21e6, 1.25e6, 1.29e6, 1.33e6,
+    /// The level that reaches three days: 55 + 24 + 48 + 36 + 48 + 48 + 24.
+    public static let offlineMiningMaxLevel = offlineMiningPrices.count
+    /// The Shop's price for each level of Offline Mining, in coins, from 3,000 for the first to 300
+    /// sextillion for the last. Reaching 10 minutes takes 88,500 coins in all, an hour about 3.5
+    /// million, 6 hours 2.5 billion, a day 20 quadrillion and three days a septillion. Each level
+    /// costs more than the one before, most of all where a level starts to add more time. These are
+    /// the Shop's prices: the pace and the Shop's premium don't apply.
+    public static let offlineMiningPrices: [Double] = [
+        // 6 minutes to an hour, a minute a level:
+        3_000, 19_000, 21_500, 22_000, 23_000, 23_700, 24_200, 24_600, 24_800, 25_100, 25_300,
+        25_600, 25_800, 26_100, 26_300, 26_600, 26_900, 27_200, 27_500, 27_900, 28_400, 28_900,
+        29_700, 30_500, 31_500, 32_700, 34_100, 35_600, 37_400, 39_400, 41_600, 44_100, 46_900,
+        50_100, 53_500, 57_400, 61_600, 66_200, 71_400, 76_900, 83_000, 89_600, 96_800, 104_000,
+        113_000, 121_000, 130_000, 140_000, 149_000, 159_000, 168_000, 177_000, 186_000, 194_000,
+        200_000,
+        // To 2 hours, 2.5 minutes a level:
+        514_000, 525_000, 534_000, 541_000, 547_000, 551_000, 555_000, 558_000, 560_000, 563_000,
+        565_000, 568_000, 572_000, 577_000, 583_000, 590_000, 598_000, 608_000, 620_000, 634_000,
+        651_000, 669_000, 690_000, 714_000,
+        // To 6 hours, 5 minutes a level:
+        1.49e6, 1.6e6, 1.72e6, 1.85e6, 1.98e6, 2.13e6, 2.29e6, 2.46e6, 2.65e6, 2.84e6, 3.06e6,
+        3.29e6, 3.72e6, 4.22e6, 4.78e6, 5.41e6, 6.13e6, 6.95e6, 7.87e6, 8.92e6, 1.01e7, 1.15e7,
+        1.3e7, 1.47e7, 1.67e7, 1.89e7, 2.14e7, 2.42e7, 2.75e7, 3.11e7, 3.52e7, 3.99e7, 4.52e7,
+        5.12e7, 5.8e7, 6.58e7, 7.45e7, 8.44e7, 9.56e7, 1.09e8, 1.23e8, 1.39e8, 1.58e8, 1.79e8,
+        2.03e8, 2.3e8, 2.6e8, 2.95e8,
+        // To 12 hours, 10 minutes a level:
+        6.84e8, 8.16e8, 9.95e8, 1.24e9, 1.56e9, 2e9, 2.59e9, 3.39e9, 4.47e9, 5.91e9, 7.85e9,
+        1.04e10, 1.38e10, 1.83e10, 2.42e10, 3.18e10, 4.15e10, 5.38e10, 6.92e10, 8.81e10, 1.11e11,
+        1.38e11, 1.7e11, 2.07e11, 2.49e11, 2.95e11, 3.45e11, 3.98e11, 4.54e11, 5.13e11, 5.75e11,
+        6.41e11, 7.13e11, 7.94e11, 8.91e11, 1.01e12,
+        // To a day, 15 minutes a level:
+        1.77e12, 2.1e12, 2.5e12, 2.97e12, 3.53e12, 4.18e12, 4.95e12, 5.86e12, 6.91e12, 8.16e12,
+        9.88e12, 1.2e13, 1.41e13, 1.66e13, 1.95e13, 2.28e13, 2.68e13, 3.14e13, 3.67e13, 4.29e13,
+        5.02e13, 5.86e13, 6.84e13, 7.98e13, 9.3e13, 1.09e14, 1.27e14, 1.47e14, 1.71e14, 1.99e14,
+        2.3e14, 2.67e14, 3.09e14, 3.58e14, 4.14e14, 4.79e14, 5.53e14, 6.39e14, 7.37e14, 8.5e14,
+        9.79e14, 1.13e15, 1.3e15, 1.5e15, 1.72e15, 1.97e15, 2.26e15, 2.59e15,
+        // To 2 days, half an hour a level:
+        3.39e15, 4.44e15, 5.78e15, 7.51e15, 9.73e15, 1.26e16, 1.62e16, 2.08e16, 2.67e16, 3.4e16,
+        4.33e16, 5.81e16, 7.35e16, 9.27e16, 1.17e17, 1.47e17, 1.84e17, 2.29e17, 2.84e17, 3.53e17,
+        4.36e17, 5.37e17, 6.6e17, 8.09e17, 9.89e17, 1.21e18, 1.47e18, 1.78e18, 2.15e18, 2.58e18,
+        3.1e18, 3.71e18, 4.43e18, 5.27e18, 6.25e18, 7.4e18, 8.76e18, 1.04e19, 1.23e19, 1.46e19,
+        1.72e19, 2.04e19, 2.41e19, 2.85e19, 3.37e19, 3.99e19, 4.72e19, 5.58e19,
+        // To 3 days, an hour a level:
+        1.44e20, 2.02e20, 2.82e20, 3.94e20, 5.51e20, 7.69e20, 1.07e21, 1.5e21, 2.09e21, 2.92e21,
+        4.07e21, 5.67e21, 7.9e21, 1.1e22, 1.53e22, 2.13e22, 2.97e22, 4.13e22, 5.75e22, 8.01e22,
+        1.11e23, 1.55e23, 2.16e23, 3e23,
     ]
-    /// ...which the 5-minute levels from 2 to 6 hours follow. It starts from this at 10 minutes (its
-    /// levels under 2 hours aren't sold)...
-    public static let offlineMiningFirstLevelPrice = 20_000.0
-    /// ...each level a steady step more than the one before: 40% up to an hour, 7.5% up to 3 hours
-    /// and 13.3% up to 6 hours. So 2 hours costs about 1.4 million, reaching 3 hours about 45
-    /// million, and the last 5-minute level a third of the quarter hour after it, the same price a
-    /// minute.
-    public static let offlineMiningOpeningGrowth: [(levels: ClosedRange<Int>, factor: Double)] = [
-        (2...11, 1.4), (12...35, 1.075), (36...71, 1.133),
-    ]
-
-    // The price curve, for the quarter and half hours from 6 hours on. Offline Mining's prices are
-    // read off the curve its levels had when they went up half an hour at a time from 3 hours
-    // (before version 2.0's second update): a level costs what the curve charged for its limit, and
-    // a quarter hour between two of the curve's half hours costs midway between them (in
-    // proportion). The curve's own table, below, is listed by its levels.
-
-    /// The curve's table: from a minute (`awayThreshold`), a minute a level to 10 minutes, 5 minutes
-    /// to an hour, 15 minutes to 3 hours, then half an hour up to three days.
-    public static let offlineMiningPriceStages: [(upTo: TimeInterval, step: TimeInterval)] = [
-        (10 * 60, 60), (3_600, 5 * 60), (3 * 3_600, 15 * 60), (72 * 3_600, 30 * 60),
-    ]
-    /// Levels in that table, which the prices below are listed by: 9 + 10 + 8 + 138.
-    static let offlineMiningTableLevels = 165
-    /// The table's first five levels (2 to 6 minutes) were never for sale: the game started with six
-    /// minutes then, so the curve's first level for sale is the table's sixth, seven minutes away.
-    public static let offlineMiningSkippedLevels = 5
-    /// The levels of the curve for sale (its own first is seven minutes, the Shop's first).
-    static let offlineMiningCurveLevels = offlineMiningTableLevels - offlineMiningSkippedLevels
-    /// What the Shop charges for each Offline Mining level, as a share of the table's price: 10% off.
-    public static let offlineMiningPriceCut = 0.9
-    /// List prices (before the pace) of the levels that reach each limit, in hours; the levels in
-    /// between grow evenly from one to the next. The first level (two minutes) costs 3,500 coins at
-    /// the opening's pace, to keep time away from coming too cheaply. Then prices climb steeply
-    /// while early income does (ten hours takes about the first week) and more gently after, so a
-    /// whole day takes over two weeks and three days about two months: time away is paid at the
-    /// full rate, so it must be earned.
-    public static let offlineMiningPrices: [(hours: Double, price: Double)] = [
-        (2.0 / 60, 1_702.64), (1, 8e4), (10, 1.3e11), (24, 1e16), (72, 1e23),
-    ]
-    /// What the table's first level costs: 3,500 coins (the Shop starts at the table's sixth)...
-    public static let offlineMiningOpeningPrices: [Double] = [3_500]
-    /// ...then each level up to three and a half hours costs a steady step more than the one
-    /// before: 40% more a level up to 15 minutes (level 10) and 35% more a level up to three and a
-    /// half hours (level 28). After that each level keeps the step `offlineMiningPrices` takes
-    /// from the one before, carried on from level 28's price. (Every level number in these notes
-    /// counts the table's, five more than the Shop's.)
-    public static let offlineMiningGrowth: [(levels: ClosedRange<Int>, factor: Double)] = [
-        (2...10, 1.4), (11...28, 1.35),
-    ]
-    /// From ten and a half hours (level 42) to fourteen and a half (level 50) the step from one level
-    /// to the next eases from 45% down by 0.71 points a level (to about 39%).
-    public static let offlineMiningEasing: (levels: ClosedRange<Int>, from: Double, perLevel: Double) = (42...50, 1.45, 0.27 / 38)
-    /// From level 51 the step keeps easing, evenly (in proportion), until level 105 (two days and
-    /// two hours), then holds to the last level. Where it lands is set by what the last level costs
-    /// in the Shop (three days, level 165): about 18% a level.
-    public static let offlineMiningLateEasing: (levels: ClosedRange<Int>, lastPrice: Double) = (51...105, 2e23)
-    /// What the Shop takes off the price from four and a half hours on: 15% for levels 31 to 50, 10%
-    /// for levels 51 to 80 and 5% after.
-    public static let offlineMiningDiscounts: [(levels: ClosedRange<Int>, factor: Double)] = [
-        (31...50, 0.85), (51...80, 0.9), (81...offlineMiningTableLevels, 0.95),
-    ]
-    /// How much more than the curve the half-hour levels cost: 20% for levels 28 to 30 and 10% for
-    /// the rest. A level never costs less than `offlineMiningMinimumStep` times the one before.
-    public static let offlineMiningPremiums: [(levels: ClosedRange<Int>, factor: Double)] = [
-        (28...30, 1.2),
-        (31...offlineMiningTableLevels, 1.1),
-    ]
-    public static let offlineMiningMinimumStep = 1.02
 
     // MARK: Offline Efficiency
     /// Time away pays this share of the income, in percent (a gap shorter than `awayThreshold`
     /// is live play and pays in full)...
     public static let offlineEfficiencyBasePercent = 5.0
     /// ...and each level of the Offline Efficiency power-up adds this many points, up to all of it
-    /// at the 95th.
-    public static let offlineEfficiencyStepPercent = 1.0
-    /// The Shop's price for each level of Offline Efficiency, in coins, from 15,000 for the first (6%
-    /// of the income) to 1.7 quintillion for the 95th (all of it). Reaching 10% takes 190,200 coins
-    /// in all, 20% about 4.8 million and 30% about 78 million. From 33% to 65% each level costs half
-    /// what the same level of Offline Mining did when its first levels added a minute each, rounded
-    /// to two figures; after that each level's step grows a little, from about 1.2 times the one
-    /// before to 1.9 at the last, so the last levels last into the late game. These are the Shop's
+    /// at the 190th.
+    public static let offlineEfficiencyStepPercent = 0.5
+    /// The Shop's price for each level of Offline Efficiency, in coins, from 8,780 for the first (5.5%
+    /// of the income) to 10 quintillion for the 190th (all of it). Reaching 10% takes 190,180 coins
+    /// in all, 20% about 4.8 million, 30% 78 million, 50% 73 billion and 80% 220 trillion. The last
+    /// levels climb fastest, 43% a level, so they last into the late game. These are the Shop's
     /// prices: the pace and the Shop's premium don't apply.
     public static let offlineEfficiencyPrices: [Double] = [
-        15_000, 22_200, 33_000, 48_000, 72_000, 95_000, 130_000, 170_000,
-        220_000, 290_000, 390_000, 520_000, 680_000, 900_000, 1.2e6, 1.6e6,
-        2.1e6, 2.8e6, 3.7e6, 4.9e6, 6.3e6, 8.3e6, 1.1e7, 1.4e7,
-        1.9e7, 2.3e7, 2.8e7, 3.5e7, 4.6e7, 6.1e7, 9.1e7, 1.3e8,
-        2e8, 3e8, 4.4e8, 6.6e8, 9.8e8, 1.5e9, 2.2e9, 3.2e9,
-        4.8e9, 7.2e9, 1.1e10, 1.6e10, 2.4e10, 3.5e10, 5.2e10, 7.8e10,
-        1.2e11, 1.7e11, 2.1e11, 2.5e11, 3e11, 3.6e11, 4.3e11, 5.2e11,
-        6.2e11, 7.4e11, 8.8e11, 1e12, 1.2e12, 1.5e12, 1.8e12, 2.2e12,
-        2.8e12, 3.6e12, 4.7e12, 6.1e12, 8.2e12, 1.1e13, 1.5e13, 2.1e13,
-        3e13, 4.2e13, 6.1e13, 9e13, 1.3e14, 2e14, 3.1e14, 4.8e14,
-        7.5e14, 1.2e15, 1.9e15, 3.2e15, 5.2e15, 8.8e15, 1.5e16, 2.6e16,
-        4.5e16, 8e16, 1.4e17, 2.6e17, 4.9e17, 9.1e17, 1.7e18,
+        8_780, 10_200, 11_900, 13_800, 16_100, 18_700, 21_800, 25_300, 29_400, 34_200, 39_800,
+        46_300, 53_800, 62_500, 72_700, 84_400, 98_000, 114_000, 132_000, 153_000, 178_000,
+        206_000, 239_000, 276_000, 320_000, 370_000, 428_000, 494_000, 570_000, 658_000, 758_000,
+        873_000, 1.01e6, 1.16e6, 1.33e6, 1.52e6, 1.75e6, 2e6, 2.3e6, 2.63e6, 3e6, 3.43e6, 3.92e6,
+        4.47e6, 5.1e6, 5.82e6, 6.63e6, 7.56e6, 8.62e6, 9.83e6, 1.12e7, 1.28e7, 1.47e7, 1.68e7,
+        1.93e7, 2.22e7, 2.56e7, 2.96e7, 3.43e7, 4e7, 4.66e7, 5.46e7, 6.43e7, 7.59e7, 8.99e7,
+        1.07e8, 1.28e8, 1.53e8, 1.85e8, 2.23e8, 2.71e8, 3.3e8, 4.03e8, 4.93e8, 6.04e8, 7.43e8,
+        9.15e8, 1.13e9, 1.39e9, 1.72e9, 2.12e9, 2.61e9, 3.22e9, 3.97e9, 4.89e9, 6.01e9, 7.36e9,
+        9.01e9, 1.1e10, 1.34e10, 1.62e10, 1.96e10, 2.35e10, 2.82e10, 3.36e10, 3.99e10, 4.71e10,
+        5.54e10, 6.47e10, 7.52e10, 8.69e10, 9.99e10, 1.14e11, 1.3e11, 1.46e11, 1.64e11, 1.83e11,
+        2.04e11, 2.25e11, 2.47e11, 2.71e11, 2.96e11, 3.22e11, 3.49e11, 3.78e11, 4.09e11, 4.42e11,
+        4.77e11, 5.16e11, 5.57e11, 6.03e11, 6.53e11, 7.09e11, 7.72e11, 8.42e11, 9.22e11, 1.01e12,
+        1.12e12, 1.24e12, 1.38e12, 1.54e12, 1.73e12, 1.95e12, 2.21e12, 2.53e12, 2.9e12, 3.34e12,
+        3.88e12, 4.52e12, 5.31e12, 6.27e12, 7.45e12, 8.91e12, 1.07e13, 1.3e13, 1.58e13, 1.94e13,
+        2.4e13, 2.98e13, 3.73e13, 4.69e13, 5.95e13, 7.58e13, 9.71e13, 1.25e14, 1.62e14, 2.12e14,
+        2.77e14, 3.65e14, 4.83e14, 6.43e14, 8.59e14, 1.15e15, 1.55e15, 2.11e15, 2.86e15, 3.9e15,
+        5.35e15, 7.35e15, 1.01e16, 1.4e16, 1.95e16, 2.71e16, 3.78e16, 5.29e16, 7.42e16, 1.04e17,
+        1.47e17, 2.08e17, 2.93e17, 4.16e17, 5.89e17, 8.37e17, 1.19e18, 1.69e18, 2.41e18, 3.44e18,
+        4.91e18, 7e18, 1e19,
     ]
 
     /// What share of the income time away pays at `level` of Offline Efficiency, in percent: 5,
-    /// 6, 7... 100.
+    /// 5.5, 6... 100.
     public static func offlineEfficiencyPercent(level: Int) -> Double {
         min(100, offlineEfficiencyBasePercent + Double(max(0, level)) * offlineEfficiencyStepPercent)
     }

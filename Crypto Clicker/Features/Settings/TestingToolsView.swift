@@ -126,7 +126,7 @@ struct TestingToolsView: View {
     private func worldSections(_ game: GameState) -> some View {
         Section {
             LabeledContent("Level \(game.offlineMiningLevel)",
-                           value: game.offlineCap > 0 ? CoinFormat.duration(game.offlineCap) : "Off")
+                           value: game.offlineCap > 0 ? CoinFormat.timeLimit(game.offlineCap) : "Off")
             Button("Add 4 Hours") { store.debugAddOfflineMining(hours: 4) }
                 .disabled(game.offlineMiningLevel >= Tuning.offlineMiningMaxLevel)
             Button("Max It Out (\(CoinFormat.duration(GameState.offlineCap(level: Tuning.offlineMiningMaxLevel))))") {
@@ -204,7 +204,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Events")
         } footer: {
-            SettingsNote("Time away pays for up to \(CoinFormat.duration(game.timeAwayLimit)) now.")
+            SettingsNote("Time away pays for up to \(CoinFormat.timeLimit(game.timeAwayLimit)) now.")
         }
     }
 

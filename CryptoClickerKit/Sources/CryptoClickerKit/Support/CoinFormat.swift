@@ -92,6 +92,14 @@ public enum CoinFormat {
         return "\(secs)s"
     }
 
+    /// How long Offline Mining lasts, which can end on half a minute in its second hour: `1h 2m 30s`.
+    public static func timeLimit(_ seconds: TimeInterval) -> String {
+        let text = duration(seconds)
+        guard seconds.isFinite, (3_600..<86_400).contains(seconds) else { return text }
+        let left = Int(seconds.rounded()) % 60
+        return left > 0 ? "\(text) \(left)s" : text
+    }
+
     /// Whole numbers with thousands separators: `12,345`.
     public static func grouped(_ value: Int) -> String {
         let result = groupDigits(String(value.magnitude))

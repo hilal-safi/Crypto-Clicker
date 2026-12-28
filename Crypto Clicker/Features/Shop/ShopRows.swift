@@ -617,9 +617,9 @@ struct OfflineMiningRow: View {
                 .foregroundStyle(.subtext)
                 .fixedSize(horizontal: false, vertical: true)
             RangeBar(title: "Time away paid", value: max(cap, Tuning.baseAwayTime), range: Self.range,
-                     format: CoinFormat.duration, color: .indigo)
-            NowAndNext(title: "Time away paid", now: CoinFormat.duration(max(cap, Tuning.baseAwayTime)),
-                       next: price != nil ? CoinFormat.duration(nextCap) : nil, color: .indigo)
+                     format: CoinFormat.timeLimit, color: .indigo)
+            NowAndNext(title: "Time away paid", now: CoinFormat.timeLimit(max(cap, Tuning.baseAwayTime)),
+                       next: price != nil ? CoinFormat.timeLimit(nextCap) : nil, color: .indigo)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .rowCard()

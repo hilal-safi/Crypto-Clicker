@@ -100,7 +100,7 @@ extension GameStore {
         let bought = perform { game, _ in game.buyOfflineMining() }
         if bought {
             notePurchase(String(localized: "Offline Mining"),
-                         effect: String(localized: "Miners earn for up to \(CoinFormat.duration(state.offlineCap)) away"),
+                         effect: String(localized: "Miners earn for up to \(CoinFormat.timeLimit(state.offlineCap)) away"),
                          measure: .init(label: String(localized: "time away"), before: limitBefore, now: state.timeAwayLimit),
                          before: before)
             save()

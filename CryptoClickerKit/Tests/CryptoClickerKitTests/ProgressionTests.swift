@@ -557,7 +557,7 @@ struct ComboTests {
         #expect(PowerUpID.comboKeeper.value(atLevel: 11) == "2.8s")
         #expect(PowerUpID.comboKeeper.value(atLevel: 12) == "3s")
         #expect(PowerUpID.comboKeeper.value(atLevel: 15) == "3s") // Never past the last level.
-        #expect(PowerUpID.offlineEfficiency.value(atLevel: 1) == "6%")
+        #expect(PowerUpID.offlineEfficiency.value(atLevel: 1) == "5.5%")
         #expect(PowerUpID.airdropMagnet.value(atLevel: 0) == "1× as much")
         #expect(PowerUpID.bullRunBooster.value(atLevel: 0) == "×7")
         // The Shop's bar writes its ends the same way.

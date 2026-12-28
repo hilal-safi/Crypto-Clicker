@@ -41,14 +41,14 @@ struct BalanceSnapshotTests {
             played.advance(to: at(seconds))
             #expect(approx(snapshot.coins(at: at(seconds)), played.coins), "\(seconds) s")
         }
-        for level in [3, 62] {
-            for efficiency in [0, 1, 45, 95] {
+        for level in [3, 111] {
+            for efficiency in [0, 1, 90, 190] {
                 var mining = game
                 mining.offlineMiningLevel = level
                 mining.powerUps[.offlineEfficiency] = efficiency
                 let snapshot = mining.balanceSnapshot()
                 #expect(snapshot.offlineCap == mining.offlineCap)
-                #expect(approx(snapshot.offlineEfficiency, (5 + Double(efficiency)) / 100))
+                #expect(approx(snapshot.offlineEfficiency, (5 + Double(efficiency) / 2) / 100))
                 mining.advance(to: at(30 * 3_600))
                 #expect(approx(snapshot.coinsWhenMiningEnds, mining.coins), "level \(level), efficiency \(efficiency)")
             }
