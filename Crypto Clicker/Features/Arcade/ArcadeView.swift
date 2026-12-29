@@ -355,28 +355,27 @@ struct MiniGameRow: View {
     private static let gap: CGFloat = 14
 
     var body: some View {
-        // The name and description stand beside the buttons, which are about as tall as the two
-        // together. The record runs under them to the card's edge, so a long one ("BEST HAND Jacks
-        // or Better") keeps to one line.
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: Self.gap) {
-                icon
-                VStack(alignment: .leading, spacing: 4) {
-                    title
-                    Text(miniGame.pitch)
-                        .font(.subheadline)
-                        .foregroundStyle(.subtext)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // 10 points between the text and the buttons (the row's gap of 14 less 4).
-                .padding(.trailing, -4)
-                buttons
-            }
-            if isUnlocked && !record.isEmpty {
-                RecordLine(facts: record, tint: miniGame.textColor(in: colorScheme))
+        // The icon sits half way down the card. Beside it, the name and description stand next to the
+        // buttons, which are about as tall as the two together, and the record runs under them to
+        // the card's edge, so a long one ("BEST HAND Jacks or Better") keeps to one line.
+        HStack(spacing: Self.gap) {
+            icon
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        title
+                        Text(miniGame.pitch)
+                            .font(.subheadline)
+                            .foregroundStyle(.subtext)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, Self.iconWidth + Self.gap)
+                    buttons
+                }
+                if isUnlocked && !record.isEmpty {
+                    RecordLine(facts: record, tint: miniGame.textColor(in: colorScheme))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         }
         .rowCard()

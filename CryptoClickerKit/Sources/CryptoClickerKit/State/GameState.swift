@@ -233,7 +233,7 @@ public struct GameState: Codable, Equatable, Sendable {
     /// miners and three more perks, which a version before it would drop if it saved over them.
     /// 16: Offline Mining from five minutes, in 5-minute levels up to 6 hours (238 levels). 17: its
     /// first levels add a minute, then 2 minutes from 10 minutes (245 levels). 18: a minute a level to
-    /// an hour, then steps that grow to an hour (283 levels), and Offline Efficiency in 190 levels of
+    /// an hour, then steps that grow to an hour (282 levels), and Offline Efficiency in 190 levels of
     /// half a percent.
     public static let saveVersion = 18
 

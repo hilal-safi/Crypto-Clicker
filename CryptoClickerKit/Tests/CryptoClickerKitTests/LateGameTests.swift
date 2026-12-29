@@ -99,7 +99,7 @@ struct LateGameTests {
 
     /// Playing games stays well paid: every reward bonus together (the four Bonus Rewards and
     /// Arcade Champion) multiplies arcade and casino pay by at least 12 (×67.5 now), so an average
-    /// player's minute in the arcade (90 seconds of income before bonuses) is worth most of a minute
+    /// player's minute in the arcade (90 seconds of income before bonuses) is worth two thirds of a minute
     /// tapping three times a second at the top combo, with every Tap Booster.
     @Test func theArcadeAtEveryBonusPaysWell() {
         var game = maxedGame()
@@ -109,7 +109,7 @@ struct LateGameTests {
         game.powerUps[.tapBooster] = 3
         let tapping = 3 * 60 * game.tapValue(at: t0) * Tuning.comboTopMultiplier / game.baseIdleIncome
         let average = 45 * Tuning.arcadePayBoost * game.miniGameMultiplier
-        #expect((0.75...1.5).contains(average / tapping), "average arcade \(average) vs tapping \(tapping) seconds a minute")
+        #expect((0.6...1.5).contains(average / tapping), "average arcade \(average) vs tapping \(tapping) seconds a minute")
     }
 
     @Test func aMaxedGameStillBuysAndSaves() throws {

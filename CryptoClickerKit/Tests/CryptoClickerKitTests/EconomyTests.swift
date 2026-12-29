@@ -392,8 +392,9 @@ struct ProductionTests {
         #expect(GameState.offlineCap(level: 211) == 24 * 3_600)
         #expect(GameState.offlineCap(level: 212) == 24.5 * 3_600) // ...then half an hour to two days...
         #expect(GameState.offlineCap(level: 259) == 48 * 3_600)
-        #expect(GameState.offlineCap(level: 260) == 49 * 3_600) // ...then an hour to three.
-        #expect(Tuning.offlineMiningMaxLevel == 283)
+        #expect(GameState.offlineCap(level: 260) == 49 * 3_600) // ...then an hour to 70 hours...
+        #expect(GameState.offlineCap(level: 281) == 70 * 3_600) // ...and two for the last, to three days.
+        #expect(Tuning.offlineMiningMaxLevel == 282)
         #expect(GameState.offlineCap(level: Tuning.offlineMiningMaxLevel) == 72 * 3_600)
         #expect(GameState.offlineCap(level: 500) == 72 * 3_600)
         #expect(GameState.offlineCap(level: -3) == 0)
@@ -401,7 +402,7 @@ struct ProductionTests {
         for level in 1...Tuning.offlineMiningMaxLevel {
             let before = max(GameState.offlineCap(level: level - 1), Tuning.baseAwayTime)
             let hours = before / 3_600
-            let minutes = hours < 1 ? 1 : hours < 2 ? 2.5 : hours < 6 ? 5 : hours < 12 ? 10 : hours < 24 ? 15 : hours < 48 ? 30 : 60.0
+            let minutes = hours < 1 ? 1 : hours < 2 ? 2.5 : hours < 6 ? 5 : hours < 12 ? 10 : hours < 24 ? 15 : hours < 48 ? 30 : hours < 70 ? 60 : 120.0
             #expect(GameState.offlineCap(level: level) == before + minutes * 60, "level \(level)")
         }
         // Each limit belongs to exactly one level.
@@ -476,12 +477,12 @@ struct ProductionTests {
         #expect(shop(0) == shop(1) && shop(999) == shop(last))
         // No jumps within a stage: past the second level, no level costs more than 41% over the one
         // before, but for the first of each stage, which starts to add more time.
-        let stageStarts: Set<Int> = [2, 56, 80, 128, 164, 212, 260]
+        let stageStarts: Set<Int> = [2, 56, 80, 128, 164, 212, 260, 282]
         for level in 2...last {
             let step = shop(level) / shop(level - 1)
             #expect(step < (stageStarts.contains(level) ? 6.5 : 1.41), "level \(level)")
         }
-        // The price a minute hardly moves where a stage starts, so neither do the seven stages show.
+        // The price a minute hardly moves where a stage starts, so neither do the stages show.
         func aMinute(_ level: Int) -> Double {
             shop(level) * 60 / (GameState.offlineCap(level: level) - max(GameState.offlineCap(level: level - 1), Tuning.baseAwayTime))
         }
@@ -492,7 +493,7 @@ struct ProductionTests {
         let toReach: (Double) -> Double = { minutes in (1...GameState.offlineMiningLevel(reaching: minutes * 60)).map(shop).reduce(0, +) }
         let totals: [(minutes: Double, coins: Double)] = [
             (10, 88_500), (20, 500_000), (30, 2e6), (60, 1.2e7), (180, 1.21e8), (360, 3.6e9), (720, 7.7e12),
-            (1_440, 1.95e16), (2_880, 3.6e20), (4_320, 1.05e24),
+            (1_440, 1.95e16), (2_880, 3.6e20), (4_200, 5.5e23), (4_320, 8.5e23),
         ]
         for (minutes, coins) in totals {
             let isExact = minutes <= 60
@@ -606,11 +607,11 @@ struct ProductionTests {
         for level in 1...3 {
             let bought = game.buyPowerUp(.tapBooster)
             #expect(bought)
-            #expect(approx(game.tapValue(at: t0), tap * [1.25, 1.5625, 2.34375][level - 1], tolerance: 1e-3), "level \(level)")
+            #expect(approx(game.tapValue(at: t0), tap * [1.45, 2.1, 3][level - 1], tolerance: 1e-3), "level \(level)")
             #expect(game.baseIdleIncome == idle, "level \(level)")
         }
         #expect(game.powerUpPrice(.tapBooster) == nil)
-        #expect(approx(game.autoTapShare, share / 2.34375)) // The same coins are less of a bigger tap.
+        #expect(approx(game.autoTapShare, share / 3)) // The same coins are less of a bigger tap.
     }
 
     @Test func theDearestUpgradesWaitForPrestiges() {

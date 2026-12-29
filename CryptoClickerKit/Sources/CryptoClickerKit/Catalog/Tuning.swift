@@ -8,8 +8,8 @@ import Foundation
 /// - Casual play (four ten-minute visits a day, catching most airdrops, claiming the dailies and
 ///   playing some arcade with its reward bonuses) reaches the Data Center in under two days, the
 ///   first prestige point in about four and the tenth miner in under six; the Shop suggests the
-///   first prestige after five to six days, then about eight by three weeks, eleven by the end of
-///   the fourth and seventeen in the seventh, when the Infinity Engine arrives
+///   first prestige after five to six days, then about nine by three weeks, twelve by the end of
+///   the fourth and seventeen in the sixth, when the Infinity Engine arrives
 ///   (`lateMinerPrestiges`). Perks keep arriving until then too.
 /// - A light player (two five-minute looks a day, no arcade) still moves: the first four tiers in
 ///   two days, the Data Center in about a week, a first prestige point at about three weeks and a
@@ -20,8 +20,8 @@ import Foundation
 /// - A minute of skilled arcade play pays about four minutes of income before its reward bonuses,
 ///   level with what 21 Million pays at its cap, and the other casino games pay a little less
 ///   (`ArcadeBalanceTests`, `CasinoReturnTests`). The Bonus Rewards and Arcade Champion multiply
-///   it up to 67.5 times, so an average player's minute then pays most of what a minute
-///   of tapping at the top combo does.
+///   it up to 67.5 times, so an average player's minute then pays about two thirds of what
+///   a minute of tapping at the top combo does.
 ///
 /// Prices in the catalogs are list prices: `scaledPrice` sets the pace. Coin amounts here are whole
 /// numbers; only rates may be fractional.
@@ -54,7 +54,7 @@ public enum Tuning {
     // MARK: Late miners
     /// Prestiges before the Star Forge, the Black Hole Rig, the Multiverse Miner, the Dark Matter
     /// Drill, the Quasar Engine, the Time Crystal Array and the Infinity Engine appear. A simulated
-    /// casual player reaches them about days 12, 18, 24, 27, 35, 43 and 47: each earns about twelve
+    /// casual player reaches them about days 11, 16, 21, 23, 30, 36 and 40: each earns about twelve
     /// times the tier before and keeps production growing until the next, so the late game keeps
     /// prestiging every few days to a week (see `PacingTests`).
     public static let lateMinerPrestiges = [4, 7, 10, 11, 13, 15, 17]
@@ -154,9 +154,9 @@ public enum Tuning {
     public static let comboKeeperCostGrowth = 10.0
 
     // MARK: Tap Booster
-    /// How many times as much each level makes the player's own taps earn: 2.34 times with all three.
-    /// Automatic taps stay as they are. Its Shop prices, on Normal.
-    public static let tapBoosterFactors = [1.25, 1.25, 1.5]
+    /// How many times as much the player's own taps earn at each level: about 45% more each time, to
+    /// three times. Automatic taps stay as they are. Its Shop prices, on Normal.
+    public static let tapBoosterMultiples = [1.45, 2.1, 3]
     public static let tapBoosterPrices: [Double] = [1e7, 1e10, 1e13]
 
     // MARK: Late power-ups
@@ -183,17 +183,17 @@ public enum Tuning {
     /// Without Offline Mining, time away pays for `baseAwayTime` (five minutes). Each level adds
     /// `step` more until the limit reaches `upTo`, then the next stage's: a minute a level to an
     /// hour, 2.5 minutes to 2 hours, 5 to 6 hours, 10 to 12 hours, 15 to a day, half an hour to two
-    /// days and an hour to three.
+    /// days, an hour to 70 hours, and two hours for the last, to three days.
     public static let offlineMiningStages: [(upTo: TimeInterval, step: TimeInterval)] = [
         (3_600, 60), (2 * 3_600, 2.5 * 60), (6 * 3_600, 5 * 60), (12 * 3_600, 10 * 60),
-        (24 * 3_600, 15 * 60), (48 * 3_600, 30 * 60), (72 * 3_600, 3_600),
+        (24 * 3_600, 15 * 60), (48 * 3_600, 30 * 60), (70 * 3_600, 3_600), (72 * 3_600, 2 * 3_600),
     ]
-    /// The level that reaches three days: 55 + 24 + 48 + 36 + 48 + 48 + 24.
+    /// The level that reaches three days: 55 + 24 + 48 + 36 + 48 + 48 + 22 + 1.
     public static let offlineMiningMaxLevel = offlineMiningPrices.count
     /// The Shop's price for each level of Offline Mining, in coins, from 3,000 for the first to 300
     /// sextillion for the last. Reaching 10 minutes takes 88,500 coins in all, 20 minutes 500,000,
     /// 30 minutes 2 million and an hour 12 million: the first hour lifts a new game most. Then 6
-    /// hours take 3.6 billion, a day 20 quadrillion and three days a septillion. Each level costs
+    /// hours take 3.6 billion, a day 20 quadrillion and three days about 850 sextillion. Each level costs
     /// more than the one before, most of all where a level starts to add more time. These are the
     /// Shop's prices: the pace and the Shop's premium don't apply.
     public static let offlineMiningPrices: [Double] = [
@@ -231,10 +231,10 @@ public enum Tuning {
         4.36e17, 5.37e17, 6.6e17, 8.09e17, 9.89e17, 1.21e18, 1.47e18, 1.78e18, 2.15e18, 2.58e18,
         3.1e18, 3.71e18, 4.43e18, 5.27e18, 6.25e18, 7.4e18, 8.76e18, 1.04e19, 1.23e19, 1.46e19,
         1.72e19, 2.04e19, 2.41e19, 2.85e19, 3.37e19, 3.99e19, 4.72e19, 5.58e19,
-        // To 3 days, an hour a level:
+        // To 70 hours, an hour a level, and the last level adds two, to 3 days:
         1.44e20, 2.02e20, 2.82e20, 3.94e20, 5.51e20, 7.69e20, 1.07e21, 1.5e21, 2.09e21, 2.92e21,
         4.07e21, 5.67e21, 7.9e21, 1.1e22, 1.53e22, 2.13e22, 2.97e22, 4.13e22, 5.75e22, 8.01e22,
-        1.11e23, 1.55e23, 2.16e23, 3e23,
+        1.11e23, 1.55e23, 3e23,
     ]
 
     // MARK: Offline Efficiency

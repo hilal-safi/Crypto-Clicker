@@ -281,6 +281,7 @@ struct SaveTests {
     /// no longer stop there (they go up 10 minutes from 6 hours to 12, and an hour from two days).
     private func kept(_ cap: TimeInterval) -> TimeInterval {
         guard cap > Tuning.baseAwayTime else { return 0 }
+        if cap > 70 * 3_600 { return 72 * 3_600 } // The last level adds two hours.
         let step: TimeInterval = (6 * 3_600...12 * 3_600).contains(cap) ? 600 : cap > 48 * 3_600 ? 3_600 : 1
         return (cap / step).rounded(.up) * step
     }
