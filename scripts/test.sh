@@ -11,6 +11,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/../CryptoClickerKit"
 
+# The simulated players' days turn at midnight here, so every machine plays the same games.
+export TZ=America/Toronto
+
 # Debug tools are tested too, so DEBUG is set as it is in the app's debug builds.
 kit() { swift "$@" -c release -Xswiftc -enable-testing -Xswiftc -DDEBUG; }
 

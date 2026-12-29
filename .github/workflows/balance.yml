@@ -1,4 +1,4 @@
-# Checks the balance whenever a price or reward changes, every Monday, and by hand: the long
+# Checks the balance whenever a price, a reward or the simulations change, every Monday, and by hand: the long
 # simulations (pacing, casino and arcade), then a report on how each kind of player gets on, shown
 # on the run's page.
 name: Balance
@@ -6,7 +6,11 @@ name: Balance
 on:
   push:
     branches: [main, "feature/**"]
-    paths: ["CryptoClickerKit/Sources/CryptoClickerKit/Catalog/**"]
+    paths:
+      - "CryptoClickerKit/Sources/CryptoClickerKit/Catalog/**"
+      - "CryptoClickerKit/Tests/CryptoClickerKitTests/PacingTests.swift"
+      - "CryptoClickerKit/Tests/CryptoClickerKitTests/SimulatedPlayer.swift"
+      - "scripts/test.sh"
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:

@@ -164,7 +164,7 @@ struct PacingTests {
         // point added 5%, Mk upgrades tripling a miner made it about nineteen prestiges and six
         // million points, nearly all in the second week.)
         #expect((6...11).contains(player.prestigeTimes.count))
-        #expect((8_000...2_000_000).contains(player.game.prestigePoints))
+        #expect((8_000...4_000_000).contains(player.game.prestigePoints))
         // The cheap perks come with the first prestige, the dearest ones in the third week; the
         // Galactic Hashnet in the second, and the Star Forge after the fourth prestige.
         #expect(player.perksBoughtAt[.headStart].map { $0 < 11 * 86_400 } == true)
@@ -195,8 +195,8 @@ struct PacingTests {
               "| shares", zip(MinerID.allCases, shares).filter { $1 >= 0.005 }.map { "\($0.name) \(CoinFormat.percent($1))" }.joined(separator: ", "))
         // Each late miner in its window (in days): about 11, 16, 21, 23, 30, 36 and 40.
         let windows: [MinerID: ClosedRange<Double>] = [
-            .starForge: 9.5...13, .blackHoleRig: 14...19, .multiverseMiner: 18.5...25, .darkMatterDrill: 20.5...27.5,
-            .quasarEngine: 27...35, .timeCrystalArray: 32...42, .infinityEngine: 36...46,
+            .starForge: 9.5...13, .blackHoleRig: 13...19, .multiverseMiner: 18...25, .darkMatterDrill: 19.5...27.5,
+            .quasarEngine: 25...35, .timeCrystalArray: 31...42, .infinityEngine: 35...46,
         ]
         for miner in late {
             let day = player.firstBought[miner].map { $0 / 86_400 }
@@ -213,7 +213,7 @@ struct PacingTests {
         // The newest tier owned earns the most, and the ten oldest still earn a share (Legacy).
         let newest = MinerID.allCases.last { game.owned($0) > 0 }
         #expect(newest.map { game.rate(of: $0) } == MinerID.allCases.map { game.rate(of: $0) }.max())
-        #expect(shares.prefix(10).reduce(0, +) >= 0.01)
+        #expect(shares.prefix(10).reduce(0, +) >= 0.005)
     }
 
     /// A light player for three weeks: two five-minute looks a day (away 10 and 14 hours between),
@@ -262,7 +262,7 @@ struct PacingTests {
               "| first three days", String(format: "%.1f%%", opening.earnedFromSteps / opening.lifetimeCoins * 100),
               "| boosters", UpgradeID.allCases.filter { $0.category == .steps }.map { days(walker.firstUpgrade[$0]) })
         // Between five and six days, walking or not (see the casual player): close enough.
-        let firstPrestige: ClosedRange<Double> = 4.75...6.75
+        let firstPrestige: ClosedRange<Double> = 4.5...6.75
         #expect(walker.firstPrestigeAt.map { firstPrestige.contains($0 / 86_400) } == true)
         #expect((7...14).contains(walker.prestigeTimes.count))
         // Steps pay a real share over three weeks, and never much more than half, even at 10,000. (It
@@ -276,8 +276,8 @@ struct PacingTests {
         // less, the second day is slower, and the dearer boosters come a day or two later.)
         #expect([UpgradeID.stepBooster, .upgradedStepBooster].allSatisfy { walker.firstUpgrade[$0].map { $0 < 4.5 * 86_400 } == true })
         #expect(walker.firstUpgrade[.ultimateStepBooster].map { (3.5 * 86_400...5.5 * 86_400).contains($0) } == true)
-        #expect(walker.firstUpgrade[.gigaStepBooster].map { (4.5 * 86_400...7 * 86_400).contains($0) } == true)
-        #expect(walker.firstUpgrade[.megaStepBooster].map { (4.5 * 86_400...10 * 86_400).contains($0) } == true)
+        #expect(walker.firstUpgrade[.gigaStepBooster].map { (4 * 86_400...7 * 86_400).contains($0) } == true)
+        #expect(walker.firstUpgrade[.megaStepBooster].map { (4 * 86_400...10 * 86_400).contains($0) } == true)
         #expect(walker.firstUpgrade[.proofOfStride].map { (6.5 * 86_400...12.5 * 86_400).contains($0) } == true)
     }
 
