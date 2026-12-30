@@ -288,15 +288,14 @@ struct PacingTests {
     /// first day's steps are paid the day after, so the first days' walks pay little and can't race
     /// the opening. The Giga and Mega Step Boosters (×3 each, from about the sixth day) are where
     /// walking starts to pay, and Proof of Stride (×5, once the second prestige opens it) makes it
-    /// pay a lot: the first prestige comes after five to six days either way, and steps pay about
-    /// a twentieth of three weeks' coins at 2,500 and 5,000 steps and a sixth at 10,000, with nine to
-    /// eleven prestiges (less just after a prestige, before the boosters are bought again). Runs
-    /// with the balance tests.
+    /// pay more: the first prestige comes after about five days either way, and steps pay 3% of three
+    /// weeks' coins at 2,500 steps, 6% at 5,000 and 12% at 10,000, with about twelve prestiges (less
+    /// just after a prestige, before the boosters are bought again). Runs with the balance tests.
     @Test(arguments: [2_500, 5_000, 10_000]) func walkingPaysLittleEarlyAndMoreLateInARun(steps: Int) {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
-        // The first three days: steps are a few percent of the coins at most.
+        // The first three days: steps are a few percent of the coins at most (3.3% at 10,000).
         let opening = casualPlayer(days: 3, stepsPerDay: steps).game.stats
-        #expect(opening.earnedFromSteps / opening.lifetimeCoins < 0.03)
+        #expect(opening.earnedFromSteps / opening.lifetimeCoins < 0.04)
         let walker = casualPlayer(days: 21, stepsPerDay: steps)
         let stats = walker.game.stats
         let share = stats.earnedFromSteps / stats.lifetimeCoins

@@ -8,17 +8,19 @@ import Foundation
 /// - Casual play (four ten-minute visits a day, catching most airdrops, claiming the dailies and
 ///   playing some arcade with its reward bonuses) reaches the Data Center in under two days and the
 ///   first prestige point in under four; the Shop suggests the first prestige after about five, the
-///   fifth on about the 11th, the tenth on the 18th, the fourteenth by the end of the fourth week
-///   and the seventeenth in the sixth, when the Infinity Engine arrives (`lateMinerPrestiges`).
+///   fifth on about the 11th, the tenth on the 19th, the fourteenth by the end of the fourth week
+///   and the seventeenth after five, when the Infinity Engine arrives (`lateMinerPrestiges`).
 ///   Perks keep arriving until then too. Time away covers 30 minutes on about the 2nd day, 2 hours
-///   on the 6th and 8 hours on the 12th; it pays a sixth of the first five days' coins and a fifth
+///   on the 6th and 8 hours on the 12th; it pays a seventh of the first five days' coins and a fifth
 ///   from then on.
+/// - Someone who stays half an hour at a time earns the active bonus for most of it, and gets
+///   through the game about a tenth sooner than without it.
 /// - A light player (two five-minute looks a day, no arcade) still moves: the first four tiers in
 ///   three days, the Data Center in about a week, the offline milestones for free on days 5, 10 and
 ///   20, a first prestige point in under three weeks and a first prestige in just over three.
-/// - Steps pay little in the first days and more late in a run: walking 2,500 or 5,000 steps a day
-///   pays about a twentieth of three weeks' coins, 10,000 steps about a sixth, and the first
-///   prestige still comes after about five days.
+/// - Steps pay little in the first days and more late in a run: walking 5,000 steps a day pays about
+///   a twentieth of three weeks' coins, 10,000 steps about an eighth, and the first prestige still
+///   comes after about five days.
 /// - A minute of skilled arcade play pays about four minutes of income before its reward bonuses,
 ///   level with what 21 Million pays at its cap, and the other casino games pay a little less
 ///   (`ArcadeBalanceTests`, `CasinoReturnTests`). The Bonus Rewards and Arcade Champion multiply
