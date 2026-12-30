@@ -116,7 +116,7 @@ private struct HowToChapter: Identifiable {
             "Claim every day to build a streak. Day 7 pays an hour of income.",
             "Three new quests and a challenge arrive each day.",
         ]),
-        HowToTopic("figure.walk", "Steps", "After \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps, your steps earn coins.", [
+        HowToTopic("figure.walk", "Steps", "After \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps and a \(Tuning.stepsUnlockMiner.name), your steps earn coins.", [
             "They pay as you walk. Your first day's are paid the next day.",
         ]),
         HowToTopic("trophy.fill", "Achievements", "Every star adds 1% to production.", [

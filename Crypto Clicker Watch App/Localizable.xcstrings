@@ -53,8 +53,15 @@
     "Synced" : {
 
     },
-    "Turn steps into coins in Crypto Clicker on your iPhone. Steps unlock after %@ taps." : {
-
+    "Turn steps into coins on your iPhone, after %@ taps and a %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn steps into coins on your iPhone, after %1$@ taps and a %2$@."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

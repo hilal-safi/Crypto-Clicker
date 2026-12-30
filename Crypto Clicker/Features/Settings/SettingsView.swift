@@ -251,7 +251,8 @@ struct SettingsView: View {
                     .foregroundStyle(.subtext)
             } else if !game.areStepsUnlocked {
                 LabeledContent("Unlocks after \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps",
-                               value: "\(CoinFormat.grouped(game.tapsUntilSteps)) to go")
+                               value: game.tapsUntilSteps == 0 ? "Done" : "\(CoinFormat.grouped(game.tapsUntilSteps)) to go")
+                LabeledContent("And your first \(Tuning.stepsUnlockMiner.name)", value: game.hasStepsMiner ? "Done" : "Not yet")
             } else if game.steps.isConnected {
                 let today = store.today
                 LabeledContent("Each step pays", value: Self.coins(game.stepValue))

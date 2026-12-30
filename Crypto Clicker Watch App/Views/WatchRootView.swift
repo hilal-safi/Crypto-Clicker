@@ -113,7 +113,7 @@ struct StepsPage: View {
                         .padding(.top, 4)
                     }
                 } else {
-                    Text("Turn steps into coins on your iPhone, after \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps.")
+                    Text("Turn steps into coins on your iPhone, after \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps and a \(Tuning.stepsUnlockMiner.name).")
                         .font(.body)
                 }
             }

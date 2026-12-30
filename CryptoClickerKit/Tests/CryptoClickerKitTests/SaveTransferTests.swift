@@ -9,7 +9,7 @@ struct SaveTransferTests {
         var game = GameState.make(coins: 5_000, miners: [.chromebook: 4, .desktop: 2])
         game.stats.lifetimeCoins = 1e6
         game.stats.taps = Tuning.stepsUnlockTaps
-        _ = game.connectSteps(today: "2026-11-01")
+        _ = game.connectUnlockedSteps(today: "2026-11-01")
         _ = game.creditSteps([StepDay(key: "2026-11-01", steps: 4_000)], today: "2026-11-01", at: t0)
         game.watchSequences = ["watch": 12]
         return game

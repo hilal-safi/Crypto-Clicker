@@ -166,7 +166,7 @@ struct StatsPage: View {
         }
 
         Section("Steps") {
-            row("Status", game.steps.isConnected ? "Connected" : (game.areStepsUnlocked ? "Not connected" : "Unlocks after \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps"))
+            row("Status", game.steps.isConnected ? "Connected" : (game.areStepsUnlocked ? "Not connected" : "After \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps and a \(Tuning.stepsUnlockMiner.name)"))
             row("Each step pays", game.stepsPaidNextDay(today: today) ? "\(amount(game.stepValue)) tomorrow" : amount(game.stepValue))
             row("Steps walked", CoinFormat.grouped(stats.lifetimeSteps))
             row("Steps paid for", CoinFormat.grouped(stats.stepsPaid))

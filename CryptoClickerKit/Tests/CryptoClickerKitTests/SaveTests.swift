@@ -34,7 +34,7 @@ struct SaveTests {
         state.stats.bubblesPopped = 410
         state.unlockedGames.insert(.bubbleBlaster)
         state.stats.taps = 3_000
-        state.connectSteps(today: "2026-10-20")
+        state.connectUnlockedSteps(today: "2026-10-20")
         state.creditSteps([StepDay(key: "2026-10-24", steps: 4_000)], today: "2026-10-24", at: at(10))
         state.applyWatchTaps(WatchTapBatch(taps: 5, date: t0), at: t0)
         state.advance(to: at(20))

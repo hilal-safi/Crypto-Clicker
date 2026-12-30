@@ -70,9 +70,10 @@ extension GameState {
         }
     }
 
-    /// Counts enough taps to unlock steps.
+    /// Counts enough taps to unlock steps, and adds the miner they wait for.
     public mutating func debugUnlockSteps() {
         stats.taps = max(stats.taps, Tuning.stepsUnlockTaps)
+        if !hasStepsMiner { miners[Tuning.stepsUnlockMiner] = 1 }
     }
 
     public mutating func debugStartBullRun(at now: Date) {

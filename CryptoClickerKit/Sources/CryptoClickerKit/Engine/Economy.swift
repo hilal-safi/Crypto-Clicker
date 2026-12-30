@@ -635,11 +635,15 @@ extension GameState {
 
     // MARK: Steps
 
-    /// Steps open up after enough taps, so early coins come from tapping and building.
-    /// Anyone who has connected steps before keeps them.
+    /// Steps open up after enough taps and the first GPU Rig, so early coins come from tapping and
+    /// building. Anyone who has connected steps before keeps them.
     public var areStepsUnlocked: Bool {
-        steps.isConnected || steps.startDay != nil || stats.taps >= Tuning.stepsUnlockTaps
+        steps.isConnected || steps.startDay != nil || (tapsUntilSteps == 0 && hasStepsMiner)
     }
+
+    /// The miner steps wait for has been bought. A prestige takes the miners back, but no one gets
+    /// to one without it, so they count as having had it.
+    public var hasStepsMiner: Bool { owned(Tuning.stepsUnlockMiner) > 0 || stats.prestiges > 0 }
 
     /// Taps still needed before steps unlock.
     public var tapsUntilSteps: Int { max(0, Tuning.stepsUnlockTaps - stats.taps) }

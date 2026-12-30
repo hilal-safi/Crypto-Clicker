@@ -16,7 +16,7 @@ struct StepTests {
     /// Connected on a later day of the game: steps are paid as they're walked.
     func connected() -> GameState {
         var game = unlocked()
-        game.connectSteps(today: today)
+        game.connectUnlockedSteps(today: today)
         return game
     }
 
@@ -47,20 +47,24 @@ struct StepTests {
         #expect(game.steps.startDay == today)
     }
 
-    @Test func stepsUnlockAfterEnoughTaps() {
+    @Test func stepsUnlockAfterEnoughTapsAndAGPURig() {
         var game = GameState.make()
         #expect(!game.areStepsUnlocked)
-        #expect(game.tapsUntilSteps == 1_200)
+        #expect(game.tapsUntilSteps == 1_000)
         #expect(game.connectSteps(today: today) == false)
         #expect(!game.steps.isConnected)
-        for _ in 0..<5 { game.tap(count: 200, at: t0) }
+        for _ in 0..<4 { game.tap(count: 200, at: t0) }
         // Taps on Apple Watch count too.
         game.applyWatchTaps(WatchTapBatch(taps: 199, date: t0), at: t0)
         #expect(game.tapsUntilSteps == 1)
         #expect(!game.areStepsUnlocked)
         game.tap(at: t0)
-        #expect(game.areStepsUnlocked)
         #expect(game.tapsUntilSteps == 0)
+        // Enough taps alone don't do it: the first GPU Rig comes too.
+        #expect(!game.areStepsUnlocked && !game.hasStepsMiner)
+        #expect(game.connectSteps(today: today) == false)
+        game.miners = [.chromebook: 3, .desktop: 1, .gpuRig: 1]
+        #expect(game.areStepsUnlocked)
         #expect(game.connectSteps(today: today) == true)
         #expect(game.steps.isConnected)
     }
@@ -185,7 +189,7 @@ struct StepTests {
 
     @Test func lateArrivingStepsForEarlierDaysArePaid() {
         var game = unlocked()
-        game.connectSteps(today: "2026-10-20")
+        game.connectUnlockedSteps(today: "2026-10-20")
         let first = game.creditSteps(week([0, 0, 4_000, 3_000, 0, 0, 0]), today: today, at: t0)
         #expect(game.coins == 7_000)
         #expect(first.days == ["2026-10-20", "2026-10-21"])
@@ -199,7 +203,7 @@ struct StepTests {
 
     @Test func aWeekAwayIsPaidOnReturn() {
         var game = unlocked()
-        game.connectSteps(today: "2026-10-18")
+        game.connectUnlockedSteps(today: "2026-10-18")
         game.daily.firstDay = "2026-10-18"
         game.creditSteps([StepDay(key: "2026-10-18", steps: 2_000)], today: "2026-10-18", at: t0)
         // Back a week later: the first day's steps, every day since and today's are all paid.
@@ -211,7 +215,7 @@ struct StepTests {
 
     @Test func daysThatLeftTheWindowArePaidThenForgotten() {
         var game = unlocked()
-        game.connectSteps(today: "2026-10-01")
+        game.connectUnlockedSteps(today: "2026-10-01")
         game.daily.firstDay = "2026-10-10"
         game.creditSteps([StepDay(key: "2026-10-10", steps: 3_000)], today: "2026-10-10", at: t0)
         #expect(game.steps.counted["2026-10-10"] == 3_000)
@@ -226,7 +230,7 @@ struct StepTests {
     /// This week's steps (Monday to Sunday) and the best week, kept as they're counted.
     @Test func theBestWeekIsKept() {
         var game = unlocked()
-        game.connectSteps(today: "2026-10-12") // Connected two weeks ago, so the whole window counts.
+        game.connectUnlockedSteps(today: "2026-10-12") // Connected two weeks ago, so the whole window counts.
         // Sunday the 18th ends one week; Monday the 19th starts the week holding the 24th.
         game.creditSteps(week([9_000, 1_000, 2_000, 3_000, 4_000, 5_000, 6_000]), today: today, at: t0)
         #expect(game.stepsInWeek(of: today) == 21_000)
@@ -249,7 +253,7 @@ struct StepTests {
         var game = connected()
         game.disconnectSteps()
         #expect(game.creditSteps([StepDay(key: today, steps: 5_000)], today: today, at: t0).counted == 0)
-        game.connectSteps(today: "2026-10-25")
+        game.connectUnlockedSteps(today: "2026-10-25")
         #expect(game.steps.startDay == today) // Reconnecting keeps the original start day.
         #expect(game.creditSteps([StepDay(key: today, steps: 5_000)], today: today, at: t0).counted == 5_000)
     }
@@ -300,6 +304,17 @@ struct StepTests {
         #expect(game.stepValue == 20)
     }
 
+    @Test func aGPURigAloneIsNotEnoughAndAPrestigeKeepsStepsUnlocked() {
+        var game = GameState.make(miners: [.gpuRig: 1])
+        #expect(!game.areStepsUnlocked)
+        game.stats.taps = Tuning.stepsUnlockTaps
+        #expect(game.areStepsUnlocked && game.steps.startDay == nil)
+        // The miners go, the steps stay.
+        game.stats.lifetimeCoins = 1e14
+        #expect(game.prestige(at: t0) > 0)
+        #expect(game.owned(.gpuRig) == 0 && game.areStepsUnlocked)
+    }
+
     @Test func playersWhoConnectedBeforeStayUnlocked() {
         // A save from before the tap requirement: steps were connected with few taps, then paused.
         var game = GameState.make()
@@ -319,6 +334,8 @@ struct StepTests {
         #expect(!game.isRevealed(.ultimateStepBooster))
         #expect(game.isRevealed(.overclocking))
         game.stats.taps = Tuning.stepsUnlockTaps
+        #expect(!game.isRevealed(.stepBooster))
+        game.miners = [.gpuRig: 1]
         #expect(game.isRevealed(.stepBooster))
     }
 

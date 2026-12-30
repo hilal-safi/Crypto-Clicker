@@ -186,7 +186,7 @@ struct TestingToolsView: View {
         } header: {
             Text("Steps")
         } footer: {
-            SettingsNote("Steps unlock after \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps. In the Simulator, add steps in the Health app, then sync.")
+            SettingsNote("Steps unlock after \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps and a \(Tuning.stepsUnlockMiner.name). In the Simulator, add steps in the Health app, then sync.")
         }
 
         Section {

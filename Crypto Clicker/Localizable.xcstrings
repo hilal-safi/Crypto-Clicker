@@ -805,6 +805,9 @@
     "Allow notifications for Crypto Clicker in the Settings app to get these reminders." : {
 
     },
+    "And your first %@" : {
+
+    },
     "Another Level" : {
 
     },
@@ -1275,6 +1278,9 @@
 
     },
     "Not reached yet" : {
+
+    },
+    "Not yet" : {
 
     },
     "Paid for %@ at %@ of your income." : {

@@ -190,7 +190,7 @@ struct WatchSyncTests {
     @Test func snapshotsCarryRatesAndSteps() {
         var game = GameState.make(miners: minersEarning(20), upgrades: [.coinClicker])
         game.stats.taps = Tuning.stepsUnlockTaps
-        game.connectSteps(today: "2026-10-24")
+        game.connectUnlockedSteps(today: "2026-10-24")
         game.creditSteps([StepDay(key: "2026-10-24", steps: 321)], today: "2026-10-24", at: t0)
         let snapshot = game.watchSnapshot(at: at(1))
         #expect(snapshot.income == 20)

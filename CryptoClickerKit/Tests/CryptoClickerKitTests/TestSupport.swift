@@ -61,3 +61,16 @@ extension GameState {
         return game
     }
 }
+
+extension GameState {
+    /// Connects steps for a player who has unlocked them, and leaves the miners as they were, so a
+    /// test's income stays what it set.
+    @discardableResult
+    mutating func connectUnlockedSteps(today: String) -> Bool {
+        let before = miners
+        stats.taps = max(stats.taps, Tuning.stepsUnlockTaps)
+        miners[Tuning.stepsUnlockMiner] = 1
+        defer { miners = before }
+        return connectSteps(today: today)
+    }
+}
