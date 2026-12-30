@@ -319,9 +319,10 @@ public enum Tuning {
     }
 
     // MARK: Steps
-    /// Lifetime taps needed before steps can be connected: a few minutes of tapping, so walking is
-    /// there from the first session. (The first day's steps are paid the day after.)
-    public static let stepsUnlockTaps = 500
+    /// Lifetime taps needed before steps can be connected: late enough that a new player, who taps
+    /// a lot straight away, meets the miners first, and still within the first day or two. (The
+    /// first day's steps are paid the day after.)
+    public static let stepsUnlockTaps = 1_200
     /// One step is worth this many seconds of idle income (before step boosters): little in the
     /// first days, so walking can't race the opening, and much more with the later boosters...
     public static let stepSeconds = 0.05

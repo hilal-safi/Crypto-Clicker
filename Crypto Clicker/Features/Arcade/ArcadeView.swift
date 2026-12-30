@@ -355,26 +355,35 @@ struct MiniGameRow: View {
     private static let gap: CGFloat = 14
 
     var body: some View {
-        // The icon sits half way down the card. Beside it, the name and description stand next to the
-        // buttons, which are about as tall as the two together, and the record runs under them to
-        // the card's edge, so a long one ("BEST HAND Jacks or Better") keeps to one line.
+        // The icon and the buttons sit half way down the card, with the name, description and record
+        // between them. A record too long for that ("BEST HAND Jacks or Better") runs under the
+        // buttons to the card's edge, so it keeps to one line, and they come down as far as it lets
+        // them.
         HStack(spacing: Self.gap) {
             icon
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        title
-                        Text(miniGame.pitch)
-                            .font(.subheadline)
-                            .foregroundStyle(.subtext)
-                            .fixedSize(horizontal: false, vertical: true)
+            if isUnlocked && !record.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            nameAndPitch
+                            recordLine
+                        }
+                        buttons
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    buttons
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 10) {
+                            nameAndPitch
+                            buttons
+                                .offset(y: 6)
+                        }
+                        recordLine
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
-                if isUnlocked && !record.isEmpty {
-                    RecordLine(facts: record, tint: miniGame.textColor(in: colorScheme))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 10) {
+                    nameAndPitch
+                    buttons
                 }
             }
         }
@@ -385,6 +394,23 @@ struct MiniGameRow: View {
                        systemImage: isFavorite ? "star.slash" : "star", action: toggleFavorite)
             }
         }
+    }
+
+    /// The name and what the game is. It wraps to the room it gets, so it asks for none of its own
+    /// (`idealWidth`): only the record decides whether the card's parts fit side by side.
+    private var nameAndPitch: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            title
+            Text(miniGame.pitch)
+                .font(.subheadline)
+                .foregroundStyle(.subtext)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var recordLine: some View {
+        RecordLine(facts: record, tint: miniGame.textColor(in: colorScheme))
     }
 
     /// The icon, with a New badge over its top edge until the game is first played.

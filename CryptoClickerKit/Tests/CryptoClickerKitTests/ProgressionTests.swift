@@ -660,7 +660,7 @@ struct ComboTests {
         // The Shop's Now and Next show the value alone.
         #expect(PowerUpID.comboBooster.value(atLevel: 0) == "×2")
         #expect(PowerUpID.comboBooster.value(atLevel: 3) == "×3.5")
-        #expect(PowerUpID.quickCombos.value(atLevel: 4) == "3× as fast")
+        #expect(PowerUpID.quickCombos.value(atLevel: 4) == "3×")
         #expect(PowerUpID.comboKeeper.value(atLevel: 0) == "0.6s")
         #expect(PowerUpID.comboKeeper.value(atLevel: 1) == "0.8s")
         #expect(PowerUpID.comboKeeper.value(atLevel: 8) == "2.2s")
@@ -668,11 +668,11 @@ struct ComboTests {
         #expect(PowerUpID.comboKeeper.value(atLevel: 12) == "3s")
         #expect(PowerUpID.comboKeeper.value(atLevel: 15) == "3s") // Never past the last level.
         #expect(PowerUpID.offlineEfficiency.value(atLevel: 1) == "5.5%")
-        #expect(PowerUpID.airdropMagnet.value(atLevel: 0) == "1× as much")
+        #expect(PowerUpID.airdropMagnet.value(atLevel: 0) == "1×")
         #expect(PowerUpID.bullRunBooster.value(atLevel: 0) == "×7")
         // The Shop's bar writes its ends the same way.
         #expect(PowerUpID.comboBooster.valueText(PowerUpID.comboBooster.amount(atLevel: 16)) == "×15")
-        #expect(PowerUpID.quickCombos.valueText(1) == "1× as fast")
+        #expect(PowerUpID.quickCombos.valueText(1) == "1×")
     }
 
     @Test func comboKeeperGivesMoreTimeBetweenTapsUpTo3Seconds() throws {

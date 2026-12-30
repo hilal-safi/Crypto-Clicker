@@ -16,17 +16,22 @@ struct GoalsButton: View {
         let color = isReady ? Theme.gain : Theme.accent
         Button(action: action) {
             ZStack {
+                // Inset by half the line, so the ring stays inside its frame.
                 Circle()
-                    .stroke(.primary.opacity(0.15), lineWidth: 3.5)
+                    .inset(by: 1.5)
+                    .stroke(.primary.opacity(0.15), lineWidth: 3)
                 Circle()
+                    .inset(by: 1.5)
                     .trim(from: 0, to: progress)
-                    .stroke(color, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+                    .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Image(systemName: isReady ? "flag.checkered" : "flag.fill")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(color)
             }
-            .frame(width: 38, height: 38)
+            // As big as the card beside it allows, with room to spare above and below.
+            .frame(maxWidth: 38, maxHeight: 38)
+            .padding(6)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(.rect)
             .animation(.smooth, value: progress)

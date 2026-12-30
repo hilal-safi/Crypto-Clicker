@@ -159,7 +159,7 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 
     /// What this power-up gives at `level`, as the value alone for the Shop's Now and Next: "×4.5",
-    /// "3× as fast", "0.84s".
+    /// "3×", "0.84s".
     public func value(atLevel level: Int) -> String {
         valueText(amount(atLevel: level))
     }
@@ -168,10 +168,9 @@ public enum PowerUpID: String, CaseIterable, Codable, Sendable, Identifiable {
     public func valueText(_ amount: Double) -> String {
         switch self {
         case .comboBooster, .tapBooster, .bullRunBooster: "×\(CoinFormat.compact(amount))"
-        case .quickCombos: localized("\(CoinFormat.compact(amount))× as fast")
+        case .quickCombos, .airdropMagnet: "\(CoinFormat.compact(amount))×"
         case .comboKeeper: Self.seconds(amount)
         case .offlineEfficiency: CoinFormat.percent(amount)
-        case .airdropMagnet: localized("\(CoinFormat.compact(amount))× as much")
         }
     }
 
