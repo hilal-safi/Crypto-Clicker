@@ -14,7 +14,7 @@ import Foundation
 ///   on the 6th and 8 hours on the 12th; it pays a seventh of the first five days' coins and a fifth
 ///   from then on.
 /// - Someone who stays half an hour at a time earns the active bonus for most of it, and gets
-///   through the game about a tenth sooner than without it.
+///   through the game about an eighth sooner than without it.
 /// - A light player (two five-minute looks a day, no arcade) still moves: the first four tiers in
 ///   three days, the Data Center in about a week, the offline milestones for free on days 5, 10 and
 ///   20, a first prestige point in under three weeks and a first prestige in just over three.

@@ -185,7 +185,9 @@ struct PacingTests {
         // tripling a miner made it about nineteen prestiges and six million points, nearly all in
         // the second week.)
         #expect((8...13).contains(player.prestigeTimes.count))
-        #expect((8_000...4_000_000).contains(player.game.prestigePoints))
+        // Each prestige about doubles the points, so the top leaves room for one more: the 12th comes
+        // just before the end of the third week, with 4.8 million.
+        #expect((8_000...8_000_000).contains(player.game.prestigePoints))
         // The cheap perks come with the first prestige, the dearest ones in the third week; the
         // Galactic Hashnet in the second, and the Star Forge after the fourth prestige.
         #expect(player.perksBoughtAt[.headStart].map { $0 < 11 * 86_400 } == true)
@@ -293,9 +295,9 @@ struct PacingTests {
     /// just after a prestige, before the boosters are bought again). Runs with the balance tests.
     @Test(arguments: [2_500, 5_000, 10_000]) func walkingPaysLittleEarlyAndMoreLateInARun(steps: Int) {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
-        // The first three days: steps are a few percent of the coins at most (3.3% at 10,000).
+        // The first three days: steps are a few percent of the coins at most (2% at 10,000).
         let opening = casualPlayer(days: 3, stepsPerDay: steps).game.stats
-        #expect(opening.earnedFromSteps / opening.lifetimeCoins < 0.04)
+        #expect(opening.earnedFromSteps / opening.lifetimeCoins < 0.03)
         let walker = casualPlayer(days: 21, stepsPerDay: steps)
         let stats = walker.game.stats
         let share = stats.earnedFromSteps / stats.lifetimeCoins
