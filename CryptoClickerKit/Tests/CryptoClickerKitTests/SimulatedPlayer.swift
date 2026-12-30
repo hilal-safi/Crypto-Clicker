@@ -179,13 +179,11 @@ struct SimulatedPlayer {
         for quest in game.daily.quests where !quest.isClaimed && game.isComplete(quest) {
             game.claimQuest(quest.id, at: now)
         }
-        while game.refreshExtraQuest(at: now) != nil {}
     }
 
-    /// The first quest still to do that's done in a game: the day's, then an extra one.
+    /// The first of the day's quests still to do that's done in a game.
     private var questInAGame: Quest? {
-        (game.daily.quests + (game.daily.extraQuest.map { [$0] } ?? []))
-            .first { !$0.isClaimed && !game.isComplete($0) && $0.kind.game.map(game.isUnlocked) == true }
+        game.daily.quests.first { !$0.isClaimed && !game.isComplete($0) && $0.kind.game.map(game.isUnlocked) == true }
     }
 
     /// Does a quest that points don't measure (hands won at the casino, levels won), in the time
@@ -438,6 +436,8 @@ enum PlayerProfile: String, CaseIterable {
     case handsOff
     /// The casual player, who buys anything affordable at random.
     case random
+    /// Two half-hour sittings a day, long enough for the whole active bonus.
+    case sitter
     /// Eight quarter-hour sessions a day, tapping four times a second.
     case active
 
@@ -448,6 +448,7 @@ enum PlayerProfile: String, CaseIterable {
         case .light: [10, 14]
         case .short: [3, 4, 5, 12]
         case .casual, .walker, .fast, .handsOff, .random: [3, 4, 5, 10]
+        case .sitter: [9, 13]
         case .active: [1.5, 1.5, 2, 2, 2, 3, 3, 9]
         }
     }
@@ -459,6 +460,7 @@ enum PlayerProfile: String, CaseIterable {
         case .quick: 180
         case .light, .short: 300
         case .casual, .walker, .fast, .handsOff, .random: 600
+        case .sitter: 1_800
         case .active: 900
         }
     }
@@ -480,7 +482,7 @@ enum PlayerProfile: String, CaseIterable {
         case .walker: player.stepsPerDay = 5_000
         case .handsOff: player.stopsTapping = true
         case .random: player.buysAtRandom = true
-        case .casual, .fast, .active: break
+        case .casual, .fast, .sitter, .active: break
         }
         player.game.setDifficulty(difficulty)
         return player
@@ -497,6 +499,27 @@ extension SimulatedPlayer {
                 leave(for: gap * 3_600 - Double(profile.session))
                 afterSession(self)
             }
+        }
+    }
+}
+
+extension QuestKind {
+    /// The game it's played in, or nil for a quest outside the arcade.
+    var game: MiniGame? {
+        switch self {
+        case .tapCoin, .buyMiners, .earnCoins, .catchAirdrops, .walkSteps, .sellTokens: nil
+        case .winBlackjack: .blackjack
+        case .spinSlots: .slots
+        case .cashOutMoon: .moon
+        case .winPoker: .videoPoker
+        case .clearLines: .tetris
+        case .eatSnakeCoins: .snake
+        case .breakBricks: .brickBreaker
+        case .popBubbles: .bubbleBlaster
+        case .score2048, .reach2048Goals: .merge2048
+        case .hitPumpCoins, .clearPumpRounds: .pumpDump
+        case .matchTokens, .winTokenSwapLevels: .tokenSwap
+        case .shootInvaders: .invaders
         }
     }
 }

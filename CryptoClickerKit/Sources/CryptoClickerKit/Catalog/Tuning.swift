@@ -3,8 +3,8 @@ import Foundation
 /// Every balance number in one place. Tuned with simulated players (see `PacingTests`, whose
 /// expectations these numbers come from):
 ///
-/// - Someone who keeps playing (three taps a second) buys the first GPU Rig in about ten minutes,
-///   the first Server in about half an hour and a Data Center in under two hours.
+/// - Someone who keeps playing (three taps a second) buys the first GPU Rig in seven or eight
+///   minutes, the first Server in about half an hour and a Data Center in under two hours.
 /// - Casual play (four ten-minute visits a day, catching most airdrops, claiming the dailies and
 ///   playing some arcade with its reward bonuses) reaches the Data Center in under two days and the
 ///   first prestige point in under four; the Shop suggests the first prestige after about five, the
@@ -287,6 +287,14 @@ public enum Tuning {
     /// their way there by then: ten minutes a day would otherwise take months.
     public static let offlineMilestoneFreeDays = [5, 10, 20]
 
+    // MARK: Staying
+    /// Staying in the app makes production this much bigger, for miners and taps alike: 5% from ten
+    /// minutes in and 20% from twenty...
+    public static let activeBonuses: [(after: TimeInterval, bonus: Double)] = [(10 * 60, 0.05), (20 * 60, 0.2)]
+    /// ...and leaving for up to this long only stops its clock, so answering a message doesn't start
+    /// it over; a longer break does.
+    public static let activePause: TimeInterval = 2 * 60
+
     // MARK: Coming back
     /// Opening the game after half a day away starts a Bull Run, longer after a whole day: `lasts` for
     /// a break of at least `away`, the last that applies. It pays most while the player plays, so it
@@ -310,17 +318,13 @@ public enum Tuning {
 
     // MARK: Steps
     /// Lifetime taps needed before steps can be connected: a few minutes of tapping, so walking is
-    /// there from the first session. (The first day's steps pay a coin each, so they can't race it.)
+    /// there from the first session. (The first day's steps are paid the day after.)
     public static let stepsUnlockTaps = 500
     /// One step is worth this many seconds of idle income (before step boosters): little in the
     /// first days, so walking can't race the opening, and much more with the later boosters...
     public static let stepSeconds = 0.05
     /// ...and never less than this many coins.
     public static let minimumStepValue = 1.0
-    /// The first day's steps, paid the day after, pay this many coins each, whatever the step
-    /// value and boosters, so they can't jump-start the second day (like the first day's quests at
-    /// half pay).
-    public static let firstDayStepCoins = 1.0
     /// Income used for step and mini-game rewards never drops below this, so they matter on day one.
     public static let minimumRewardIncome = 1.0
     /// Days of HealthKit history checked on each sync, including today.
@@ -487,10 +491,12 @@ public enum Tuning {
 
     // MARK: Goals
     /// What each of the other goals pays when it's reached, by itself, in seconds of income: far
-    /// less than the starter milestones' 90 to 540. The first of a miner tier each run, a miner
-    /// milestone (25, 50, 75 owned...), an upgrade, a game unlocked, an achievement star and a new
-    /// Arcade Rank.
-    public static let goalSeconds = 30.0
+    /// less than the starter milestones' 90 to 540. The small ones, bought over and over: a miner
+    /// milestone (25, 50, 75 owned...) and an upgrade...
+    public static let smallGoalSeconds = 30.0
+    /// ...and the large ones, firsts and ranks: the first of a miner tier each run, a game unlocked,
+    /// an offline milestone, an achievement star and a new Arcade Rank (`Goal.Kind.size`).
+    public static let largeGoalSeconds = 60.0
     /// With the Bull Market perk.
     public static let bullMarketDuration: TimeInterval = 120
     /// An ordinary coin airdrop pays this share of the balance, up to this many seconds of income
@@ -516,12 +522,6 @@ public enum Tuning {
     public static let dailyRewardClaimCap = 2.0
     /// The login streak's rewards repeat after this many days.
     public static let streakCycle = 7
-    /// The first two days of dailies (the game's second and third days) pay these shares of the
-    /// usual rewards, so the start of the game doesn't race: the login reward (the very first
-    /// streak day 1 and day 2), the quests, the daily challenge and the arcade's weekly variety goal
-    /// (which takes the first share on the game's first day too). From then on, everything pays in
-    /// full, even after a streak breaks.
-    public static let earlyDailyShares = [0.6, 0.8]
     /// Income history for the Statistics chart: a sample every minute while the game is open, so
     /// the chart has a shape from the first minutes of a game...
     public static let incomeSampleInterval: TimeInterval = 60
@@ -644,11 +644,6 @@ public enum Tuning {
     /// The most tokens a quest or a daily reward gives: past that it pays coins instead, so a
     /// reward is never worth less than it says.
     public static let tokenRewardLimit = 500
-
-    // MARK: Extra quests
-    /// Once the day's three quests are claimed, small ones keep coming, one at a time. Each pays
-    /// this many seconds of income, by itself, when it's done.
-    public static let extraQuestSeconds = 120.0
 
     // MARK: Daily challenge
     /// Completing the day's challenge pays this many seconds of income...

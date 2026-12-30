@@ -9,27 +9,52 @@ struct GoalRewardTests {
             if case .coins(let seconds) = milestone.reward { seconds } else { nil }
         }
         let goals = Goal.Kind.allCases.compactMap(\.rewardSeconds)
-        #expect(goals.count == 6) // Token Swap pays for its stars, a prestige in points.
-        #expect(goals.max().map { $0 * 3 <= starters.min() ?? 0 } == true)
+        #expect(goals.count == 7) // Token Swap pays for its stars, a prestige in points.
+        #expect(goals.max().map { $0 * 1.5 <= starters.min() ?? 0 } == true)
         #expect(goals.min().map { $0 > 0 } == true)
+    }
+
+    /// Small for what's bought over and over, large for firsts and ranks: half a minute of income and
+    /// a minute.
+    @Test func theyComeInTwoSizes() {
+        let kinds = Dictionary(grouping: Goal.Kind.allCases, by: \.size)
+        #expect(kinds[.small] == [.milestone, .upgrade])
+        #expect(kinds[.large] == [.miner, .offline, .game, .achievement, .arcadeRank, .tokenSwap, .prestige])
+        #expect(Goal.Size.small.rewardSeconds == 30 && Goal.Size.large.rewardSeconds == 60)
+        for kind in Goal.Kind.allCases where kind.rewardSeconds != nil {
+            #expect(kind.rewardSeconds == kind.size.rewardSeconds, "\(kind)")
+        }
+        // The Goals page lists each size's, the closest to done first, and leaves none out.
+        var game = GameState.make(coins: 5_000, miners: [.chromebook: 24, .desktop: 3])
+        game.stats.runCoins = 5_000
+        game.unlockedGames = [.snake, .tokenSwap]
+        for size in Goal.Size.allCases {
+            let goals = game.nextGoals(size)
+            #expect(goals.allSatisfy { $0.kind.size == size })
+            #expect(zip(goals, goals.dropFirst()).allSatisfy { $0.progress >= $1.progress })
+        }
+        #expect(Set((game.nextGoals(.small) + game.nextGoals(.large)).map(\.id)) == Set(game.nextGoals.map(\.id)))
+        // A tie keeps the order that matters for the run.
+        let rich = GameState.make(coins: 1e12, miners: [.chromebook: 1])
+        #expect(rich.nextGoals(.large).filter { $0.progress == 1 }.map(\.kind) == [.miner, .game])
     }
 
     @Test func buyingTheFirstOfAMinerPaysOnceARun() {
         var game = GameState.make(coins: 1e6, miners: minersEarning(10))
         let price = game.price(of: .gpuRig, quantity: 1)
-        #expect(game.goalReward(buying: .gpuRig, quantity: 1) == 300) // 30 seconds of 10 a second.
+        #expect(game.goalReward(buying: .gpuRig, quantity: 1) == 600) // 60 seconds of 10 a second.
         #expect(game.buy(.gpuRig, quantity: 1) == true)
-        #expect(game.coins == 1e6 - price + 300)
-        #expect(game.stats.earnedFromGoals == 300)
+        #expect(game.coins == 1e6 - price + 600)
+        #expect(game.stats.earnedFromGoals == 600)
         #expect(game.goalReward(buying: .gpuRig, quantity: 1) == 0)
         game.buy(.gpuRig, quantity: 1)
-        #expect(game.stats.earnedFromGoals == 300)
+        #expect(game.stats.earnedFromGoals == 600)
     }
 
     @Test func aPurchasePaysForEveryMilestoneItReaches() {
         var game = GameState.make(coins: 1e12, miners: [.chromebook: 24])
         let each = game.goalReward(.milestone)
-        #expect(each == (Tuning.goalSeconds * game.rewardIncome).rounded())
+        #expect(each == (Tuning.smallGoalSeconds * game.rewardIncome).rounded())
         #expect(game.goalReward(buying: .chromebook, quantity: 1) == each)
         #expect(game.goalReward(buying: .chromebook, quantity: 25) == each)
         #expect(game.goalReward(buying: .chromebook, quantity: 26) == each * 2) // 25 and 50.
@@ -77,8 +102,8 @@ struct GoalRewardTests {
         game.stats.snakeGames = 1
         let award = game.awardArcadeProgress(since: before, today: "2026-01-05")
         #expect(award?.rankedUp == true)
-        #expect(award?.rankReward == 300)
-        #expect(game.stats.earnedFromGoals == 300)
+        #expect(award?.rankReward == 600)
+        #expect(game.stats.earnedFromGoals == 600)
         let again = game.addArcadeXP(0)
         #expect(again == 0)
     }
@@ -107,7 +132,7 @@ struct GoalRewardTests {
         game.unlock(.blackjack)
         let counts = [RewardKind.newMiner, .minerMilestone, .upgrade, .gameUnlock].map(game.rewardCount)
         #expect(counts == [1, 2, 1, 1])
-        #expect(game.stats.rewardCoins[.newMiner] == 300 && game.stats.rewardCoins[.minerMilestone] == 600)
+        #expect(game.stats.rewardCoins[.newMiner] == 600 && game.stats.rewardCoins[.minerMilestone] == 600)
         #expect(game.stats.rewardCoins.values.reduce(0, +) == game.stats.earnedFromGoals)
         #expect(game.stats.earlierRewardCoins == 0)
     }

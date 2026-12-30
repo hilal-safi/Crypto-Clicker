@@ -52,7 +52,7 @@ struct TrophiesView: View {
                     .pickerStyle(.segmented)
                     switch page {
                     case .goals:
-                        GoalsPage(goals: game.nextGoals, open: openGoal)
+                        GoalsPage(open: openGoal)
                     case .daily:
                         DailyPage(openChallenge: openChallenge)
                     case .achievements:
@@ -122,9 +122,8 @@ private struct CollectionHeader: View {
 // MARK: - Goals
 
 /// The opening's starter milestones (until all are claimed), then the next few things worth
-/// working toward, each with how far along it is.
+/// working toward, small and large, each with how far along it is.
 private struct GoalsPage: View {
-    let goals: [Goal]
     /// Opens where a goal is worked toward.
     let open: (Goal.Kind) -> Void
     @Environment(GameStore.self) private var store
@@ -143,17 +142,42 @@ private struct GoalsPage: View {
                                          isClaimed: game.isClaimed(milestone))
                 }
             }
-            Text("Your next goals")
-                .font(.title3.bold())
-                .padding(.horizontal, 4)
-            ForEach(goals) { goal in
-                Button {
-                    open(goal.kind)
-                } label: {
-                    GoalCard(goal: goal)
+            GoalGroups(open: open)
+        }
+    }
+}
+
+/// The next goals in two groups, small and large, each under what its goals pay, the closest to done
+/// first. On the Goals page and in the Mine tab's goals pop-up.
+struct GoalGroups: View {
+    /// Opens where a goal is worked toward.
+    let open: (Goal.Kind) -> Void
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let game = store.game
+        ForEach(Goal.Size.allCases, id: \.self) { size in
+            let goals = game.nextGoals(size)
+            if !goals.isEmpty {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(size == .small ? "Small milestones" : "Large milestones")
+                        .font(.title3.bold())
+                    Spacer(minLength: 8)
+                    Text("\(Int(size.rewardSeconds))s of income")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.subtext)
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(goal.kind.destination)
+                .padding(.horizontal, 4)
+                .accessibilityElement(children: .combine)
+                ForEach(goals) { goal in
+                    Button {
+                        open(goal.kind)
+                    } label: {
+                        GoalCard(goal: goal)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(goal.kind.destination)
+                }
             }
         }
     }
@@ -353,25 +377,6 @@ private struct DailyPage: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .rowCard()
-        // Small ones after the day's three, for as long as the player keeps playing.
-        if let extra = game.daily.extraQuest {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline) {
-                    Label("Extra Quest", systemImage: "scroll")
-                        .font(.headline)
-                    Spacer()
-                    if game.daily.extraQuestsDone > 0 {
-                        Text("\(game.daily.extraQuestsDone) done today")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Theme.accent)
-                    }
-                }
-                QuestRow(quest: extra, progress: game.progress(of: extra),
-                         reward: extra.reward.text(in: game, income: game.rewardIncome(for: extra)), claimsItself: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .rowCard()
-        }
         if let challenge = game.dailyChallenge(today: today) {
             let canPlay = !challenge.isComplete && challenge.kind.game.map(game.isUnlocked) == true
             ChallengeCard(challenge: challenge, weekCount: game.challengesCompleted(inWeekOf: today),
@@ -510,8 +515,6 @@ private struct QuestRow: View {
     let quest: Quest
     let progress: Double
     let reward: String
-    /// Pays by itself when it's done, so there's nothing to press.
-    var claimsItself = false
     @Environment(GameStore.self) private var store
     @AppStorage(Preferences.hapticsKey) private var haptics = true
     @State private var claims = 0
@@ -564,7 +567,7 @@ private struct QuestRow: View {
                     .font(.title2)
                     .foregroundStyle(.green)
                     .accessibilityLabel("Claimed")
-            } else if isComplete && !claimsItself {
+            } else if isComplete {
                 Button("Claim") {
                     store.claimQuest(quest)
                     claims += 1

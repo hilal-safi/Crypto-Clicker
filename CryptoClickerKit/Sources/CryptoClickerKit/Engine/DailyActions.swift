@@ -99,79 +99,12 @@ extension GameState {
             paid.append(pay(daily.quests[index].reward, as: .quest, income: rewardIncome(for: daily.quests[index]), at: now))
         }
         daily.dayIncome = rewardIncome
-        daily.daysIssued = daily.daysIssued.addingCount(1)
         daily.quests = makeQuests(for: today, canWalk: canWalk)
         daily.questDay = today
-        daily.extraQuest = nil
-        daily.extraQuestsDone = 0
         return paid
     }
 
-    // MARK: Extra quests
-
-    /// Whether the day's three quests have all been claimed, so extra ones come.
-    public var hasClaimedTodaysQuests: Bool { !daily.quests.isEmpty && daily.quests.allSatisfy(\.isClaimed) }
-
-    /// Brings a small extra quest once the day's three are claimed, pays it by itself when it's
-    /// done and brings the next, for as long as the player keeps playing. Returns what was done, for
-    /// its banner. Cheap enough to run on every tick.
-    @discardableResult
-    public mutating func refreshExtraQuest(at now: Date) -> ExtraQuestPayout? {
-        guard hasClaimedTodaysQuests, let day = daily.questDay else { return nil }
-        guard let quest = daily.extraQuest else {
-            daily.extraQuest = makeExtraQuest(for: day)
-            return nil
-        }
-        guard isComplete(quest) else { return nil }
-        let payout = pay(quest.reward, as: .extraQuest, income: rewardIncome(for: quest), at: now)
-        daily.extraQuestsDone = daily.extraQuestsDone.addingCount(1)
-        let next = makeExtraQuest(for: day)
-        daily.extraQuest = next
-        return ExtraQuestPayout(quest: quest, payout: payout, next: next)
-    }
-
-    /// The day's next extra quest: something for the Mine tab and something in an arcade game that's
-    /// unlocked by turns, never the same twice in a row. Picked the same way however often it's made.
-    func makeExtraQuest(for day: String) -> Quest {
-        let number = daily.extraQuestsDone
-        var rng = SeededGenerator(seed: StableHash.mix(StableHash.of("extra-\(number)-" + day), StableHash.of(created)))
-        let games = eligibleQuestKinds(canWalk: false).filter { $0.game.map { !$0.isCasino } == true }
-        var kinds: [QuestKind] = [.tapCoin, .buyMiners, .earnCoins] + (areAirdropsUnlocked ? [.catchAirdrops] : [])
-        if number % 2 == 1 && !games.isEmpty { kinds = games }
-        if kinds.count > 1, let last = daily.extraQuest?.kind { kinds.removeAll { $0 == last } }
-        let kind = kinds.randomElement(using: &rng) ?? .tapCoin
-        return Quest(kind: kind, target: extraQuestTarget(kind), baseline: questMetric(kind),
-                     reward: .coins(seconds: Tuning.extraQuestSeconds * earlyDailyShare))
-    }
-
-    /// What an extra quest asks for: a minute or three of play, less than any of the day's quests.
-    func extraQuestTarget(_ kind: QuestKind) -> Double {
-        switch kind {
-        case .tapCoin: 150
-        case .buyMiners, .spinSlots: 5
-        case .winBlackjack, .winPoker, .cashOutMoon, .sellTokens: 2
-        case .earnCoins: Self.roundTarget(600 * rewardIncome)
-        case .catchAirdrops, .winTokenSwapLevels, .reach2048Goals: 1
-        case .walkSteps: 500
-        case .clearLines: 5
-        case .eatSnakeCoins: 8
-        case .breakBricks: 15
-        case .popBubbles: 20
-        case .score2048: 1_500
-        case .hitPumpCoins, .shootInvaders: 25
-        case .matchTokens: 60
-        case .clearPumpRounds: 2
-        }
-    }
-
     // MARK: Reward caps
-
-    /// The share of the usual reward today's quests and challenge pay: less on the first two days
-    /// of dailies (`Tuning.earlyDailyShares`), then in full.
-    public var earlyDailyShare: Double {
-        let day = daily.daysIssued - 1
-        return Tuning.earlyDailyShares.indices.contains(day) ? Tuning.earlyDailyShares[day] : 1
-    }
 
     /// Income when today's quests were issued, which the day's coin rewards grow from.
     var dayStartIncome: Double { daily.dayIncome ?? rewardIncome }
@@ -215,10 +148,9 @@ extension GameState {
     /// After a prestige the new run earns far less: unfinished quests whose target was sized by
     /// income (earn so many coins) get a target sized for the new run, keeping how far along they
     /// were, and token rewards not yet claimed are made the size the new run's income would make
-    /// them, so tokens from the old run's income can't be sold into the new one. An extra quest is
-    /// made again. `previousIncome` and `previousTokenScale` are from before the prestige.
+    /// them, so tokens from the old run's income can't be sold into the new one. `previousIncome`
+    /// and `previousTokenScale` are from before the prestige.
     mutating func rescaleQuestsForNewRun(previousIncome: Double, previousTokenScale: Double) {
-        daily.extraQuest = nil
         let ratio = previousIncome > 0 ? min(rewardIncome / previousIncome, 1) : 1
         for index in daily.quests.indices where !daily.quests[index].isClaimed {
             let quest = daily.quests[index]
@@ -282,18 +214,16 @@ extension GameState {
     }
 
     /// The first quest pays 10 minutes of income, the second 20, and the third 30 minutes'
-    /// worth of coins or tokens, or a Bull Run; on the first two days of dailies, their share of
-    /// that (`earlyDailyShare`), with coins in place of a Bull Run.
+    /// worth of coins or tokens, or a Bull Run.
     func questReward<R: RandomNumberGenerator>(slot: Int, using rng: inout R) -> QuestReward {
-        let share = earlyDailyShare
         switch slot {
-        case 0: return .coins(seconds: 600 * share)
-        case 1: return .coins(seconds: 1_200 * share)
+        case 0: return .coins(seconds: 600)
+        case 1: return .coins(seconds: 1_200)
         default:
             let roll = Double.random(in: 0..<1, using: &rng)
-            if roll < 0.25 && share >= 1 { return .bullRun }
-            if roll < 0.6, let tokens = tokenReward(worth: 1_800 * share * rewardIncome) { return tokens }
-            return .coins(seconds: 1_800 * share)
+            if roll < 0.25 { return .bullRun }
+            if roll < 0.6, let tokens = tokenReward(worth: 1_800 * rewardIncome) { return tokens }
+            return .coins(seconds: 1_800)
         }
     }
 
@@ -340,11 +270,11 @@ extension GameState {
     }
 
     /// The reward for a day of the streak. The week builds up to an hour of income on day 7,
-    /// then starts again. The very first day 1 and day 2 pay less (see `firstClaimShare`).
+    /// then starts again.
     public func streakReward(day streak: Int) -> QuestReward {
         switch Self.streakCycleDay(streak) {
-        case 1: .coins(seconds: 300 * firstClaimShare(day: streak))
-        case 2: .coins(seconds: 600 * firstClaimShare(day: streak))
+        case 1: .coins(seconds: 300)
+        case 2: .coins(seconds: 600)
         case 3: tokenReward(worth: 900 * streakRewardIncome) ?? .coins(seconds: 900)
         case 4: .coins(seconds: 1_200)
         case 5: .bullRun
@@ -353,21 +283,12 @@ extension GameState {
         }
     }
 
-    /// The share of a streak day's reward paid the first time it's claimed: 60% for the first day
-    /// 1 and 80% for the first day 2 (`Tuning.earlyDailyShares`), so the start of the game doesn't
-    /// race. Once a streak has reached that day, it pays in full, also after a broken streak
-    /// starts again.
-    public func firstClaimShare(day streak: Int) -> Double {
-        guard streak >= 1, streak <= Tuning.earlyDailyShares.count, stats.longestStreak < streak else { return 1 }
-        return Tuning.earlyDailyShares[streak - 1]
-    }
-
     /// Pays today's daily reward and extends the streak (or starts a new one).
     @discardableResult
     public mutating func claimDailyReward(today: String, yesterday: String, at now: Date) -> RewardPayout? {
         guard isDailyRewardReady(today: today) else { return nil }
         let streak = streakIfClaimed(today: today, yesterday: yesterday)
-        let reward = streakReward(day: streak) // Before the longest streak grows: the first claims pay less.
+        let reward = streakReward(day: streak)
         daily.streak = streak
         daily.lastRewardDay = today
         stats.longestStreak = max(stats.longestStreak, streak)
@@ -478,7 +399,7 @@ extension GameState {
     /// `Tuning.weeklyChallengeGoal`th.
     private mutating func payChallenge(day: String) -> ChallengeReward {
         stats.challengesCompleted += 1
-        let coins = payDailyCoins(seconds: Tuning.challengeRewardSeconds * earlyDailyShare, as: .challenge)
+        let coins = payDailyCoins(seconds: Tuning.challengeRewardSeconds, as: .challenge)
         let week = StepDay.weekKey(of: day)
         if daily.challengeWeek != week {
             daily.challengeWeek = week
@@ -491,9 +412,9 @@ extension GameState {
     }
 
     /// Coins completing a challenge pays now (it grows with income, up to the day's cap; Lucky
-    /// Streak doubles it; less on the first two days of dailies).
+    /// Streak doubles it).
     public var challengeReward: Double {
-        Self.wholeCoins(Tuning.challengeRewardSeconds * earlyDailyShare * challengeRewardIncome * dailyRewardMultiplier, minimum: 1)
+        Self.wholeCoins(Tuning.challengeRewardSeconds * challengeRewardIncome * dailyRewardMultiplier, minimum: 1)
     }
 
     /// Coins the week's bonus pays now.

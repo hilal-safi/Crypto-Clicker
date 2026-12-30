@@ -149,7 +149,7 @@ extension GameState {
     /// The balance and its income at the game clock, for the widgets and the Live Activity, with
     /// the coin in `finish`.
     public func balanceSnapshot(finish: CoinFinish = .gold) -> BalanceSnapshot {
-        let rates = incomeRates
+        let rates = incomeRates()
         let boost = activeBoost(at: lastUpdate)
         return BalanceSnapshot(coins: coins, income: rates.normal,
                                boostIncome: boost == nil ? 0 : rates.boosted - rates.normal,

@@ -75,17 +75,9 @@ extension GameState {
         return (arcade.xp - floor, ArcadeRank.xpNeeded(forRank: rank + 1) - floor)
     }
 
-    /// Coins the week's variety goal pays (Lucky Streak doubles them, like the daily rewards), less
-    /// in the game's first days, like the dailies (`earlyArcadeShare`).
+    /// Coins the week's variety goal pays (Lucky Streak doubles them, like the daily rewards).
     public var weeklyVarietyReward: Double {
-        Self.wholeCoins(Tuning.weeklyVarietySeconds * earlyArcadeShare * rewardIncome * dailyRewardMultiplier, minimum: 1)
-    }
-
-    /// The share of the usual reward the week's variety goal pays: the dailies' first share before
-    /// they start (the game's first day), then the dailies' share (`earlyDailyShare`), so it can't
-    /// race the start of the game either.
-    public var earlyArcadeShare: Double {
-        daily.daysIssued == 0 ? Tuning.earlyDailyShares[0] : earlyDailyShare
+        Self.wholeCoins(Tuning.weeklyVarietySeconds * rewardIncome * dailyRewardMultiplier, minimum: 1)
     }
 
     /// Games played in the week containing `today`.
@@ -156,7 +148,7 @@ extension GameState {
         if !arcade.isWeekPaid && arcade.gamesThisWeek.count >= Tuning.weeklyVarietyGames {
             arcade.isWeekPaid = true
             arcade.weeklyGoals += 1
-            weeklyReward = payDailyCoins(seconds: Tuning.weeklyVarietySeconds * earlyArcadeShare, as: .weeklyGoal)
+            weeklyReward = payDailyCoins(seconds: Tuning.weeklyVarietySeconds, as: .weeklyGoal)
             add(1, times: Tuning.arcadeXPWeeklyGoal, for: .weeklyGoal)
         }
         let rankReward = addArcadeXP(xp)

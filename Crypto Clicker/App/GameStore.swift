@@ -314,6 +314,8 @@ final class GameStore {
     @ObservationIgnored var lookStarsSeen: Int?
     /// The offline milestones that have been announced (nil until the save is loaded).
     @ObservationIgnored var milestonesSeen: Set<OfflineMilestone>?
+    /// The active bonus that has been announced.
+    @ObservationIgnored var activeBonusSeen = 0.0
     /// How long the player was away, until the welcome-back screen closes and the Bull Run for
     /// coming back starts.
     @ObservationIgnored var returnedAfter: TimeInterval?
@@ -516,7 +518,7 @@ final class GameStore {
         refreshMarket(at: now)
         refreshDaily(at: now)
         recordIncomeIfDue(at: now)
-        refreshExtraQuest(at: now)
+        announceActiveBonus(at: now)
         announceAchievements()
         let sinceSave = now.timeIntervalSince(lastSave)
         if sinceSave >= 30 || (hasUnsavedChanges && sinceSave >= 5) { save() }

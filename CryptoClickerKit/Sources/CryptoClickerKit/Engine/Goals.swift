@@ -5,6 +5,27 @@ import Foundation
 public struct Goal: Equatable, Sendable, Identifiable {
     public enum Kind: String, CaseIterable, Sendable {
         case miner, milestone, upgrade, offline, game, achievement, arcadeRank, tokenSwap, prestige
+
+        /// Small for what's bought over and over, large for firsts and ranks.
+        public var size: Size {
+            switch self {
+            case .milestone, .upgrade: .small
+            case .miner, .offline, .game, .achievement, .arcadeRank, .tokenSwap, .prestige: .large
+            }
+        }
+    }
+
+    /// How big a goal is: what reaching it pays, and where the Goals page lists it.
+    public enum Size: CaseIterable, Sendable {
+        case small, large
+
+        /// What reaching one pays, in seconds of income.
+        public var rewardSeconds: Double {
+            switch self {
+            case .small: Tuning.smallGoalSeconds
+            case .large: Tuning.largeGoalSeconds
+            }
+        }
     }
 
     public let kind: Kind
@@ -36,6 +57,13 @@ extension GameState {
     public var nextGoals: [Goal] {
         [minerGoal, milestoneGoal, upgradeGoal, offlineGoal, gameGoal, achievementGoal, arcadeRankGoal, tokenSwapGoal, prestigeGoal]
             .compactMap(\.self)
+    }
+
+    /// Those of one size, the closest to done first (in the order above on a tie).
+    public func nextGoals(_ size: Goal.Size) -> [Goal] {
+        nextGoals.filter { $0.kind.size == size }.enumerated()
+            .sorted { ($1.element.progress, $0.offset) < ($0.element.progress, $1.offset) }
+            .map(\.element)
     }
 
     /// The one goal the Mine tab shows: the prestige when the Shop suggests one, otherwise this
@@ -97,7 +125,7 @@ extension GameState {
         let start = offlineMilestone.map(Self.offlineLevel) ?? 0, end = Self.offlineLevel(of: next)
         return Goal(.offline, localized("Mine for \(CoinFormat.timeLimit(next.limit)) offline"),
                     localized("Then time away pays \(CoinFormat.multiplier(next.bonus))"),
-                    progress: Double(offlineMiningLevel - start) / Double(max(1, end - start)))
+                    progress: Double(offlineMiningLevel - start) / Double(max(1, end - start)), reward: goalReward(.offline))
     }
 
     /// The cheapest game still locked.
@@ -163,7 +191,7 @@ extension GameState {
     }
 
     /// New points a prestige needs before the Shop suggests it: enough to speed production up by
-    /// `recommendedPrestigeSpeedUp` (10 for the first; then, while points add 5% each, 17 plus 85%
+    /// `recommendedPrestigeSpeedUp` (8 for the first; then, while points add 5% each, 17 plus 85%
     /// of the points already earned). A hair is taken off before rounding up, so floating-point
     /// noise can't ask for one point too many.
     public var prestigePointsToRecommend: Int {

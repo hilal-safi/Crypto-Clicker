@@ -81,42 +81,28 @@ struct DailyQuestTests {
         #expect(game.daily.quests.allSatisfy { !$0.isClaimed })
     }
 
-    /// The first two days of dailies (the game's second and third) pay 60% and then 80% of the
-    /// usual: the login reward, the quests and the challenge alike.
-    @Test func theFirstTwoDaysOfDailiesPayLess() throws {
+    /// Every day of dailies pays the same, from the first (the game's second day): the login reward,
+    /// the quests and the challenge alike.
+    @Test func dailiesPayInFullFromTheirFirstDay() {
         var game = GameState.make(miners: minersEarning(10))
         game.unlockedGames = [.snake]
         game.daily.firstDay = "2026-10-01"
-        func refresh(_ day: Int) {
-            game.refreshDaily(today: "2026-10-0\(day)", canWalk: false, at: at(Double(day) * 86_400))
-        }
         func coinSeconds(_ quest: Quest) -> Double? {
             if case .coins(let seconds) = quest.reward { seconds } else { nil }
         }
-        refresh(2)
-        #expect(game.daily.daysIssued == 1 && game.earlyDailyShare == 0.6)
-        #expect(coinSeconds(game.daily.quests[0]) == 360 && coinSeconds(game.daily.quests[1]) == 720)
-        #expect(game.daily.quests[2].reward != .bullRun)
-        #expect(game.challengeReward == Tuning.challengeRewardSeconds * 0.6 * 10)
-        #expect(game.claimDailyReward(today: "2026-10-02", yesterday: "2026-10-01", at: t0) == .coins(1_800))
-        game.daily.challenge = DailyChallenge(day: "2026-10-02", kind: .snake, target: 1)
-        #expect(game.finishSnake(score: 10, length: 4).challenge?.coins == Tuning.challengeRewardSeconds * 0.6 * 10)
-        refresh(3)
-        #expect(game.earlyDailyShare == 0.8)
-        #expect(coinSeconds(game.daily.quests[0]) == 480 && coinSeconds(game.daily.quests[1]) == 960)
-        #expect(game.challengeReward == Tuning.challengeRewardSeconds * 0.8 * 10)
-        #expect(game.claimDailyReward(today: "2026-10-03", yesterday: "2026-10-02", at: t0) == .coins(4_800))
-        refresh(4)
-        #expect(game.earlyDailyShare == 1)
-        #expect(coinSeconds(game.daily.quests[0]) == 600 && coinSeconds(game.daily.quests[1]) == 1_200)
-        #expect(game.challengeReward == Tuning.challengeRewardSeconds * 10)
-        // Counted in the save; a save from before, which has had dailies, is past its first days.
-        let saved = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(game))
-        #expect(saved.daily.daysIssued == 3)
-        let older = try GameCoding.decoder().decode(DailyProgress.self, from: Data(#"{"streak": 3, "lastRewardDay": "2026-10-01"}"#.utf8))
-        #expect(older.daysIssued > Tuning.earlyDailyShares.count)
-        let fresh = try GameCoding.decoder().decode(DailyProgress.self, from: Data(#"{"firstDay": "2026-10-01"}"#.utf8))
-        #expect(fresh.daysIssued == 0)
+        #expect(game.refreshDaily(today: "2026-10-01", canWalk: false, at: t0).isEmpty && game.daily.quests.isEmpty)
+        for (day, login) in [(2, 3_000.0), (3, 6_000), (4, 9_000)] {
+            game.refreshDaily(today: "2026-10-0\(day)", canWalk: false, at: at(Double(day) * 86_400))
+            #expect(coinSeconds(game.daily.quests[0]) == 600 && coinSeconds(game.daily.quests[1]) == 1_200, "day \(day)")
+            #expect(game.challengeReward == Tuning.challengeRewardSeconds * 10, "day \(day)")
+            let claimed = game.claimDailyReward(today: "2026-10-0\(day)", yesterday: "2026-10-0\(day - 1)", at: t0)
+            if day < 4 { #expect(claimed == .coins(login), "day \(day)") } // The third is worth 15 minutes in tokens.
+        }
+        game.daily.challenge = DailyChallenge(day: "2026-10-04", kind: .snake, target: 1)
+        #expect(game.finishSnake(score: 10, length: 4).challenge?.coins == Tuning.challengeRewardSeconds * 10)
+        // The third quest can be a Bull Run on the first day of dailies too.
+        var rng = SeededGenerator(seed: 1)
+        #expect((0..<60).contains { _ in game.questReward(slot: 2, using: &rng) == .bullRun })
     }
 
     @Test func rewardsCanBeTokensOrABullRun() {
@@ -181,8 +167,6 @@ struct DailyQuestTests {
 
     @Test func theDailyRewardGrowsAtMostTwofoldAndTheChallengeThreefold() {
         var game = player()
-        game.stats.longestStreak = 7 // Past the first week, when day 1 pays in full...
-        game.daily.daysIssued = 5 // ...and past the first days of dailies.
         game.refreshDaily(today: "2026-10-24", canWalk: false, at: t0)
         earning(100, &game)
         // The daily reward is ready from the start of the day, so it waits at most twofold...
@@ -259,8 +243,7 @@ struct DailyRewardTests {
         game.refreshDaily(today: second, canWalk: false, at: at(86_400))
         #expect(game.daily.quests.count == 3)
         #expect(game.dailyChallenge(today: second) != nil)
-        // (The very first day 1 pays 60%: five minutes of the minimum income, cut to three.)
-        #expect(game.claimDailyReward(today: second, yesterday: first, at: at(86_400)) == .coins(180))
+        #expect(game.claimDailyReward(today: second, yesterday: first, at: at(86_400)) == .coins(300)) // Five minutes of income.
         #expect(game.daily.streak == 1)
         // The day is saved, and games begun before it was (with no first day) are never held back.
         let saved = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(game))
@@ -275,7 +258,7 @@ struct DailyRewardTests {
 
     @Test func theStreakGrowsOnConsecutiveDaysAndRestartsAfterAGap() {
         var game = player()
-        game.stats.longestStreak = 7 // Past the first week: every day pays in full.
+        game.stats.longestStreak = 7
         #expect(game.isDailyRewardReady(today: "2026-10-01"))
         #expect(game.claimDailyReward(today: "2026-10-01", yesterday: "2026-09-30", at: t0) == .coins(3_000))
         #expect(game.daily.streak == 1)
@@ -290,23 +273,6 @@ struct DailyRewardTests {
         game.claimDailyReward(today: "2026-10-04", yesterday: "2026-10-03", at: t0)
         #expect(game.daily.streak == 1)
         #expect(game.stats.longestStreak == 7)
-    }
-
-    @Test func theVeryFirstDayOneAndDayTwoPayLessThenEveryDayPaysInFull() {
-        var game = player() // 10 coins a second: day 1 is usually 3,000 coins, day 2 6,000.
-        #expect(game.streakReward(day: 1) == .coins(seconds: 180))
-        #expect(game.streakReward(day: 2) == .coins(seconds: 480))
-        #expect(game.claimDailyReward(today: "2026-10-01", yesterday: "2026-09-30", at: t0) == .coins(1_800))
-        // A broken streak: day 1 has been claimed before, so it pays in full; day 2 never has.
-        #expect(game.claimDailyReward(today: "2026-10-03", yesterday: "2026-10-02", at: t0) == .coins(3_000))
-        #expect(game.claimDailyReward(today: "2026-10-04", yesterday: "2026-10-03", at: t0) == .coins(4_800))
-        game.claimDailyReward(today: "2026-10-05", yesterday: "2026-10-04", at: t0)
-        // From then on, also after the streak breaks or the week starts again, both pay in full.
-        #expect(game.streakReward(day: 1) == .coins(seconds: 300))
-        #expect(game.streakReward(day: 2) == .coins(seconds: 600))
-        #expect(game.claimDailyReward(today: "2026-10-07", yesterday: "2026-10-06", at: t0) == .coins(3_000))
-        #expect(game.claimDailyReward(today: "2026-10-08", yesterday: "2026-10-07", at: t0) == .coins(6_000))
-        #expect(game.streakReward(day: 8) == .coins(seconds: 300))
     }
 
     @Test func theWeekBuildsUpToABigSeventhDayAndRepeats() {

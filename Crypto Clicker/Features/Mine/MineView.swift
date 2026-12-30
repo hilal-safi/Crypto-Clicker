@@ -88,7 +88,9 @@ struct MineView: View {
             // items have (10% less, then 10% less again).
             VStack(spacing: 8) {
                 LiveBalanceHeader(boost: game.activeBoost(at: now), showsExact: exactNumbers,
-                                  income: game.idleIncome(at: now), tapValue: game.tapValue(at: now), openIncome: openIncome) {
+                                  income: game.idleIncome(at: now), tapValue: game.tapValue(at: now),
+                                  activeBonus: game.activeBonus(at: now),
+                                  activeProgress: game.nextActiveBonus(at: now)?.progress ?? 1, openIncome: openIncome) {
                     withAnimation(.snappy) { exactNumbers.toggle() }
                 }
                 GeometryReader { proxy in
@@ -158,13 +160,15 @@ private struct LiveBalanceHeader: View {
     let showsExact: Bool
     let income: Double
     let tapValue: Double
+    let activeBonus: Double
+    let activeProgress: Double
     let openIncome: () -> Void
     let toggleExact: () -> Void
     @Environment(GameStore.self) private var store
 
     var body: some View {
         BalanceHeader(coins: store.coins, boost: boost, showsExact: showsExact, income: income, tapValue: tapValue,
-                      openIncome: openIncome, toggleExact: toggleExact)
+                      activeBonus: activeBonus, activeProgress: activeProgress, openIncome: openIncome, toggleExact: toggleExact)
     }
 }
 
@@ -175,9 +179,12 @@ struct BalanceHeader: View {
     let coins: Double
     let boost: Boost?
     let showsExact: Bool
-    /// Coins per second, Bull Run included.
+    /// Coins per second, with any Bull Run and the active bonus.
     let income: Double
     let tapValue: Double
+    /// What staying in the app adds, and how far along its next step is.
+    let activeBonus: Double
+    let activeProgress: Double
     let openIncome: () -> Void
     let toggleExact: () -> Void
 
@@ -206,7 +213,8 @@ struct BalanceHeader: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(showsExact ? "Shows the short form" : "Shows every digit")
             .accessibilityAction(.default, toggleExact)
-            RatesLine(income: income, tapValue: tapValue, showsExact: showsExact, open: openIncome)
+            RatesLine(income: income, tapValue: tapValue, showsExact: showsExact, activeBonus: activeBonus,
+                      activeProgress: activeProgress, open: openIncome)
             if let boost {
                 BullRunBadge(boost: boost)
                     .transition(.scale.combined(with: .opacity))
@@ -227,12 +235,14 @@ struct BalanceHeader: View {
     }
 }
 
-/// Coins per second and per tap, in the form the balance uses. Tapping them shows where the coins
-/// come from.
+/// Coins per second and per tap, in the form the balance uses, with the active bonus beside them;
+/// the outline fills as its next step nears. Tapping them shows where the coins come from.
 private struct RatesLine: View {
     let income: Double
     let tapValue: Double
     let showsExact: Bool
+    let activeBonus: Double
+    let activeProgress: Double
     let open: () -> Void
 
     var body: some View {
@@ -240,7 +250,14 @@ private struct RatesLine: View {
         let tap = showsExact ? CoinFormat.exact(tapValue) : CoinFormat.short(tapValue)
         Button(action: open) {
             HStack(spacing: 14) {
-                Label("\(rate)/s", systemImage: "bolt.fill")
+                HStack(spacing: 5) {
+                    Label("\(rate)/s", systemImage: "bolt.fill")
+                    if activeBonus > 0 {
+                        Text("+\(CoinFormat.percent(activeBonus))")
+                            .foregroundStyle(Theme.gain)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
                 Label("\(tap) per tap", systemImage: "hand.tap.fill")
                     .foregroundStyle(.subtext)
                 Image(systemName: "chart.pie.fill")
@@ -253,11 +270,18 @@ private struct RatesLine: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
             .glassEffect(.regular.interactive(), in: .capsule)
+            .overlay {
+                Capsule()
+                    .trim(from: 0, to: min(max(activeProgress, 0), 1))
+                    .stroke(Theme.gain, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            }
             .contentShape(.capsule)
+            .animation(.snappy, value: activeBonus)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(rate) coins per second, \(tap) per tap")
+        .accessibilityValue(activeBonus > 0 ? "\(CoinFormat.percent(activeBonus)) more for staying" : "")
         .accessibilityHint("Shows where your coins come from")
         .accessibilityAddTraits(.isButton)
     }

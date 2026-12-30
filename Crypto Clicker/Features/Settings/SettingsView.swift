@@ -254,7 +254,7 @@ struct SettingsView: View {
                                value: "\(CoinFormat.grouped(game.tapsUntilSteps)) to go")
             } else if game.steps.isConnected {
                 let today = store.today
-                LabeledContent("Each step pays", value: Self.coins(game.stepValue(today: today)))
+                LabeledContent("Each step pays", value: Self.coins(game.stepValue))
                 if game.steps.todayKey == today {
                     LabeledContent("Today", value: "\(CoinFormat.grouped(game.steps.todaySteps)) steps")
                     if game.stepsPaidNextDay(today: today) {

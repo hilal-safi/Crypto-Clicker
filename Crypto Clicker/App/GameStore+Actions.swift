@@ -116,12 +116,12 @@ extension GameStore {
         let limitBefore = state.timeAwayLimit
         let milestoneBefore = state.offlineMilestone
         let levelBefore = state.offlineMiningLevel
-        let bought = perform { game, _ in game.buyOfflineMining(levels: levels) }
+        let (bought, goalCoins) = purchase { $0.buyOfflineMining(levels: levels) }
         if bought {
             let milestone = state.offlineMilestone == milestoneBefore ? nil : state.offlineMilestone
             notePurchase(String(localized: "Offline Mining"), count: state.offlineMiningLevel - levelBefore,
                          effect: String(localized: "Miners earn for up to \(CoinFormat.timeLimit(state.offlineCap)) away"),
-                         highlight: milestone.map { .milestone($0.name) },
+                         goalCoins: goalCoins, highlight: milestone.map { .milestone($0.name) },
                          measure: .init(label: String(localized: "time away"), before: limitBefore, now: state.timeAwayLimit),
                          before: before)
             save()

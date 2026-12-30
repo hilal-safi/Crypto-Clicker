@@ -81,8 +81,8 @@ struct StepTests {
         #expect(game.steps.todayKey == today)
         #expect(game.steps.lastSync == t0)
         #expect(game.pendingStepCoins(today: today) == 5_000)
-        // ...and paid the next day, a coin each at least, along with the second day's steps so far:
-        // from then on, steps are paid as they're walked.
+        // ...and paid the next day along with the second day's steps so far: from then on, steps are
+        // paid as they're walked.
         #expect(!game.stepsPaidNextDay(today: tomorrow))
         let paid = game.creditSteps([StepDay(key: today, steps: 5_000), StepDay(key: tomorrow, steps: 300)],
                                     today: tomorrow, at: at(86_400))
@@ -96,23 +96,24 @@ struct StepTests {
         #expect(game.pendingStepCoins(today: today) == 0)
     }
 
-    @Test func theFirstDaysStepsPayACoinEachWhateverTheStepValue() {
+    @Test func theFirstDaysStepsPayTheStepValueLikeAnyOthers() {
         var game = firstDay()
         game.miners = [.desktop: 50] // 400 coins per second...
         game.upgrades = [.stepBooster]
-        #expect(game.stepValue == 26) // ...0.05 × 400 × 1.3...
-        #expect(game.stepValue(today: today) == 1) // ...but the first day's steps pay a coin.
+        #expect(game.stepValue == 26) // ...0.05 × 400 × 1.3.
         _ = game.creditSteps([StepDay(key: today, steps: 5_000)], today: today, at: t0)
-        #expect(game.pendingStepCoins(today: today) == 5_000)
-        // The next day: a coin each for the first day's steps, the step value for the second's.
-        #expect(game.stepValue(today: tomorrow) == 26)
+        #expect(game.pendingStepCoins(today: today) == 5_000 * 26)
+        // Paid the next day at what a step is worth then, with the second day's steps so far.
+        game.miners = [.desktop: 50, .chromebook: 10]
+        let value = game.stepValue
+        #expect(value >= 26)
         let paid = game.creditSteps([StepDay(key: today, steps: 5_000), StepDay(key: tomorrow, steps: 300)],
                                     today: tomorrow, at: at(86_400))
-        #expect(paid.coins == 5_000 + 300 * 26)
-        // Steps from the first day that sync late are still paid a coin each.
+        #expect(paid.coins == 5_300 * value)
+        // And so are steps from the first day that sync late.
         let late = game.creditSteps([StepDay(key: today, steps: 5_400), StepDay(key: tomorrow, steps: 300)],
                                     today: tomorrow, at: at(90_000))
-        #expect(late.coins == 400)
+        #expect(late.coins == 400 * value)
     }
 
     @Test func afterTheFirstDayStepsArePaidAsTheyreWalked() {

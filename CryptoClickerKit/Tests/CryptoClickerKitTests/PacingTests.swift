@@ -28,12 +28,12 @@ struct PacingTests {
         let first = MinerID.allCases.prefix(6).map { "\($0.name) \(Int(player.firstBought[$0] ?? -60) / 60)m" }
         print("Opening:", first.joined(separator: ", "))
         // A Chromebook in the first minute and a Desktop a minute or two later; the first GPU Rigs and
-        // Servers cost less (`MinerID.openingPriceShares`), so the GPU Rig comes in about ten minutes
+        // Servers cost less (`MinerID.openingPriceShares`), so the GPU Rig comes in seven or eight minutes
         // and a Server in about half an hour (it costs 10% more than the Shop's price, like every
         // miner after it), but the Data Center takes more than the first hour.
         #expect(player.firstBought[.chromebook].map { $0 < 60 } == true)
         #expect(player.firstBought[.desktop].map { (60...5 * 60).contains($0) } == true)
-        #expect(player.firstBought[.gpuRig].map { $0 > 8 * 60 } == true)
+        #expect(player.firstBought[.gpuRig].map { $0 > 6 * 60 } == true)
         #expect(player.firstBought[.server].map { $0 > 18 * 60 } == true)
         #expect(player.firstBought[.dataCenter] == nil)
         // Hash Chain and Block Chain cost a few thousand coins: both arrive in the first 25 minutes
@@ -56,13 +56,14 @@ struct PacingTests {
               "| income", CoinFormat.short(player.game.baseIdleIncome))
         print("Active 3h games:", games.joined(separator: ", "))
         // A first session should feel rewarding but leave most of the game ahead: a Data Center after
-        // more than an hour, six or seven tiers in three hours, and no prestige points yet.
+        // more than an hour, six or seven tiers in three hours, and a prestige point near the end of
+        // them at the soonest (most of that time earns the active bonus, 20% more).
         #expect(player.firstBought[.dataCenter].map { $0 > 3_600 } == true)
         #expect((6...8).contains(player.firstBought.count))
         #expect(player.firstPointAt.map { $0 >= 1.5 * 3_600 } ?? true)
         #expect(player.prestigeTimes.isEmpty)
-        // New games keep coming: about half of them in the first three hours, the rest later.
-        #expect((5...8).contains(player.gamesUnlockedAt.count))
+        // New games keep coming: most of them in three hours without a break, the dearest later.
+        #expect((6...9).contains(player.gamesUnlockedAt.count))
         // Nobody who stays in the app needs Offline Mining.
         #expect(player.game.offlineMiningLevel == 0)
     }
@@ -240,11 +241,10 @@ struct PacingTests {
     /// A light player for four weeks: two five-minute looks a day (away 10 and 14 hours between),
     /// a tap a second (too slow for combos), half the airdrops caught and no arcade, but the daily
     /// reward and quests claimed: ten minutes a day. The game should still move for them: the
-    /// first four tiers in three days (the first two days of dailies pay 60% and 80%), the Data
-    /// Center in about eight days, the Mine Center about a week later and most of the arcade
-    /// unlocked. The offline milestones are out of their reach, so they come for free on days 5, 10
-    /// and 20, and with the night paid the first prestige comes within the four weeks. Runs with
-    /// the balance tests.
+    /// first four tiers in three days, the Data Center in about eight days, the Mine Center about a
+    /// week later and most of the arcade unlocked. The offline milestones are out of their reach, so
+    /// they come for free on days 5, 10 and 20, and with the night paid the first prestige comes
+    /// within the four weeks. Runs with the balance tests.
     @Test func aLightPlayerKeepsProgressingForFourWeeks() {
         guard ProcessInfo.processInfo.environment["RUN_BALANCE_TESTS"] != nil else { return }
         var player = PlayerProfile.light.player(seed: 3)
@@ -270,7 +270,7 @@ struct PacingTests {
     /// about three weeks even at three one-minute looks a day. Runs with the balance tests.
     static let firstPrestigeDays: [PlayerProfile: ClosedRange<Double>] = [
         .glance: 16...28, .quick: 12...21, .light: 17...28, .short: 8...13, .casual: 4...6.5, .walker: 4...6.5,
-        .fast: 1.5...3.5, .handsOff: 10...17, .random: 5...11, .active: 1...2.5,
+        .fast: 1.5...3.5, .handsOff: 10...17, .random: 5...11, .sitter: 3...6.5, .active: 1...2.5,
     ]
 
     @Test(arguments: PlayerProfile.allCases) func everyKindOfPlayerGetsToAPrestige(profile: PlayerProfile) throws {
@@ -285,8 +285,8 @@ struct PacingTests {
 
     /// The casual player again, walking 2,500, 5,000 or 10,000 steps a day. A step pays a twentieth
     /// of a second's income, the first three boosters only make that 4.16 times as much, and the
-    /// first day's steps pay a coin each, so the first days' walks pay little and can't race the
-    /// opening. The Giga and Mega Step Boosters (×3 each, from about the sixth day) are where
+    /// first day's steps are paid the day after, so the first days' walks pay little and can't race
+    /// the opening. The Giga and Mega Step Boosters (×3 each, from about the sixth day) are where
     /// walking starts to pay, and Proof of Stride (×5, once the second prestige opens it) makes it
     /// pay a lot: the first prestige comes after five to six days either way, and steps pay about
     /// a twentieth of three weeks' coins at 2,500 and 5,000 steps and a sixth at 10,000, with nine to

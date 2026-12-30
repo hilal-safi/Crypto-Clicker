@@ -62,15 +62,14 @@ extension GameStore {
         }
     }
 
-    /// Keeps small quests coming once the day's three are claimed: each pays by itself, with a banner
-    /// that says what's next.
-    func refreshExtraQuest(at now: Date) {
-        guard let done = state.refreshExtraQuest(at: now) else { return }
-        publish(at: now)
-        hasUnsavedChanges = true
-        var banner = toast(for: done.payout, title: "Extra quest done")
-        banner = Toast(icon: "📜", title: banner.title, message: "\(banner.message) · next: \(done.next.title)")
-        show(banner)
+    /// Says so when staying in the app has raised the active bonus.
+    func announceActiveBonus(at now: Date) {
+        let bonus = state.activeBonus(at: now)
+        defer { activeBonusSeen = bonus }
+        guard bonus > activeBonusSeen else { return }
+        let next = state.nextActiveBonus(at: now)
+        show(Toast(icon: "⏱️", title: "+\(CoinFormat.percent(bonus)) income",
+                   message: next.map { "+\(CoinFormat.percent($0.bonus)) in \(CoinFormat.duration($0.wait))" } ?? "For as long as you stay"))
     }
 
     /// Samples idle income for the Statistics chart every minute while the app is open.

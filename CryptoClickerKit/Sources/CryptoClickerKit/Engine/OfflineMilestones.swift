@@ -59,14 +59,16 @@ extension GameState {
     }
 
     /// Takes Offline Mining up to `level`, noting its first level and the milestones on the way for
-    /// the Journey.
+    /// the Journey, and paying for those like any goal. (A prestige never takes one back, so each
+    /// pays once.)
     mutating func reachOfflineMining(level: Int, at now: Date) {
         let before = offlineCap
         offlineMiningLevel = min(max(offlineMiningLevel, level), Tuning.offlineMiningMaxLevel)
         if journey.offlineMining == nil, offlineMiningLevel > 0 { journey.offlineMining = now }
-        for milestone in OfflineMilestone.allCases
-        where milestone.limit > before && milestone.limit <= offlineCap && journey.offlineMilestones[milestone] == nil {
+        let reached = OfflineMilestone.allCases.filter { $0.limit > before && $0.limit <= offlineCap }
+        for milestone in reached where journey.offlineMilestones[milestone] == nil {
             journey.offlineMilestones[milestone] = now
         }
+        credit(goalReward(.offline, count: reached.count), source: .reward(.offlineMilestone), count: reached.count)
     }
 }

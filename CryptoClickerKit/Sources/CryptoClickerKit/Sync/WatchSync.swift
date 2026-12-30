@@ -185,7 +185,7 @@ extension GameState {
     /// The snapshot to send at `now`, with the game open on the phone or not. Its balance is
     /// anchored at `lastUpdate`, the game clock.
     public func watchSnapshot(at now: Date, isOpen: Bool = false) -> WatchSnapshot {
-        let rates = incomeRates
+        let rates = incomeRates()
         let boost = activeBoost(at: lastUpdate)
         return WatchSnapshot(
             coins: coins,
@@ -199,7 +199,7 @@ extension GameState {
             stepsConnected: steps.isConnected,
             stepsToday: steps.todaySteps,
             stepsDay: steps.todayKey,
-            stepValue: stepValue(today: StepDay.key(for: now)),
+            stepValue: stepValue,
             stepsPaidNextDay: stepsPaidNextDay(today: StepDay.key(for: now)),
             appliedBatches: Array(recentWatchBatches.suffix(16)),
             appliedSequences: watchSequences,

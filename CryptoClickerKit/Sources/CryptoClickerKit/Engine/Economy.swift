@@ -241,7 +241,10 @@ extension GameState {
         MinerID.allCases.reduce(0) { $0 + rate(of: $1) }
     }
 
-    public func production(at date: Date) -> Double { baseProduction * boostMultiplier(at: date) }
+    /// Production now, with any Bull Run and the active bonus.
+    public func production(at date: Date) -> Double {
+        baseProduction * boostMultiplier(at: date) * (1 + activeBonus(at: date))
+    }
 
     // MARK: Tapping
 
@@ -323,9 +326,10 @@ extension GameState {
         return production + autoTapIncome(production: production)
     }
 
-    /// Idle income per second without a boost, and while the current boost (if any) runs.
-    var incomeRates: (normal: Double, boosted: Double) {
-        let base = baseProduction
+    /// Idle income per second without a boost, and while the current boost (if any) runs, both with
+    /// production bigger by the share `active` (the active bonus, while the app is open).
+    func incomeRates(active: Double = 0) -> (normal: Double, boosted: Double) {
+        let base = baseProduction * (1 + active)
         let normal = base + autoTapIncome(production: base)
         guard let boost else { return (normal, normal) }
         let boostedProduction = base * boost.multiplier
@@ -617,7 +621,7 @@ extension GameState {
     public var marketSellRate: Double { hasPerk(.marketInsider) ? 1 : 1 - Tuning.marketSellFee }
 
     /// Idle income without temporary boosts.
-    public var baseIdleIncome: Double { incomeRates.normal }
+    public var baseIdleIncome: Double { incomeRates().normal }
 
     /// Income that sizes step, mini-game and airdrop rewards, so they keep pace with progress.
     /// Boosts are left out so rewards stay predictable, and a floor keeps them worthwhile on day one.

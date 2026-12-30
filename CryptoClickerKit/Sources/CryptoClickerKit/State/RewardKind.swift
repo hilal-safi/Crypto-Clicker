@@ -3,8 +3,8 @@ import Foundation
 /// The rewards Statistics lists one by one, with how many were earned and the coins they paid.
 /// (Mini-games are counted game by game instead: `Stats.coinsFromGame`.)
 public enum RewardKind: String, CaseIterable, Codable, Sendable, Identifiable {
-    case achievement, starterMilestone, newMiner, minerMilestone, upgrade, gameUnlock, arcadeRank
-    case dailyReward, quest, extraQuest, challenge, weeklyGoal
+    case achievement, starterMilestone, newMiner, minerMilestone, upgrade, gameUnlock, offlineMilestone, arcadeRank
+    case dailyReward, quest, challenge, weeklyGoal
 
     public var id: String { rawValue }
 
@@ -16,10 +16,10 @@ public enum RewardKind: String, CaseIterable, Codable, Sendable, Identifiable {
         case .minerMilestone: localized("Miner milestones")
         case .upgrade: localized("Upgrades")
         case .gameUnlock: localized("Games unlocked")
+        case .offlineMilestone: localized("Offline milestones")
         case .arcadeRank: localized("Arcade Ranks")
         case .dailyReward: localized("Daily rewards")
         case .quest: localized("Quests")
-        case .extraQuest: localized("Extra quests")
         case .challenge: localized("Daily challenges")
         case .weeklyGoal: localized("Weekly goals")
         }
@@ -29,7 +29,7 @@ public enum RewardKind: String, CaseIterable, Codable, Sendable, Identifiable {
     /// (`Stats.earnedFromGoals`).
     var isDaily: Bool {
         switch self {
-        case .dailyReward, .quest, .extraQuest, .challenge, .weeklyGoal: true
+        case .dailyReward, .quest, .challenge, .weeklyGoal: true
         default: false
         }
     }

@@ -101,23 +101,28 @@ extension GameState {
 
     /// Credits income for the time since the last update. The live tick loop and a return
     /// from the background share this one path, so time is never paid twice or lost. Time in the
-    /// app is paid in full. Time away (`wasAway`: the app was closed or in the background, or the
-    /// gap is a minute or more) is paid up to the Offline Mining limit, at `awayShare` from its
-    /// first second, with a report for the welcome-back screen when it lasted a minute or more.
+    /// app is paid in full, with the active bonus. Time away (`wasAway`: the app was closed or in
+    /// the background, or the gap is a minute or more) is paid up to the Offline Mining limit, at
+    /// `awayShare` from its first second, with a report for the welcome-back screen when it lasted
+    /// a minute or more.
     @discardableResult
     public mutating func advance(to now: Date, wasAway: Bool = false) -> OfflineReport? {
         let elapsed = now.timeIntervalSince(lastUpdate)
         guard elapsed > 0 else {
-            if elapsed < 0 { lastUpdate = now } // The clock moved backwards: re-anchor, pay nothing.
+            if elapsed < 0 { // The clock moved backwards: re-anchor, pay nothing.
+                noteActiveTime(to: now, wasAway: false)
+                lastUpdate = now
+            }
             return nil
         }
         let isLong = elapsed >= Tuning.awayThreshold
         let isAway = wasAway || isLong
         let credited = min(elapsed, timeAwayLimit)
-        let full = income(from: lastUpdate, seconds: credited)
+        let full = income(from: lastUpdate, seconds: credited, active: isAway ? 0 : activeBonus(at: lastUpdate))
         let earned = isAway ? full * awayShare : full
         let report = isLong ? offlineReport(elapsed: elapsed, credited: credited, earned: earned) : nil
         credit(earned, source: isAway ? .offline : .idle)
+        noteActiveTime(to: now, wasAway: isAway)
         lastUpdate = now
         giveDueOfflineMilestones(at: now)
         journey.noteCoins(stats.lifetimeCoins, at: now)
@@ -161,10 +166,11 @@ extension GameState {
             offlineCap: offlineCap, efficiency: offlineEfficiency, milestoneBonus: offlineBonus)
     }
 
-    /// Idle income over `seconds` starting at `start`, honouring a boost that ends part-way.
-    func income(from start: Date, seconds: TimeInterval) -> Double {
+    /// Idle income over `seconds` starting at `start`, honouring a boost that ends part-way, with
+    /// production bigger by the share `active`.
+    func income(from start: Date, seconds: TimeInterval, active: Double = 0) -> Double {
         guard seconds > 0 else { return 0 }
-        let rates = incomeRates
+        let rates = incomeRates(active: active)
         var boosted = 0.0
         if let boost { boosted = min(seconds, max(0, boost.endsAt.timeIntervalSince(start))) }
         return rates.normal * (seconds - boosted) + rates.boosted * boosted
@@ -499,7 +505,7 @@ extension GameState {
         for (key, count) in steps.counted { weeks[StepDay.weekKey(of: key), default: 0] += count }
         stats.bestWeekSteps = max(stats.bestWeekSteps, weeks.values.max() ?? 0)
         // Pay for the days that are over, and today's steps too after the first day, at today's
-        // step value; the first day's steps (paid the day after) at a coin each.
+        // step value.
         let paysToday = !stepsPaidNextDay(today: today)
         var paid = 0
         var coins = 0.0
@@ -508,7 +514,7 @@ extension GameState {
             let unpaid = steps.unpaid(key)
             guard unpaid > 0 else { continue }
             paid = paid.addingCount(unpaid)
-            coins += Double(unpaid) * (isFirstDay(key) ? Tuning.firstDayStepCoins : stepValue)
+            coins += Double(unpaid) * stepValue
             paidDays.append(key)
             steps.credited[key] = steps.counted[key]
         }
@@ -534,17 +540,11 @@ extension GameState {
     /// Whether today's steps wait for tomorrow: only on the game's first day.
     public func stepsPaidNextDay(today: String) -> Bool { isFirstDay(today) }
 
-    /// Coins today's steps will pay tomorrow. Only the first day's steps wait, and they pay a coin
-    /// each; after that steps are paid as they're synced, at the step value.
+    /// Coins today's steps will pay tomorrow, at today's step value (it grows with income). Only the
+    /// first day's steps wait; after that they're paid as they're synced.
     public func pendingStepCoins(today: String) -> Double {
         guard steps.isConnected, steps.todayKey == today else { return 0 }
-        return Double(steps.unpaid(today)) * stepValue(today: today)
-    }
-
-    /// What a step walked today pays: a coin on the game's first day (paid the day after), the
-    /// step value from then on.
-    public func stepValue(today: String) -> Double {
-        stepsPaidNextDay(today: today) ? Tuning.firstDayStepCoins : stepValue
+        return Double(steps.unpaid(today)) * stepValue
     }
 
     // MARK: Ledger

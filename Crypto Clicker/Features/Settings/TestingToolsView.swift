@@ -191,6 +191,7 @@ struct TestingToolsView: View {
 
         Section {
             Button("Start a Bull Run") { store.debugStartBullRun() }
+            Button("Count 10 More Minutes in the App") { store.debugStay() }
             Button("Drop an Airdrop") {
                 closeThen { store.debugDropAirdrop() }
             }

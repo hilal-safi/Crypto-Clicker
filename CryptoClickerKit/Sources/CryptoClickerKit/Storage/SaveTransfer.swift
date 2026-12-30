@@ -159,7 +159,8 @@ extension GameState {
     }
 
     /// This game without what belongs to the device it's on: Apple Health's steps (the ledger, the
-    /// step counts in the statistics and in a walking quest) and the watch's tap batch numbers.
+    /// step counts in the statistics and in a walking quest), the time in the app and the watch's
+    /// tap batch numbers.
     var withoutDeviceData: GameState {
         var copy = self
         copy.steps = StepLedger()
@@ -170,6 +171,7 @@ extension GameState {
         copy.daily.quests = copy.daily.quests.map { quest in
             quest.kind == .walkSteps ? quest.restarted(target: quest.target, baseline: 0) : quest
         }
+        copy.activeSince = nil
         copy.recentWatchBatches = []
         copy.watchSequences = [:]
         return copy
@@ -197,6 +199,7 @@ extension GameState {
             let done = quest.completedIncome == nil ? 0 : quest.target
             return quest.restarted(target: quest.target, baseline: Double(walked) - done)
         }
+        game.activeSince = activeSince
         game.recentWatchBatches = recentWatchBatches
         game.watchSequences = watchSequences
         game.lastUpdate = now

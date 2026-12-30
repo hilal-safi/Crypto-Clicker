@@ -641,9 +641,6 @@
     "Catch airdrops" : {
 
     },
-    "Catch an airdrop" : {
-
-    },
     "Catch Lightning when coins are close: they count double." : {
 
     },
@@ -1101,9 +1098,6 @@
 
     },
     "Expert" : {
-
-    },
-    "Extra quests" : {
 
     },
     "Falling Into Place" : {
@@ -1843,6 +1837,9 @@
     "Offline Efficiency" : {
 
     },
+    "Offline milestones" : {
+
+    },
     "Offline Mining" : {
 
     },
@@ -2126,9 +2123,6 @@
       }
     },
     "Reach a combo of %lld" : {
-
-    },
-    "Reach a miner goal in %@" : {
 
     },
     "Reach an income per second" : {

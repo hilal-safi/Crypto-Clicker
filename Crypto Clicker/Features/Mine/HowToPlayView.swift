@@ -108,9 +108,13 @@ private struct HowToChapter: Identifiable {
             "Coming back after \(CoinFormat.duration(Tuning.returnBullRuns[0].away)) or more starts a Bull Run too.",
             "A whale pays up to an hour of income.",
         ]),
+        HowToTopic("timer", "Active bonus", "Stay in the app and mine faster.", [
+            Tuning.activeBonuses.map { "+\(CoinFormat.percent($0.bonus)) after \(CoinFormat.duration($0.after))" }.joined(separator: ", ") + ".",
+            "A break of up to \(CoinFormat.duration(Tuning.activePause)) doesn't end it.",
+        ]),
         HowToTopic("gift.fill", "Daily rewards and quests", "From your second day, in Trophies › Daily.", [
             "Claim every day to build a streak. Day 7 pays an hour of income.",
-            "Three new quests and a challenge arrive each day. Finish the three for extra ones.",
+            "Three new quests and a challenge arrive each day.",
         ]),
         HowToTopic("figure.walk", "Steps", "After \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps, your steps earn coins.", [
             "They pay as you walk. Your first day's are paid the next day.",
@@ -139,7 +143,8 @@ private struct HowToChapter: Identifiable {
     private static let progress = HowToChapter(title: "Progress", topics: [
         HowToTopic("flag.fill", "Goals", "Trophies › Goals shows what to aim for next.", [
             "The flag on the Mine tab fills as the closest one nears.",
-            "Most goals pay a few coins. Starter milestones pay more, and wait there to be claimed.",
+            "Small milestones pay \(Int(Tuning.smallGoalSeconds)) seconds of income, large ones \(Int(Tuning.largeGoalSeconds)).",
+            "Starter milestones pay more, and wait there to be claimed.",
         ]),
         HowToTopic("rosette", "Prestige and perks", "After 10 billion coins mined in all, start over for prestige points.", [
             "Points add production for good and buy perks.",

@@ -31,6 +31,11 @@ extension GameStore {
         debugChange { game, _ in game.debugAddOfflineMining(hours: hours) }
     }
 
+    /// Counts ten more minutes in the app toward the active bonus.
+    func debugStay() {
+        debugChange { game, _ in game.debugStay(600) }
+    }
+
     /// Takes Offline Mining to its next milestone, with its banner.
     func debugReachNextMilestone() {
         debugChange { game, _ in game.debugReachNextMilestone() }

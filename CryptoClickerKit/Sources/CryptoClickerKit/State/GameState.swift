@@ -234,7 +234,8 @@ public struct GameState: Codable, Equatable, Sendable {
     /// 16: Offline Mining from five minutes, in 5-minute levels up to 6 hours (238 levels). 17: its
     /// first levels add a minute, then 2 minutes from 10 minutes (245 levels). 18: a minute a level to
     /// an hour, then steps that grow to an hour (282 levels), and Offline Efficiency in 190 levels of
-    /// half a percent. 19: 10 billion for the first prestige point, and the offline milestones.
+    /// half a percent. 19: 10 billion for the first prestige point, the offline milestones and the
+    /// time in the app.
     public static let saveVersion = 19
 
     public internal(set) var coins: Double = 0
@@ -328,6 +329,9 @@ public struct GameState: Codable, Equatable, Sendable {
 
     /// When income was last credited.
     public internal(set) var lastUpdate: Date
+    /// When the player's stay in the app began, as the active bonus counts it (moved on by short
+    /// breaks). Nil before the first tick.
+    public internal(set) var activeSince: Date?
     public internal(set) var runStart: Date
     public internal(set) var created: Date
 
@@ -350,7 +354,7 @@ public struct GameState: Codable, Equatable, Sendable {
         case achievementTiers, daily
         case incomeHistory, stats, steps, recentWatchBatches, watchSequences, recentAirdrops, runHistory, recentTrades
         case boughtTokens, gameID, revision, copiedFrom, runRecords
-        case lastUpdate, runStart, created
+        case lastUpdate, activeSince, runStart, created
     }
 
     public init(from decoder: Decoder) throws {
@@ -449,6 +453,7 @@ public struct GameState: Codable, Equatable, Sendable {
         revision = max(0, c.value(.revision, default: 0))
         copiedFrom = c.value(.copiedFrom, default: nil)
         lastUpdate = c.value(.lastUpdate, default: now)
+        activeSince = c.value(.activeSince, default: nil)
         runStart = c.value(.runStart, default: now)
         created = c.value(.created, default: now)
         // A save from before Arcade Rank starts with XP for the games already played.
@@ -505,6 +510,7 @@ public struct GameState: Codable, Equatable, Sendable {
         try c.encode(revision, forKey: .revision)
         try c.encodeIfPresent(copiedFrom, forKey: .copiedFrom)
         try c.encode(lastUpdate, forKey: .lastUpdate)
+        try c.encodeIfPresent(activeSince, forKey: .activeSince)
         try c.encode(runStart, forKey: .runStart)
         try c.encode(created, forKey: .created)
     }

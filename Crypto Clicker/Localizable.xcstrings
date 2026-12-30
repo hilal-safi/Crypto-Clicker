@@ -23,6 +23,9 @@
         }
       }
     },
+    "%@ more for staying" : {
+
+    },
     "%@ played" : {
 
     },
@@ -36,7 +39,7 @@
         }
       }
     },
-    "%lld done today" : {
+    "%llds of income" : {
 
     },
     "+%lld levels" : {
@@ -1234,6 +1237,9 @@
     "Controls: %@" : {
 
     },
+    "Count 10 More Minutes in the App" : {
+
+    },
     "CRASH LINE" : {
 
     },
@@ -1259,10 +1265,10 @@
     "Earlier rewards" : {
 
     },
-    "Extra Quest" : {
+    "Keep Mining" : {
 
     },
-    "Keep Mining" : {
+    "Large milestones" : {
 
     },
     "Levels to buy" : {
@@ -1309,10 +1315,16 @@
     "Rewards" : {
 
     },
+    "Small milestones" : {
+
+    },
     "Start Bull Run" : {
 
     },
     "Tap Booster" : {
+
+    },
+    "Today's are paid tomorrow." : {
 
     },
     "Too early" : {
@@ -3115,9 +3127,6 @@
 
     },
     "Your miners earned" : {
-
-    },
-    "Your next goals" : {
 
     },
     "Your saved game couldn't be read" : {

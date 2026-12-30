@@ -324,7 +324,7 @@ struct ProductionTests {
                                    upgrades: [.coinClicker, .upgradedClicker, .automatedClicker, .neuralInterface, .overclocking])
         state.prestigePoints = 4
         state.boost = Boost(multiplier: 7, endsAt: at(60))
-        let rates = state.incomeRates
+        let rates = state.incomeRates()
         #expect(approx(state.idleIncome(at: at(10)), rates.boosted))
         #expect(approx(state.idleIncome(at: at(60)), rates.normal))
         #expect(rates.boosted > rates.normal * 6)
@@ -766,7 +766,7 @@ struct ShopTests {
         var state = GameState.make(coins: 300)
         #expect(state.buy(.chromebook, quantity: 2) == true)
         #expect(state.owned(.chromebook) == 2)
-        #expect(state.coins == 300 - 177 + 30) // 82 + 94.3, rounded up; the first of a miner pays 30.
+        #expect(state.coins == 300 - 177 + 60) // 82 + 94.3, rounded up; the first of a miner pays 60.
         #expect(state.stats.spent == 177)
         #expect(state.stats.maxOwned[.chromebook] == 2)
         #expect(state.stats.maxTotalMiners == 2)
@@ -818,8 +818,8 @@ struct ShopTests {
         #expect(state.isUnlocked(.snake))
         #expect(state.unlock(.snake) == false)
         #expect(state.unlock(.tetris) == false)
-        // An unlock pays 20 on day one.
-        #expect(state.coins == 5_000 - 1_898 + 30) // A list price of 1,000, about 1.9 times that for the opening's pace.
+        // An unlock pays 60 on day one.
+        #expect(state.coins == 5_000 - 1_898 + 60) // A list price of 1,000, about 1.9 times that for the opening's pace.
         #expect(MiniGame.tetris.unlockCost == 7_590)
         // 21 Million is the third.
         #expect(MiniGame.allCases.sorted { $0.unlockCost < $1.unlockCost }.prefix(3) == [.snake, .tetris, .blackjack])

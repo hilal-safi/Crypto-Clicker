@@ -95,7 +95,7 @@ private struct StepsTodayCard: View {
         let today = StepDay.key(for: .now)
         let isToday = game.steps.todayKey == today
         let pending = game.pendingStepCoins(today: today)
-        let value = game.stepValue(today: today)
+        let value = game.stepValue
         let perStep = "\(CoinFormat.short(value)) coin\(value == 1 ? "" : "s")"
         HStack(spacing: 10) {
             Image(systemName: "figure.walk")
@@ -203,7 +203,7 @@ struct StepInfoLayer: View {
 }
 
 /// What a step pays and why: the share of income, the step boosters' multiplier and the next
-/// booster to buy, and on the game's first day, the coin a step its steps pay the day after.
+/// booster to buy, and on the game's first day, that its steps are paid the day after.
 private struct StepInfoBubble: View {
     let arrowX: CGFloat
     let close: () -> Void
@@ -231,14 +231,12 @@ private struct StepInfoBubble: View {
                     .foregroundStyle(.subtext)
                     .accessibilityHidden(true)
             }
+            Text("Each step pays \(CoinFormat.short(value)) \(value == 1 ? "coin" : "coins")")
+                .font(.title3.bold().monospacedDigit())
+                .foregroundStyle(Theme.steps)
             if firstDay {
-                Text("Today's steps pay 1 coin each, tomorrow. After that, \(CoinFormat.short(value)) each.")
+                Text("Today's are paid tomorrow.")
                     .font(.subheadline.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text("Each step pays \(CoinFormat.short(value)) \(value == 1 ? "coin" : "coins")")
-                    .font(.title3.bold().monospacedDigit())
-                    .foregroundStyle(Theme.steps)
             }
             Text(boost > 1
                  ? "\(share)% of a second's income (at least 1 coin), \(CoinFormat.multiplier(boost)) from boosters."

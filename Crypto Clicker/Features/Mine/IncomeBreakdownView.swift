@@ -23,9 +23,11 @@ struct IncomeBreakdownView: View {
         let idle = game.idleIncome(at: now)
         let autoTaps = max(0, idle - production)
         let boost = game.activeBoost(at: now)
+        // What multiplies the miners only for now: a Bull Run and the active bonus.
+        let passing = (boost?.multiplier ?? 1) * (1 + game.activeBonus(at: now))
         // The miners and the automatic taps, biggest share first.
         let sources = (MinerID.allCases.filter { game.owned($0) > 0 }
-            .map { IncomeSource.miner($0, rate: game.rate(of: $0) * (boost?.multiplier ?? 1)) }
+            .map { IncomeSource.miner($0, rate: game.rate(of: $0) * passing) }
             + (autoTaps > 0 ? [IncomeSource.autoTaps(rate: autoTaps)] : []))
             .sorted { $0.rate > $1.rate }
         return NavigationStack {
@@ -82,7 +84,8 @@ struct IncomeBreakdownView: View {
                     if let boost {
                         row("Bull Run", CoinFormat.multiplier(boost.multiplier))
                     }
-                    row("All together", CoinFormat.multiplier(game.globalMultiplier * (boost?.multiplier ?? 1)), bold: true)
+                    row("Active bonus", activeBonus(game, at: now))
+                    row("All together", CoinFormat.multiplier(game.globalMultiplier * passing), bold: true)
                     row("Production", "\(rate(production))/s", bold: true)
                 } header: {
                     Text("Production multipliers")
@@ -115,9 +118,8 @@ struct IncomeBreakdownView: View {
                 Section("Other ways coins arrive") {
                     row("While away", "Up to \(CoinFormat.timeLimit(game.timeAwayLimit)) at \(CoinFormat.percent(game.awayShare)) · \(amount(game.baseIdleIncome * game.paidAwaySeconds(game.timeAwayLimit)))")
                     if game.steps.isConnected {
-                        let today = StepDay.key(for: now)
-                        row("Each step", game.stepsPaidNextDay(today: today)
-                            ? "\(amount(game.stepValue(today: today))), paid tomorrow" : "\(amount(game.stepValue)), paid as you walk")
+                        row("Each step", game.stepsPaidNextDay(today: StepDay.key(for: now))
+                            ? "\(amount(game.stepValue)), paid tomorrow" : "\(amount(game.stepValue)), paid as you walk")
                     }
                     row("Coin airdrop", "Up to \(amount(game.rewardIncome * Tuning.airdropIncomeSeconds * game.airdropPayMultiplier))")
                     row("Whale airdrop", amount(game.whaleAmount))
@@ -154,6 +156,13 @@ struct IncomeBreakdownView: View {
 
     private func row(_ title: String, _ value: String, bold: Bool = false) -> some View {
         ValueRow(title: title, value: value, bold: bold)
+    }
+
+    /// What staying in the app multiplies production by, and what's next: "×1.05 · ×1.2 in 8m 20s".
+    private func activeBonus(_ game: GameState, at now: Date) -> String {
+        let bonus = game.activeBonus(at: now)
+        let next = game.nextActiveBonus(at: now).map { "\(CoinFormat.multiplier(1 + $0.bonus)) in \(CoinFormat.duration($0.wait))" }
+        return [bonus > 0 ? CoinFormat.multiplier(1 + bonus) : nil, next].compactMap(\.self).joined(separator: " · ")
     }
 
     /// How many of a miner there are, and what multiplies it: its milestones, Mk upgrades and Legacy.

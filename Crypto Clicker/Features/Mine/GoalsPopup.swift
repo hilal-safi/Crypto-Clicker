@@ -39,8 +39,8 @@ struct GoalsButton: View {
     }
 }
 
-/// The next goals, from the Mine tab: the closest first, each a tap away from where it's done,
-/// and the full Goals page in Trophies (with the starter milestones to claim).
+/// The next goals, from the Mine tab: small and large, the closest first, each a tap away from where
+/// it's done, and the full Goals page in Trophies (with the starter milestones to claim).
 struct GoalsSheet: View {
     /// Opens where a goal is worked toward.
     let open: (Goal.Kind) -> Void
@@ -51,8 +51,6 @@ struct GoalsSheet: View {
 
     var body: some View {
         let game = store.game
-        let featured = game.featuredGoal
-        let goals = (featured.map { [$0] } ?? []) + game.nextGoals.filter { $0.id != featured?.id }
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -67,15 +65,7 @@ struct GoalsSheet: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    ForEach(goals) { goal in
-                        Button {
-                            leave { open(goal.kind) }
-                        } label: {
-                            GoalCard(goal: goal)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(goal.kind.destination)
-                    }
+                    GoalGroups { kind in leave { open(kind) } }
                     Button {
                         leave(then: openGoalsPage)
                     } label: {

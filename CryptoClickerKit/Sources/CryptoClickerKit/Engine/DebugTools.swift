@@ -110,6 +110,12 @@ extension GameState {
         daily.challenge = nil
     }
 
+    /// Counts `seconds` more in the app toward the active bonus.
+    public mutating func debugStay(_ seconds: TimeInterval) {
+        guard seconds.isFinite, seconds > 0 else { return }
+        activeSince = (activeSince ?? lastUpdate).addingTimeInterval(-seconds)
+    }
+
     /// Moves the game clock back, as if the app had been closed for `seconds`. The next
     /// `advance(to:)` then pays the time away (up to the Offline Mining limit) with a welcome-back report.
     /// A running Bull Run moves back too, so it covers only the time it had left when the player "left".
