@@ -49,6 +49,7 @@ jobs:
           - { player: fast, days: 28 }
           - { player: handsOff, days: 45 }
           - { player: random, days: 28 }
+          - { player: sitter, days: 28 }
           - { player: active, days: 28 }
     steps:
       - uses: actions/checkout@v4

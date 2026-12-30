@@ -5,8 +5,8 @@
 #   scripts/test.sh balance            and the long simulations: pacing, casino, arcade (about ten minutes)
 #   scripts/test.sh report             how a casual player gets on for three weeks, as a table
 #   scripts/test.sh report active 60   the same for another kind of player, for 60 days: glance, quick, light,
-#                                      short, casual, walker, fast, handsOff, random or active (PlayerProfile
-#                                      says what each one does)
+#                                      short, casual, walker, fast, handsOff, random, sitter or active
+#                                      (PlayerProfile says what each one does)
 #
 # REPORT_DIFFICULTY=easy|hard and REPORT_SEED=2 change the game the report plays. All of it runs an
 # optimized build, in which the simulations are about five times as fast.
