@@ -2,13 +2,36 @@ import Foundation
 
 // The looks for the Mine screen, picked in Settings › Looks: the coin's finish and rim, what a
 // tap sets off, the numbers it floats up, what rains down behind, and the background. Achievement
-// stars unlock most of them and prestiging the rest. They're purely cosmetic: the choice is a
-// preference on the device, not part of the saved game.
+// stars unlock most of them, prestiging others and the offline milestones a few. They're purely
+// cosmetic: the choice is a preference on the device, not part of the saved game.
 
-/// What unlocks a look: achievement stars, or prestiges.
+/// What unlocks a look: achievement stars, prestiges, or an offline milestone.
 public enum LookUnlock: Hashable, Sendable {
     case stars(Int)
     case prestiges(Int)
+    case offline(OfflineMilestone)
+
+    public func isMet(by progress: LookProgress) -> Bool {
+        switch self {
+        case .stars(let needed): progress.stars >= needed
+        case .prestiges(let needed): progress.prestiges >= needed
+        case .offline(let milestone): progress.timeAway >= milestone.limit
+        }
+    }
+}
+
+/// How far a game has come with what unlocks looks.
+public struct LookProgress: Equatable, Sendable {
+    public let stars: Int
+    public let prestiges: Int
+    /// The time away Offline Mining covers.
+    public let timeAway: TimeInterval
+
+    public init(stars: Int = 0, prestiges: Int = 0, timeAway: TimeInterval = 0) {
+        self.stars = stars
+        self.prestiges = prestiges
+        self.timeAway = timeAway
+    }
 }
 
 /// The kinds of look, in the order Settings lists them.
@@ -57,24 +80,19 @@ where RawValue == String, AllCases == [Self] {
 extension MineLook {
     public var id: String { rawValue }
 
-    /// Achievement stars needed (none for the looks prestiges unlock).
+    /// Achievement stars needed (none for the looks something else unlocks).
     public var starsNeeded: Int {
         if case .stars(let stars) = unlock { stars } else { 0 }
     }
 
-    /// Prestiges needed, or nil for the looks stars unlock.
+    /// Prestiges needed, or nil for the looks something else unlocks.
     public var prestigesNeeded: Int? {
         if case .prestiges(let prestiges) = unlock { prestiges } else { nil }
     }
 
-    public func isUnlocked(stars: Int, prestiges: Int) -> Bool {
-        switch unlock {
-        case .stars(let needed): stars >= needed
-        case .prestiges(let needed): prestiges >= needed
-        }
-    }
+    public func isUnlocked(by progress: LookProgress) -> Bool { unlock.isMet(by: progress) }
 
-    /// What unlocks it: "15 stars", or "5 prestiges".
+    /// What unlocks it: "15 stars", "5 prestiges" or "8h offline".
     public var requirement: String { unlock.requirement }
 
     /// The prestige counts that unlock one of these looks, lowest first.
@@ -85,13 +103,15 @@ extension MineLook {
 }
 
 extension LookUnlock {
-    /// "15 stars", "1 star", "5 prestiges", "1 prestige".
+    /// "15 stars", "1 star", "5 prestiges", "1 prestige", "8h offline".
     public var requirement: String {
         switch self {
         case .stars(let stars):
             stars == 1 ? localized("1 star") : localized("\(stars) stars")
         case .prestiges(let prestiges):
             prestiges == 1 ? localized("1 prestige") : localized("\(prestiges) prestiges")
+        case .offline(let milestone):
+            localized("\(CoinFormat.timeLimit(milestone.limit)) offline")
         }
     }
 }
@@ -109,20 +129,15 @@ public struct LookEntry: Hashable, Sendable, Identifiable {
     /// The look's name and kind: "Forged coin finish", "Pizza rain".
     public var title: String { "\(name) \(kind.noun)" }
 
-    /// Achievement stars needed (none for the looks prestiges unlock).
+    /// Achievement stars needed (none for the looks something else unlocks).
     public var starsNeeded: Int { unlock.neededStars }
 
-    /// Prestiges needed, or nil for the looks stars unlock.
+    /// Prestiges needed, or nil for the looks something else unlocks.
     public var prestigesNeeded: Int? {
         if case .prestiges(let prestiges) = unlock { prestiges } else { nil }
     }
 
-    public func isUnlocked(stars: Int, prestiges: Int) -> Bool {
-        switch unlock {
-        case .stars(let needed): stars >= needed
-        case .prestiges(let needed): prestiges >= needed
-        }
-    }
+    public func isUnlocked(by progress: LookProgress) -> Bool { unlock.isMet(by: progress) }
 }
 
 /// A prestige count that unlocks looks, and the looks it unlocks.
@@ -156,6 +171,11 @@ public enum MineLooks {
         all.filter { $0.unlock == .prestiges(prestiges) }
     }
 
+    /// The looks reaching `milestone` unlocks.
+    public static func unlocked(by milestone: OfflineMilestone) -> [LookEntry] {
+        all.filter { $0.unlock == .offline(milestone) }
+    }
+
     /// The looks that going from `before` stars to `after` unlocks, fewest stars first.
     public static func unlocked(starsFrom before: Int, to after: Int) -> [LookEntry] {
         guard after > before else { return [] }
@@ -177,17 +197,20 @@ public enum MineLooks {
 }
 
 extension LookUnlock {
-    /// Stars needed, or 0 for a prestige's look.
+    /// Stars needed, or 0 for a look something else unlocks.
     var neededStars: Int {
         if case .stars(let stars) = self { stars } else { 0 }
     }
 }
 
 extension GameState {
-    /// Whether the player can use `look`: enough achievement stars, or prestiges.
-    public func isUnlocked<Look: MineLook>(_ look: Look) -> Bool {
-        look.isUnlocked(stars: earnedAchievementTiers, prestiges: stats.prestiges)
+    /// How far this game has come with what unlocks looks.
+    public var lookProgress: LookProgress {
+        LookProgress(stars: earnedAchievementTiers, prestiges: stats.prestiges, timeAway: offlineCap)
     }
+
+    /// Whether the player can use `look`: enough achievement stars or prestiges, or its milestone.
+    public func isUnlocked<Look: MineLook>(_ look: Look) -> Bool { look.isUnlocked(by: lookProgress) }
 
     /// `look` if it's unlocked, or the one every game starts with (a look locked again after a reset).
     public func shown<Look: MineLook>(_ look: Look) -> Look {
@@ -196,7 +219,7 @@ extension GameState {
 
     /// Whether every look of every kind is unlocked.
     public var hasEveryLook: Bool {
-        let stars = earnedAchievementTiers, prestiges = stats.prestiges
-        return MineLooks.all.allSatisfy { $0.isUnlocked(stars: stars, prestiges: prestiges) }
+        let progress = lookProgress
+        return MineLooks.all.allSatisfy { $0.isUnlocked(by: progress) }
     }
 }

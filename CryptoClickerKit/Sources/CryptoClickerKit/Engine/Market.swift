@@ -36,9 +36,10 @@ public enum Market {
         factor(token, tick: tick(at: date))
     }
 
-    /// The price of one token at `date`, in whole coins.
-    public static func price(_ token: TokenID, at date: Date) -> Double {
-        GameState.wholePrice(token.price * priceFactor(token, at: date))
+    /// The price of one token at `date`, in whole coins, in a game whose token prices are `scale`
+    /// times the catalog's (`GameState.tokenPriceScale`).
+    public static func price(_ token: TokenID, at date: Date, scale: Double) -> Double {
+        GameState.wholePrice(token.price * scale * priceFactor(token, at: date))
     }
 
     /// How much the price moved over the last day, as a share (0.1 = up 10%).
@@ -208,29 +209,57 @@ extension TokenID {
 }
 
 extension GameState {
+    // MARK: Prices
+
+    /// What this run's token prices are, as a multiple of the catalog's: 1 through the first runs,
+    /// then ten times as much for every tenfold of coins mined before the run began. A prestige
+    /// empties the wallet, so nothing held changes in value.
+    public var tokenPriceScale: Double {
+        let mined = pow(Double(prestigePotentialClaimed), 3) * Tuning.prestigeScale
+        guard mined.isFinite, mined > Tuning.tokenPricesGrowFrom else { return 1 }
+        let power = Int((log10(mined / Tuning.tokenPricesGrowFrom) + 1e-9).rounded(.down))
+        return Double("1e\(power)") ?? 1 // The exact power of ten, so prices stay round numbers.
+    }
+
+    /// The usual price of one token this run, which the market's price moves around.
+    public func tokenPrice(_ token: TokenID) -> Double { token.price * tokenPriceScale }
+
+    /// The market's price of one token at `date` this run, in whole coins.
+    public func marketPrice(_ token: TokenID, at date: Date) -> Double {
+        Market.price(token, at: date, scale: tokenPriceScale)
+    }
+
     // MARK: Trading
 
     /// Coins `quantity` tokens cost at the market price at `date`.
     public func price(of token: TokenID, quantity: Int, at date: Date) -> Double {
-        Market.price(token, at: date) * Double(max(0, quantity))
+        marketPrice(token, at: date) * Double(max(0, quantity))
+    }
+
+    /// The share of a sale kept after the market's fee: none is taken from Tether, whose price
+    /// barely moves, or with Market Insider.
+    public func marketSellRate(of token: TokenID) -> Double {
+        token.volatilityLevel == .stable ? 1 : marketSellRate
     }
 
     /// Coins selling `quantity` tokens at `date` would pay, after the market's fee.
     public func saleValue(of token: TokenID, quantity: Int, at date: Date) -> Double {
-        Self.wholeCoins(price(of: token, quantity: quantity, at: date) * marketSellRate)
+        Self.wholeCoins(price(of: token, quantity: quantity, at: date) * marketSellRate(of: token))
     }
 
-    /// How many tokens the balance can buy at `date`.
+    /// How many tokens the balance can buy at `date`, up to `Tuning.tokenTradeLimit` at once.
     public func maxAffordableTokens(_ token: TokenID, at date: Date) -> Int {
-        let unit = Market.price(token, at: date)
+        let unit = marketPrice(token, at: date)
         guard unit > 0, coins.isFinite else { return 0 }
-        return Int(min((coins / unit).rounded(.down), 1e9)) // Fits a 32-bit Int on Apple Watch.
+        return Int(min((coins / unit).rounded(.down), Double(Tuning.tokenTradeLimit)))
     }
 
+    /// Buys tokens at the market price: the one at `shown`, the moment the price on screen is from,
+    /// when it's given, so a price that moves as the button is pressed can't change the deal.
     @discardableResult
-    public mutating func buyTokens(_ token: TokenID, quantity: Int, at date: Date) -> Bool {
-        let cost = price(of: token, quantity: quantity, at: date)
-        guard quantity > 0, cost.isFinite, cost <= coins else { return false }
+    public mutating func buyTokens(_ token: TokenID, quantity: Int, at date: Date, shown: Date? = nil) -> Bool {
+        let cost = price(of: token, quantity: quantity, at: shown ?? date)
+        guard quantity > 0, quantity <= Tuning.tokenTradeLimit, cost.isFinite, cost <= coins else { return false }
         spend(cost)
         giveTokens(token, amount: quantity)
         let lot = boughtTokens[token] ?? TokenLot(count: 0, cost: 0)
@@ -245,11 +274,11 @@ extension GameState {
     /// Sells tokens at the market price, less the fee. The coins go back into the balance without
     /// counting as mined, so trading can't inflate prestige. Bought tokens are sold first, each
     /// with its share of what they cost (`boughtTokens`), which is what the sale is measured
-    /// against. Returns the coins received.
+    /// against. The price is the one at `shown`, as in `buyTokens`. Returns the coins received.
     @discardableResult
-    public mutating func sellTokens(_ token: TokenID, quantity: Int, at date: Date) -> Double? {
+    public mutating func sellTokens(_ token: TokenID, quantity: Int, at date: Date, shown: Date? = nil) -> Double? {
         guard quantity > 0, tokenCount(token) >= quantity else { return nil }
-        let preview = salePreview(of: token, quantity: quantity, at: date)
+        let preview = salePreview(of: token, quantity: quantity, at: shown ?? date)
         let value = preview.net
         if let lot = boughtTokens[token] { boughtTokens[token] = lot.removing(preview.bought) }
         tokens[token] = tokenCount(token) - quantity

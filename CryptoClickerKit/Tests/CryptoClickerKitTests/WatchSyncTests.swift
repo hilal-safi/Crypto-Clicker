@@ -144,7 +144,7 @@ struct WatchSyncTests {
         #expect(snapshot.date == at(3 * 3_600))
         #expect(snapshot.anchor == t0)
         // Projected from the anchor, so the 2-hour cap covers the whole absence...
-        let paid = 7_200 * 0.5
+        let paid = 7_200 * 0.5 * OfflineMilestone.autonomousOperation.bonus
         #expect(approx(snapshot.projectedCoins(at: at(4 * 3_600)), 1_000 + paid * 20))
         // ...which is what the phone credits when it opens.
         game.advance(to: at(4 * 3_600))
@@ -156,11 +156,19 @@ struct WatchSyncTests {
                                   upgrades: [.automatedClicker, .upgradedClicker, .coinClicker])
         game.coins = 5_000
         game.boost = Boost(multiplier: 7, endsAt: at(25))
-        let snapshot = game.watchSnapshot(at: t0)
-
+        // With the game open on the phone it earns in full between updates.
+        let open = game.watchSnapshot(at: t0, isOpen: true)
         var live = game
         live.advance(to: at(40)) // Crosses the end of the boost.
-        #expect(approx(snapshot.projectedCoins(at: at(40)), live.coins))
+        #expect(approx(open.projectedCoins(at: at(40)), live.coins))
+        // An update that never comes never makes the balance drop.
+        #expect((0..<400).allSatisfy { open.projectedCoins(at: at(Double($0))) <= open.projectedCoins(at: at(Double($0 + 1))) })
+
+        // Closed, it earns the share from the first second.
+        let snapshot = game.watchSnapshot(at: t0)
+        var brief = game
+        brief.advance(to: at(40), wasAway: true)
+        #expect(approx(snapshot.projectedCoins(at: at(40)), brief.coins) && brief.coins < live.coins)
 
         var away = game
         away.advance(to: at(5 * 3_600)) // Longer than the offline cap.

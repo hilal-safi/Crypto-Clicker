@@ -168,7 +168,9 @@ struct WelcomeBackView: View {
         Button {
             dismiss()
         } label: {
-            Text("Collect")
+            // The Bull Run for coming back starts as this closes.
+            Label(welcome.bullRun == nil ? "Collect" : "Start Bull Run", systemImage: "flame.fill")
+                .labelStyle(CollectLabelStyle(showsIcon: welcome.bullRun != nil))
                 .font(.headline)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
@@ -230,10 +232,18 @@ struct WelcomeBackView: View {
         .multilineTextAlignment(.center)
     }
 
-    /// What the time away gave: the steps walked and what they paid, then what it unlocked:
-    /// achievements, prestige points and finished quests.
+    /// What the time away gave: a Bull Run for coming back, a milestone that came for free, the steps
+    /// walked and what they paid, then what it unlocked: achievements, prestige points and finished
+    /// quests.
     private var highlights: [AwayHighlights.Line] {
         var lines: [AwayHighlights.Line] = []
+        if let bullRun = welcome.bullRun {
+            let multiplier = CoinFormat.multiplier(store.game.bullRunMultiplier)
+            lines.append(.init(icon: "🐂", text: "Bull Run \(multiplier) for \(CoinFormat.duration(bullRun))"))
+        }
+        if let gift = welcome.gift {
+            lines.append(.init(icon: "🎁", text: "Free: \(CoinFormat.timeLimit(gift.limit)) offline, paying \(CoinFormat.multiplier(gift.bonus))"))
+        }
         if welcome.steps > 0 {
             let steps = CoinFormat.grouped(welcome.steps)
             lines.append(.init(icon: "👣", text: welcome.stepCoins > 0
@@ -260,8 +270,8 @@ struct WelcomeBackView: View {
         return VStack(spacing: 10) {
             Label {
                 Text(hasOfflineMining
-                     ? "Paid for \(CoinFormat.duration(report.credited)) at \(CoinFormat.percent(report.efficiency)) of your income."
-                     : "Paid for the first \(CoinFormat.duration(Tuning.baseAwayTime)) at \(CoinFormat.percent(report.efficiency)) of your income.")
+                     ? "Paid for \(CoinFormat.duration(report.credited)) at \(CoinFormat.percent(report.share)) of your income."
+                     : "Paid for the first \(CoinFormat.duration(Tuning.baseAwayTime)) at \(CoinFormat.percent(report.share)) of your income.")
             } icon: {
                 Image(systemName: "moon.zzz.fill")
                     .foregroundStyle(.indigo)
@@ -284,6 +294,18 @@ struct WelcomeBackView: View {
     }
 }
 
+/// Collect's label: its words, with the flame of the Bull Run it starts when there's one.
+private struct CollectLabelStyle: LabelStyle {
+    let showsIcon: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            if showsIcon { configuration.icon }
+            configuration.title
+        }
+    }
+}
+
 /// Where the coins earned while away came from: time, sources and multipliers.
 private struct OfflineBreakdown: View {
     let report: OfflineReport
@@ -294,7 +316,10 @@ private struct OfflineBreakdown: View {
                 row("Away", CoinFormat.duration(report.elapsed))
                 row("Paid for", paidFor)
                 if report.offlineCap > 0 {
-                    row("Income paid", CoinFormat.percent(report.efficiency))
+                    row("Income paid", CoinFormat.percent(report.share))
+                }
+                if report.milestoneBonus > 1 {
+                    row("Milestone bonus", CoinFormat.multiplier(report.milestoneBonus))
                 }
                 if report.boostedSeconds > 0 {
                     row("Bull Run \(CoinFormat.multiplier(report.boostMultiplier))", CoinFormat.duration(report.boostedSeconds))

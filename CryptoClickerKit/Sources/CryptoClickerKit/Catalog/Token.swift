@@ -61,7 +61,8 @@ public enum TokenID: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
-    /// Price of one token in coins.
+    /// The usual price of one token in coins in the first runs. Later runs raise it
+    /// (`GameState.tokenPrice`).
     public var price: Double {
         switch self {
         case .safeMoon: 100

@@ -1,6 +1,19 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ offline" : {
+
+    },
+    "%@: %@ away" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@ away"
+          }
+        }
+      }
+    },
     "+%@ production for every prestige, up to +%@" : {
       "localizations" : {
         "en" : {
@@ -380,7 +393,13 @@
     "Automatic taps are worth twice as much: a whole tap" : {
 
     },
+    "Autonomous Operation" : {
+
+    },
     "Avoid the direction that pulls the best miner out of its corner." : {
+
+    },
+    "Background Miner" : {
 
     },
     "Beat the whale in Hash Smash" : {
@@ -459,6 +478,9 @@
 
     },
     "Bonus Reward IV" : {
+
+    },
+    "Bonus Reward V" : {
 
     },
     "Boom Town" : {
@@ -619,6 +641,9 @@
     "Catch airdrops" : {
 
     },
+    "Catch an airdrop" : {
+
+    },
     "Catch Lightning when coins are close: they count double." : {
 
     },
@@ -695,6 +720,9 @@
       }
     },
     "Clear lines in Block Chain" : {
+
+    },
+    "Clear skies" : {
 
     },
     "Clear the tokens the goal asks for, and set off two specials." : {
@@ -799,6 +827,9 @@
 
     },
     "Compound Interest" : {
+
+    },
+    "Cool machined steel" : {
 
     },
     "Costs %lld points and ends your combo. Let it go." : {
@@ -1072,6 +1103,9 @@
     "Expert" : {
 
     },
+    "Extra quests" : {
+
+    },
     "Falling Into Place" : {
 
     },
@@ -1229,6 +1263,9 @@
     "Glinting facets all around" : {
 
     },
+    "Global Network" : {
+
+    },
     "Glossy" : {
 
     },
@@ -1272,6 +1309,9 @@
 
     },
     "Green" : {
+
+    },
+    "Green lights: the rigs are running" : {
 
     },
     "Grows fivefold every %lld seconds and crashes a little more often: it returns %lld%% of the bet on average, but its cash-outs pay %lld%% more coins." : {
@@ -1676,6 +1716,9 @@
     "Mine coins to add blocks to your chain, but never cross your own blocks." : {
 
     },
+    "Mine for %@ offline" : {
+
+    },
     "Miner" : {
 
     },
@@ -1773,6 +1816,9 @@
     "Night" : {
 
     },
+    "Night Shift" : {
+
+    },
     "No mistakes: no scams, no empty taps" : {
 
     },
@@ -1780,6 +1826,9 @@
 
     },
     "Node Network" : {
+
+    },
+    "None" : {
 
     },
     "Normal" : {
@@ -1836,6 +1885,9 @@
     "Overclocking" : {
 
     },
+    "Overnight Empire" : {
+
+    },
     "Own %@ %@" : {
       "localizations" : {
         "en" : {
@@ -1880,6 +1932,9 @@
 
     },
     "Permafrost" : {
+
+    },
+    "Perpetual Mining" : {
 
     },
     "Pick a machine, a token and a bet, then Spin. The reels that make a win light up, and the result shows your bet, the payout and the net." : {
@@ -2071,6 +2126,9 @@
       }
     },
     "Reach a combo of %lld" : {
+
+    },
+    "Reach a miner goal in %@" : {
 
     },
     "Reach an income per second" : {
@@ -2446,6 +2504,9 @@
     "Starter milestones" : {
 
     },
+    "Status Lights" : {
+
+    },
     "Stay near the middle early and keep the edges for a long chain." : {
 
     },
@@ -2681,6 +2742,9 @@
     "The whale" : {
 
     },
+    "Then time away pays %@" : {
+
+    },
     "Thick ice takes two hits to break." : {
 
     },
@@ -2712,6 +2776,9 @@
 
     },
     "Tireless robots that never stop mining." : {
+
+    },
+    "Titanium" : {
 
     },
     "To the Moon" : {
@@ -2961,6 +3028,9 @@
 
     },
     "Your own taps earn more, up to %@×." : {
+
+    },
+    "Your rigs, hard at work under the moon" : {
 
     },
     "Your taps" : {

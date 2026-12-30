@@ -42,7 +42,7 @@ struct TimeTests {
     }
 
     @Test func atFullEfficiencyTimeAwayPaysItsFullTimeUpToTheFiveMinutes() {
-        // 59 seconds is live play, 61 is time away; at full efficiency both pay their full time.
+        // At full efficiency time away pays its full time, up to the five minutes.
         for seconds in [59.0, 60, 61, 299, 300, 700] {
             var state = earner()
             state.advance(to: at(seconds))
@@ -57,7 +57,9 @@ struct TimeTests {
         #expect(report.credited == 2 * 3_600)
         #expect(report.wasCapped)
         #expect(report.offlineCap == 2 * 3_600)
-        #expect(approx(state.coins, 7_200 * 20))
+        // Two hours is a milestone, which multiplies what time away pays.
+        #expect(report.milestoneBonus == OfflineMilestone.autonomousOperation.bonus && report.share == report.milestoneBonus)
+        #expect(approx(state.coins, 7_200 * 20 * report.milestoneBonus))
 
         var long = earner(offlineHours: 72)
         let longResult = long.advance(to: at(30 * 3_600))
@@ -68,45 +70,67 @@ struct TimeTests {
 
     @Test func timeAwayPaysOnlyTheEfficiencyShare() throws {
         for level in 0...PowerUpID.offlineEfficiency.maxLevel {
-            var state = earner(offlineHours: 1, efficiency: level)
-            let result = state.advance(to: at(3_600))
+            var state = earner(offlineHours: 1.0 / 3, efficiency: level)
+            let result = state.advance(to: at(1_200))
             let report = try #require(result)
             let share = (5 + Double(level) / 2) / 100
-            #expect(approx(report.efficiency, share), "level \(level)")
-            // 20 coins a second for an hour, at the share.
-            #expect(approx(report.earned, 20 * 3_600 * share), "level \(level)")
+            #expect(approx(report.efficiency, share) && report.milestoneBonus == 1, "level \(level)")
+            // 20 coins a second for twenty minutes, at the share.
+            #expect(approx(report.earned, 20 * 1_200 * share), "level \(level)")
             #expect(approx(state.coins, report.earned), "level \(level)")
             #expect(approx(report.sources.reduce(0) { $0 + $1.coins }, report.earned), "level \(level)")
         }
         // Without any Offline Efficiency that is 5% of the income.
         var plain = GameState.make(miners: minersEarning(20))
-        plain.setOfflineMining(hours: 1)
-        let plainResult = plain.advance(to: at(3_600))
+        plain.setOfflineMining(hours: 1.0 / 3)
+        let plainResult = plain.advance(to: at(1_200))
         let plainReport = try #require(plainResult)
-        #expect(approx(plainReport.earned, 20 * 3_600 * 0.05))
+        #expect(approx(plainReport.earned, 20 * 1_200 * 0.05))
         // Without Offline Mining, the first five minutes away pay 5% of it.
         var none = GameState.make(miners: minersEarning(20))
         none.advance(to: at(600))
         #expect(approx(none.coins, 20 * 300 * 0.05))
     }
 
-    @Test func aGapUnderAMinuteIsLivePlayAndPaidInFullButTimeAwayPaysTheShare() {
+    @Test func timeInTheAppPaysInFullAndTimeAwayItsShareFromTheFirstSecond() {
         // 20 coins a second at a 5% share, with Offline Mining for ten minutes.
-        for seconds in [30.0, 59] {
-            var state = earner(offlineHours: 10.0 / 60, efficiency: 0)
-            state.advance(to: at(seconds))
-            #expect(approx(state.coins, 20 * seconds), "\(seconds)s") // Live play: all of it.
+        for seconds in [0.2, 30, 59] {
+            var open = earner(offlineHours: 10.0 / 60, efficiency: 0)
+            #expect(open.advance(to: at(seconds)) == nil)
+            #expect(approx(open.coins, 20 * seconds, tolerance: 1e-5), "\(seconds)s") // The app stayed open: all of it.
+            #expect(open.stats.earnedOffline == 0)
         }
-        for seconds in [60.0, 61, 200, 600, 700] {
-            var state = earner(offlineHours: 10.0 / 60, efficiency: 0)
-            state.advance(to: at(seconds))
-            #expect(approx(state.coins, 20 * min(seconds, 10 * 60) * 0.05), "\(seconds)s") // Time away: 5%.
+        for seconds in [0.2, 30, 59, 60, 61, 200, 600, 700] {
+            var away = earner(offlineHours: 10.0 / 60, efficiency: 0)
+            let report = away.advance(to: at(seconds), wasAway: true)
+            #expect(approx(away.coins, 20 * min(seconds, 10 * 60) * 0.05, tolerance: 1e-5), "\(seconds)s") // Away: 5%.
+            #expect(approx(away.stats.earnedOffline, away.coins) && away.stats.earnedFromIdle == 0)
+            #expect((report != nil) == (seconds >= 60)) // Reported from a minute.
+        }
+        // A gap of a minute or more counts as time away even if the app never noticed.
+        var slept = earner(offlineHours: 10.0 / 60, efficiency: 0)
+        #expect(slept.advance(to: at(60)) != nil)
+        #expect(approx(slept.coins, 20 * 60 * 0.05))
+    }
+
+    @Test func aLongerAbsenceNeverPaysLess() {
+        for hours in [0, 0.1, 0.4, 0.5, 2, 8, 24, 72] {
+            for efficiency in [0, 30, 190] {
+                var last = 0.0
+                for seconds in [1.0, 10, 30, 59, 60, 61, 120, 299, 300, 301, 1_200, 1_800, 3_600, 7_200, 28_800, 86_400, 259_200, 400_000] {
+                    var state = earner(offlineHours: hours, efficiency: efficiency)
+                    state.boost = Boost(multiplier: 7, endsAt: at(45))
+                    state.advance(to: at(seconds), wasAway: true)
+                    #expect(state.coins >= last, "\(hours) h at level \(efficiency), \(seconds) s")
+                    last = state.coins
+                }
+            }
         }
     }
 
     @Test func efficiencyAppliesToABullRunToo() throws {
         // A Bull Run that ends after a minute pays its extra at 30% too, like the rest.
-        var inside = earner(offlineHours: 0.5, efficiency: 50) // 30%
+        var inside = earner(offlineHours: 1.0 / 3, efficiency: 50) // 30%
         inside.boost = Boost(multiplier: 7, endsAt: at(60))
         let insideResult = inside.advance(to: at(600))
         let insideReport = try #require(insideResult)
@@ -114,7 +138,7 @@ struct TimeTests {
         #expect(approx(insideReport.earned, insideEarned))
         #expect(approx(insideReport.sources.reduce(0) { $0 + $1.coins }, insideReport.earned))
         // One that runs on for five minutes.
-        var long = earner(offlineHours: 0.5, efficiency: 50)
+        var long = earner(offlineHours: 1.0 / 3, efficiency: 50)
         long.boost = Boost(multiplier: 7, endsAt: at(300))
         let longResult = long.advance(to: at(600))
         let longReport = try #require(longResult)
@@ -190,7 +214,7 @@ struct TimeTests {
     }
 
     @Test func boostsCountTowardTimeAwayToo() throws {
-        var state = earner(offlineHours: 0.5)
+        var state = earner(offlineHours: 1.0 / 3)
         state.boost = Boost(multiplier: 7, endsAt: at(60))
         let result = state.advance(to: at(600))
         let report = try #require(result)

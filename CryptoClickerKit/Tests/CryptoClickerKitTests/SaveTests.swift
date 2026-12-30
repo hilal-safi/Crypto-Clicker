@@ -274,7 +274,7 @@ struct SaveTests {
         }
         // From version 18 on, levels are saved as they are.
         #expect(try decode(#"{"version": 18, "powerUps": {"offlineEfficiency": 29}}"#).offlineEfficiency == 0.195)
-        #expect(GameState.saveVersion == 18)
+        #expect(GameState.saveVersion == 19)
     }
 
     /// The time away an earlier version's limit becomes: the same, or a little more where the levels

@@ -19,13 +19,17 @@ struct TokensPage: View {
             let quote = market.quote(token)
             return total + quote.price / max(1 + quote.change, 1e-9) * Double(game.tokenCount(token))
         }
+        // What selling them all would pay, each less its own fee.
+        let sale = TokenID.allCases.reduce(0.0) {
+            $0 + (market.quote($1).price * Double(game.tokenCount($1)) * game.marketSellRate(of: $1)).rounded()
+        }
         VStack(spacing: 12) {
             WalletSummary(holdings: holdings, dayChange: holdings - dayAgo, dayAgo: dayAgo,
-                          sale: (holdings * game.marketSellRate).rounded(),
+                          sale: sale,
                           feeText: game.marketSellRate < 1
                             ? "Selling costs a \(CoinFormat.percent(1 - game.marketSellRate)) fee"
                             : "No selling fee (Market Insider)",
-                          portfolio: game.portfolio(at: .now), stats: game.stats)
+                          portfolio: game.portfolio(at: market.date), stats: game.stats)
             MarketGuide(isExpanded: Binding(get: { showsGuide ?? (game.stats.totalTokensBought == 0) },
                                             set: { showsGuide = $0 }),
                         feeShare: 1 - game.marketSellRate)
@@ -39,8 +43,8 @@ struct TokensPage: View {
             ForEach(TokenID.allCases) { token in
                 let quote = market.quote(token)
                 TokenMarketRow(token: token, quote: quote, owned: game.tokenCount(token),
-                               affordable: Int(min((game.coins / max(1, quote.price)).rounded(.down), 1_000_000)),
-                               saleRate: game.marketSellRate, quantity: quantity)
+                               affordable: game.maxAffordableTokens(token, at: market.date),
+                               saleRate: game.marketSellRate(of: token), quantity: quantity)
             }
             if !game.recentTrades.isEmpty {
                 RecentTradesCard(trades: game.recentTrades)
@@ -114,7 +118,7 @@ private struct MarketGuide: View {
                 point("gamecontroller.fill", "Prices are simulated. No real money is involved.")
                 point("clock.arrow.2.circlepath", "Prices move every five minutes, and with the news.")
                 if feeShare > 0 {
-                    point("arrow.up.right", "Buy low, sell high. Selling costs a \(CoinFormat.percent(feeShare)) fee.")
+                    point("arrow.up.right", "Buy low, sell high. Selling costs a \(CoinFormat.percent(feeShare)) fee, except Tether.")
                 } else {
                     point("arrow.up.right", "Buy low, sell high. No selling fee with Market Insider.")
                 }

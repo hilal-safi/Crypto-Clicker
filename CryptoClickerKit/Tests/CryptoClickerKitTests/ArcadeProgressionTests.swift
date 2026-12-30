@@ -273,8 +273,12 @@ struct ArcadeProgressionTests {
         // Every star unlocks the Mine looks stars unlock; the ones prestiges unlock need prestiges
         // too (Unlock Every Look counts them).
         let stars = game.earnedAchievementTiers
-        #expect(MineLooks.all.filter { $0.prestigesNeeded == nil }.allSatisfy { $0.isUnlocked(stars: stars, prestiges: 0) })
+        #expect(MineLooks.all.filter { if case .stars = $0.unlock { true } else { false } }
+            .allSatisfy { $0.isUnlocked(by: LookProgress(stars: stars)) })
         #expect(!CoinFinish.allCases.allSatisfy(game.isUnlocked) && !game.hasEveryLook)
+        // The offline milestones' three need Offline Mining.
+        game.debugAddOfflineMining(hours: 8)
+        #expect(MineLooks.all.filter { $0.prestigesNeeded == nil }.allSatisfy { $0.isUnlocked(by: game.lookProgress) })
         game.debugCountPrestiges(MineLooks.lastPrestigeMilestone)
         #expect(CoinFinish.allCases.allSatisfy(game.isUnlocked) && CoinRim.allCases.allSatisfy(game.isUnlocked))
         #expect(game.hasEveryLook)

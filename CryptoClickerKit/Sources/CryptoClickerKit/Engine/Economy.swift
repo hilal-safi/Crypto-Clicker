@@ -534,21 +534,27 @@ extension GameState {
     /// minutes the game starts with.
     public var timeAwayLimit: TimeInterval { max(offlineCap, Tuning.baseAwayTime) }
 
-    /// The share of the income that time away pays, from 0.05 up to 1: 5%, and 0.5% more for
-    /// each level of Offline Efficiency.
+    /// The share of the income that Offline Efficiency makes time away pay, from 0.05 up to 1: 5%,
+    /// and 0.5% more for each level.
     public var offlineEfficiency: Double {
         Tuning.offlineEfficiencyPercent(level: powerUpLevel(.offlineEfficiency)) / 100
     }
 
-    /// The seconds of full-rate income that `away` seconds pay now (see `Tuning.awayPaidSeconds`).
+    /// The share of the income time away pays: Offline Efficiency's, times what the offline
+    /// milestone reached multiplies it by (`offlineBonus`), so it can pass 1 late in the game.
+    public var awayShare: Double { offlineEfficiency * offlineBonus }
+
+    /// The seconds of full-rate income that `away` seconds of time away pay now.
     public func paidAwaySeconds(_ away: TimeInterval) -> TimeInterval {
-        Tuning.awayPaidSeconds(away, efficiency: offlineEfficiency)
+        Tuning.awayPaidSeconds(away, share: awayShare)
     }
 
     /// Price of the next Offline Mining level, or `nil` once it is at the maximum.
-    public var offlineMiningPrice: Double? {
-        guard offlineMiningLevel < Tuning.offlineMiningMaxLevel else { return nil }
-        return Self.wholePrice(Self.offlineMiningShopPrice(level: offlineMiningLevel + 1) * difficulty.costMultiplier)
+    public var offlineMiningPrice: Double? { offlineMiningPrice(levels: 1) }
+
+    /// What Offline Mining's `level` costs in this game (moved by the difficulty).
+    func offlineMiningPrice(level: Int) -> Double {
+        Self.wholePrice(Self.offlineMiningShopPrice(level: level) * difficulty.costMultiplier)
     }
 
     // MARK: Airdrops
@@ -606,7 +612,8 @@ extension GameState {
     /// Daily quest and streak rewards: Lucky Streak doubles them.
     public var dailyRewardMultiplier: Double { hasPerk(.luckyStreak) ? 2 : 1 }
 
-    /// Share of a sale kept by the market: Market Insider removes the fee.
+    /// The share of a sale kept after the market's usual fee, which Market Insider removes. See
+    /// `marketSellRate(of:)` for one token's.
     public var marketSellRate: Double { hasPerk(.marketInsider) ? 1 : 1 - Tuning.marketSellFee }
 
     /// Idle income without temporary boosts.

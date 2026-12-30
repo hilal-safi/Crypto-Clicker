@@ -280,7 +280,7 @@ extension Goal.Kind {
     /// Where tapping the goal goes, for VoiceOver.
     var destination: String {
         switch self {
-        case .miner, .milestone, .upgrade, .prestige: String(localized: "Opens the Shop")
+        case .miner, .milestone, .upgrade, .offline, .prestige: String(localized: "Opens the Shop")
         case .game, .arcadeRank, .tokenSwap: String(localized: "Opens the Arcade")
         case .achievement: String(localized: "Opens the achievements")
         }
@@ -291,6 +291,7 @@ extension Goal.Kind {
         case .miner: "cpu.fill"
         case .milestone: "arrow.up.right.circle.fill"
         case .upgrade: "sparkles"
+        case .offline: "moon.zzz.fill"
         case .game: "gamecontroller.fill"
         case .achievement: "trophy.fill"
         case .arcadeRank: "star.circle.fill"
@@ -304,6 +305,7 @@ extension Goal.Kind {
         case .miner: .blue
         case .milestone: .orange
         case .upgrade: .purple
+        case .offline: Color(red: 0.36, green: 0.34, blue: 0.84)
         case .game: Theme.arcadeButton
         case .achievement: Color(red: 0.85, green: 0.6, blue: 0.0)
         case .arcadeRank: .pink
@@ -351,6 +353,25 @@ private struct DailyPage: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .rowCard()
+        // Small ones after the day's three, for as long as the player keeps playing.
+        if let extra = game.daily.extraQuest {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline) {
+                    Label("Extra Quest", systemImage: "scroll")
+                        .font(.headline)
+                    Spacer()
+                    if game.daily.extraQuestsDone > 0 {
+                        Text("\(game.daily.extraQuestsDone) done today")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                    }
+                }
+                QuestRow(quest: extra, progress: game.progress(of: extra),
+                         reward: extra.reward.text(in: game, income: game.rewardIncome(for: extra)), claimsItself: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .rowCard()
+        }
         if let challenge = game.dailyChallenge(today: today) {
             let canPlay = !challenge.isComplete && challenge.kind.game.map(game.isUnlocked) == true
             ChallengeCard(challenge: challenge, weekCount: game.challengesCompleted(inWeekOf: today),
@@ -489,6 +510,8 @@ private struct QuestRow: View {
     let quest: Quest
     let progress: Double
     let reward: String
+    /// Pays by itself when it's done, so there's nothing to press.
+    var claimsItself = false
     @Environment(GameStore.self) private var store
     @AppStorage(Preferences.hapticsKey) private var haptics = true
     @State private var claims = 0
@@ -541,7 +564,7 @@ private struct QuestRow: View {
                     .font(.title2)
                     .foregroundStyle(.green)
                     .accessibilityLabel("Claimed")
-            } else if isComplete {
+            } else if isComplete && !claimsItself {
                 Button("Claim") {
                     store.claimQuest(quest)
                     claims += 1

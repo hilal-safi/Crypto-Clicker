@@ -167,9 +167,9 @@ struct SettingsView: View {
     /// The Mine tab's looks, each opening its picker. A look that's locked again (after a reset)
     /// shows as the one it falls back to.
     private func looksSection(_ game: GameState) -> some View {
-        let stars = game.earnedAchievementTiers
-        let prestiges = game.stats.prestiges
-        let unlocked = MineLooks.all.filter { $0.isUnlocked(stars: stars, prestiges: prestiges) }.count
+        let progress = game.lookProgress
+        let stars = progress.stars
+        let unlocked = MineLooks.all.filter { $0.isUnlocked(by: progress) }.count
         let shownFinish = game.shown(finish)
         var note = "\(unlocked) of \(MineLooks.all.count) unlocked."
         if let next = MineLooks.nextStarUnlock(after: stars) {
@@ -214,7 +214,7 @@ struct SettingsView: View {
                 LabeledContent(LookKind.background.title, value: backgroundsSummary(game))
             }
         } header: {
-            SettingsHeader("Looks", info: "Achievement stars and prestiges unlock looks. They change nothing else.")
+            SettingsHeader("Looks", info: "Achievement stars, prestiges and Offline Mining unlock looks. They change nothing else.")
         } footer: {
             SettingsNote(note)
         }

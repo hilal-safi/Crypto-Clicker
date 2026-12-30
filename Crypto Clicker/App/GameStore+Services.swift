@@ -41,7 +41,7 @@ extension GameStore {
 
     // MARK: Apple Health
 
-    /// Asks for Health access and starts rewarding steps. Steps unlock after 2,000 taps.
+    /// Asks for Health access and starts rewarding steps, once enough taps have unlocked them.
     func connectSteps() async {
         guard game.areStepsUnlocked, !game.steps.isConnected else { return }
         do {
@@ -119,7 +119,7 @@ extension GameStore {
         // projects exactly what the phone will credit (up to the offline cap) when it next opens.
         // The once-a-minute refresh only corrects drift, so it waits for the watch app to read it;
         // purchases, taps and other changes go straight to an open watch app.
-        watch.send(game.watchSnapshot(at: now), live: force)
+        watch.send(game.watchSnapshot(at: now, isOpen: isInForeground), live: force)
     }
 
     // MARK: Widgets and the Live Activity

@@ -3,13 +3,16 @@ import CryptoClickerKit
 
 /// What the player owns, under the coin, in two slim cards with no titles: miners and power-ups
 /// (tapping opens the Shop), and crypto tokens (tapping opens the Shop's tokens), which share their
-/// row with the goals button (a fifth of it). Each card appears once there is something to show, so
-/// a new game's home screen stays simple.
+/// row with the goals button (a fifth of it). Until the first token is bought, that row shows the
+/// next goal. Each card appears once there is something to show, so a new game's home screen stays
+/// simple.
 struct InventoryStrip: View {
     let game: GameState
     let market: MarketBoard
     let openShop: () -> Void
     let openTokens: () -> Void
+    /// Opens where a goal is worked toward.
+    let openGoal: (Goal.Kind) -> Void
     /// Opens the goals pop-up.
     let openGoals: () -> Void
 
@@ -75,7 +78,7 @@ struct InventoryStrip: View {
                         }
                     }
                     if efficiencyLevel > 0 {
-                        InventoryChip(count: CoinFormat.percent(game.offlineEfficiency)) {
+                        InventoryChip(count: CoinFormat.percent(game.awayShare)) {
                             symbol("gauge.with.dots.needle.67percent", color: .indigo)
                         }
                     }
@@ -110,7 +113,8 @@ struct InventoryStrip: View {
         }
     }
 
-    /// The tokens held, or before there are any, a button to the Shop's tokens.
+    /// The tokens held; before the first is ever bought, the next goal; or a button to the Shop's
+    /// tokens.
     @ViewBuilder
     private func tokensCard(_ tokens: [TokenID]) -> some View {
         let scale = Self.scale
@@ -125,6 +129,8 @@ struct InventoryStrip: View {
                     }
                 }
             }
+        } else if game.stats.totalTokensBought == 0, let goal = game.featuredGoal {
+            NextGoalCard(goal: goal, scale: scale) { openGoal(goal.kind) }
         } else {
             Button(action: openTokens) {
                 HStack(spacing: 10 * scale) {
@@ -158,7 +164,7 @@ struct InventoryStrip: View {
     private func minersLabel(_ miners: [MinerID]) -> String {
         var parts = miners.map { "\(game.owned($0)) \($0.name)" }
         if game.offlineMiningLevel > 0 {
-            parts.append("Offline Mining \(CoinFormat.timeLimit(game.offlineCap)) at \(CoinFormat.percent(game.offlineEfficiency))")
+            parts.append("Offline Mining \(CoinFormat.timeLimit(game.offlineCap)) at \(CoinFormat.percent(game.awayShare))")
         }
         if PowerUpID.allCases.contains(where: { $0.isCombo && game.powerUpLevel($0) > 0 }) {
             parts.append("combos up to \(CoinFormat.multiplier(game.comboMaxMultiplier))")
@@ -170,6 +176,46 @@ struct InventoryStrip: View {
 
     private func tokensLabel(_ tokens: [TokenID], value: Double) -> String {
         "Crypto worth \(CoinFormat.short(value)) coins: " + tokens.map { "\(game.tokenCount($0)) \($0.name)" }.joined(separator: ", ")
+    }
+}
+
+/// The goal closest to done, with how far along it is: tapping it opens where it's done.
+private struct NextGoalCard: View {
+    let goal: Goal
+    let scale: CGFloat
+    let action: () -> Void
+
+    var body: some View {
+        let isReady = goal.progress >= 1
+        let color = isReady ? Theme.gain : Theme.accent
+        Button(action: action) {
+            HStack(spacing: 10 * scale) {
+                VStack(alignment: .leading, spacing: 5 * scale) {
+                    Text(goal.title)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    ProgressView(value: goal.progress)
+                        .tint(color)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(color)
+            }
+            .padding(.horizontal, 14 * scale)
+            .padding(.vertical, 9 * scale)
+            .frame(maxHeight: .infinity)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18 * scale))
+        .animation(.smooth, value: goal.progress)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Next goal: \(goal.title)")
+        .accessibilityValue(isReady ? String(localized: "ready") : CoinFormat.percent((goal.progress * 100).rounded(.down) / 100))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, action)
     }
 }
 

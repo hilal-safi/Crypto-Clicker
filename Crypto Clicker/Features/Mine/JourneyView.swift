@@ -1,8 +1,8 @@
 import SwiftUI
 import CryptoClickerKit
 
-/// Every first in this game, oldest first: the first of each miner, Offline Mining, each game
-/// unlocked, every thousandfold of coins mined and the first prestige, with how long after the
+/// Every first in this game, oldest first: the first of each miner, Offline Mining and each of its
+/// milestones, each game unlocked, every thousandfold of coins mined and the first prestige, with how long after the
 /// start each one came. A record of how the game was actually paced.
 struct JourneyView: View {
     @Environment(GameStore.self) private var store

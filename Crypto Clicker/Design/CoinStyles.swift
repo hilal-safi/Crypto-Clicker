@@ -97,6 +97,8 @@ struct CoinRimView: View {
             ticker(side: side, time: time)
         case .plasma:
             plasma(side: side, time: time)
+        case .statusLights:
+            statusLights(side: side, time: time)
         case .moonOrbit:
             moonOrbit(side: side, time: time)
         case .corona:
@@ -126,6 +128,34 @@ struct CoinRimView: View {
         var path = Path(CGRect(origin: .zero, size: size))
         path.addPath(hole)
         return path
+    }
+
+    /// A ring of small green lights, like the ones on a server rack: each blinks at its own pace, and
+    /// a brighter one runs around them.
+    private func statusLights(side: CGFloat, time: Double) -> some View {
+        Canvas { context, size in
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let radius: CGFloat = side * 0.535
+            let green = Color(red: 0.25, green: 1, blue: 0.45)
+            let count = 28
+            let lead = (time * 9).truncatingRemainder(dividingBy: Double(count))
+            context.stroke(Self.circle(center, radius), with: .color(.black.opacity(0.35)), lineWidth: side * 0.04)
+            for light in 0..<count {
+                let angle: CGFloat = CGFloat(light) / CGFloat(count) * 2 * .pi - .pi / 2
+                let point = Self.point(on: center, radius: radius, angle: angle)
+                // Each has its own rhythm; the leader and the two behind it shine.
+                let pace = 1.3 + Double((light * 7) % 5) * 0.45
+                let blink = sin(time * pace + Double(light) * 1.9) > -0.35 ? 0.75 : 0.2
+                let behind = (lead - Double(light) + Double(count)).truncatingRemainder(dividingBy: Double(count))
+                let strength = max(blink, behind < 3 ? 1 - behind * 0.2 : 0)
+                let dot: CGFloat = side * 0.021
+                context.fill(Self.circle(point, dot * 1.9),
+                             with: .radialGradient(Gradient(colors: [green.opacity(0.55 * strength), green.opacity(0)]),
+                                                   center: point, startRadius: 0, endRadius: dot * 1.9))
+                context.fill(Self.circle(point, dot * 0.62), with: .color(green.opacity(0.25 + 0.75 * strength)))
+            }
+        }
+        .frame(width: side * 1.2, height: side * 1.2)
     }
 
     /// Three sparks chasing each other around the edge, each with a short tail.

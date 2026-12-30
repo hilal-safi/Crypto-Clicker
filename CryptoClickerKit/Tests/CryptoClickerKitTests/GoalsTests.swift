@@ -52,11 +52,11 @@ struct GoalsTests {
     @Test func prestigeGoalsFollowTheShopsSuggestion() throws {
         let cube = { (points: Double) in points * points * points * Tuning.prestigeScale }
         var game = GameState.make()
-        #expect(game.prestigePointsToRecommend == 10)
-        game.stats.lifetimeCoins = cube(5)
-        game.stats.runCoins = cube(5)
+        #expect(game.prestigePointsToRecommend == 8)
+        game.stats.lifetimeCoins = cube(4)
+        game.stats.runCoins = cube(4)
         let partway = try #require(goal(.prestige, in: game))
-        #expect(partway.title == "A prestige worth 10 points")
+        #expect(partway.title == "A prestige worth 8 points")
         #expect(abs(partway.progress - 0.5) < 1e-9)
         game.stats.lifetimeCoins = cube(12)
         game.stats.runCoins = cube(12)
@@ -64,12 +64,12 @@ struct GoalsTests {
         let ready = try #require(goal(.prestige, in: game))
         #expect(ready.title == "Prestige for 12 points")
         #expect(ready.progress == 1)
-        // With points already held, the suggestion asks for more: 30 points add 150%, so half as
-        // fast again is +275%, which takes 61 points (past 50 they count with their square root).
+        // With points already held, the suggestion asks for more: 30 points add 150%, so 40%
+        // faster is +250%, which takes 50 points.
         var later = GameState.make()
         later.prestigePoints = 30
-        #expect(later.prestigePointsToRecommend == 31)
-        #expect(later.prestigeGain(61) >= 2.75 && later.prestigeGain(60) < 2.75)
+        #expect(later.prestigePointsToRecommend == 20)
+        #expect(later.prestigeGain(50) >= 2.5 - 1e-9 && later.prestigeGain(49) < 2.5)
     }
 
     @Test func theMineTabShowsTheRunsClosestGoalOrTheSuggestedPrestige() throws {

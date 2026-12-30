@@ -102,7 +102,66 @@ extension GameState {
         daily.daysIssued = daily.daysIssued.addingCount(1)
         daily.quests = makeQuests(for: today, canWalk: canWalk)
         daily.questDay = today
+        daily.extraQuest = nil
+        daily.extraQuestsDone = 0
         return paid
+    }
+
+    // MARK: Extra quests
+
+    /// Whether the day's three quests have all been claimed, so extra ones come.
+    public var hasClaimedTodaysQuests: Bool { !daily.quests.isEmpty && daily.quests.allSatisfy(\.isClaimed) }
+
+    /// Brings a small extra quest once the day's three are claimed, pays it by itself when it's
+    /// done and brings the next, for as long as the player keeps playing. Returns what was done, for
+    /// its banner. Cheap enough to run on every tick.
+    @discardableResult
+    public mutating func refreshExtraQuest(at now: Date) -> ExtraQuestPayout? {
+        guard hasClaimedTodaysQuests, let day = daily.questDay else { return nil }
+        guard let quest = daily.extraQuest else {
+            daily.extraQuest = makeExtraQuest(for: day)
+            return nil
+        }
+        guard isComplete(quest) else { return nil }
+        let payout = pay(quest.reward, as: .extraQuest, income: rewardIncome(for: quest), at: now)
+        daily.extraQuestsDone = daily.extraQuestsDone.addingCount(1)
+        let next = makeExtraQuest(for: day)
+        daily.extraQuest = next
+        return ExtraQuestPayout(quest: quest, payout: payout, next: next)
+    }
+
+    /// The day's next extra quest: something for the Mine tab and something in an arcade game that's
+    /// unlocked by turns, never the same twice in a row. Picked the same way however often it's made.
+    func makeExtraQuest(for day: String) -> Quest {
+        let number = daily.extraQuestsDone
+        var rng = SeededGenerator(seed: StableHash.mix(StableHash.of("extra-\(number)-" + day), StableHash.of(created)))
+        let games = eligibleQuestKinds(canWalk: false).filter { $0.game.map { !$0.isCasino } == true }
+        var kinds: [QuestKind] = [.tapCoin, .buyMiners, .earnCoins] + (areAirdropsUnlocked ? [.catchAirdrops] : [])
+        if number % 2 == 1 && !games.isEmpty { kinds = games }
+        if kinds.count > 1, let last = daily.extraQuest?.kind { kinds.removeAll { $0 == last } }
+        let kind = kinds.randomElement(using: &rng) ?? .tapCoin
+        return Quest(kind: kind, target: extraQuestTarget(kind), baseline: questMetric(kind),
+                     reward: .coins(seconds: Tuning.extraQuestSeconds * earlyDailyShare))
+    }
+
+    /// What an extra quest asks for: a minute or three of play, less than any of the day's quests.
+    func extraQuestTarget(_ kind: QuestKind) -> Double {
+        switch kind {
+        case .tapCoin: 150
+        case .buyMiners, .spinSlots: 5
+        case .winBlackjack, .winPoker, .cashOutMoon, .sellTokens: 2
+        case .earnCoins: Self.roundTarget(600 * rewardIncome)
+        case .catchAirdrops, .winTokenSwapLevels, .reach2048Goals: 1
+        case .walkSteps: 500
+        case .clearLines: 5
+        case .eatSnakeCoins: 8
+        case .breakBricks: 15
+        case .popBubbles: 20
+        case .score2048: 1_500
+        case .hitPumpCoins, .shootInvaders: 25
+        case .matchTokens: 60
+        case .clearPumpRounds: 2
+        }
     }
 
     // MARK: Reward caps
@@ -156,9 +215,10 @@ extension GameState {
     /// After a prestige the new run earns far less: unfinished quests whose target was sized by
     /// income (earn so many coins) get a target sized for the new run, keeping how far along they
     /// were, and token rewards not yet claimed are made the size the new run's income would make
-    /// them, so tokens from the old run's income can't be sold into the new one. `previousIncome`
-    /// is the income before the prestige.
-    mutating func rescaleQuestsForNewRun(previousIncome: Double) {
+    /// them, so tokens from the old run's income can't be sold into the new one. An extra quest is
+    /// made again. `previousIncome` and `previousTokenScale` are from before the prestige.
+    mutating func rescaleQuestsForNewRun(previousIncome: Double, previousTokenScale: Double) {
+        daily.extraQuest = nil
         let ratio = previousIncome > 0 ? min(rewardIncome / previousIncome, 1) : 1
         for index in daily.quests.indices where !daily.quests[index].isClaimed {
             let quest = daily.quests[index]
@@ -168,7 +228,7 @@ extension GameState {
                 daily.quests[index] = quest.restarted(target: target, baseline: questMetric(.earnCoins) - done)
             }
             if case .tokens(let token, let count) = quest.reward {
-                let worth = Double(count) * token.price * ratio
+                let worth = Double(count) * token.price * previousTokenScale * ratio
                 daily.quests[index].reward = tokenReward(worth: worth) ?? .coins(seconds: 1_800)
             }
         }
@@ -237,11 +297,14 @@ extension GameState {
         }
     }
 
-    /// Tokens worth about `value` coins at list price: the priciest kind that still makes five.
+    /// Tokens worth about `value` coins at their usual price: the priciest kind that still makes
+    /// five. Nil (for coins instead) when that's too little for five of the cheapest, or so much
+    /// that even `Tuning.tokenRewardLimit` of the dearest fall short.
     func tokenReward(worth value: Double) -> QuestReward? {
-        guard let token = TokenID.allCases.last(where: { $0.price * 5 <= value }) else { return nil }
-        let count = Int(min(max((value / token.price).rounded(.down), 5), 500))
-        return .tokens(token, count)
+        guard let token = TokenID.allCases.last(where: { tokenPrice($0) * 5 <= value }) else { return nil }
+        let count = (value / tokenPrice(token) + 1e-9).rounded(.down)
+        guard count <= Double(Tuning.tokenRewardLimit) else { return nil }
+        return .tokens(token, max(5, Int(count)))
     }
 
     /// Pays a finished quest once.

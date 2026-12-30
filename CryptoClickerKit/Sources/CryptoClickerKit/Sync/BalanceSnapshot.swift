@@ -14,9 +14,10 @@ public struct BalanceSnapshot: Codable, Hashable, Sendable {
     public var boostEndsAt: Date?
     /// The Offline Mining limit (0 until the power-up is bought).
     public var offlineCap: TimeInterval
-    /// The share of the income paid for time away (Offline Efficiency), 0 to 1.
+    /// The share of the income paid for time away: Offline Efficiency's, times what the offline
+    /// milestones multiply it by (`GameState.awayShare`), so it can pass 1.
     public var offlineEfficiency: Double
-    /// That share as a percent: "5%", "12%", "100%" (or "12.5%" from an older save).
+    /// That share as a percent: "5%", "12.5%", "300%".
     public var offlineEfficiencyText: String { CoinFormat.percent(awayShare) }
     /// The coin's finish, picked in Settings.
     public var finish: CoinFinish
@@ -36,7 +37,7 @@ public struct BalanceSnapshot: Codable, Hashable, Sendable {
         self.anchor = anchor
     }
 
-    /// How long the miners keep earning once the game clock stops: a minute, or the Offline
+    /// How long the miners keep earning once the game clock stops: five minutes, or the Offline
     /// Mining limit.
     public var miningTime: TimeInterval { max(offlineCap, Tuning.baseAwayTime) }
 
@@ -54,14 +55,12 @@ public struct BalanceSnapshot: Codable, Hashable, Sendable {
         return income
     }
 
-    /// The share of the income time away pays, from 0 to 1.
-    public var awayShare: Double { min(max(0, offlineEfficiency), 1) }
+    /// The share of the income time away pays.
+    public var awayShare: Double { max(0, offlineEfficiency) }
 
     /// What the miners pay a second while the game is closed: the income at the share time away
-    /// pays (in full for the first minute, which counts as play).
-    public func paidIncome(at now: Date) -> Double {
-        income(at: now) * (now.timeIntervalSince(anchor) < Tuning.awayThreshold ? 1 : awayShare)
-    }
+    /// pays.
+    public func paidIncome(at now: Date) -> Double { income(at: now) * awayShare }
 
     /// What the miners pay a second while the game is closed, the Bull Run left out: the income at
     /// the share time away pays.
@@ -99,17 +98,21 @@ public struct BalanceSnapshot: Codable, Hashable, Sendable {
         return dates
     }
 
-    /// The balance `seconds` after the game clock stopped at `anchor` with `coins`: the income for
-    /// the time the miners keep earning (a gap under a minute is live play, paid in full; a longer
-    /// one pays `offlineEfficiency` of it), and a Bull Run's extra for as long as it lasted.
+    /// The balance at `now`, when the game clock stopped at `anchor` with `coins`: `offlineEfficiency`
+    /// of the income for the time the miners keep earning, and of a Bull Run's extra for as long as
+    /// it lasted. If the game was open when it said so (`isOpen`, from the phone to the watch), it
+    /// earns in full until its next update is due, a minute later, with a minute to spare.
     static func projected(coins: Double, income: Double, boostIncome: Double, boostEndsAt: Date?,
-                          offlineCap: TimeInterval, offlineEfficiency: Double = 1, anchor: Date,
+                          offlineCap: TimeInterval, offlineEfficiency: Double = 1, isOpen: Bool = false, anchor: Date,
                           at now: Date) -> Double {
         let elapsed = min(max(0, now.timeIntervalSince(anchor)), max(offlineCap, Tuning.baseAwayTime))
         var boosted = 0.0
         if let boostEndsAt { boosted = min(elapsed, max(0, boostEndsAt.timeIntervalSince(anchor))) }
-        let share = elapsed < Tuning.awayThreshold ? 1 : min(max(0, offlineEfficiency), 1)
-        return coins + (income * elapsed + boostIncome * boosted) * share
+        let share = max(0, offlineEfficiency)
+        let live = isOpen ? min(elapsed, 2 * Tuning.awayThreshold) : 0
+        let liveBoosted = min(boosted, live)
+        return coins + income * (live + (elapsed - live) * share)
+            + boostIncome * (liveBoosted + (boosted - liveBoosted) * share)
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -151,6 +154,6 @@ extension GameState {
         return BalanceSnapshot(coins: coins, income: rates.normal,
                                boostIncome: boost == nil ? 0 : rates.boosted - rates.normal,
                                boostEndsAt: boost?.endsAt, offlineCap: offlineCap,
-                               offlineEfficiency: offlineEfficiency, finish: finish, anchor: lastUpdate)
+                               offlineEfficiency: awayShare, finish: finish, anchor: lastUpdate)
     }
 }

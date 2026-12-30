@@ -12,6 +12,8 @@ public struct Journey: Codable, Equatable, Sendable {
     public internal(set) var games: [MiniGame: Date] = [:]
     /// The first Offline Mining level.
     public internal(set) var offlineMining: Date?
+    /// Each offline milestone (30 minutes, 2 hours, 8 hours...), from version 19.
+    public internal(set) var offlineMilestones: [OfflineMilestone: Date] = [:]
     /// When lifetime coins first reached each power of a thousand: 1 for a thousand, 2 for a
     /// million, 3 for a billion, and so on.
     public internal(set) var coins: [Int: Date] = [:]
@@ -35,7 +37,7 @@ public struct Journey: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case miners, games, offlineMining, coins, firstPrestige, since
+        case miners, games, offlineMining, offlineMilestones, coins, firstPrestige, since
     }
 
     public init(from decoder: Decoder) throws {
@@ -45,6 +47,7 @@ public struct Journey: Codable, Equatable, Sendable {
         let savedGames: [String: Date] = c.value(.games, default: [:])
         games = Dictionary(uniqueKeysWithValues: savedGames.compactMap { key, date in MiniGame(rawValue: key).map { ($0, date) } })
         offlineMining = c.value(.offlineMining, default: nil)
+        offlineMilestones = c.enumKeyed(.offlineMilestones, as: OfflineMilestone.self)
         let savedCoins: [String: Date] = c.value(.coins, default: [:])
         coins = Dictionary(uniqueKeysWithValues: savedCoins.compactMap { key, date in
             Int(key).flatMap { (1...30).contains($0) ? ($0, date) : nil }
@@ -58,6 +61,7 @@ public struct Journey: Codable, Equatable, Sendable {
         try c.encode(Dictionary(uniqueKeysWithValues: miners.map { ($0.key.rawValue, $0.value) }), forKey: .miners)
         try c.encode(Dictionary(uniqueKeysWithValues: games.map { ($0.key.rawValue, $0.value) }), forKey: .games)
         try c.encodeIfPresent(offlineMining, forKey: .offlineMining)
+        if !offlineMilestones.isEmpty { try c.encode(offlineMilestones.stringKeyed, forKey: .offlineMilestones) }
         try c.encode(Dictionary(uniqueKeysWithValues: coins.map { (String($0.key), $0.value) }), forKey: .coins)
         try c.encodeIfPresent(firstPrestige, forKey: .firstPrestige)
         try c.encodeIfPresent(since, forKey: .since)
@@ -70,6 +74,7 @@ public struct JourneyEntry: Equatable, Sendable, Identifiable {
         case started
         case miner(MinerID)
         case offlineMining
+        case offlineMilestone(OfflineMilestone)
         case game(MiniGame)
         /// Lifetime coins reached 1,000 to this power.
         case coins(Int)
@@ -84,6 +89,7 @@ public struct JourneyEntry: Equatable, Sendable, Identifiable {
         case .started: "started"
         case .miner(let miner): "miner-\(miner.rawValue)"
         case .offlineMining: "offline"
+        case .offlineMilestone(let milestone): "offline-\(milestone.rawValue)"
         case .game(let game): "game-\(game.rawValue)"
         case .coins(let power): "coins-\(power)"
         case .prestige: "prestige"
@@ -95,6 +101,7 @@ public struct JourneyEntry: Equatable, Sendable, Identifiable {
         case .started: localized("Started mining")
         case .miner(let miner): localized("First \(miner.name)")
         case .offlineMining: localized("Offline Mining")
+        case .offlineMilestone(let milestone): localized("\(milestone.name): \(CoinFormat.timeLimit(milestone.limit)) away")
         case .game(let game): localized("Unlocked \(game.name)")
         case .coins(let power): localized("\(CoinFormat.short(pow(1_000, Double(power)))) coins mined")
         case .prestige: localized("First prestige")
@@ -106,7 +113,8 @@ public struct JourneyEntry: Equatable, Sendable, Identifiable {
         switch kind {
         case .started: "⛏️"
         case .miner(let miner): miner.emoji
-        case .offlineMining: "🌙"
+        case .offlineMining: "💤"
+        case .offlineMilestone(let milestone): milestone.icon
         case .game(let game): game.info.icon
         case .coins: "🪙"
         case .prestige: "🌟"
@@ -120,6 +128,7 @@ extension GameState {
         var entries = [JourneyEntry(kind: .started, date: created)]
         entries += journey.miners.map { JourneyEntry(kind: .miner($0.key), date: $0.value) }
         if let date = journey.offlineMining { entries.append(JourneyEntry(kind: .offlineMining, date: date)) }
+        entries += journey.offlineMilestones.map { JourneyEntry(kind: .offlineMilestone($0.key), date: $0.value) }
         entries += journey.games.map { JourneyEntry(kind: .game($0.key), date: $0.value) }
         entries += journey.coins.map { JourneyEntry(kind: .coins($0.key), date: $0.value) }
         if let date = journey.firstPrestige { entries.append(JourneyEntry(kind: .prestige, date: date)) }

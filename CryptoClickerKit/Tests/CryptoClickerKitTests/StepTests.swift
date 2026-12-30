@@ -50,12 +50,12 @@ struct StepTests {
     @Test func stepsUnlockAfterEnoughTaps() {
         var game = GameState.make()
         #expect(!game.areStepsUnlocked)
-        #expect(game.tapsUntilSteps == 2_000)
+        #expect(game.tapsUntilSteps == 500)
         #expect(game.connectSteps(today: today) == false)
         #expect(!game.steps.isConnected)
-        game.tap(count: 1_500, at: t0)
+        game.tap(count: 300, at: t0)
         // Taps on Apple Watch count too.
-        game.applyWatchTaps(WatchTapBatch(taps: 499, date: t0), at: t0)
+        game.applyWatchTaps(WatchTapBatch(taps: 199, date: t0), at: t0)
         #expect(game.tapsUntilSteps == 1)
         #expect(!game.areStepsUnlocked)
         game.tap(at: t0)

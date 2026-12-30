@@ -70,8 +70,12 @@ private struct HowToChapter: Identifiable {
 
     static let all = [mining, rewards, games, progress, beyondTheApp]
 
+    /// The days after which offline milestones come for free: "5, 10 and 20".
+    private static let freeDays = Tuning.offlineMilestoneFreeDays.map { "\($0)" }.formatted(.list(type: .and))
+
     private static let mining = HowToChapter(title: "Mining", topics: [
         HowToTopic("hand.tap.fill", "Tap to mine", "Tap the coin to earn coins.", [
+            "Or hold it to mine slowly, without a combo.",
             "Tap your balance to see every digit.",
             "Tap the rates under it to see where your coins come from.",
         ]),
@@ -92,8 +96,8 @@ private struct HowToChapter: Identifiable {
         HowToTopic("sparkles", "Upgrades", "One-time boosts for production, taps, steps and games."),
         HowToTopic("moon.zzz.fill", "Offline Mining", "Your miners earn while the app is closed.", [
             "You start with \(CoinFormat.duration(Tuning.baseAwayTime)) at 5% of your income.",
-            "Offline Mining adds time, up to three days.",
-            "Offline Efficiency adds income, up to all of it.",
+            "Offline Mining adds time, up to three days. Offline Efficiency adds income.",
+            "30 minutes, 2 hours and 8 hours each raise what it pays for good. They come free after \(freeDays) days.",
         ]),
     ])
 
@@ -101,11 +105,12 @@ private struct HowToChapter: Identifiable {
         HowToTopic("shippingbox.fill", "Airdrops", "Tap one as it falls to catch it.", [
             "They start at \(CoinFormat.grouped(Int(Tuning.airdropUnlockCoins))) coins mined, then come every few minutes.",
             "They hold coins, or a Bull Run: production ×7 for a minute.",
+            "Coming back after \(CoinFormat.duration(Tuning.returnBullRuns[0].away)) or more starts a Bull Run too.",
             "A whale pays up to an hour of income.",
         ]),
         HowToTopic("gift.fill", "Daily rewards and quests", "From your second day, in Trophies › Daily.", [
             "Claim every day to build a streak. Day 7 pays an hour of income.",
-            "Three new quests and a challenge arrive each day.",
+            "Three new quests and a challenge arrive each day. Finish the three for extra ones.",
         ]),
         HowToTopic("figure.walk", "Steps", "After \(CoinFormat.grouped(Tuning.stepsUnlockTaps)) taps, your steps earn coins.", [
             "They pay as you walk. Your first day's are paid the next day.",
@@ -118,7 +123,7 @@ private struct HowToChapter: Identifiable {
     private static var games: HowToChapter { HowToChapter(title: "Tokens and Games", topics: [
         HowToTopic("chart.line.uptrend.xyaxis", "Tokens", "Buy and sell them in Shop › Tokens.", [
             "Prices are simulated. No real money is involved.",
-            "They move every five minutes. Selling costs a 10% fee.",
+            "They move every five minutes. Selling costs a 10% fee, except Tether.",
             "Tokens reset when you prestige.",
         ]),
         HowToTopic("gamecontroller.fill", "Arcade", "Points pay coins, and more for a new best.", [
@@ -136,7 +141,7 @@ private struct HowToChapter: Identifiable {
             "The flag on the Mine tab fills as the closest one nears.",
             "Most goals pay a few coins. Starter milestones pay more, and wait there to be claimed.",
         ]),
-        HowToTopic("rosette", "Prestige and perks", "After 15 billion coins mined in all, start over for prestige points.", [
+        HowToTopic("rosette", "Prestige and perks", "After 10 billion coins mined in all, start over for prestige points.", [
             "Points add production for good and buy perks.",
             "The Shop shows when a prestige is worth it.",
             "Coins, tokens, miners and upgrades reset, and power-ups drop back. Some perks let you keep them.",

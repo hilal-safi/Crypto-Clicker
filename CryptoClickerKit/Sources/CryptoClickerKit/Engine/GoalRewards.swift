@@ -3,12 +3,12 @@ import Foundation
 /// The small bonus every goal on the Goals page pays when it's reached. It pays by itself, unlike
 /// the starter milestones, which are claimed and worth far more.
 extension Goal.Kind {
-    /// What reaching it pays, in seconds of income. Token Swap's levels pay for their stars, and a
-    /// prestige pays points.
+    /// What reaching it pays, in seconds of income. An offline milestone pays more for every absence
+    /// after it, Token Swap's levels for their stars, and a prestige points.
     var rewardSeconds: Double? {
         switch self {
         case .miner, .milestone, .upgrade, .game, .achievement, .arcadeRank: Tuning.goalSeconds
-        case .tokenSwap, .prestige: nil
+        case .offline, .tokenSwap, .prestige: nil
         }
     }
 }

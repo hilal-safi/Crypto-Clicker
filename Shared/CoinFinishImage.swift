@@ -15,6 +15,7 @@ extension CoinFinish {
         case .amethyst: Color(red: 0.65, green: 0.35, blue: 0.95)
         case .obsidian: Color(red: 0.45, green: 0.30, blue: 0.60)
         case .holographic: Color(red: 0.40, green: 0.85, blue: 1.00)
+        case .titanium: Color(red: 0.55, green: 0.66, blue: 0.80)
         case .forged: Color(red: 0.80, green: 0.45, blue: 0.22)
         case .platinum: Color(red: 0.75, green: 0.88, blue: 1.00)
         case .ruby: Color(red: 0.95, green: 0.12, blue: 0.18)
@@ -51,6 +52,9 @@ struct CoinFinishImage: View {
             coin.saturation(0.15).brightness(-0.32).contrast(1.45)
         case .holographic:
             coin.hueRotation(.degrees(150))
+        // Two hours of Offline Mining's: cool blue-grey steel.
+        case .titanium:
+            coin.hueRotation(.degrees(178)).saturation(0.28).brightness(-0.08).contrast(1.35)
         // The prestige milestones' finishes: dark bronze, icy platinum, deep red, violet, and
         // (in the app) a green that drifts to violet.
         case .forged:

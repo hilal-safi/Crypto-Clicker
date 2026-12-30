@@ -12,10 +12,8 @@ struct PrestigeCard: View {
     var body: some View {
         let game = store.game
         let claimable = game.claimablePrestigePoints
-        let potential = game.prestigePotential
-        let previous = pow(Double(potential), 3) * Tuning.prestigeScale
         let next = game.nextPrestigePointAt
-        let fraction = min(1, max(0, (game.stats.lifetimeCoins - previous) / max(1, next - previous)))
+        let fraction = game.nextPrestigePointProgress
         let recommended = game.isPrestigeRecommended
         let affordablePerks = PerkID.allCases.filter(game.canBuy).count
         VStack(alignment: .leading, spacing: 12) {
@@ -115,7 +113,8 @@ struct PrestigeCard: View {
     }
 }
 
-/// Confirms a prestige: what it gains, what resets and what stays.
+/// Confirms a prestige: what it gains, what resets and what stays. Before the Shop would suggest one,
+/// it says so, and waiting is the main button.
 struct PrestigeSheet: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -123,8 +122,27 @@ struct PrestigeSheet: View {
     var body: some View {
         let game = store.game
         let claimable = game.claimablePrestigePoints
+        let isEarly = claimable > 0 && !game.isPrestigeRecommended
         NavigationStack {
             List {
+                if isEarly {
+                    Section {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Too early")
+                                    .font(.headline)
+                                Text("Wait for +\(CoinFormat.grouped(game.prestigePointsToRecommend)) points: \(CoinFormat.multiplier(game.recommendedPrestigeSpeedUp)) as fast.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.subtext)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        } icon: {
+                            Image(systemName: "hourglass")
+                                .foregroundStyle(Theme.accent)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
                 Section {
                     LabeledContent("Points gained", value: "+\(CoinFormat.grouped(claimable))")
                     LabeledContent("Production bonus after",
@@ -143,7 +161,7 @@ struct PrestigeSheet: View {
                         Label(upgrades, systemImage: "sparkles")
                     }
                     if !game.hasPerk(.hodl) {
-                        Label("Power-ups: Offline Mining to 20 minutes, Offline Efficiency to 20%, the rest to half",
+                        Label("Power-ups: Offline Mining to \(offlineMiningKept(game)), Offline Efficiency to 20%, the rest to half",
                               systemImage: "bolt")
                     }
                 }
@@ -192,18 +210,33 @@ struct PrestigeSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Button(role: .destructive) {
-                    store.prestige()
-                    dismiss()
-                } label: {
-                    Text("Prestige and Start Over")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                VStack(spacing: 10) {
+                    if isEarly {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text("Keep Mining")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(Theme.arcadeButton)
+                        Button("Prestige Anyway", role: .destructive, action: startOver)
+                            .font(.subheadline.weight(.semibold))
+                            .buttonStyle(.borderless)
+                    } else {
+                        Button(role: .destructive, action: startOver) {
+                            Text("Prestige and Start Over")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(.red)
+                        .disabled(claimable == 0)
+                    }
                 }
-                .buttonStyle(.glassProminent)
-                .tint(.red)
-                .disabled(claimable == 0)
                 .padding()
             }
         }
@@ -211,6 +244,17 @@ struct PrestigeSheet: View {
         // Opaque at every height: at half height the sheet's glass let the Shop behind show through
         // and made the numbers hard to read.
         .presentationBackground { AppBackground(tint: Theme.arcade) }
+    }
+
+    private func startOver() {
+        store.prestige()
+        dismiss()
+    }
+
+    /// The time away a prestige leaves: the last offline milestone reached, or 20 minutes before one.
+    private func offlineMiningKept(_ game: GameState) -> String {
+        let kept = max(game.offlineMilestone?.limit ?? 0, Tuning.prestigeOfflineMining)
+        return CoinFormat.timeLimit(min(kept, game.timeAwayLimit))
     }
 
     /// "10 Chromebooks, 10 Desktops and 5 GPU Rigs", cheapest tier first.

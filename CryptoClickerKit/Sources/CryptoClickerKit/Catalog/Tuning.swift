@@ -6,22 +6,24 @@ import Foundation
 /// - Someone who keeps playing (three taps a second) buys the first GPU Rig in about ten minutes,
 ///   the first Server in about half an hour and a Data Center in under two hours.
 /// - Casual play (four ten-minute visits a day, catching most airdrops, claiming the dailies and
-///   playing some arcade with its reward bonuses) reaches the Data Center in under two days, the
-///   first prestige point in about four and the tenth miner in under six; the Shop suggests the
-///   first prestige after five to six days, then about nine by three weeks, twelve by the end of
-///   the fourth and seventeen in the sixth, when the Infinity Engine arrives
-///   (`lateMinerPrestiges`). Perks keep arriving until then too.
+///   playing some arcade with its reward bonuses) reaches the Data Center in under two days and the
+///   first prestige point in under four; the Shop suggests the first prestige after about five, the
+///   fifth on about the 11th, the tenth on the 18th, the fourteenth by the end of the fourth week
+///   and the seventeenth in the sixth, when the Infinity Engine arrives (`lateMinerPrestiges`).
+///   Perks keep arriving until then too. Time away covers 30 minutes on about the 2nd day, 2 hours
+///   on the 6th and 8 hours on the 12th; it pays a sixth of the first five days' coins and a fifth
+///   from then on.
 /// - A light player (two five-minute looks a day, no arcade) still moves: the first four tiers in
-///   two days, the Data Center in about a week, a first prestige point at about three weeks and a
-///   first prestige at about five.
+///   three days, the Data Center in about a week, the offline milestones for free on days 5, 10 and
+///   20, a first prestige point in under three weeks and a first prestige in just over three.
 /// - Steps pay little in the first days and more late in a run: walking 2,500 or 5,000 steps a day
 ///   pays about a twentieth of three weeks' coins, 10,000 steps about a sixth, and the first
 ///   prestige still comes after about five days.
 /// - A minute of skilled arcade play pays about four minutes of income before its reward bonuses,
 ///   level with what 21 Million pays at its cap, and the other casino games pay a little less
 ///   (`ArcadeBalanceTests`, `CasinoReturnTests`). The Bonus Rewards and Arcade Champion multiply
-///   it up to 67.5 times, so an average player's minute then pays about two thirds of what
-///   a minute of tapping at the top combo does.
+///   it up to 202.5 times, so an average player's minute then pays about half of what a minute of
+///   tapping at the top combo does, golden taps and Bull Runs included.
 ///
 /// Prices in the catalogs are list prices: `scaledPrice` sets the pace. Coin amounts here are whole
 /// numbers; only rates may be fractional.
@@ -54,32 +56,31 @@ public enum Tuning {
     // MARK: Late miners
     /// Prestiges before the Star Forge, the Black Hole Rig, the Multiverse Miner, the Dark Matter
     /// Drill, the Quasar Engine, the Time Crystal Array and the Infinity Engine appear. A simulated
-    /// casual player reaches them about days 11, 16, 21, 23, 30, 36 and 40: each earns about twelve
+    /// casual player reaches them about days 10, 13, 18, 20, 25, 32 and 35: each earns about twelve
     /// times the tier before and keeps production growing until the next, so the late game keeps
-    /// prestiging every few days to a week (see `PacingTests`).
+    /// prestiging every few days (see `PacingTests`).
     public static let lateMinerPrestiges = [4, 7, 10, 11, 13, 15, 17]
 
     /// Prestiges before Airdrop Magnet and Bull Run Booster appear in the Shop.
     public static let latePowerUpPrestiges = [2, 3]
     /// Prestiges before Satoshi's Touch, the Geothermal Plant, the Dyson Swarm, Proof of Stride, the
-    /// Black Hole Engine and Bonus Reward IV appear in the Shop.
-    public static let lateUpgradePrestiges = [1, 2, 3, 2, 3, 5]
+    /// Black Hole Engine, Bonus Reward IV and Bonus Reward V appear in the Shop.
+    public static let lateUpgradePrestiges = [1, 2, 3, 2, 3, 5, 11]
 
     // MARK: Prices
     /// Every miner from the Server up (the ones the first half hour doesn't reach) costs this much
     /// more than its Shop price, and its Mk upgrades with it, as they're priced off the miner...
     public static let minerPriceRaise = 1.1
     /// ...and every upgrade this much more, so with Mk upgrades tripling a miner the first prestige
-    /// still comes on about the sixth day (a casual player's, walking or not; see `PacingTests`).
+    /// still takes about five days (a casual player's, walking or not; see `PacingTests`).
     public static let upgradePriceRaise = 1.25
 
     // MARK: Miner output
     /// Every miner from the Server up mines this much more than its listed rate: 10% back for the
     /// slower climb past a million coins (Offline Mining, Offline Efficiency and the dearer upgrades
     /// around there), and more again since automatic taps came down from a quarter of a tap to 7%
-    /// and two a second (and Upgraded Clicker from 15% to 10%): a simulated casual player
-    /// prestiges for the 1st, 5th, 10th and 16th time about days 6, 15.6, 28.4 and 56. The first
-    /// three tiers, before the climb slows, are as they were.
+    /// and two a second (and Upgraded Clicker from 15% to 10%). The first three tiers, before the
+    /// climb slows, are as they were.
     public static let minerRateBoost = 1.68
 
     // MARK: Miner Mk upgrades
@@ -97,6 +98,10 @@ public enum Tuning {
     /// Clicker Pro, the 2 automatic taps a second make about 32% of the income (a fifth before Auto
     /// Clicker Pro). At a quarter of a tap they made 63% of it, more than every miner together.
     public static let autoTapStrength = 0.07
+    /// A finger held on the coin for this long starts tapping by itself, this many times a second,
+    /// without building a combo: a gentler way to play, worth less than tapping.
+    public static let holdDelay: TimeInterval = 0.5
+    public static let heldTapsPerSecond = 3.0
     /// A tap within this long of the previous one keeps a combo going.
     public static let comboWindow: TimeInterval = 0.6
     /// A combo climbs by this much (+0.1)...
@@ -170,10 +175,10 @@ public enum Tuning {
     public static let bullRunBoosterPrices: [Double] = [25e12, 400e12, 6e15, 80e15, 1e18]
 
     // MARK: Time
-    /// Gaps shorter than this count as live play and are paid in full (ticks, a quick app switch).
-    /// Longer gaps are time away: paid up to the Offline Mining limit, with a report, at the share
-    /// of the income that Offline Efficiency sets. Even without Offline Mining the first five
-    /// minutes (`baseAwayTime`) are paid (at that share).
+    /// Time away pays a share of the income from its first second (`GameState.awayShare`), so a
+    /// longer absence never pays less than a shorter one. One this long also gets a report when the
+    /// player comes back, and a gap this long counts as time away even if the app never noticed it
+    /// was closed. Shorter gaps while it's open (ticks, a stall) are paid in full.
     public static let awayThreshold: TimeInterval = 60
     /// How long time away is paid from the start of the game, before any Offline Mining: five
     /// minutes (at the share of the income that Offline Efficiency sets, 5% to begin with).
@@ -191,50 +196,52 @@ public enum Tuning {
     /// The level that reaches three days: 55 + 24 + 48 + 36 + 48 + 48 + 22 + 1.
     public static let offlineMiningMaxLevel = offlineMiningPrices.count
     /// The Shop's price for each level of Offline Mining, in coins, from 3,000 for the first to 300
-    /// sextillion for the last. Reaching 10 minutes takes 88,500 coins in all, 20 minutes 500,000,
-    /// 30 minutes 2 million and an hour 12 million: the first hour lifts a new game most. Then 6
-    /// hours take 3.6 billion, a day 20 quadrillion and three days about 850 sextillion. Each level costs
-    /// more than the one before, most of all where a level starts to add more time. These are the
-    /// Shop's prices: the pace and the Shop's premium don't apply.
+    /// sextillion for the last. Reaching 10 minutes takes 88,500 coins in all and 20 minutes
+    /// 500,000. From there the price climbs fast to each milestone (`OfflineMilestone`), so that
+    /// reaching one is an event and players stay in the app until then: 30 minutes take 5 million in
+    /// all, an hour a billion, 2 hours 600 billion and 8 hours 50 quintillion. Someone who plays 40
+    /// minutes a day gets there on about the 2nd, the 6th and the 12th day. Half a day then takes 10
+    /// sextillion, a day a septillion and three days 12. Each level costs more than the one before.
+    /// These are the Shop's prices: the pace and the Shop's premium don't apply.
     public static let offlineMiningPrices: [Double] = [
         // 6 minutes to an hour, a minute a level:
         3_000, 19_000, 21_500, 22_000, 23_000, 24_400, 26_200, 28_500, 31_400, 35_100, 39_600,
-        45_100, 51_800, 59_900, 69_500, 80_700, 93_600, 108_000, 124_000, 141_000, 157_900,
-        175_000, 191_900, 207_000, 220_900, 233_000, 244_000, 253_000, 260_000, 266_000, 272_000,
-        278_000, 283_000, 289_000, 295_000, 301_100, 307_000, 313_100, 320_000, 326_100, 333_000,
-        339_100, 346_000, 353_100, 360_000, 368_100, 375_000, 383_100, 390_000, 398_100, 406_000,
-        414_100, 423_000, 431_100, 440_000,
+        45_100, 51_800, 59_900, 69_500, 96_600, 132_000, 179_000, 238_000, 314_000, 409_000,
+        528_000, 675_000, 855_400, 1.073e6, 1.34e6, 1.67e6, 2.06e6, 2.53e6, 3.08e6, 3.74e6, 4.5e6,
+        5.4e6, 6.45e6, 7.67e6, 9.08e6, 1.07e7, 1.26e7, 1.47e7, 1.72e7, 1.99e7, 2.31e7, 2.67e7,
+        3.07e7, 3.52e7, 4.03e7, 4.61e7, 5.24e7, 5.96e7, 6.76e7, 7.64e7, 8.62e7, 9.708e7, 1.09e8,
+        1.22e8,
         // To 2 hours, 2.5 minutes a level:
-        1.12e6, 1.13e6, 1.14e6, 1.16e6, 1.17e6, 1.19e6, 1.21e6, 1.23e6, 1.25e6, 1.28e6, 1.3e6,
-        1.33e6, 1.36e6, 1.4e6, 1.43e6, 1.47e6, 1.51e6, 1.55e6, 1.6e6, 1.65e6, 1.7e6, 1.75e6,
-        1.81e6, 1.87e6,
+        1.84e8, 2.72e8, 3.96e8, 5.69e8, 8.07e8, 1.13e9, 1.57e9, 2.15e9, 2.93e9, 3.94e9, 5.26e9,
+        6.96e9, 9.152e9, 1.19e10, 1.55e10, 1.99e10, 2.55e10, 3.24e10, 4.09e10, 5.15e10, 6.44e10,
+        8.02e10, 9.928e10, 1.222e11,
         // To 6 hours, 5 minutes a level:
-        3.93e6, 4.22e6, 4.53e6, 4.89e6, 5.28e6, 5.71e6, 6.2e6, 6.74e6, 7.34e6, 8e6, 8.74e6, 9.56e6,
-        1.05e7, 1.15e7, 1.26e7, 1.38e7, 1.52e7, 1.67e7, 1.84e7, 2.03e7, 2.23e7, 2.46e7, 2.72e7,
-        3e7, 3.32e7, 3.66e7, 4.05e7, 4.47e7, 4.95e7, 5.47e7, 6.05e7, 6.68e7, 7.39e7, 8.18e7,
-        9.04e7, 1e8, 1.11e8, 1.23e8, 1.36e8, 1.51e8, 1.67e8, 1.86e8, 2.06e8, 2.29e8, 2.55e8,
-        2.85e8, 3.18e8, 3.55e8,
+        1.93e11, 2.99e11, 4.56e11, 6.84e11, 1.01e12, 1.48e12, 2.13e12, 3.03e12, 4.28e12, 5.97e12,
+        8.248e12, 1.13e13, 1.53e13, 2.06e13, 2.76e13, 3.66e13, 4.82e13, 6.31e13, 8.202e13, 1.06e14,
+        1.36e14, 1.74e14, 2.21e14, 2.799e14, 3.86e14, 5.3e14, 7.23e14, 9.8e14, 1.32e15, 1.77e15,
+        2.36e15, 3.13e15, 4.13e15, 5.42e15, 7.09e15, 9.221e15, 1.2e16, 1.54e16, 1.98e16, 2.54e16,
+        3.23e16, 4.11e16, 5.2e16, 6.55e16, 8.239e16, 1.03e17, 1.29e17, 1.61e17,
         // To 12 hours, 10 minutes a level:
-        8.39e8, 1.05e9, 1.33e9, 1.69e9, 2.14e9, 2.73e9, 3.48e9, 4.45e9, 5.7e9, 7.29e9, 9.33e9,
-        1.19e10, 1.53e10, 1.95e10, 2.48e10, 3.14e10, 3.97e10, 5e10, 6.27e10, 7.82e10, 9.7e10,
-        1.19e11, 1.46e11, 1.77e11, 2.14e11, 2.55e11, 3.03e11, 3.57e11, 4.17e11, 4.84e11, 5.58e11,
-        6.41e11, 7.31e11, 8.3e11, 9.38e11, 1.06e12,
+        2.47e17, 3.74e17, 5.62e17, 8.358e17, 1.23e18, 1.8e18, 2.6e18, 3.72e18, 5.29e18, 7.474e18,
+        1.05e19, 1.459e19, 1.85e19, 2.34e19, 2.94e19, 3.68e19, 4.59e19, 5.71e19, 7.06e19, 8.7e19,
+        1.07e20, 1.31e20, 1.59e20, 1.94e20, 2.35e20, 2.83e20, 3.41e20, 4.1e20, 4.9e20, 5.85e20,
+        6.97e20, 8.28e20, 9.813e20, 1.16e21, 1.37e21, 1.61e21,
         // To a day, 15 minutes a level:
-        1.77e12, 2.1e12, 2.5e12, 2.97e12, 3.53e12, 4.18e12, 4.95e12, 5.86e12, 6.91e12, 8.16e12,
-        9.88e12, 1.2e13, 1.41e13, 1.66e13, 1.95e13, 2.28e13, 2.68e13, 3.14e13, 3.67e13, 4.29e13,
-        5.02e13, 5.86e13, 6.84e13, 7.98e13, 9.3e13, 1.09e14, 1.27e14, 1.47e14, 1.71e14, 1.99e14,
-        2.3e14, 2.67e14, 3.09e14, 3.58e14, 4.14e14, 4.79e14, 5.53e14, 6.39e14, 7.37e14, 8.5e14,
-        9.79e14, 1.13e15, 1.3e15, 1.5e15, 1.72e15, 1.97e15, 2.26e15, 2.59e15,
+        1.79e21, 2e21, 2.22e21, 2.46e21, 2.72e21, 3e21, 3.31e21, 3.64e21, 4e21, 4.39e21, 4.81e21,
+        5.26e21, 5.74e21, 6.26e21, 6.81e21, 7.41e21, 8.04e21, 8.72e21, 9.45e21, 1.02e22, 1.1e22,
+        1.19e22, 1.29e22, 1.38e22, 1.49e22, 1.6e22, 1.72e22, 1.85e22, 1.98e22, 2.12e22, 2.27e22,
+        2.42e22, 2.59e22, 2.76e22, 2.95e22, 3.14e22, 3.34e22, 3.56e22, 3.78e22, 4.02e22, 4.27e22,
+        4.53e22, 4.81e22, 5.09e22, 5.39e22, 5.71e22, 6.04e22, 6.387e22,
         // To 2 days, half an hour a level:
-        3.39e15, 4.44e15, 5.78e15, 7.51e15, 9.73e15, 1.26e16, 1.62e16, 2.08e16, 2.67e16, 3.4e16,
-        4.33e16, 5.81e16, 7.35e16, 9.27e16, 1.17e17, 1.47e17, 1.84e17, 2.29e17, 2.84e17, 3.53e17,
-        4.36e17, 5.37e17, 6.6e17, 8.09e17, 9.89e17, 1.21e18, 1.47e18, 1.78e18, 2.15e18, 2.58e18,
-        3.1e18, 3.71e18, 4.43e18, 5.27e18, 6.25e18, 7.4e18, 8.76e18, 1.04e19, 1.23e19, 1.46e19,
-        1.72e19, 2.04e19, 2.41e19, 2.85e19, 3.37e19, 3.99e19, 4.72e19, 5.58e19,
+        6.65e22, 6.84e22, 7.03e22, 7.23e22, 7.43e22, 7.63e22, 7.82e22, 8.02e22, 8.22e22, 8.44e22,
+        8.64e22, 8.84e22, 9.05e22, 9.27e22, 9.47e22, 9.68e22, 9.9e22, 1.01e23, 1.03e23, 1.05e23,
+        1.07e23, 1.1e23, 1.12e23, 1.14e23, 1.16e23, 1.18e23, 1.21e23, 1.23e23, 1.25e23, 1.28e23,
+        1.31e23, 1.33e23, 1.35e23, 1.38e23, 1.4e23, 1.42e23, 1.45e23, 1.47e23, 1.5e23, 1.52e23,
+        1.54e23, 1.57e23, 1.59e23, 1.62e23, 1.64e23, 1.67e23, 1.69e23, 1.704e23,
         // To 70 hours, an hour a level, and the last level adds two, to 3 days:
-        1.44e20, 2.02e20, 2.82e20, 3.94e20, 5.51e20, 7.69e20, 1.07e21, 1.5e21, 2.09e21, 2.92e21,
-        4.07e21, 5.67e21, 7.9e21, 1.1e22, 1.53e22, 2.13e22, 2.97e22, 4.13e22, 5.75e22, 8.01e22,
-        1.11e23, 1.55e23, 3e23,
+        1.75e23, 1.81e23, 1.86e23, 1.91e23, 1.96e23, 2.01e23, 2.06e23, 2.13e23, 2.18e23, 2.23e23,
+        2.29e23, 2.34e23, 2.4e23, 2.45e23, 2.51e23, 2.56e23, 2.62e23, 2.67e23, 2.73e23, 2.79e23,
+        2.85e23, 2.89e23, 3e23,
     ]
 
     // MARK: Offline Efficiency
@@ -271,23 +278,40 @@ public enum Tuning {
         5.37e18, 6.61e18, 8.13e18, 1e19,
     ]
 
+    // MARK: Offline milestones
+    /// What each offline milestone (30 minutes, 2 hours, 8 hours, a day, three days) multiplies the
+    /// pay for time away by once it's reached, in place of the one before. (Up to five times as much
+    /// brought the late prestiges forward by two days in five weeks, and used up the game sooner.)
+    public static let offlineMilestoneBonuses = [1.25, 1.5, 2, 2.5, 3]
+    /// How many days after the game began the first three come for free, for whoever hasn't bought
+    /// their way there by then: ten minutes a day would otherwise take months.
+    public static let offlineMilestoneFreeDays = [5, 10, 20]
+
+    // MARK: Coming back
+    /// Opening the game after half a day away starts a Bull Run, longer after a whole day: `lasts` for
+    /// a break of at least `away`, the last that applies. It pays most while the player plays, so it
+    /// brings back the people who play least. (After every break of 30 minutes or more it was worth
+    /// the most to those who play most, and made the tenth prestige five days early.)
+    public static let returnBullRuns: [(away: TimeInterval, lasts: TimeInterval)] = [
+        (12 * 3_600, 60), (24 * 3_600, 120),
+    ]
+
     /// What share of the income time away pays at `level` of Offline Efficiency, in percent: 5,
     /// 5.5, 6... 100.
     public static func offlineEfficiencyPercent(level: Int) -> Double {
         min(100, offlineEfficiencyBasePercent + Double(max(0, level)) * offlineEfficiencyStepPercent)
     }
 
-    /// The seconds of income at the full rate that `away` seconds pay: all of them for a gap
-    /// shorter than `awayThreshold` (the app was only out of sight, and is paid live), and
-    /// `efficiency` (0 to 1) of them for time away.
-    public static func awayPaidSeconds(_ away: TimeInterval, efficiency: Double) -> TimeInterval {
-        let away = max(0, away)
-        return away < awayThreshold ? away : away * min(max(0, efficiency), 1)
+    /// The seconds of income at the full rate that `away` seconds of time away pay at `share` of the
+    /// income (more than all of it once the milestones multiply it past 1).
+    public static func awayPaidSeconds(_ away: TimeInterval, share: Double) -> TimeInterval {
+        max(0, away) * max(0, share)
     }
 
     // MARK: Steps
-    /// Lifetime taps needed before steps can be connected, so early coins come from playing.
-    public static let stepsUnlockTaps = 2_000
+    /// Lifetime taps needed before steps can be connected: a few minutes of tapping, so walking is
+    /// there from the first session. (The first day's steps pay a coin each, so they can't race it.)
+    public static let stepsUnlockTaps = 500
     /// One step is worth this many seconds of idle income (before step boosters): little in the
     /// first days, so walking can't race the opening, and much more with the later boosters...
     public static let stepSeconds = 0.05
@@ -361,9 +385,11 @@ public enum Tuning {
     }
 
     // MARK: Prestige
-    /// Lifetime coins needed for the first point of prestige potential: 15 billion. Potential grows
-    /// with the cube root of lifetime coins, so each prestige takes longer than the one before.
-    public static let prestigeScale = 1.5e10
+    /// Lifetime coins needed for the first point of prestige potential: 10 billion (15 billion
+    /// before the offline milestones made time away slower to grow, which this makes up for).
+    /// Potential grows with the cube root of lifetime coins, so each prestige takes longer than the
+    /// one before.
+    public static let prestigeScale = 1e10
     /// The scale each older save version counted potential against, so loading one carries its
     /// prestige progress over (see `GameState.init(from:)`).
     static func prestigeScale(savedBy version: Int) -> Double {
@@ -371,6 +397,7 @@ public enum Tuning {
         case ..<3: 1e10
         case 3: 1.1e10
         case 4: 1.265e10
+        case 5...18: 1.5e10
         default: prestigeScale
         }
     }
@@ -398,12 +425,12 @@ public enum Tuning {
     /// A run finished within this counts towards the Speedrunner achievement.
     public static let quickRunDuration: TimeInterval = 2 * 86_400
     /// How much faster a prestige's points must make production before the Shop suggests it, by
-    /// prestiges done (the last holds from there on): half as fast again for the first, nearly
-    /// twice as fast for the next seven, then a little less each time from the 9th to the 13th,
-    /// down to 25% faster from the 14th. Each later point counts for less (the square root), so
+    /// prestiges done (the last holds from there on): 40% faster for the first (8 points), nearly
+    /// twice as fast for the next seven, then a tenth less or so each time from the 9th to the 14th,
+    /// down to 25% faster from the 15th. Each later point counts for less (the square root), so
     /// keeping ×1.85 would leave weeks between late prestiges; stepping down instead of dropping
-    /// at once keeps the gaps between them even.
-    public static let prestigeSpeedUps = [1.5, 1.85, 1.85, 1.85, 1.85, 1.85, 1.85, 1.85, 1.75, 1.65, 1.55, 1.45, 1.35, 1.25]
+    /// at once keeps the gaps between them even, at two days or so and four at most.
+    public static let prestigeSpeedUps = [1.4, 1.85, 1.85, 1.85, 1.85, 1.85, 1.85, 1.85, 1.8, 1.7, 1.6, 1.5, 1.4, 1.3, 1.25]
     /// What the Head Start perk gives at the start of every run, and Bigger Head Start and Flying
     /// Start instead.
     public static let headStartMiners: [MinerID: Int] = [.chromebook: 10, .desktop: 10, .gpuRig: 5]
@@ -424,8 +451,8 @@ public enum Tuning {
     public static let goldenTapOdds = 50
     public static let goldenTapMultiplier = 25.0
     /// What a prestige leaves of the power-ups, unless HODL keeps them all: Offline Mining goes back
-    /// to 20 minutes and Offline Efficiency to 20%, and every other power-up to half its level
-    /// (rounded up).
+    /// to the last milestone reached (20 minutes before the first) and Offline Efficiency to 20%,
+    /// and every other power-up to half its level (rounded up).
     public static let prestigeOfflineMining: TimeInterval = 20 * 60
     public static let prestigeOfflineEfficiencyPercent = 20.0
     public static let productionPerAchievementTier = 0.01
@@ -527,6 +554,12 @@ public enum Tuning {
     public static let marketNewsTicks = 72
     /// Share of a sale the market keeps (Market Insider waives it).
     public static let marketSellFee = 0.1
+    /// The most tokens one purchase buys (a sale can be of all that's held).
+    public static let tokenTradeLimit = 1_000_000
+    /// Token prices are the catalog's until this many coins have been mined before a run begins,
+    /// then ten times as much for every tenfold past it (`GameState.tokenPriceScale`), so tokens
+    /// stay worth winning and betting as income grows.
+    public static let tokenPricesGrowFrom = 1e18
     /// The Tokens page's trade history keeps this many of the latest trades.
     public static let tradeHistoryLimit = 50
 
@@ -607,6 +640,15 @@ public enum Tuning {
     public static let merge2048DailyStarSeconds = 200 * arcadePayBoost
     /// ...and this much more for a new best score.
     public static let newBestBonus = 0.5
+
+    /// The most tokens a quest or a daily reward gives: past that it pays coins instead, so a
+    /// reward is never worth less than it says.
+    public static let tokenRewardLimit = 500
+
+    // MARK: Extra quests
+    /// Once the day's three quests are claimed, small ones keep coming, one at a time. Each pays
+    /// this many seconds of income, by itself, when it's done.
+    public static let extraQuestSeconds = 120.0
 
     // MARK: Daily challenge
     /// Completing the day's challenge pays this many seconds of income...

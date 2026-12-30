@@ -13,7 +13,33 @@
     "%@ earned" : {
 
     },
+    "%@ from Offline Mining: %@ paid" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ from Offline Mining: %2$@ paid"
+          }
+        }
+      }
+    },
     "%@ played" : {
+
+    },
+    "%@, %@: time away pays %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@: time away pays %3$@"
+          }
+        }
+      }
+    },
+    "%lld done today" : {
+
+    },
+    "+%lld levels" : {
 
     },
     "-%@ %@" : {
@@ -734,6 +760,9 @@
     "Accuracy" : {
 
     },
+    "Achievement stars, prestiges and Offline Mining unlock looks. They change nothing else." : {
+
+    },
     "Achievements" : {
 
     },
@@ -1023,6 +1052,16 @@
         }
       }
     },
+    "Buy %lld %@ of %@ for %@ coins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Buy %1$lld %2$@ of %3$@ for %4$@ coins"
+          }
+        }
+      }
+    },
     "Buy a %@ to reveal" : {
 
     },
@@ -1220,17 +1259,77 @@
     "Earlier rewards" : {
 
     },
+    "Extra Quest" : {
+
+    },
+    "Keep Mining" : {
+
+    },
+    "Levels to buy" : {
+
+    },
     "Mini-games" : {
+
+    },
+    "Not reached yet" : {
+
+    },
+    "Paid for %@ at %@ of your income." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paid for %1$@ at %2$@ of your income."
+          }
+        }
+      }
+    },
+    "Paid for the first %@ at %@ of your income." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paid for the first %1$@ at %2$@ of your income."
+          }
+        }
+      }
+    },
+    "Power-ups: Offline Mining to %@, Offline Efficiency to 20%%, the rest to half" : {
+
+    },
+    "Prestige Anyway" : {
+
+    },
+    "Reach the Next Milestone" : {
+
+    },
+    "ready" : {
 
     },
     "Rewards" : {
 
     },
+    "Start Bull Run" : {
+
+    },
     "Tap Booster" : {
+
+    },
+    "Too early" : {
 
     },
     "Upgrades raise the share, power-ups the rest." : {
 
+    },
+    "Wait for +%@ points: %@ as fast." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for +%1$@ points: %2$@ as fast."
+          }
+        }
+      }
     },
     "Ð" : {
 

@@ -125,7 +125,14 @@ struct DailyQuestTests {
         #expect(game.tokenReward(worth: 4_000) == .tokens(.safeMoon, 40)) // SafeMoon below five Shiba Inu.
         #expect(game.tokenReward(worth: 5_000) == .tokens(.shibaInu, 5))
         #expect(game.tokenReward(worth: 2e6) == .tokens(.dogecoin, 20))
-        #expect(game.tokenReward(worth: 1e40) == .tokens(.bitcoin, 500))
+        #expect(game.tokenReward(worth: 5e17) == .tokens(.bitcoin, 500))
+        // Worth more than 500 of the dearest: coins cover it instead.
+        #expect(game.tokenReward(worth: 5.1e17) == nil && game.tokenReward(worth: 1e40) == nil)
+        // A later run's token prices are higher, so tokens cover more.
+        var later = game
+        later.prestigePotentialClaimed = 1_000_000 // 10 octillion coins mined before this run.
+        #expect(later.tokenPriceScale == 1e10)
+        #expect(later.tokenReward(worth: 5.1e17) == .tokens(.xrp, 5) && later.tokenReward(worth: 5e27) == .tokens(.bitcoin, 500))
         game.daily.quests = [Quest(kind: .tapCoin, target: 1, baseline: 0, reward: .bullRun)]
         game.tap(at: t0)
         #expect(game.claimQuest(QuestKind.tapCoin.rawValue, at: at(10)) == .bullRun(multiplier: 7, duration: 60))

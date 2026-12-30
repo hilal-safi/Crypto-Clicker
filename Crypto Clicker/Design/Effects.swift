@@ -35,6 +35,7 @@ final class Effects {
     @ObservationIgnored private var cleanup: Task<Void, Never>?
 
     func rainCoins(_ count: Int = 2, rain: TapRain = .coins) {
+        guard rain != .none else { return }
         add(EffectBurst(kind: .coinRain, count: count, origin: .top, rain: rain))
     }
 

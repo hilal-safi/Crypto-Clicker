@@ -16,7 +16,7 @@ public enum MiniGame: String, CaseIterable, Codable, Sendable, Identifiable {
     public var info: MiniGameInfo {
         switch self {
         case .blackjack:
-            MiniGameInfo(name: localized("21 Million"), icon: "🃏", category: .casino, listCost: 1_000,
+            MiniGameInfo(name: localized("21 Million"), icon: "🃏", category: .casino, listCost: 35_000,
                          pitch: localized("Get closer to 21 than the dealer."),
                          color: .init(red: 0.05, green: 0.47, blue: 0.25))
         case .slots:
@@ -38,7 +38,7 @@ public enum MiniGame: String, CaseIterable, Codable, Sendable, Identifiable {
                          color: .init(red: 0.75, green: 0.13, blue: 0.42),
                          secondsPerPoint: Tuning.merge2048SecondsPerPoint)
         case .snake:
-            MiniGameInfo(name: localized("Hash Chain"), icon: "🔗", category: .arcade, listCost: 35_000,
+            MiniGameInfo(name: localized("Hash Chain"), icon: "🔗", category: .arcade, listCost: 1_000,
                          pitch: localized("Mine coins to grow your chain, and never cross it."),
                          color: .init(red: 0.22, green: 0.50, blue: 0.08),
                          secondsPerPoint: Tuning.snakeSecondsPerPoint)
@@ -77,7 +77,8 @@ public enum MiniGame: String, CaseIterable, Codable, Sendable, Identifiable {
     public var name: String { info.name }
 
     /// The price to unlock: the list price, raised by the game's pace (see `Tuning.scaledPrice`).
-    /// Blackjack and Tetris cost a few thousand coins; each game after costs several times the one
+    /// Hash Chain and Block Chain cost a few thousand coins, so the first game pays right away with
+    /// no tokens to buy first; 21 Million is the third. Each game after costs several times the one
     /// before, up to Scam Invaders at about one and a half trillion, spread over the first run so a
     /// new game comes every half day or so until the first prestige (see `PacingTests`).
     public var unlockCost: Double { Tuning.scaledPrice(listCost) }

@@ -580,13 +580,20 @@ struct UpgradeRow: View {
     }
 }
 
+/// What a power-up's button buys: how many levels, their price in all, and whether there are coins
+/// for them.
+struct LevelOffer: Equatable {
+    let count: Int
+    let price: Double
+    let canAfford: Bool
+}
+
 /// The Offline Mining power-up, laid out like the combo power-ups: a header with its level and
-/// price, what it does, a bar from five minutes to three days, then the time away it pays for now
-/// and at the next level.
+/// price, what it does, the milestones from 30 minutes to three days, then the time away it pays
+/// for now and after the levels on offer.
 struct OfflineMiningRow: View {
     let level: Int
-    let price: Double?
-    let canAfford: Bool
+    let offer: LevelOffer?
     @Environment(GameStore.self) private var store
     @AppStorage(Preferences.hapticsKey) private var haptics = true
     @State private var purchases = 0
@@ -594,7 +601,7 @@ struct OfflineMiningRow: View {
 
     var body: some View {
         let cap = GameState.offlineCap(level: level)
-        let nextCap = GameState.offlineCap(level: level + 1)
+        let nextCap = GameState.offlineCap(level: level + (offer?.count ?? 1))
         VStack(alignment: .leading, spacing: 10) {
             PowerUpHeader(title: "Offline Mining", subtitle: "Level \(level) of \(Tuning.offlineMiningMaxLevel)") {
                 Image(systemName: "moon.zzz.fill")
@@ -603,10 +610,9 @@ struct OfflineMiningRow: View {
                     .frame(width: 46, height: 46)
                     .background(Color.indigo.opacity(0.15), in: .circle)
             } action: {
-                if let price {
-                    PowerUpPriceButton(price: price, canAfford: canAfford,
-                                       label: "Buy Offline Mining level \(level + 1) for \(CoinFormat.cost(price)) coins") {
-                        if store.buyOfflineMining() { purchases += 1 } else { refusals += 1 }
+                if let offer {
+                    PowerUpPriceButton(offer: offer, name: String(localized: "Offline Mining")) {
+                        if store.buyOfflineMining(levels: offer.count) { purchases += 1 } else { refusals += 1 }
                     }
                 } else {
                     MaxedBadge()
@@ -616,19 +622,92 @@ struct OfflineMiningRow: View {
                 .font(.subheadline)
                 .foregroundStyle(.subtext)
                 .fixedSize(horizontal: false, vertical: true)
-            RangeBar(title: "Time away paid", value: max(cap, Tuning.baseAwayTime), range: Self.range,
-                     format: CoinFormat.timeLimit, color: .indigo)
+            OfflineMilestoneTrack(level: level)
             NowAndNext(title: "Time away paid", now: CoinFormat.timeLimit(max(cap, Tuning.baseAwayTime)),
-                       next: price != nil ? CoinFormat.timeLimit(nextCap) : nil, color: .indigo)
+                       next: offer != nil ? CoinFormat.timeLimit(nextCap) : nil, color: .indigo)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .rowCard()
         .sensoryFeedback(.success, trigger: purchases) { _, _ in haptics }
         .sensoryFeedback(.warning, trigger: refusals) { _, _ in haptics }
     }
+}
 
-    /// From the five minutes the game starts with to three days.
-    private static let range = Tuning.baseAwayTime...GameState.offlineCap(level: Tuning.offlineMiningMaxLevel)
+/// The offline milestones as stops on a line that fills as levels are bought, each with the time it
+/// covers and what it multiplies, then a line on the next one: what it brings, and when it comes for
+/// free.
+private struct OfflineMilestoneTrack: View {
+    let level: Int
+    @Environment(GameStore.self) private var store
+
+    var body: some View {
+        let game = store.game
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(OfflineMilestone.allCases) { milestone in
+                    stop(milestone, in: game)
+                }
+            }
+            if let next = game.nextOfflineMilestone {
+                Text(caption(next, in: game))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.indigo)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// One stop: the line up to it, its marker, and what it stands for.
+    private func stop(_ milestone: OfflineMilestone, in game: GameState) -> some View {
+        let isReached = game.isReached(milestone)
+        return VStack(spacing: 4) {
+            ZStack {
+                Capsule()
+                    .fill(Color.indigo.opacity(0.2))
+                    .overlay(alignment: .leading) {
+                        GeometryReader { proxy in
+                            Capsule()
+                                .fill(Color.indigo.gradient)
+                                .frame(width: proxy.size.width * progress(to: milestone))
+                        }
+                    }
+                    .frame(height: 6)
+                Image(systemName: isReached ? "checkmark" : "moon.fill")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(isReached ? Color.white : Color.indigo)
+                    .frame(width: 24, height: 24)
+                    .background(isReached ? AnyShapeStyle(Color.indigo.gradient) : AnyShapeStyle(.background), in: .circle)
+                    .overlay { Circle().strokeBorder(.indigo, lineWidth: 1.5) }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            VStack(spacing: 0) {
+                Text(CoinFormat.timeLimit(milestone.limit))
+                    .font(.footnote.weight(.bold).monospacedDigit())
+                Text(CoinFormat.multiplier(milestone.bonus))
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.subtext)
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(milestone.name), \(CoinFormat.timeLimit(milestone.limit)): time away pays \(CoinFormat.multiplier(milestone.bonus))")
+        .accessibilityValue(isReached ? "Reached" : "Not reached yet")
+    }
+
+    /// How far the levels bought have come from the milestone before to this one.
+    private func progress(to milestone: OfflineMilestone) -> CGFloat {
+        let end = GameState.offlineLevel(of: milestone)
+        let start = milestone.index > 0 ? GameState.offlineLevel(of: OfflineMilestone.allCases[milestone.index - 1]) : 0
+        return CGFloat(min(max(Double(level - start) / Double(max(1, end - start)), 0), 1))
+    }
+
+    /// "2h: time away pays ×2, free in 4 days".
+    private func caption(_ next: OfflineMilestone, in game: GameState) -> String {
+        let bonus = "\(CoinFormat.timeLimit(next.limit)): time away pays \(CoinFormat.multiplier(next.bonus))"
+        guard let date = game.freeDate(of: next) else { return bonus }
+        let days = Int((date.timeIntervalSince(game.lastUpdate) / 86_400).rounded(.up))
+        return days <= 1 ? "\(bonus), free within a day" : "\(bonus), free in \(days) days"
+    }
 }
 
 /// A power-up: a header with its name, level and price, what it does, one bar from its first value
@@ -637,8 +716,7 @@ struct OfflineMiningRow: View {
 struct PowerUpRow: View {
     let powerUp: PowerUpID
     let level: Int
-    let price: Double?
-    let canAfford: Bool
+    let offer: LevelOffer?
     @Environment(GameStore.self) private var store
     @AppStorage(Preferences.hapticsKey) private var haptics = true
     @State private var purchases = 0
@@ -653,10 +731,9 @@ struct PowerUpRow: View {
                     .frame(width: 46, height: 46)
                     .background(powerUp.color.gradient, in: .circle)
             } action: {
-                if let price {
-                    PowerUpPriceButton(price: price, canAfford: canAfford,
-                                       label: "Buy \(powerUp.name) level \(level + 1) for \(CoinFormat.cost(price)) coins") {
-                        if store.buyPowerUp(powerUp) { purchases += 1 } else { refusals += 1 }
+                if let offer {
+                    PowerUpPriceButton(offer: offer, name: powerUp.name) {
+                        if store.buyPowerUp(powerUp, levels: offer.count) { purchases += 1 } else { refusals += 1 }
                     }
                 } else {
                     MaxedBadge()
@@ -671,7 +748,13 @@ struct PowerUpRow: View {
                      range: powerUp.amount(atLevel: 0)...powerUp.amount(atLevel: powerUp.maxLevel),
                      format: powerUp.valueText, color: powerUp.color)
             NowAndNext(title: powerUp.valueName, now: powerUp.value(atLevel: level),
-                       next: price != nil ? powerUp.value(atLevel: level + 1) : nil, color: powerUp.color)
+                       next: offer.map { powerUp.value(atLevel: level + $0.count) }, color: powerUp.color)
+            // What the offline milestone reached makes of it.
+            if powerUp == .offlineEfficiency, store.game.offlineBonus > 1 {
+                Text("\(CoinFormat.multiplier(store.game.offlineBonus)) from Offline Mining: \(CoinFormat.percent(store.game.awayShare)) paid")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(powerUp.color)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .rowCard()
@@ -709,22 +792,28 @@ private struct PowerUpHeader<Icon: View, Action: View>: View {
     }
 }
 
-/// The price of a power-up's next level, as a button: filled when it's affordable.
+/// The price of a power-up's next level, or levels, as a button: filled when it's affordable.
 private struct PowerUpPriceButton: View {
-    let price: Double
-    let canAfford: Bool
-    let label: String
+    let offer: LevelOffer
+    /// The power-up's name, for VoiceOver.
+    let name: String
     let buy: () -> Void
 
     var body: some View {
         Button(action: buy) {
-            Text(CoinFormat.cost(price))
-                .font(.subheadline.weight(.bold).monospacedDigit())
-                .frame(minWidth: 64)
+            VStack(spacing: 0) {
+                if offer.count > 1 {
+                    Text("+\(offer.count) levels")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                }
+                Text(CoinFormat.cost(offer.price))
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+            }
+            .frame(minWidth: 64)
         }
-        .priceButtonStyle(canAfford: canAfford, tint: Theme.accent)
+        .priceButtonStyle(canAfford: offer.canAfford, tint: Theme.accent)
         .fixedSize()
-        .accessibilityLabel(label)
+        .accessibilityLabel("Buy \(offer.count) \(offer.count == 1 ? "level" : "levels") of \(name) for \(CoinFormat.cost(offer.price)) coins")
     }
 }
 

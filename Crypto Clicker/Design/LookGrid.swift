@@ -38,8 +38,8 @@ struct LookGrid<Look: MineLook, Header: View, Preview: View>: View {
 
     var body: some View {
         let game = store.game
-        let stars = game.earnedAchievementTiers
-        let prestiges = game.stats.prestiges
+        let progress = game.lookProgress
+        let stars = progress.stars, prestiges = progress.prestiges
         // A look locked again (after a reset) shows as the one it falls back to.
         let shown = selected == standard || game.isUnlocked(selected) ? selected : standard
         ScrollView {
@@ -51,7 +51,7 @@ struct LookGrid<Look: MineLook, Header: View, Preview: View>: View {
                 featured(shown)
                 LazyVGrid(columns: columns, spacing: 14) {
                     ForEach(Look.allCases) { look in
-                        tile(look, isUnlocked: look == standard || look.isUnlocked(stars: stars, prestiges: prestiges),
+                        tile(look, isUnlocked: look == standard || look.isUnlocked(by: progress),
                              isSelected: look == shown)
                     }
                 }
@@ -106,12 +106,13 @@ struct LookGrid<Look: MineLook, Header: View, Preview: View>: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                // A locked look says what unlocks it: a star for stars, a rosette for prestiges.
+                // A locked look says what unlocks it: a star for stars, a rosette for prestiges, a
+                // moon for Offline Mining.
                 Group {
                     if isUnlocked {
                         Text(status)
                     } else {
-                        Label(status, systemImage: look.prestigesNeeded == nil ? "star.fill" : "rosette")
+                        Label(status, systemImage: look.unlock.symbol)
                             .labelStyle(.titleAndIcon)
                     }
                 }
@@ -136,6 +137,17 @@ extension LookGrid where Header == EmptyView {
     init(selected: Binding<Look>, intro: String, tint: Color, tryIt: (() -> Void)? = nil,
          @ViewBuilder preview: @escaping (Look, CGFloat) -> Preview) {
         self.init(selected: selected, intro: intro, tint: tint, tryIt: tryIt, header: { EmptyView() }, preview: preview)
+    }
+}
+
+extension LookUnlock {
+    /// The symbol beside what unlocks a look.
+    var symbol: String {
+        switch self {
+        case .stars: "star.fill"
+        case .prestiges: "rosette"
+        case .offline: "moon.zzz.fill"
+        }
     }
 }
 

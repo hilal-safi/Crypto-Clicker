@@ -31,6 +31,11 @@ extension GameStore {
         debugChange { game, _ in game.debugAddOfflineMining(hours: hours) }
     }
 
+    /// Takes Offline Mining to its next milestone, with its banner.
+    func debugReachNextMilestone() {
+        debugChange { game, _ in game.debugReachNextMilestone() }
+    }
+
     func debugMaxPowerUps() {
         debugChange { game, _ in game.debugMaxPowerUps() }
     }

@@ -29,8 +29,7 @@ enum WidgetStyle {
     }
 
     /// What the miners actually pay a second with the game closed, and the share of the income
-    /// that is: "+300/s · 25%". (The income itself is more, unless Offline Efficiency is maxed.)
-    /// Without a date, the rate once the first minute away is past, without a Bull Run.
+    /// that is: "+300/s · 25%". Without a date, the rate without a Bull Run.
     static func paidRate(_ snapshot: BalanceSnapshot, at date: Date? = nil) -> String {
         "\(rate(date.map(snapshot.paidIncome(at:)) ?? snapshot.paidIncome)) · \(snapshot.offlineEfficiencyText)"
     }

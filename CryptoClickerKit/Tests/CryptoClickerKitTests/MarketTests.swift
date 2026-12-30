@@ -33,8 +33,8 @@ struct MarketTests {
     @Test func pricesHoldStillWithinATickAndAreTheSameEverywhere() {
         let start = Market.date(ofTick: Market.tick(at: noon))
         for token in TokenID.allCases {
-            let price = Market.price(token, at: start)
-            #expect(Market.price(token, at: start.addingTimeInterval(Tuning.marketTick - 1)) == price)
+            let price = Market.price(token, at: start, scale: 1)
+            #expect(Market.price(token, at: start.addingTimeInterval(Tuning.marketTick - 1), scale: 1) == price)
             #expect(price == price.rounded()) // Whole coins.
             #expect(price >= 1)
         }
@@ -75,7 +75,7 @@ struct MarketTests {
     }
 
     @Test func buyingUsesTheMarketPrice() {
-        let price = Market.price(.shibaInu, at: noon)
+        let price = Market.price(.shibaInu, at: noon, scale: 1)
         var game = GameState.make(coins: price * 5 + 7)
         #expect(game.maxAffordableTokens(.shibaInu, at: noon) == 5)
         #expect(game.buyTokens(.shibaInu, quantity: 5, at: noon) == true)
@@ -90,7 +90,7 @@ struct MarketTests {
     }
 
     @Test func sellingPaysThePriceLessTheFeeWithoutCountingAsMined() {
-        let price = Market.price(.dogecoin, at: noon)
+        let price = Market.price(.dogecoin, at: noon, scale: 1)
         var game = GameState.make()
         game.tokens = [.dogecoin: 10]
         #expect(game.saleValue(of: .dogecoin, quantity: 4, at: noon) == (price * 4 * 0.9).rounded())
@@ -111,20 +111,20 @@ struct MarketTests {
 
     /// A time when `token` costs at least 20% more than at `noon`, within a week of it.
     func rise(_ token: TokenID) -> Date? {
-        let start = Market.price(token, at: noon)
+        let start = Market.price(token, at: noon, scale: 1)
         return (1...2_016).lazy.map { self.noon.addingTimeInterval(Double($0) * 300) }
-            .first { Market.price(token, at: $0) >= start * 1.2 }
+            .first { Market.price(token, at: $0, scale: 1) >= start * 1.2 }
     }
 
     @Test func aSaleIsPreviewedInFullAndComparedWithThePricePaid() throws {
         let token = TokenID.dogecoin
         let later = try #require(rise(token))
-        let bought = Market.price(token, at: noon)
+        let bought = Market.price(token, at: noon, scale: 1)
         var game = GameState.make(coins: bought * 10)
         #expect(game.buyTokens(token, quantity: 10, at: noon) == true)
         // Before selling: the tokens' worth, the fee and what's left, against what they cost.
         let preview = game.salePreview(of: token, quantity: 4, at: later)
-        let worth = (Market.price(token, at: later) * 4).rounded()
+        let worth = (Market.price(token, at: later, scale: 1) * 4).rounded()
         #expect(preview.worth == worth)
         #expect(preview.net == game.saleValue(of: token, quantity: 4, at: later))
         #expect(preview.fee == worth - preview.net && preview.fee > 0)
@@ -144,7 +144,7 @@ struct MarketTests {
         #expect(game.tiersEarned(AchievementCatalog.all.first { $0.id == "buy-low" }!) == 1)
         // Selling at a loss counts against the total, not as a profitable sale.
         let low = try #require((1...2_016).lazy.map { later.addingTimeInterval(Double($0) * 300) }
-            .first { Market.price(token, at: $0) * 0.9 < bought })
+            .first { Market.price(token, at: $0, scale: 1) * 0.9 < bought })
         let lossSale = game.sellTokens(token, quantity: 2, at: low)
         let loss = try #require(lossSale)
         #expect(game.stats.profitableSales == 1)
@@ -168,10 +168,10 @@ struct MarketTests {
         game.buyTokens(.dogecoin, quantity: 5, at: noon)
         game.tokens[.bitcoin] = 2 // Never bought: worth something, paid nothing.
         let portfolio = game.portfolio(at: later)
-        let dogecoin = Market.price(.dogecoin, at: later) * 5
-        #expect(portfolio.paid == Market.price(.dogecoin, at: noon) * 5)
+        let dogecoin = Market.price(.dogecoin, at: later, scale: 1) * 5
+        #expect(portfolio.paid == Market.price(.dogecoin, at: noon, scale: 1) * 5)
         #expect(portfolio.worthOfPaid == dogecoin)
-        #expect(portfolio.worth == dogecoin + Market.price(.bitcoin, at: later) * 2)
+        #expect(portfolio.worth == dogecoin + Market.price(.bitcoin, at: later, scale: 1) * 2)
         #expect(portfolio.change > 0 && (portfolio.changeShare ?? 0) >= 0.2 - 1e-9)
     }
 
@@ -185,7 +185,7 @@ struct MarketTests {
     }
 
     @Test func sellingEverythingLeavesNothingPaid() throws {
-        let price = Market.price(.dogecoin, at: noon)
+        let price = Market.price(.dogecoin, at: noon, scale: 1)
         var game = GameState.make(coins: price * 10)
         #expect(game.buyTokens(.dogecoin, quantity: 10, at: noon) == true)
         #expect(game.boughtTokens[.dogecoin] == TokenLot(count: 10, cost: price * 10))
@@ -204,8 +204,8 @@ struct MarketTests {
     /// prices) would have called it a profit.
     @Test func buyingAgainAtAnotherPriceStartsAfresh() throws {
         let later = try #require(rise(.dogecoin))
-        let first = Market.price(.dogecoin, at: noon)
-        let second = Market.price(.dogecoin, at: later)
+        let first = Market.price(.dogecoin, at: noon, scale: 1)
+        let second = Market.price(.dogecoin, at: later, scale: 1)
         var game = GameState.make(coins: (first + second) * 10)
         game.buyTokens(.dogecoin, quantity: 10, at: noon)
         game.sellTokens(.dogecoin, quantity: 10, at: noon)
@@ -225,8 +225,8 @@ struct MarketTests {
 
     @Test func purchasesAtTwoPricesAverageAndASaleTakesItsShare() throws {
         let later = try #require(rise(.dogecoin))
-        let first = Market.price(.dogecoin, at: noon)
-        let second = Market.price(.dogecoin, at: later)
+        let first = Market.price(.dogecoin, at: noon, scale: 1)
+        let second = Market.price(.dogecoin, at: later, scale: 1)
         var game = GameState.make(coins: (first + second) * 10)
         game.buyTokens(.dogecoin, quantity: 10, at: noon)
         game.buyTokens(.dogecoin, quantity: 10, at: later)
@@ -252,7 +252,7 @@ struct MarketTests {
         game.sellTokens(.dogecoin, quantity: 4, at: later)
         #expect(game.recentTrades.last?.profit == nil)
         // ...and new purchases are measured against what they cost, not the last run's price.
-        let price = Market.price(.dogecoin, at: later)
+        let price = Market.price(.dogecoin, at: later, scale: 1)
         game.coins = price * 5
         game.buyTokens(.dogecoin, quantity: 5, at: later)
         #expect(game.averageCost(of: .dogecoin) == price)
@@ -262,7 +262,7 @@ struct MarketTests {
 
     @Test func wonTokensCostNothingAndBoughtOnesAreSoldFirst() throws {
         let later = try #require(rise(.dogecoin))
-        let price = Market.price(.dogecoin, at: noon)
+        let price = Market.price(.dogecoin, at: noon, scale: 1)
         var game = GameState.make(coins: price * 10)
         game.buyTokens(.dogecoin, quantity: 10, at: noon)
         playHand(&game, .dogecoin, bet: 10, payout: 20) // A win: the stake back and 10 more.
@@ -271,8 +271,8 @@ struct MarketTests {
         // The wallet compares only the bought ones with what they cost.
         let portfolio = game.portfolio(at: later)
         #expect(portfolio.paid == price * 10)
-        #expect(portfolio.worthOfPaid == Market.price(.dogecoin, at: later) * 10)
-        #expect(portfolio.worth == Market.price(.dogecoin, at: later) * 20)
+        #expect(portfolio.worthOfPaid == Market.price(.dogecoin, at: later, scale: 1) * 10)
+        #expect(portfolio.worth == Market.price(.dogecoin, at: later, scale: 1) * 20)
         // Selling 15: the 10 bought go first, and only their share of the coins counts.
         let preview = game.salePreview(of: .dogecoin, quantity: 15, at: later)
         #expect(preview.count == 15 && preview.bought == 10 && preview.paid == price * 10)
@@ -287,7 +287,7 @@ struct MarketTests {
     }
 
     @Test func casinoLossesComeOutOfWonTokensFirst() throws {
-        let price = Market.price(.dogecoin, at: noon)
+        let price = Market.price(.dogecoin, at: noon, scale: 1)
         var game = GameState.make(coins: price * 10)
         game.buyTokens(.dogecoin, quantity: 10, at: noon)
         playHand(&game, .dogecoin, bet: 10, payout: 20) // Won 10.
@@ -304,7 +304,7 @@ struct MarketTests {
     }
 
     @Test func aStakeThatComesBackIsStillBought() {
-        let price = Market.price(.dogecoin, at: noon)
+        let price = Market.price(.dogecoin, at: noon, scale: 1)
         var game = GameState.make(coins: price * 10)
         game.buyTokens(.dogecoin, quantity: 10, at: noon)
         playHand(&game, .dogecoin, bet: 10, payout: 10) // A push.
@@ -328,7 +328,7 @@ struct MarketTests {
     }
 
     @Test func boughtTokensWaitForARoundStillInTheAir() throws {
-        let price = Market.price(.dogecoin, at: noon)
+        let price = Market.price(.dogecoin, at: noon, scale: 1)
         var game = GameState.make(coins: price * 10)
         game.buyTokens(.dogecoin, quantity: 10, at: noon)
         var rng = SystemRandomNumberGenerator()
@@ -347,7 +347,7 @@ struct MarketTests {
     }
 
     @Test func whatTokensCostIsSavedAndOlderSavesCountTheirsAsWon() throws {
-        let price = Market.price(.dogecoin, at: noon)
+        let price = Market.price(.dogecoin, at: noon, scale: 1)
         var game = GameState.make(coins: price * 10)
         game.buyTokens(.dogecoin, quantity: 10, at: noon)
         game.giveTokens(.bitcoin, amount: 2)
@@ -430,8 +430,8 @@ struct MarketTests {
             .ethereum: (9_783_099_588_791, 9_123_334_646_435), .bitcoin: (1_034_124_902_388_354, 1_042_730_824_033_083),
         ]
         for (token, prices) in before {
-            #expect(Market.price(token, at: early) == prices.0, "\(token)")
-            #expect(Market.price(token, at: late) == prices.1, "\(token)")
+            #expect(Market.price(token, at: early, scale: 1) == prices.0, "\(token)")
+            #expect(Market.price(token, at: late, scale: 1) == prices.1, "\(token)")
         }
     }
 
@@ -454,8 +454,90 @@ struct MarketTests {
 
     @Test func tokenCountsStopAtTheLargestNumberInsteadOfCrashing() {
         var game = GameState.make(coins: 1e40)
-        game.buyTokens(.safeMoon, quantity: .max, at: t0)
-        game.buyTokens(.shibaInu, quantity: .max, at: t0)
+        game.giveTokens(.safeMoon, amount: .max)
+        game.buyTokens(.safeMoon, quantity: 1_000, at: t0)
+        #expect(game.tokenCount(.safeMoon) == .max)
+        game.stats.tokensBought = [.safeMoon: .max]
+        game.buyTokens(.shibaInu, quantity: 1_000, at: t0)
         #expect(game.stats.totalTokensBought == .max)
+    }
+
+    @Test func onePurchaseBuysAMillionTokensAtMost() {
+        var game = GameState.make(coins: 1e40)
+        #expect(Tuning.tokenTradeLimit == 1_000_000)
+        #expect(game.maxAffordableTokens(.safeMoon, at: t0) == 1_000_000)
+        #expect(game.buyTokens(.safeMoon, quantity: 1_000_001, at: t0) == false)
+        #expect(game.buyTokens(.safeMoon, quantity: 1_000_000, at: t0) == true)
+        #expect(game.buyTokens(.safeMoon, quantity: 1_000_000, at: t0) == true) // But as often as the coins last.
+        // All of them can be sold at once.
+        #expect(game.sellTokens(.safeMoon, quantity: 2_000_000, at: t0) != nil)
+    }
+
+    @Test func aTradeIsMadeAtThePriceOnScreen() throws {
+        // The price moves between looking and pressing the button: the one shown counts.
+        let shown = noon
+        let pressed = try #require((1...100).lazy.map { noon.addingTimeInterval(Double($0) * Tuning.marketTick) }
+            .first { Market.price(.dogecoin, at: $0, scale: 1) != Market.price(.dogecoin, at: noon, scale: 1) })
+        var game = GameState.make(coins: 1e9)
+        let price = Market.price(.dogecoin, at: shown, scale: 1)
+        game.buyTokens(.dogecoin, quantity: 10, at: pressed, shown: shown)
+        #expect(game.coins == 1e9 - 10 * price)
+        #expect(game.recentTrades.last?.date == pressed && game.recentTrades.last?.coins == 10 * price)
+        let paid = game.sellTokens(.dogecoin, quantity: 10, at: pressed, shown: shown)
+        #expect(paid == (10 * price * 0.9).rounded())
+    }
+
+    @Test func tetherSellsWithNoFee() {
+        var game = GameState.make()
+        game.tokens = [.tether: 100, .dogecoin: 100]
+        #expect(game.marketSellRate(of: .tether) == 1 && game.marketSellRate(of: .dogecoin) == 0.9)
+        #expect(TokenID.allCases.filter { game.marketSellRate(of: $0) == 1 } == [.tether])
+        let preview = game.salePreview(of: .tether, quantity: 100, at: noon)
+        #expect(preview.fee == 0 && preview.net == preview.worth)
+        game.perks = [.marketInsider]
+        #expect(TokenID.allCases.allSatisfy { game.marketSellRate(of: $0) == 1 })
+    }
+
+    @Test func tokenPricesGrowWithWhatWasMinedBeforeTheRun() {
+        var game = GameState.make()
+        #expect(game.tokenPriceScale == 1)
+        // (cube root of coins / 10 billion): 1e18 is 464 points, 1e19 a thousand.
+        for (points, scale) in [(464, 1.0), (999, 1), (1_000, 10), (2_154, 10), (2_155, 100), (10_000, 1e4),
+                                (1_000_000, 1e10), (46_415_889, 1e15), (Tuning.maxPrestigePoints, 1e19)] {
+            game.prestigePotentialClaimed = points
+            #expect(game.tokenPriceScale == scale, "\(points) points")
+        }
+        // Fixed for the whole run, whatever is mined in it.
+        game.prestigePotentialClaimed = 1_000_000
+        game.stats.lifetimeCoins = 1e35
+        #expect(game.tokenPriceScale == 1e10)
+        #expect(game.tokenPrice(.safeMoon) == 1e12 && game.tokenPrice(.bitcoin) == 1e25)
+        #expect(CoinFormat.cost(game.tokenPrice(.bitcoin)) == "10.0Sp")
+        #expect(game.marketPrice(.dogecoin, at: noon) == Market.price(.dogecoin, at: noon, scale: 1e10))
+        // Every price prints as a round number at every scale.
+        for power in 0...19 {
+            for token in TokenID.allCases {
+                let text = CoinFormat.cost(token.price * (Double("1e\(power)") ?? 0))
+                #expect(!text.contains("9.99") && !text.contains("99.9") && !text.contains("1.01"), "\(token) at 1e\(power): \(text)")
+            }
+        }
+        // Bets are worth as much more: with a hundred Bitcoins the bonus reaches its cap again.
+        var rich = GameState.make(miners: [.infinityEngine: 200])
+        rich.prestigePotentialClaimed = 1_000_000
+        #expect(rich.blackjackBonus(bet: 1, token: .bitcoin) > GameState.make(miners: [.infinityEngine: 200]).blackjackBonus(bet: 1, token: .bitcoin))
+    }
+
+    @Test func aPrestigeResizesTokenRewardsAtTheNewPrices() {
+        var game = GameState.make(coins: 5, miners: [.desktop: 30])
+        game.stats.lifetimeCoins = 1e28
+        game.prestigePotentialClaimed = 100
+        game.daily.quests = [Quest(kind: .tapCoin, target: 5, baseline: 0, reward: .tokens(.bitcoin, 100))]
+        #expect(game.tokenPriceScale == 1)
+        #expect(game.prestige(at: at(10)) > 0)
+        #expect(game.tokenPriceScale == 1e10)
+        // Never worth more than it was: coins, or tokens worth no more at the new prices.
+        if case .tokens(let token, let count) = game.daily.quests[0].reward {
+            #expect(Double(count) * game.tokenPrice(token) <= 1e17)
+        }
     }
 }

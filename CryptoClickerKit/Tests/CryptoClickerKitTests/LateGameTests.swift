@@ -97,19 +97,42 @@ struct LateGameTests {
         #expect(saved.baseProduction == game.baseProduction)
     }
 
-    /// Playing games stays well paid: every reward bonus together (the four Bonus Rewards and
-    /// Arcade Champion) multiplies arcade and casino pay by at least 12 (×67.5 now), so an average
-    /// player's minute in the arcade (90 seconds of income before bonuses) is worth two thirds of a minute
-    /// tapping three times a second at the top combo, with every Tap Booster.
+    /// Playing games stays well paid: every reward bonus together (the five Bonus Rewards and
+    /// Arcade Champion) multiplies arcade and casino pay by at least 12 (×202.5 now), so an average
+    /// player's minute in the arcade (90 seconds of income before bonuses) is worth a little more than a
+    /// minute tapping three times a second at the top combo, with every Tap Booster and golden taps.
+    /// (Bull Runs multiply taps and not games: with them it comes to about half.)
     @Test func theArcadeAtEveryBonusPaysWell() {
         var game = maxedGame()
         game.boost = nil
         #expect(game.miniGameMultiplier >= 12)
-        #expect(abs(game.miniGameMultiplier - 67.5) < 1e-9)
+        #expect(abs(game.miniGameMultiplier - 202.5) < 1e-9)
         game.powerUps[.tapBooster] = 3
-        let tapping = 3 * 60 * game.tapValue(at: t0) * Tuning.comboTopMultiplier / game.baseIdleIncome
+        let golden = 1 + (Tuning.goldenTapMultiplier - 1) / Double(Tuning.goldenTapOdds)
+        let tapping = 3 * 60 * game.tapValue(at: t0) * Tuning.comboTopMultiplier * golden / game.baseIdleIncome
         let average = 45 * Tuning.arcadePayBoost * game.miniGameMultiplier
         #expect((0.6...1.5).contains(average / tapping), "average arcade \(average) vs tapping \(tapping) seconds a minute")
+    }
+
+    /// Far past anything play reaches, numbers stay numbers: income, taps, prices, time away and
+    /// tokens are all finite or refused, and everything still prints.
+    @Test(arguments: [1e33, 1e60, 1e120, 1e200, 1e290, 1e300]) func hugeBalancesNeverBreakTheGame(coins: Double) throws {
+        var game = maxedGame()
+        game.coins = coins
+        game.stats.lifetimeCoins = coins
+        game.stats.runCoins = coins
+        game.tap(count: 5, at: t0, combo: 500)
+        game.advance(to: at(80 * 3_600), wasAway: true)
+        for miner in MinerID.allCases { game.buy(miner, quantity: game.maxAffordable(miner)) }
+        game.buyTokens(.bitcoin, quantity: game.maxAffordableTokens(.bitcoin, at: t0), at: t0)
+        #expect(game.coins.isFinite && game.coins >= 0 && game.baseIdleIncome.isFinite)
+        #expect(game.tokenPriceScale.isFinite && game.nextPrestigePointAt.isFinite && (0...1).contains(game.nextPrestigePointProgress))
+        #expect(!CoinFormat.short(game.coins).isEmpty && !CoinFormat.exact(game.coins).contains("nan"))
+        #expect(game.nextGoals.allSatisfy { $0.progress.isFinite })
+        game.prestige(at: at(80 * 3_600 + 1))
+        #expect(game.prestigePoints <= Tuning.maxPrestigePoints && game.coins == 0)
+        let saved = try GameCoding.decoder().decode(GameState.self, from: GameCoding.encoder().encode(game))
+        #expect(saved.stats.lifetimeCoins == game.stats.lifetimeCoins && saved.tokenPriceScale == game.tokenPriceScale)
     }
 
     @Test func aMaxedGameStillBuysAndSaves() throws {

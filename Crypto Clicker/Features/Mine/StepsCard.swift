@@ -1,7 +1,7 @@
 import SwiftUI
 import CryptoClickerKit
 
-/// Steps on the home screen. Hidden until the player has tapped the coin 2,000 times; then a
+/// Steps on the home screen. Hidden until the player has tapped the coin 500 times; then a
 /// one-line invitation ("Earn coins from steps!" with Learn More, which explains steps and has the
 /// button that starts them), and once steps are connected, today's count and what it pays. Kept
 /// small so the coin and the inventory strip get the room.

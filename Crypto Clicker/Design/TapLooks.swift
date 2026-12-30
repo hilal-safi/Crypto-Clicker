@@ -242,7 +242,7 @@ extension TapRain {
         case .bitcoinSigns: "₿"
         case .moons: "🌕"
         case .planets: "🪐"
-        case .coins, .meteors, .galaxies: nil
+        case .coins, .none, .meteors, .galaxies: nil
         }
     }
 
@@ -268,6 +268,8 @@ enum RainArt {
         layer.translateBy(x: position.x, y: position.y)
         layer.rotate(by: .radians(angle))
         switch rain {
+        case .none:
+            return
         case .coins:
             layer.scaleBy(x: max(0.08, abs(flip)), y: 1)
             layer.draw(coin, in: CGRect(x: -diameter / 2, y: -diameter / 2, width: diameter, height: diameter))
@@ -332,6 +334,10 @@ struct RainIcon: View {
             let center = CGPoint(x: area.width / 2, y: area.height / 2)
             let diameter = Double(min(area.width, area.height)) * 0.8
             switch rain {
+            case .none:
+                // A clear sky: nothing falls.
+                context.draw(context.resolve(Text(Image(systemName: "nosign")).font(.system(size: diameter * 0.75, weight: .semibold))
+                    .foregroundStyle(Theme.subtext)), at: center, anchor: .center)
             case .meteors:
                 // Head low on the left, its tail up to the right.
                 RainArt.meteor(at: CGPoint(x: center.x - diameter * 0.25, y: center.y + diameter * 0.3), heading: atan2(1, -0.55),

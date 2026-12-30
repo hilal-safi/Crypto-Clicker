@@ -36,7 +36,7 @@ struct PrestigeTests {
     }
 
     @Test func potentialGrowsWithTheCubeRootOfLifetimeCoins() {
-        #expect(Tuning.prestigeScale == 1.5e10)
+        #expect(Tuning.prestigeScale == 1e10)
         #expect(state(lifetime: 0).prestigePotential == 0)
         #expect(state(lifetime: cubed(1) - 1).prestigePotential == 0)
         #expect(state(lifetime: cubed(1)).prestigePotential == 1)
@@ -51,6 +51,28 @@ struct PrestigeTests {
     }
 
     @Test func nextPrestigePoint() {
+        // Easy pays half the points, rounded down, so its next point takes two more of potential.
+        var easy = state(lifetime: cubed(1))
+        easy.runPrestigeMultiplier = Difficulty.easy.prestigeMultiplier
+        #expect(easy.claimablePrestigePoints == 0 && easy.nextPrestigePointAt == cubed(2))
+        easy.stats.lifetimeCoins = cubed(2)
+        #expect(easy.claimablePrestigePoints == 1 && easy.nextPrestigePointAt == cubed(4) && easy.nextPrestigePointProgress == 0)
+        easy.stats.lifetimeCoins = (cubed(2) + cubed(4)) / 2
+        #expect(approx(easy.nextPrestigePointProgress, 0.5))
+        // Whatever the difficulty and what was claimed before, a point comes exactly there.
+        for multiplier in Difficulty.allCases.map(\.prestigeMultiplier) {
+            for (claimed, lifetime) in [(0, 0.0), (0, cubed(5)), (7, cubed(7)), (7, cubed(9) + 1), (40, cubed(61))] {
+                var game = state(lifetime: lifetime)
+                game.runPrestigeMultiplier = multiplier
+                game.prestigePotentialClaimed = claimed
+                let points = game.claimablePrestigePoints, next = game.nextPrestigePointAt
+                #expect(next > lifetime)
+                game.stats.lifetimeCoins = next * (1 - 1e-9)
+                #expect(game.claimablePrestigePoints == points)
+                game.stats.lifetimeCoins = next
+                #expect(game.claimablePrestigePoints > points)
+            }
+        }
         #expect(state(lifetime: 0).nextPrestigePointAt == cubed(1))
         #expect(state(lifetime: cubed(2) + 1).nextPrestigePointAt == cubed(3))
     }
@@ -170,27 +192,31 @@ struct PrestigeTests {
 
     @Test func savesFromTheHardForkVersionKeepTheirPoints() throws {
         // Versions 1 and 2 counted potential against 10 billion coins, version 3 against 11 billion and
-        // version 4 against 12.65 billion; it now takes 15 billion. 5 points' worth then (1.25 to 1.58
-        // trillion coins) is 4 points' worth now, so the same lifetime coins have exactly as much left
-        // to claim as before.
+        // version 4 against 12.65 billion, versions 5 to 18 against 15 billion; it now takes 10 billion
+        // again. What was claimed becomes what the same lifetime coins are worth now, so a save
+        // neither gains nor loses points.
         let json = #"{"forks": 4, "forkPointsClaimed": 5, "runForkMultiplier": 1.5, "stats": {"forksPerformed": 2}}"#
         let state = try GameCoding.decoder().decode(GameState.self, from: Data(json.utf8))
         #expect(state.prestigePoints == 4)
-        #expect(state.prestigePotentialClaimed == 4)
+        #expect(state.prestigePotentialClaimed == 5)
         #expect(state.runPrestigeMultiplier == 1.5)
         #expect(state.stats.prestiges == 2)
         #expect(state.prestigePointsSpent == 0)
         let version2 = #"{"version": 2, "forkPointsClaimed": 5}"#
-        #expect(try GameCoding.decoder().decode(GameState.self, from: Data(version2.utf8)).prestigePotentialClaimed == 4)
+        #expect(try GameCoding.decoder().decode(GameState.self, from: Data(version2.utf8)).prestigePotentialClaimed == 5)
         let version3 = #"{"version": 3, "forkPointsClaimed": 5}"#
-        #expect(try GameCoding.decoder().decode(GameState.self, from: Data(version3.utf8)).prestigePotentialClaimed == 4)
+        #expect(try GameCoding.decoder().decode(GameState.self, from: Data(version3.utf8)).prestigePotentialClaimed == 5)
         let version3Big = #"{"version": 3, "forkPointsClaimed": 100}"#
-        #expect(try GameCoding.decoder().decode(GameState.self, from: Data(version3Big.utf8)).prestigePotentialClaimed == 90)
+        #expect(try GameCoding.decoder().decode(GameState.self, from: Data(version3Big.utf8)).prestigePotentialClaimed == 103)
         let version4 = #"{"version": 4, "forkPointsClaimed": 5}"#
-        #expect(try GameCoding.decoder().decode(GameState.self, from: Data(version4.utf8)).prestigePotentialClaimed == 4)
+        #expect(try GameCoding.decoder().decode(GameState.self, from: Data(version4.utf8)).prestigePotentialClaimed == 5)
         let version4Big = #"{"version": 4, "forkPointsClaimed": 100}"#
-        #expect(try GameCoding.decoder().decode(GameState.self, from: Data(version4Big.utf8)).prestigePotentialClaimed == 94)
-        let current = #"{"version": 5, "forkPointsClaimed": 5}"#
+        #expect(try GameCoding.decoder().decode(GameState.self, from: Data(version4Big.utf8)).prestigePotentialClaimed == 108)
+        for version in [5, 18] {
+            let json = #"{"version": \#(version), "forkPointsClaimed": 100}"#
+            #expect(try GameCoding.decoder().decode(GameState.self, from: Data(json.utf8)).prestigePotentialClaimed == 114)
+        }
+        let current = #"{"version": 19, "forkPointsClaimed": 5}"#
         #expect(try GameCoding.decoder().decode(GameState.self, from: Data(current.utf8)).prestigePotentialClaimed == 5)
     }
 }
@@ -216,16 +242,16 @@ extension PrestigeTests {
         game.stats.prestiges = 1
         #expect(game.prestigePointsToRecommend == 617)
         #expect(Tuning.prestigeGain(points: 817) >= 10.1 && Tuning.prestigeGain(points: 816) < 10.1)
-        // The same up to the 8th; then a little less each time, so the gaps stay even: 1.65 times
-        // as fast after nine (×6 to ×9.9, 634 points in all), and from the 14th on 1.25 times
-        // (×6 to ×7.5, 338 points in all).
+        // The same up to the 8th; then a little less each time, so the gaps stay even: 1.7 times as
+        // fast after nine (×6 to ×10.2, 678 points in all), and from the 15th on 1.25 times (×6 to
+        // ×7.5, 338 points in all).
         game.stats.prestiges = 7
         #expect(game.prestigePointsToRecommend == 617)
         #expect(zip(Tuning.prestigeSpeedUps.dropFirst(), Tuning.prestigeSpeedUps.dropFirst(2)).allSatisfy { $0 >= $1 })
         game.stats.prestiges = 9
-        #expect(game.prestigePointsToRecommend == 434)
-        #expect(Tuning.prestigeGain(points: 634) >= 8.9 && Tuning.prestigeGain(points: 633) < 8.9)
-        game.stats.prestiges = 13
+        #expect(game.prestigePointsToRecommend == 478)
+        #expect(Tuning.prestigeGain(points: 678) >= 9.2 && Tuning.prestigeGain(points: 677) < 9.2)
+        game.stats.prestiges = 14
         #expect(game.prestigePointsToRecommend == 138)
         #expect(Tuning.prestigeGain(points: 338) >= 6.5 - 1e-9 && Tuning.prestigeGain(points: 337) < 6.5)
         game.stats.prestiges = 40
@@ -842,8 +868,8 @@ struct AchievementTests {
             #expect((achievement.emoji == nil) != (achievement.imageName == nil))
         }
         // Every upgrade but the step boosters, which a device without Apple Health doesn't offer.
-        #expect(all.first { $0.id == "upgrader" }?.thresholds.last == 22)
-        #expect(UpgradeID.allCases.count == 28)
+        #expect(all.first { $0.id == "upgrader" }?.thresholds.last == 23)
+        #expect(UpgradeID.allCases.count == 29)
         // Fleets need fewer of the dearer tiers: what a long game owns (see `fleetThresholds`).
         #expect(all.first { $0.id == "own-chromebook" }?.thresholds == [25, 100, 250, 440])
         #expect(all.first { $0.id == "own-galacticHashnet" }?.thresholds == [25, 40, 130, 180])
@@ -886,7 +912,9 @@ struct AchievementTests {
         func check<Look: MineLook>(_ kind: Look.Type) {
             let looks = Look.allCases
             #expect(looks.first == Look.standard && Look.standard.unlock == .stars(0))
-            let stars = looks.filter { $0.prestigesNeeded == nil }.map(\.starsNeeded)
+            // (The rain has a second free one: None.)
+            let stars = looks.filter { if case .stars = $0.unlock { $0.rawValue != TapRain.none.rawValue || Look.kind != .rain } else { false } }
+                .map(\.starsNeeded)
             #expect(zip(stars, stars.dropFirst()).allSatisfy { $0 < $1 })
             #expect((stars.last ?? .max) <= AchievementCatalog.tierCount * 2 / 3)
             let prestiges = looks.compactMap(\.prestigesNeeded)
@@ -901,10 +929,15 @@ struct AchievementTests {
         check(TapNumberStyle.self)
         check(TapRain.self)
         check(MineBackdrop.self)
-        #expect(MineLooks.all.count == 75 && Set(MineLooks.all.map(\.id)).count == 75)
-        #expect(CoinRim.plain.isUnlocked(stars: 0, prestiges: 0) && !CoinRim.glow.isUnlocked(stars: 2, prestiges: 0))
-        #expect(CoinRim.glow.isUnlocked(stars: 3, prestiges: 0) && !CoinTapEffect.hashStorm.isUnlocked(stars: 79, prestiges: 100))
-        #expect(!CoinRim.moonOrbit.isUnlocked(stars: 300, prestiges: 1) && CoinRim.moonOrbit.isUnlocked(stars: 0, prestiges: 2))
+        #expect(MineLooks.all.count == 79 && Set(MineLooks.all.map(\.id)).count == 79)
+        #expect(TapRain.none.unlock == .stars(0) && GameState.make().isUnlocked(TapRain.none))
+        // Each of the offline milestones that matter most unlocks one.
+        #expect(OfflineMilestone.allCases.map { MineLooks.unlocked(by: $0).map(\.title) }
+                == [["Status Lights rim"], ["Titanium coin finish"], ["Night Shift background"], [], []])
+        #expect(MineBackdrop.nightShift.requirement == "8h offline")
+        #expect(CoinRim.plain.isUnlocked(by: LookProgress(stars: 0, prestiges: 0)) && !CoinRim.glow.isUnlocked(by: LookProgress(stars: 2, prestiges: 0)))
+        #expect(CoinRim.glow.isUnlocked(by: LookProgress(stars: 3, prestiges: 0)) && !CoinTapEffect.hashStorm.isUnlocked(by: LookProgress(stars: 79, prestiges: 100)))
+        #expect(!CoinRim.moonOrbit.isUnlocked(by: LookProgress(stars: 300, prestiges: 1)) && CoinRim.moonOrbit.isUnlocked(by: LookProgress(stars: 0, prestiges: 2)))
         #expect(CoinRim.ticker.requirement == "140 stars" && TapRain.moons.requirement == "2 prestiges")
         #expect(MineBackdrop.lunarSurface.requirement == "1 prestige" && LookUnlock.stars(1).requirement == "1 star")
     }
@@ -935,7 +968,10 @@ struct AchievementTests {
         #expect(!game.hasEveryLook)
         game.debugEarnAllAchievements()
         game.debugCountPrestiges(MineLooks.lastPrestigeMilestone)
-        #expect(game.hasEveryLook && game.shown(TapRain.galaxies) == .galaxies)
+        #expect(!game.hasEveryLook && game.shown(TapRain.galaxies) == .galaxies)
+        #expect(game.shown(MineBackdrop.nightShift) == .bitcoin)
+        game.debugAddOfflineMining(hours: 8)
+        #expect(game.hasEveryLook && game.shown(MineBackdrop.nightShift) == .nightShift)
     }
 
     @Test func aNewGameHasNoAchievements() {

@@ -17,8 +17,12 @@ public struct OfflineReport: Equatable, Sendable, Identifiable {
     public let multipliers: Multipliers
     /// The Offline Mining limit at the time (0 without the power-up).
     public let offlineCap: TimeInterval
-    /// The share of the income that time away paid (Offline Efficiency).
+    /// The share of the income that Offline Efficiency paid...
     public let efficiency: Double
+    /// ...and what the offline milestone reached multiplied it by (1 before the first).
+    public let milestoneBonus: Double
+    /// The share of the income time away paid, from both.
+    public var share: Double { efficiency * milestoneBonus }
 
     public var id: Double { elapsed }
     public var wasCapped: Bool { credited < elapsed }
@@ -96,23 +100,26 @@ extension GameState {
     // MARK: Time
 
     /// Credits income for the time since the last update. The live tick loop and a return
-    /// from the background share this one path, so time is never paid twice or lost:
-    /// short gaps are paid in full, longer ones (time away) up to the Offline Mining limit at the
-    /// share Offline Efficiency sets, with a report for the welcome-back screen.
+    /// from the background share this one path, so time is never paid twice or lost. Time in the
+    /// app is paid in full. Time away (`wasAway`: the app was closed or in the background, or the
+    /// gap is a minute or more) is paid up to the Offline Mining limit, at `awayShare` from its
+    /// first second, with a report for the welcome-back screen when it lasted a minute or more.
     @discardableResult
-    public mutating func advance(to now: Date) -> OfflineReport? {
+    public mutating func advance(to now: Date, wasAway: Bool = false) -> OfflineReport? {
         let elapsed = now.timeIntervalSince(lastUpdate)
         guard elapsed > 0 else {
             if elapsed < 0 { lastUpdate = now } // The clock moved backwards: re-anchor, pay nothing.
             return nil
         }
-        let isAway = elapsed >= Tuning.awayThreshold
+        let isLong = elapsed >= Tuning.awayThreshold
+        let isAway = wasAway || isLong
         let credited = min(elapsed, timeAwayLimit)
         let full = income(from: lastUpdate, seconds: credited)
-        let earned = isAway ? full * offlineEfficiency : full
-        let report = isAway ? offlineReport(elapsed: elapsed, credited: credited, earned: earned) : nil
+        let earned = isAway ? full * awayShare : full
+        let report = isLong ? offlineReport(elapsed: elapsed, credited: credited, earned: earned) : nil
         credit(earned, source: isAway ? .offline : .idle)
         lastUpdate = now
+        giveDueOfflineMilestones(at: now)
         journey.noteCoins(stats.lifetimeCoins, at: now)
         noteQuestCompletions()
         expireBoost(at: now)
@@ -151,7 +158,7 @@ extension GameState {
             boostedSeconds: boostedSeconds, boostMultiplier: multiplier,
             multipliers: .init(upgrades: upgradeProductionMultiplier, prestige: prestigeBonus,
                                achievements: achievementBonus, difficulty: difficulty.productionMultiplier),
-            offlineCap: offlineCap, efficiency: offlineEfficiency)
+            offlineCap: offlineCap, efficiency: offlineEfficiency, milestoneBonus: offlineBonus)
     }
 
     /// Idle income over `seconds` starting at `start`, honouring a boost that ends part-way.
@@ -296,23 +303,61 @@ extension GameState {
 
     // MARK: Power-ups
 
-    /// Buys the next Offline Mining level. Like every power-up it is permanent: prestiges keep it.
+    /// Buys the next `levels` levels of Offline Mining (as many as are left, when that's fewer).
     @discardableResult
-    public mutating func buyOfflineMining() -> Bool {
-        guard let price = offlineMiningPrice, price <= coins else { return false }
+    public mutating func buyOfflineMining(levels: Int = 1) -> Bool {
+        guard let price = offlineMiningPrice(levels: levels), price <= coins else { return false }
         spend(price)
-        offlineMiningLevel += 1
-        if journey.offlineMining == nil { journey.offlineMining = lastUpdate }
+        reachOfflineMining(level: offlineMiningLevel + min(levels, Tuning.offlineMiningMaxLevel - offlineMiningLevel), at: lastUpdate)
         return true
     }
 
-    // MARK: Power-ups
+    /// What the next `levels` levels cost in all (as many as are left, when that's fewer), or `nil`
+    /// at the last level.
+    public func offlineMiningPrice(levels: Int) -> Double? {
+        let left = min(levels, Tuning.offlineMiningMaxLevel - offlineMiningLevel)
+        guard left > 0 else { return nil }
+        return (1...left).reduce(0) { $0 + offlineMiningPrice(level: offlineMiningLevel + $1) }
+    }
+
+    /// How many levels of Offline Mining the balance buys now.
+    public var affordableOfflineMiningLevels: Int {
+        Self.affordable(coins, levelsLeft: Tuning.offlineMiningMaxLevel - offlineMiningLevel) {
+            offlineMiningPrice(level: offlineMiningLevel + 1 + $0)
+        }
+    }
 
     /// The next level's price (moved by the difficulty), or `nil` at the last level.
-    public func powerUpPrice(_ powerUp: PowerUpID) -> Double? {
+    public func powerUpPrice(_ powerUp: PowerUpID) -> Double? { powerUpPrice(powerUp, levels: 1) }
+
+    /// What the next `levels` levels cost in all (as many as are left, when that's fewer), or `nil`
+    /// at the last level.
+    public func powerUpPrice(_ powerUp: PowerUpID, levels: Int) -> Double? {
         let level = powerUpLevel(powerUp)
-        guard level < powerUp.maxLevel else { return nil }
-        return Self.wholePrice(powerUp.shopPrice(afterLevel: level) * difficulty.costMultiplier)
+        let left = min(levels, powerUp.maxLevel - level)
+        guard left > 0 else { return nil }
+        return (0..<left).reduce(0) { $0 + powerUpPrice(powerUp, afterLevel: level + $1) }
+    }
+
+    /// How many levels of `powerUp` the balance buys now.
+    public func affordableLevels(of powerUp: PowerUpID) -> Int {
+        let level = powerUpLevel(powerUp)
+        return Self.affordable(coins, levelsLeft: powerUp.maxLevel - level) { powerUpPrice(powerUp, afterLevel: level + $0) }
+    }
+
+    private func powerUpPrice(_ powerUp: PowerUpID, afterLevel level: Int) -> Double {
+        Self.wholePrice(powerUp.shopPrice(afterLevel: level) * difficulty.costMultiplier)
+    }
+
+    /// How many of `levelsLeft` levels `coins` pays for, one after another.
+    private static func affordable(_ coins: Double, levelsLeft: Int, price: (Int) -> Double) -> Int {
+        var total = 0.0, count = 0
+        while count < levelsLeft {
+            total += price(count)
+            guard total <= coins else { break }
+            count += 1
+        }
+        return count
     }
 
     /// Whether the Shop shows a power-up: once lifetime coins reach a tenth of its first level's
@@ -322,13 +367,15 @@ extension GameState {
         return stats.prestiges >= powerUp.prestigesNeeded && stats.lifetimeCoins >= powerUp.shopPrice(afterLevel: 0) * 0.1
     }
 
-    /// Buys a power-up's next level.
+    /// Buys a power-up's next `levels` levels (as many as are left, when that's fewer).
     @discardableResult
-    public mutating func buyPowerUp(_ powerUp: PowerUpID) -> Bool {
-        guard isRevealed(powerUp), let price = powerUpPrice(powerUp), price <= coins else { return false }
+    public mutating func buyPowerUp(_ powerUp: PowerUpID, levels: Int = 1) -> Bool {
+        guard isRevealed(powerUp), let price = powerUpPrice(powerUp, levels: levels), price <= coins else { return false }
         spend(price)
-        powerUps[powerUp] = powerUpLevel(powerUp) + 1
-        stats.powerUpLevelsBought += 1
+        let level = powerUpLevel(powerUp)
+        let bought = min(levels, powerUp.maxLevel - level)
+        powerUps[powerUp] = level + bought
+        stats.powerUpLevelsBought = stats.powerUpLevelsBought.addingCount(bought)
         return true
     }
 

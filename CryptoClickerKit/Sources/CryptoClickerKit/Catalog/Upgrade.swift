@@ -35,7 +35,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
     case overclocking, liquidCooling, fiberUplink, asicChips, immersionCooling, solarFarm, fusionReactor, geothermalPlant, dysonSwarm
     case blackHoleEngine
     case stepBooster, upgradedStepBooster, ultimateStepBooster, gigaStepBooster, megaStepBooster, proofOfStride
-    case bonusReward1, bonusReward2, bonusReward3, bonusReward4
+    case bonusReward1, bonusReward2, bonusReward3, bonusReward4, bonusReward5
 
     public var id: String { rawValue }
 
@@ -69,6 +69,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .bonusReward2: localized("Bonus Reward II")
         case .bonusReward3: localized("Bonus Reward III")
         case .bonusReward4: localized("Bonus Reward IV")
+        case .bonusReward5: localized("Bonus Reward V")
         }
     }
 
@@ -103,6 +104,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .bonusReward2: "star.fill"
         case .bonusReward3: "crown.fill"
         case .bonusReward4: "trophy.fill"
+        case .bonusReward5: "medal.fill"
         }
     }
 
@@ -120,6 +122,7 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .proofOfStride: Tuning.lateUpgradePrestiges[3]
         case .blackHoleEngine: Tuning.lateUpgradePrestiges[4]
         case .bonusReward4: Tuning.lateUpgradePrestiges[5]
+        case .bonusReward5: Tuning.lateUpgradePrestiges[6]
         default: 0
         }
     }
@@ -179,6 +182,9 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .bonusReward3: 50_000_000_000
         // The late game's: about 10 quintillion in the Shop, after the fifth prestige.
         case .bonusReward4: 4_350_000_000_000_000_000
+        // And one for the weeks after that: about 10 octillion, after the eleventh prestige, when a
+        // minute in the arcade had fallen to a third of a minute's tapping.
+        case .bonusReward5: 4.35e27
         }
     }
 
@@ -214,9 +220,9 @@ public enum UpgradeID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .proofOfStride: .steps(5)
         case .bonusReward1: .miniGames(2)
         case .bonusReward2: .miniGames(2.5)
-        // The first three together make mini-game rewards 15 times as big, and the fourth, for the
-        // late game, 45 times: 2 × 2.5 × 3 × 3.
-        case .bonusReward3, .bonusReward4: .miniGames(3)
+        // The first three together make mini-game rewards 15 times as big, the fourth 45 times and
+        // the fifth, for the late game, 135 times: 2 × 2.5 × 3 × 3 × 3.
+        case .bonusReward3, .bonusReward4, .bonusReward5: .miniGames(3)
         }
     }
 

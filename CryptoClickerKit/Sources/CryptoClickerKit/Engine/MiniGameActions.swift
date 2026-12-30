@@ -43,7 +43,7 @@ extension GameState {
     /// tough table pays `Tuning.blackjackToughTableBonus` more.
     public func blackjackBonus(bet: Int, token: TokenID, isNatural: Bool = false,
                                rules: BlackjackRules = .standsOnSoft17) -> Double {
-        let stakeValue = Double(max(0, bet)) * token.price
+        let stakeValue = Double(max(0, bet)) * tokenPrice(token)
         let bonus = min(stakeValue * Tuning.blackjackStakeShare, Tuning.blackjackWinSeconds * rewardIncome)
         let table = rules == .hitsSoft17 ? Tuning.blackjackToughTableBonus : 1
         return Self.wholeCoins(bonus * miniGameMultiplier * table * (isNatural ? Tuning.blackjackNaturalBonus : 1))
@@ -51,7 +51,7 @@ extension GameState {
 
     /// The smallest bet in `token` that earns the full coin bonus.
     public func blackjackBetForFullBonus(_ token: TokenID) -> Int {
-        let needed = Tuning.blackjackWinSeconds * rewardIncome / Tuning.blackjackStakeShare / token.price
+        let needed = Tuning.blackjackWinSeconds * rewardIncome / Tuning.blackjackStakeShare / tokenPrice(token)
         return max(1, Int(min(needed.rounded(.up), 1e9))) // Fits a 32-bit Int on Apple Watch.
     }
 
@@ -64,8 +64,8 @@ extension GameState {
         blackjackStake = nil
         let paid = results.reduce(max(0, insurance?.payout ?? 0)) { $0.addingCount($1.payout) }
         giveTokens(token, amount: paid)
-        stats.blackjackWagered += Double(stake.amount) * token.price
-        stats.blackjackPaidOut += Double(paid) * token.price
+        stats.blackjackWagered += Double(stake.amount) * tokenPrice(token)
+        stats.blackjackPaidOut += Double(paid) * tokenPrice(token)
         settleBoughtTokens(token)
         stats.blackjackHands += 1
         var bonus = 0.0
@@ -93,7 +93,7 @@ extension GameState {
         }
         stats.blackjackWins += wins
         credit(bonus, source: .game(.blackjack))
-        let net = Double(results.reduce(insurance?.net ?? 0) { $0 + $1.net }) * token.price + bonus
+        let net = Double(results.reduce(insurance?.net ?? 0) { $0 + $1.net }) * tokenPrice(token) + bonus
         stats.blackjackBiggestWin = max(stats.blackjackBiggestWin, net)
         // The natural challenge counts naturals; the usual one counts hands won.
         let counted = daily.challenge?.kind == .blackjackNatural ? naturals : wins
@@ -109,7 +109,7 @@ extension GameState {
     public func slotsBonus(bet: Int, token: TokenID, multiple: Int, machine: SlotMachineKind = .classic) -> Double {
         let lines = Double(machine.lines)
         guard Double(multiple) >= 2 * lines else { return 0 }
-        let stakeValue = Double(max(0, bet)) * lines * token.price
+        let stakeValue = Double(max(0, bet)) * lines * tokenPrice(token)
         let perMultiple = min(stakeValue * Tuning.slotsStakeShare, Tuning.slotsWinSeconds * rewardIncome)
         return Self.wholeCoins(perMultiple * Double(multiple) / lines * miniGameMultiplier)
     }
@@ -183,13 +183,13 @@ extension GameState {
         if free != nil {
             stats.slotsFreeSpinsPlayed += 1
         } else {
-            stats.slotsWagered += Double(stake) * token.price
+            stats.slotsWagered += Double(stake) * tokenPrice(token)
         }
-        stats.slotsPaidOut += Double(paid) * token.price
+        stats.slotsPaidOut += Double(paid) * tokenPrice(token)
         stats.slotsBestMultiple = max(stats.slotsBestMultiple, multiple / lines)
         if spin.isWin { stats.slotsWins += 1 }
         if spin.isJackpot { stats.slotsJackpots += 1 }
-        let net = Double(paid - (free == nil ? stake : 0)) * token.price + bonus
+        let net = Double(paid - (free == nil ? stake : 0)) * tokenPrice(token) + bonus
         stats.slotsBiggestWin = max(stats.slotsBiggestWin, net)
         recordChallenge(.slots, value: spin.isWin ? 1 : 0, scored: spin.isWin)
         spin = SlotsSpin(stops: stops, token: token, bet: bet, multiple: multiple, bonus: bonus, machine: machine)
@@ -210,7 +210,7 @@ extension GameState {
     /// the flights take. The 5× rocket pays `Tuning.moonFivefoldBonus` times as much.
     public func moonBonus(bet: Int, token: TokenID, multiplier: Double, rocket: MoonRocket = .doubling) -> Double {
         guard multiplier > 1, multiplier.isFinite else { return 0 }
-        let stakeValue = Double(max(0, bet)) * token.price
+        let stakeValue = Double(max(0, bet)) * tokenPrice(token)
         let cap = Tuning.moonWinSecondsPerFlightSecond * MoonFlight.time(toReach: multiplier, rocket: rocket) * rewardIncome
         let bonus = min(stakeValue * Tuning.moonStakeShare * (multiplier - 1), cap)
         return Self.wholeCoins(bonus * miniGameMultiplier * rocket.bonusFactor)
@@ -229,7 +229,7 @@ extension GameState {
         let crash = MoonFlight.crashPoint(roll: Double.random(in: 0..<1, using: &rng), rocket: rocket)
         moonRound = MoonRound(token: token, bet: bet, crashPoint: crash, autoCashOut: target, rocket: rocket)
         stats.moonFlights += 1
-        stats.moonWagered += Double(bet) * token.price
+        stats.moonWagered += Double(bet) * tokenPrice(token)
         return true
     }
 
@@ -259,8 +259,8 @@ extension GameState {
         credit(bonus, source: .game(.moon))
         stats.moonCashOuts += 1
         stats.moonBestMultiplier = max(stats.moonBestMultiplier, multiplier)
-        stats.moonPaidOut += Double(won) * round.token.price
-        stats.moonBiggestWin = max(stats.moonBiggestWin, Double(won - round.bet) * round.token.price + bonus)
+        stats.moonPaidOut += Double(won) * tokenPrice(round.token)
+        stats.moonBiggestWin = max(stats.moonBiggestWin, Double(won - round.bet) * tokenPrice(round.token) + bonus)
         recordChallenge(.moon, value: multiplier >= 2 ? 1 : 0, scored: true)
         result.bonus = bonus
         return result
@@ -284,14 +284,14 @@ extension GameState {
     public func pokerBonus(bet: Int, token: TokenID, hand: PokerHand) -> Double {
         let multiple = hand.payout
         guard multiple >= 2 else { return 0 }
-        let stakeValue = Double(max(0, bet)) * token.price
+        let stakeValue = Double(max(0, bet)) * tokenPrice(token)
         let perMultiple = min(stakeValue * Tuning.pokerStakeShare, Tuning.pokerWinSeconds * rewardIncome)
         return Self.wholeCoins(perMultiple * Double(multiple) * miniGameMultiplier)
     }
 
     /// The smallest bet in `token` that earns the full coin bonus.
     public func pokerBetForFullBonus(_ token: TokenID) -> Int {
-        let needed = Tuning.pokerWinSeconds * rewardIncome / Tuning.pokerStakeShare / token.price
+        let needed = Tuning.pokerWinSeconds * rewardIncome / Tuning.pokerStakeShare / tokenPrice(token)
         return max(1, Int(min(needed.rounded(.up), 1e9))) // Fits a 32-bit Int on Apple Watch.
     }
 
@@ -305,7 +305,7 @@ extension GameState {
         let round = PokerRound(token: token, bet: bet, cards: dealt.cards, drawPile: dealt.drawPile)
         pokerRound = round
         stats.pokerHands += 1
-        stats.pokerWagered += Double(bet) * token.price
+        stats.pokerWagered += Double(bet) * tokenPrice(token)
         return round
     }
 
@@ -326,8 +326,8 @@ extension GameState {
         if won > 0 { stats.pokerWins += 1 }
         stats.pokerBestHand = max(stats.pokerBestHand, hand.rawValue)
         if hand == .royalFlush { stats.pokerRoyals += 1 }
-        stats.pokerPaidOut += Double(won) * round.token.price
-        stats.pokerBiggestWin = max(stats.pokerBiggestWin, Double(won - round.bet) * round.token.price + bonus)
+        stats.pokerPaidOut += Double(won) * tokenPrice(round.token)
+        stats.pokerBiggestWin = max(stats.pokerBiggestWin, Double(won - round.bet) * tokenPrice(round.token) + bonus)
         recordChallenge(.videoPoker, value: hand >= .twoPair ? 1 : 0, scored: hand >= .twoPair)
         return result
     }

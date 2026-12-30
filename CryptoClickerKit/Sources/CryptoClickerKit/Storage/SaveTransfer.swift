@@ -158,14 +158,18 @@ extension GameState {
         revision = revision.addingCount(1)
     }
 
-    /// This game without what belongs to the device it's on: Apple Health's steps (the ledger and
-    /// the step counts in the statistics) and the watch's tap batch numbers.
+    /// This game without what belongs to the device it's on: Apple Health's steps (the ledger, the
+    /// step counts in the statistics and in a walking quest) and the watch's tap batch numbers.
     var withoutDeviceData: GameState {
         var copy = self
         copy.steps = StepLedger()
         copy.stats.lifetimeSteps = 0
         copy.stats.bestDaySteps = 0
         copy.stats.bestWeekSteps = 0
+        copy.stats.stepsPaid = 0
+        copy.daily.quests = copy.daily.quests.map { quest in
+            quest.kind == .walkSteps ? quest.restarted(target: quest.target, baseline: 0) : quest
+        }
         copy.recentWatchBatches = []
         copy.watchSequences = [:]
         return copy
@@ -184,6 +188,15 @@ extension GameState {
         game.stats.lifetimeSteps = max(stats.lifetimeSteps, copy.stats.lifetimeSteps)
         game.stats.bestDaySteps = max(stats.bestDaySteps, copy.stats.bestDaySteps)
         game.stats.bestWeekSteps = max(stats.bestWeekSteps, copy.stats.bestWeekSteps)
+        game.stats.stepsPaid = max(stats.stepsPaid, copy.stats.stepsPaid)
+        // A copy doesn't say how far a walking quest had come: it starts again from this device's
+        // steps, or stays finished if it was.
+        let walked = game.stats.lifetimeSteps
+        game.daily.quests = game.daily.quests.map { quest in
+            guard quest.kind == .walkSteps, !quest.isClaimed else { return quest }
+            let done = quest.completedIncome == nil ? 0 : quest.target
+            return quest.restarted(target: quest.target, baseline: Double(walked) - done)
+        }
         game.recentWatchBatches = recentWatchBatches
         game.watchSequences = watchSequences
         game.lastUpdate = now

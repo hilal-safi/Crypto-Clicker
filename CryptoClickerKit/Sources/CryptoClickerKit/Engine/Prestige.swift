@@ -37,9 +37,21 @@ extension GameState {
         points >= Tuning.maxPrestigePoints - gained ? Tuning.maxPrestigePoints : points + gained
     }
 
-    /// Lifetime coins at which the next point of potential is earned.
-    public var nextPrestigePointAt: Double {
-        pow(Double(prestigePotential + 1), 3) * Tuning.prestigeScale
+    /// Lifetime coins at which one more point can be claimed. Easy pays half the points, so there
+    /// it takes two more of potential.
+    public var nextPrestigePointAt: Double { lifetimeCoins(forClaimable: claimablePrestigePoints + 1) }
+
+    /// How far along the next point is, from 0 to 1.
+    public var nextPrestigePointProgress: Double {
+        let last = lifetimeCoins(forClaimable: claimablePrestigePoints), next = nextPrestigePointAt
+        guard next > last, next.isFinite else { return 1 }
+        return min(max((stats.lifetimeCoins - last) / (next - last), 0), 1)
+    }
+
+    /// Lifetime coins at which a prestige would award `points`.
+    private func lifetimeCoins(forClaimable points: Int) -> Double {
+        let potential = (Double(points) / runPrestigeMultiplier).rounded(.up)
+        return pow(Double(prestigePotentialClaimed) + potential, 3) * Tuning.prestigeScale
     }
 
     /// Production bonus that `points` prestige points add, as a share (0.5 = +50%).
@@ -54,8 +66,8 @@ extension GameState {
     }
 
     /// How much faster a prestige's points must make production before the Shop suggests it
-    /// (`Tuning.prestigeSpeedUps`): half as fast again for the first, nearly twice as fast for the
-    /// next seven, then stepping down to 25% faster from the 14th, where each point counts for less.
+    /// (`Tuning.prestigeSpeedUps`): 40% faster for the first, nearly twice as fast for the next
+    /// seven, then stepping down to 25% faster from the 15th, where each point counts for less.
     public var recommendedPrestigeSpeedUp: Double {
         Tuning.prestigeSpeedUps[min(stats.prestiges, Tuning.prestigeSpeedUps.count - 1)]
     }
@@ -81,7 +93,7 @@ extension GameState {
     public mutating func prestige(at now: Date) -> Int {
         let gained = claimablePrestigePoints
         guard gained > 0 else { return 0 }
-        let previousIncome = rewardIncome
+        let previousIncome = rewardIncome, previousTokenScale = tokenPriceScale
         let run = endingRun(points: gained, at: now)
         prestigePoints = Self.addingPoints(prestigePoints, gained)
         prestigePotentialClaimed = prestigePotential
@@ -117,7 +129,7 @@ extension GameState {
         lastUpdate = now
         for (miner, count) in startingMiners { give(miner, count: count) }
         if hasPerk(.openingBell) { startBullRun(duration: Tuning.openingBellDuration, at: now) }
-        rescaleQuestsForNewRun(previousIncome: previousIncome)
+        rescaleQuestsForNewRun(previousIncome: previousIncome, previousTokenScale: previousTokenScale)
         return gained
     }
 
@@ -129,11 +141,12 @@ extension GameState {
         return hasPerk(.headStart) ? Tuning.headStartMiners : [:]
     }
 
-    /// What a prestige leaves of the power-ups without HODL: Offline Mining back to 20 minutes and
-    /// Offline Efficiency to 20% (or less, where they were below), and every other power-up half its
-    /// level, rounded up.
+    /// What a prestige leaves of the power-ups without HODL: Offline Mining back to the last
+    /// milestone reached, or 20 minutes before the first, and Offline Efficiency to 20% (or less,
+    /// where they were below), and every other power-up half its level, rounded up.
     mutating func keepPartOfPowerUps() {
-        offlineMiningLevel = min(offlineMiningLevel, Self.offlineMiningLevel(reaching: Tuning.prestigeOfflineMining))
+        let kept = max(offlineMilestone?.limit ?? 0, Tuning.prestigeOfflineMining)
+        offlineMiningLevel = min(offlineMiningLevel, Self.offlineMiningLevel(reaching: kept))
         let efficiency = Int(((Tuning.prestigeOfflineEfficiencyPercent - Tuning.offlineEfficiencyBasePercent)
             / Tuning.offlineEfficiencyStepPercent).rounded())
         for powerUp in PowerUpID.allCases {

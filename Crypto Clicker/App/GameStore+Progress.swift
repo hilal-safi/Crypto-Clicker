@@ -62,6 +62,17 @@ extension GameStore {
         }
     }
 
+    /// Keeps small quests coming once the day's three are claimed: each pays by itself, with a banner
+    /// that says what's next.
+    func refreshExtraQuest(at now: Date) {
+        guard let done = state.refreshExtraQuest(at: now) else { return }
+        publish(at: now)
+        hasUnsavedChanges = true
+        var banner = toast(for: done.payout, title: "Extra quest done")
+        banner = Toast(icon: "📜", title: banner.title, message: "\(banner.message) · next: \(done.next.title)")
+        show(banner)
+    }
+
     /// Samples idle income for the Statistics chart every minute while the app is open.
     func recordIncomeIfDue(at now: Date) {
         let last = game.incomeHistory.last?.date ?? .distantPast
@@ -131,6 +142,27 @@ extension GameStore {
                        gains: index == tiers.count - 1 ? gains : [], lifetime: Toast.achievementLifetime))
         }
         return max(0, state.stats.earnedFromGoals - goalsBefore - starReward * Double(tiers.count))
+    }
+
+    /// The furthest offline milestone reached since the last look, or nil when there's none.
+    func newOfflineMilestone() -> OfflineMilestone? {
+        let reached = state.offlineMilestonesReached
+        guard let seen = milestonesSeen, reached != seen else {
+            if milestonesSeen == nil { milestonesSeen = reached }
+            return nil
+        }
+        milestonesSeen = reached
+        return OfflineMilestone.allCases.last { reached.contains($0) && !seen.contains($0) }
+    }
+
+    /// Celebrates a new offline milestone, bought or come for free: the time it covers, what it
+    /// multiplies from now on and the look it unlocks.
+    func announceOfflineMilestone(isGift: Bool = true) {
+        guard let milestone = newOfflineMilestone() else { return }
+        let look = MineLooks.unlocked(by: milestone).first.map { " · new \($0.title)" } ?? ""
+        show(Toast(icon: isGift ? "🎁" : milestone.icon,
+                   title: "\(milestone.name): \(CoinFormat.timeLimit(milestone.limit)) offline",
+                   message: "Time away pays \(CoinFormat.multiplier(milestone.bonus))\(look)", lifetime: Toast.achievementLifetime))
     }
 
     /// Announces the Mine looks new achievement stars unlocked, once each.

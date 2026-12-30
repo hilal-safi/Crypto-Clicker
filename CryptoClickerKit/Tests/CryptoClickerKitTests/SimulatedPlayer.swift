@@ -1,11 +1,12 @@
 import Foundation
 @testable import CryptoClickerKit
 
-/// A player for the pacing tests and the balance report (`BalanceReportTests`). It plays the way people do: taps a few times a second while the app is open
-/// (quick enough for combos at three taps a second), catches most airdrops, claims quests and the
-/// daily reward, completes daily challenges, spends some of each session in the arcade, earns
-/// achievements, buys whatever pays back fastest (Mk upgrades included), unlocks games once they
-/// cost a few minutes of income, prestiges when the Shop suggests it and buys perks.
+/// A player for the pacing tests and the balance report (`BalanceReportTests`). It plays the way
+/// people do: taps a few times a second while the app is open (quick enough for combos at three
+/// taps a second), catches most airdrops, claims quests and the daily reward, completes daily
+/// challenges, spends some of each session in the arcade, earns achievements, buys whatever pays
+/// back fastest (Mk upgrades included, and Offline Mining up to the next milestone), unlocks games
+/// once they cost a few minutes of income, prestiges when the Shop suggests it and buys perks.
 struct SimulatedPlayer {
     var game = GameState(now: t0)
     var now = t0
@@ -17,6 +18,12 @@ struct SimulatedPlayer {
     var catchRate = 0.8
     /// Seconds of every ten minutes spent in an arcade game instead of tapping.
     var arcadeSecondsPerTen = 90.0
+    /// Seconds a visit lasts, for judging what time away between two of them is worth.
+    var sessionSeconds = 600.0
+    /// Buys anything it can afford, picked at random, instead of what pays back fastest.
+    var buysAtRandom = false
+    /// Stops tapping for good once automatic taps are bought.
+    var stopsTapping = false
     /// Prestiges as soon as the shop suggests it, then spends the points on perks.
     var prestigesWhenSuggested = true
     /// Steps walked a day, spread evenly from 7 am to 10 pm. Above zero, the player connects Apple
@@ -34,6 +41,9 @@ struct SimulatedPlayer {
     private(set) var starterClaimedAt: [StarterMilestone: TimeInterval] = [:]
     private(set) var firstPointAt: TimeInterval?
     private(set) var prestigeTimes: [TimeInterval] = []
+    /// When each offline milestone was reached, and whether it had to be given.
+    private(set) var milestonesAt: [OfflineMilestone: TimeInterval] = [:]
+    private(set) var milestonesGiven: Set<OfflineMilestone> = []
     private(set) var perksBoughtAt: [PerkID: TimeInterval] = [:]
     /// Seconds spent playing.
     private(set) var played: TimeInterval = 0
@@ -64,14 +74,17 @@ struct SimulatedPlayer {
     /// Income as the player experiences it while playing, with the combo a session of quick taps
     /// averages.
     func income(_ state: GameState) -> Double {
-        state.baseIdleIncome + Double(tapsPerSecond) * state.tapValue(at: now) * sessionCombo(state)
+        guard isTapping else { return state.baseIdleIncome }
+        return state.baseIdleIncome + Double(tapsPerSecond) * state.tapValue(at: now) * sessionCombo(state)
     }
 
-    /// The average combo over ten minutes of quick taps: it climbs for `comboTapsToMax` taps, then
+    var isTapping: Bool { !(stopsTapping && firstUpgrade[.automatedClicker] != nil) }
+
+    /// The average combo over a visit of quick taps: it climbs for `comboTapsToMax` taps, then
     /// stays at the top. Taps a second apart are too slow for combos.
     func sessionCombo(_ state: GameState) -> Double {
         guard 1 / Double(tapsPerSecond) <= state.comboWindow else { return 1 }
-        let taps = 600 * Double(tapsPerSecond)
+        let taps = sessionSeconds * Double(tapsPerSecond)
         let build = Double(state.comboTapsToMax)
         let top = state.comboMaxMultiplier
         guard build < taps else { return 1 + (top - 1) * taps / build / 2 }
@@ -86,9 +99,12 @@ struct SimulatedPlayer {
             now += 1
             played += 1
             game.advance(to: now)
+            if game.nextOfflineMilestone != nil { noteMilestones(given: true) } // One whose day came just now.
             if second < seconds - inArcade {
-                streak = 1 / Double(tapsPerSecond) <= game.comboWindow ? streak + tapsPerSecond : 1
-                game.tap(count: tapsPerSecond, at: now, combo: streak)
+                if isTapping {
+                    streak = 1 / Double(tapsPerSecond) <= game.comboWindow ? streak + tapsPerSecond : 1
+                    game.tap(count: tapsPerSecond, at: now, combo: streak)
+                }
             } else if second == seconds - 1 {
                 playArcade(minutes: Double(inArcade) / 60)
             }
@@ -112,11 +128,21 @@ struct SimulatedPlayer {
 
     mutating func leave(for seconds: TimeInterval) {
         now += seconds
-        game.advance(to: now)
+        game.advance(to: now, wasAway: true)
+        game.startReturnBullRun(after: seconds, at: now)
+        noteMilestones(given: true)
         game.refreshAchievements()
         claimStarterMilestones()
         shop()
         notePrestige()
+    }
+
+    /// Notes the offline milestones reached since the last look.
+    private mutating func noteMilestones(given: Bool = false) {
+        for milestone in OfflineMilestone.allCases where milestonesAt[milestone] == nil && game.isReached(milestone) {
+            milestonesAt[milestone] = elapsed
+            if given { milestonesGiven.insert(milestone) }
+        }
     }
 
     /// Presses Claim on every starter milestone that is done (the Goals page), whenever the player
@@ -153,15 +179,42 @@ struct SimulatedPlayer {
         for quest in game.daily.quests where !quest.isClaimed && game.isComplete(quest) {
             game.claimQuest(quest.id, at: now)
         }
+        while game.refreshExtraQuest(at: now) != nil {}
     }
 
-    /// An average player's arcade game: the same score whatever they've bought, worth about 90
-    /// seconds of income per minute played before the reward bonuses (the Bonus Rewards and Arcade
-    /// Champion, up to ×67.5), paid through the game's own reward, so the bonuses, quests,
-    /// challenges, Arcade Rank and the week's variety goal all count.
+    /// The first quest still to do that's done in a game: the day's, then an extra one.
+    private var questInAGame: Quest? {
+        (game.daily.quests + (game.daily.extraQuest.map { [$0] } ?? []))
+            .first { !$0.isClaimed && !game.isComplete($0) && $0.kind.game.map(game.isUnlocked) == true }
+    }
+
+    /// Does a quest that points don't measure (hands won at the casino, levels won), in the time
+    /// a visit has for games. Returns whether it was one.
+    private mutating func playForQuest(_ quest: Quest) -> Bool {
+        let count = Int(quest.target)
+        switch quest.kind {
+        case .winBlackjack: game.stats.blackjackWins += count
+        case .spinSlots: game.stats.slotsSpins += count
+        case .cashOutMoon: game.stats.moonCashOuts += count
+        case .winPoker: game.stats.pokerWins += count
+        case .winTokenSwapLevels: game.stats.tokenSwapLevelWins += count
+        case .clearPumpRounds: game.stats.pumpDumpRoundsCleared += count
+        case .reach2048Goals: game.stats.merge2048Goals += count
+        default: return false
+        }
+        return true
+    }
+
+    /// An average player's arcade game: the one a quest asks for, or any that's unlocked. The same
+    /// score whatever they've bought, worth about 90 seconds of income per minute played before the
+    /// reward bonuses (the Bonus Rewards and Arcade Champion, up to ×202.5), paid through the game's
+    /// own reward, so the bonuses, quests, challenges, Arcade Rank and the week's variety goal all
+    /// count.
     private mutating func playArcade(minutes: Double) {
+        let quest = questInAGame
+        if let quest, playForQuest(quest) { return }
         let games = MiniGame.allCases.filter { !$0.isCasino && game.isUnlocked($0) }
-        guard let pick = games.randomElement(using: &rng) else { return }
+        guard let pick = quest?.kind.game ?? games.randomElement(using: &rng) else { return }
         let before = game.arcadeSnapshot
         let points = max(1, Int(45 * Tuning.arcadePayBoost * minutes / pick.secondsPerPoint))
         switch pick {
@@ -205,34 +258,31 @@ struct SimulatedPlayer {
         return false
     }
 
-    /// What one more Offline Mining level adds, as income per second of play: the extra time it
-    /// pays each day, spread over the ten minutes played per session.
-    private func offlineMiningGain() -> Double {
-        guard !awayHours.isEmpty else { return 0 }
-        let efficiency = game.offlineEfficiency
-        let current = max(GameState.offlineCap(level: game.offlineMiningLevel), Tuning.baseAwayTime)
-        let next = GameState.offlineCap(level: game.offlineMiningLevel + 1)
-        let extra = awayHours.reduce(0.0) { total, hours in
-            total + Tuning.awayPaidSeconds(min(hours * 3_600, next), efficiency: efficiency)
-                - Tuning.awayPaidSeconds(min(hours * 3_600, current), efficiency: efficiency)
-        }
-        return game.baseIdleIncome * extra / (600 * Double(awayHours.count))
+    /// What `levels` more of Offline Mining add, as income per second of play: the extra time they
+    /// pay between visits (and a milestone's bonus, if they reach one), spread over a visit.
+    private func offlineMiningGain(levels: Int = 1) -> Double {
+        var more = game
+        more.offlineMiningLevel += levels
+        return awayGain(of: more)
     }
 
     /// What one more level of Offline Efficiency adds, as income per second of play: the share of
-    /// each absence it pays, spread over the ten minutes played per session. It counts from the
-    /// start of the game: it raises what the five minutes away the game starts with pay, with or
-    /// without Offline Mining.
+    /// each absence it pays, spread over a visit. It counts from the start of the game: it raises
+    /// what the five minutes away the game starts with pay, with or without Offline Mining.
     private func offlineEfficiencyGain() -> Double {
+        var more = game
+        more.powerUps[.offlineEfficiency] = game.powerUpLevel(.offlineEfficiency) + 1
+        return awayGain(of: more)
+    }
+
+    /// What `better` pays for the time between visits over the game now, spread over a visit.
+    private func awayGain(of better: GameState) -> Double {
         guard !awayHours.isEmpty else { return 0 }
-        let limit = game.timeAwayLimit
-        let current = game.offlineEfficiency
-        let next = Double(Tuning.offlineEfficiencyPercent(level: game.powerUpLevel(.offlineEfficiency) + 1)) / 100
         let extra = awayHours.reduce(0.0) { total, hours in
-            let away = min(hours * 3_600, limit)
-            return total + Tuning.awayPaidSeconds(away, efficiency: next) - Tuning.awayPaidSeconds(away, efficiency: current)
+            total + better.paidAwaySeconds(min(hours * 3_600, better.timeAwayLimit))
+                - game.paidAwaySeconds(min(hours * 3_600, game.timeAwayLimit))
         }
-        return game.baseIdleIncome * extra / (600 * Double(awayHours.count))
+        return game.baseIdleIncome * extra / (sessionSeconds * Double(awayHours.count))
     }
 
     /// What a level of Airdrop Magnet or Bull Run Booster adds a second while playing, on average,
@@ -256,6 +306,7 @@ struct SimulatedPlayer {
 
     private mutating func shop() {
         if saveForGames() { return }
+        if buysAtRandom { return shopAtRandom() }
         while true {
             let current = max(income(game), 1e-9)
             let coins = game.coins
@@ -299,6 +350,11 @@ struct SimulatedPlayer {
             if let price = game.offlineMiningPrice {
                 consider(cost: price, gain: offlineMiningGain()) { $0.buyOfflineMining() }
             }
+            // All the way to the next milestone, for what it multiplies.
+            if let milestone = game.nextOfflineMilestone, let price = game.price(of: milestone) {
+                let levels = GameState.offlineMiningLevel(reaching: milestone.limit) - game.offlineMiningLevel
+                if levels > 1 { consider(cost: price, gain: offlineMiningGain(levels: levels)) { $0.buyOfflineMining(levels: levels) } }
+            }
             for powerUp in PowerUpID.allCases where game.isRevealed(powerUp) {
                 guard let price = game.powerUpPrice(powerUp) else { continue }
                 if powerUp == .offlineEfficiency {
@@ -314,6 +370,7 @@ struct SimulatedPlayer {
                 consider(cost: price, gain: income(copy) - current, powerUp: powerUp) { $0.buyPowerUp(powerUp) }
             }
             guard let best, best.apply(&game) else { return }
+            noteMilestones()
             purchases += 1
             if played - lastPurchaseAt > longestWait {
                 longestWait = played - lastPurchaseAt
@@ -329,24 +386,68 @@ struct SimulatedPlayer {
             if let upgrade = best.upgrade, firstUpgrade[upgrade] == nil { firstUpgrade[upgrade] = elapsed }
         }
     }
+
+    /// Buys anything on sale that it can afford, picked at random.
+    private mutating func shopAtRandom() {
+        for _ in 0..<40 {
+            var offers: [(miner: MinerID?, upgrade: UpgradeID?, apply: (inout GameState) -> Bool)] = []
+            for miner in MinerID.allCases where game.isRevealed(miner) && game.price(of: miner, quantity: 1) <= game.coins {
+                offers.append((miner, nil, { $0.buy(miner, quantity: 1) }))
+                if let next = game.availableMinerUpgrade(miner), next.price <= game.coins {
+                    offers.append((nil, nil, { $0.buyMinerUpgrade(miner) }))
+                }
+            }
+            for upgrade in UpgradeID.allCases where !game.upgrades.contains(upgrade) && game.isRevealed(upgrade)
+                && upgrade.category != .steps && game.upgradePrice(upgrade) <= game.coins {
+                offers.append((nil, upgrade, { $0.buy(upgrade) }))
+            }
+            if let price = game.offlineMiningPrice, price <= game.coins {
+                offers.append((nil, nil, { $0.buyOfflineMining() }))
+            }
+            for powerUp in PowerUpID.allCases where game.isRevealed(powerUp) {
+                guard let price = game.powerUpPrice(powerUp), price <= game.coins else { continue }
+                offers.append((nil, nil, { $0.buyPowerUp(powerUp) }))
+            }
+            guard let pick = offers.randomElement(using: &rng), pick.apply(&game) else { return }
+            noteMilestones()
+            purchases += 1
+            if let miner = pick.miner, firstBought[miner] == nil { firstBought[miner] = elapsed }
+            if let upgrade = pick.upgrade, firstUpgrade[upgrade] == nil { firstUpgrade[upgrade] = elapsed }
+        }
+    }
 }
 
-/// The kinds of player the balance is measured with.
+/// The kinds of player the balance is measured with, from the least time a day to the most.
 enum PlayerProfile: String, CaseIterable {
+    /// Three one-minute looks a day: no airdrops, no arcade.
+    case glance
+    /// Three three-minute looks a day: few airdrops, no arcade.
+    case quick
     /// Two five-minute looks a day: slow taps, half the airdrops, no arcade.
     case light
-    /// Four ten-minute check-ins every 22 hours, away for up to ten hours.
+    /// Four five-minute visits a day, with a little arcade.
+    case short
+    /// Four ten-minute check-ins every 22 hours, away for up to ten hours: the player the game is
+    /// tuned for.
     case casual
     /// The casual player, walking 5,000 steps a day.
     case walker
+    /// The casual player, tapping ten times a second.
+    case fast
+    /// The casual player, who stops tapping once automatic taps are bought.
+    case handsOff
+    /// The casual player, who buys anything affordable at random.
+    case random
     /// Eight quarter-hour sessions a day, tapping four times a second.
     case active
 
     /// Hours from the start of each session to the start of the next.
     var gaps: [Double] {
         switch self {
+        case .glance, .quick: [5, 6, 13]
         case .light: [10, 14]
-        case .casual, .walker: [3, 4, 5, 10]
+        case .short: [3, 4, 5, 12]
+        case .casual, .walker, .fast, .handsOff, .random: [3, 4, 5, 10]
         case .active: [1.5, 1.5, 2, 2, 2, 3, 3, 9]
         }
     }
@@ -354,8 +455,10 @@ enum PlayerProfile: String, CaseIterable {
     /// Seconds played in a session.
     var session: Int {
         switch self {
-        case .light: 300
-        case .casual, .walker: 600
+        case .glance: 60
+        case .quick: 180
+        case .light, .short: 300
+        case .casual, .walker, .fast, .handsOff, .random: 600
         case .active: 900
         }
     }
@@ -363,15 +466,22 @@ enum PlayerProfile: String, CaseIterable {
     func player(seed: UInt64 = 1, difficulty: Difficulty = .normal) -> SimulatedPlayer {
         let taps = switch self {
         case .light: 1
-        case .casual, .walker: 3
         case .active: 4
+        case .fast: 10
+        default: 3
         }
         var player = SimulatedPlayer(tapsPerSecond: taps, awayHours: gaps, seed: seed)
-        if self == .light {
-            player.catchRate = 0.5
-            player.arcadeSecondsPerTen = 0
+        player.sessionSeconds = Double(session)
+        switch self {
+        case .glance: (player.catchRate, player.arcadeSecondsPerTen) = (0, 0)
+        case .quick: (player.catchRate, player.arcadeSecondsPerTen) = (0.3, 0)
+        case .light: (player.catchRate, player.arcadeSecondsPerTen) = (0.5, 0)
+        case .short: (player.catchRate, player.arcadeSecondsPerTen) = (0.6, 60)
+        case .walker: player.stepsPerDay = 5_000
+        case .handsOff: player.stopsTapping = true
+        case .random: player.buysAtRandom = true
+        case .casual, .fast, .active: break
         }
-        if self == .walker { player.stepsPerDay = 5_000 }
         player.game.setDifficulty(difficulty)
         return player
     }

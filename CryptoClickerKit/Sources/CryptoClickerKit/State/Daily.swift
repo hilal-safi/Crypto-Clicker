@@ -15,7 +15,7 @@ public enum QuestKind: String, Codable, CaseIterable, Sendable {
         case .tapCoin: localized("Tap the coin \(amount) times")
         case .buyMiners: localized("Buy \(amount) miners")
         case .earnCoins: localized("Earn \(amount) coins")
-        case .catchAirdrops: localized("Catch \(amount) airdrops")
+        case .catchAirdrops: target == 1 ? localized("Catch an airdrop") : localized("Catch \(amount) airdrops")
         case .walkSteps: localized("Walk \(amount) steps")
         case .winBlackjack: localized("Win \(amount) \(MiniGame.blackjack.name) hands")
         case .spinSlots: localized("Spin Crypto Slots \(amount) times")
@@ -31,7 +31,9 @@ public enum QuestKind: String, Codable, CaseIterable, Sendable {
         case .matchTokens: localized("Match \(amount) tokens in Token Swap")
         case .winTokenSwapLevels: target == 1 ? localized("Win a Token Swap level") : localized("Win \(amount) Token Swap levels")
         case .clearPumpRounds: localized("Clear \(amount) rounds in Pump and Dump")
-        case .reach2048Goals: localized("Reach \(amount) miner goals in \(MiniGame.merge2048.name)")
+        case .reach2048Goals:
+            target == 1 ? localized("Reach a miner goal in \(MiniGame.merge2048.name)")
+                : localized("Reach \(amount) miner goals in \(MiniGame.merge2048.name)")
         case .shootInvaders: localized("Shoot \(amount) invaders in Scam Invaders")
         }
     }
@@ -64,6 +66,27 @@ public enum QuestKind: String, Codable, CaseIterable, Sendable {
     }
 }
 
+extension QuestKind {
+    /// The game it's played in, or nil for a quest outside the arcade.
+    var game: MiniGame? {
+        switch self {
+        case .tapCoin, .buyMiners, .earnCoins, .catchAirdrops, .walkSteps, .sellTokens: nil
+        case .winBlackjack: .blackjack
+        case .spinSlots: .slots
+        case .cashOutMoon: .moon
+        case .winPoker: .videoPoker
+        case .clearLines: .tetris
+        case .eatSnakeCoins: .snake
+        case .breakBricks: .brickBreaker
+        case .popBubbles: .bubbleBlaster
+        case .score2048, .reach2048Goals: .merge2048
+        case .hitPumpCoins, .clearPumpRounds: .pumpDump
+        case .matchTokens, .winTokenSwapLevels: .tokenSwap
+        case .shootInvaders: .invaders
+        }
+    }
+}
+
 /// What a quest or a streak day pays.
 public enum QuestReward: Codable, Equatable, Sendable {
     /// Coins worth this many seconds of income at the moment the reward is claimed.
@@ -79,7 +102,14 @@ public enum RewardPayout: Equatable, Sendable {
     case bullRun(multiplier: Double, duration: TimeInterval)
 }
 
-/// One of the day's three quests.
+/// An extra quest that was just done: what it paid, and the one that follows it.
+public struct ExtraQuestPayout: Equatable, Sendable {
+    public let quest: Quest
+    public let payout: RewardPayout
+    public let next: Quest
+}
+
+/// One of the day's three quests, or an extra one after them.
 public struct Quest: Codable, Equatable, Sendable, Identifiable {
     public let kind: QuestKind
     public let target: Double
@@ -281,12 +311,15 @@ public struct DailyProgress: Codable, Equatable, Sendable {
     /// How many days quests have been issued, today's included: the first two pay less
     /// (`Tuning.earlyDailyShares`).
     public internal(set) var daysIssued = 0
+    /// The small quest going now, once the day's three are claimed, and how many were done today.
+    public internal(set) var extraQuest: Quest?
+    public internal(set) var extraQuestsDone = 0
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case firstDay, questDay, quests, streak, lastRewardDay, challenge, challengeWeek, challengesThisWeek, dayIncome
-        case daysIssued
+        case daysIssued, extraQuest, extraQuestsDone
     }
 
     public init(from decoder: Decoder) throws {
@@ -306,6 +339,8 @@ public struct DailyProgress: Codable, Equatable, Sendable {
         // A save from before this was counted: past its first days if it has had any dailies.
         let hadDailies = questDay != nil || lastRewardDay != nil || challenge != nil
         daysIssued = max(0, c.value(.daysIssued, default: hadDailies ? Tuning.earlyDailyShares.count + 1 : 0))
+        extraQuest = c.value(.extraQuest, default: nil)
+        extraQuestsDone = max(0, c.value(.extraQuestsDone, default: 0))
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -320,6 +355,8 @@ public struct DailyProgress: Codable, Equatable, Sendable {
         try c.encode(challengesThisWeek, forKey: .challengesThisWeek)
         try c.encodeIfPresent(dayIncome, forKey: .dayIncome)
         try c.encode(daysIssued, forKey: .daysIssued)
+        try c.encodeIfPresent(extraQuest, forKey: .extraQuest)
+        if extraQuestsDone > 0 { try c.encode(extraQuestsDone, forKey: .extraQuestsDone) }
     }
 }
 

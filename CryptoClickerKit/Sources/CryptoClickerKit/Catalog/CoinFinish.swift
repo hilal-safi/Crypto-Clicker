@@ -1,9 +1,9 @@
 import Foundation
 
-/// Finishes for the coin on the Mine screen: eight that achievement stars unlock, and five for the
-/// prestige milestones.
+/// Finishes for the coin on the Mine screen: eight that achievement stars unlock, one for two hours
+/// of Offline Mining, and five for the prestige milestones.
 public enum CoinFinish: String, MineLook, Codable {
-    case gold, silver, roseGold, emerald, sapphire, amethyst, obsidian, holographic
+    case gold, silver, roseGold, emerald, sapphire, amethyst, obsidian, holographic, titanium
     // The prestige milestones' finishes.
     case forged, platinum, ruby, nebula, aurora
 
@@ -20,6 +20,7 @@ public enum CoinFinish: String, MineLook, Codable {
         case .amethyst: localized("Amethyst")
         case .obsidian: localized("Obsidian")
         case .holographic: localized("Holographic")
+        case .titanium: localized("Titanium")
         case .forged: localized("Forged")
         case .platinum: localized("Platinum")
         case .ruby: localized("Ruby")
@@ -38,6 +39,7 @@ public enum CoinFinish: String, MineLook, Codable {
         case .amethyst: localized("Royal purple")
         case .obsidian: localized("Black volcanic glass")
         case .holographic: localized("Every hue, shimmering")
+        case .titanium: localized("Cool machined steel")
         case .forged: localized("Dark hammered bronze")
         case .platinum: localized("Icy and rare")
         case .ruby: localized("Deep red")
@@ -56,6 +58,7 @@ public enum CoinFinish: String, MineLook, Codable {
         case .amethyst: .stars(60)
         case .obsidian: .stars(80)
         case .holographic: .stars(100)
+        case .titanium: .offline(.autonomousOperation)
         case .forged: .prestiges(1)
         case .platinum: .prestiges(5)
         case .ruby: .prestiges(10)
@@ -67,7 +70,7 @@ public enum CoinFinish: String, MineLook, Codable {
 
 /// What rings the coin on the Mine screen: nothing, a glow, or something livelier.
 public enum CoinRim: String, MineLook, Codable {
-    case plain, glow, neon, pulse, orbit, fire, rainbow, diamond, circuit, ticker, plasma
+    case plain, glow, neon, pulse, orbit, fire, rainbow, diamond, circuit, ticker, plasma, statusLights
     // Prestiges' rims.
     case moonOrbit, corona, planetRings, manyWorlds
 
@@ -87,6 +90,7 @@ public enum CoinRim: String, MineLook, Codable {
         case .circuit: localized("Circuit")
         case .ticker: localized("Ticker Tape")
         case .plasma: localized("Plasma")
+        case .statusLights: localized("Status Lights")
         case .moonOrbit: localized("Moon Orbit")
         case .corona: localized("Solar Corona")
         case .planetRings: localized("Planet Rings")
@@ -107,6 +111,7 @@ public enum CoinRim: String, MineLook, Codable {
         case .circuit: localized("Traces that light up in turn")
         case .ticker: localized("Prices scrolling around the edge")
         case .plasma: localized("Crackling arcs of energy")
+        case .statusLights: localized("Green lights: the rigs are running")
         case .moonOrbit: localized("A little moon circling the coin")
         case .corona: localized("Flares licking out like the sun's")
         case .planetRings: localized("Tilted rings, like a gas giant's")
@@ -127,6 +132,7 @@ public enum CoinRim: String, MineLook, Codable {
         case .circuit: .stars(110)
         case .ticker: .stars(140)
         case .plasma: .stars(180)
+        case .statusLights: .offline(.backgroundMiner)
         case .moonOrbit: .prestiges(2)
         case .corona: .prestiges(6)
         case .planetRings: .prestiges(12)
@@ -262,7 +268,7 @@ public enum TapNumberStyle: String, MineLook, Codable {
 
 /// What falls behind the Mine screen with each tap.
 public enum TapRain: String, MineLook, Codable {
-    case coins, gems, cash, pizza, moneyBags, lambos, bitcoinSigns
+    case coins, none, gems, cash, pizza, moneyBags, lambos, bitcoinSigns
     // Prestiges' rain.
     case moons, meteors, planets, galaxies
 
@@ -272,6 +278,7 @@ public enum TapRain: String, MineLook, Codable {
     public var name: String {
         switch self {
         case .coins: localized("Coins")
+        case .none: localized("None")
         case .gems: localized("Gems")
         case .cash: localized("Cash")
         case .pizza: localized("Pizza")
@@ -288,6 +295,7 @@ public enum TapRain: String, MineLook, Codable {
     public var detail: String {
         switch self {
         case .coins: localized("Coins tumble down")
+        case .none: localized("Clear skies")
         case .gems: localized("Diamonds, for diamond hands")
         case .cash: localized("Bills flutter down")
         case .pizza: localized("Two pizzas once cost 10,000 bitcoin")
@@ -303,7 +311,7 @@ public enum TapRain: String, MineLook, Codable {
 
     public var unlock: LookUnlock {
         switch self {
-        case .coins: .stars(0)
+        case .coins, .none: .stars(0)
         case .gems: .stars(6)
         case .cash: .stars(14)
         case .pizza: .stars(22)
@@ -322,7 +330,7 @@ public enum TapRain: String, MineLook, Codable {
 /// prestiges that reveal the Lunar Base, the Star Forge, the Black Hole Rig and the Multiverse Miner
 /// unlock where they mine.
 public enum MineBackdrop: String, MineLook, Codable {
-    case bitcoin, clean, candlesticks, goldRush, codeRain, synthwave, neonCity
+    case bitcoin, clean, candlesticks, goldRush, codeRain, synthwave, neonCity, nightShift
     // Prestiges' backgrounds.
     case lunarSurface, deepSpace, blackHole, multiverse
 
@@ -338,6 +346,7 @@ public enum MineBackdrop: String, MineLook, Codable {
         case .codeRain: localized("Code Rain")
         case .synthwave: localized("Synthwave")
         case .neonCity: localized("Neon City")
+        case .nightShift: localized("Night Shift")
         case .lunarSurface: localized("Lunar Surface")
         case .deepSpace: localized("Deep Space")
         case .blackHole: localized("Black Hole")
@@ -354,6 +363,7 @@ public enum MineBackdrop: String, MineLook, Codable {
         case .codeRain: localized("Falling green code")
         case .synthwave: localized("A neon sunset over an endless grid")
         case .neonCity: localized("A skyline that never sleeps")
+        case .nightShift: localized("Your rigs, hard at work under the moon")
         case .lunarSurface: localized("Earthrise over the Lunar Base")
         case .deepSpace: localized("The nebula where stars are forged")
         case .blackHole: localized("An accretion disk swirling behind the coin")
@@ -370,6 +380,7 @@ public enum MineBackdrop: String, MineLook, Codable {
         case .codeRain: .stars(44)
         case .synthwave: .stars(64)
         case .neonCity: .stars(95)
+        case .nightShift: .offline(.overnightEmpire)
         case .lunarSurface: .prestiges(1)
         case .deepSpace: .prestiges(4)
         case .blackHole: .prestiges(7)

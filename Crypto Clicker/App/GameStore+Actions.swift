@@ -5,10 +5,16 @@ import CryptoClickerKit
 extension GameStore {
     // MARK: Actions
 
-    /// Taps the coin. Taps in quick succession build a combo. Returns the coins this tap earned, and
-    /// whether it was a golden one (Golden Touch).
+    /// Taps the coin. Taps in quick succession build a combo; the taps a held finger makes
+    /// (`isHeld`) don't, and end one. Returns the coins this tap earned, and whether it was a golden
+    /// one (Golden Touch).
     @discardableResult
-    func tap() -> (coins: Double, isGolden: Bool) {
+    func tap(isHeld: Bool = false) -> (coins: Double, isGolden: Bool) {
+        if isHeld {
+            endCombo()
+            let isGolden = state.isGoldenTap(state.stats.taps + 1)
+            return (perform(quiet: true) { game, now in game.tap(at: now) }, isGolden)
+        }
         let now = Date.now
         let kept = state.comboStreak(lastTapStreak, after: now.timeIntervalSince(lastTapAt))
         if kept < lastTapStreak || kept == 0 { comboRecordBefore = state.stats.bestCombo }
@@ -102,15 +108,20 @@ extension GameStore {
         return bought
     }
 
-    /// Buys the next Offline Mining level. Saved at once, since it changes what time away pays.
+    /// Buys the next `levels` levels of Offline Mining. Saved at once, since it changes what time
+    /// away pays. Reaching a milestone gets a celebration.
     @discardableResult
-    func buyOfflineMining() -> Bool {
+    func buyOfflineMining(levels: Int = 1) -> Bool {
         let before = purchaseBaseline
         let limitBefore = state.timeAwayLimit
-        let bought = perform { game, _ in game.buyOfflineMining() }
+        let milestoneBefore = state.offlineMilestone
+        let levelBefore = state.offlineMiningLevel
+        let bought = perform { game, _ in game.buyOfflineMining(levels: levels) }
         if bought {
-            notePurchase(String(localized: "Offline Mining"),
+            let milestone = state.offlineMilestone == milestoneBefore ? nil : state.offlineMilestone
+            notePurchase(String(localized: "Offline Mining"), count: state.offlineMiningLevel - levelBefore,
                          effect: String(localized: "Miners earn for up to \(CoinFormat.timeLimit(state.offlineCap)) away"),
+                         highlight: milestone.map { .milestone($0.name) },
                          measure: .init(label: String(localized: "time away"), before: limitBefore, now: state.timeAwayLimit),
                          before: before)
             save()
@@ -119,15 +130,15 @@ extension GameStore {
         return bought
     }
 
-    /// Buys a power-up's next level. Saved at once, like Offline Mining.
+    /// Buys a power-up's next `levels` levels. Saved at once, like Offline Mining.
     @discardableResult
-    func buyPowerUp(_ powerUp: PowerUpID) -> Bool {
+    func buyPowerUp(_ powerUp: PowerUpID, levels: Int = 1) -> Bool {
         let before = purchaseBaseline
         let levelBefore = state.powerUpLevel(powerUp)
-        let bought = perform { game, _ in game.buyPowerUp(powerUp) }
+        let bought = perform { game, _ in game.buyPowerUp(powerUp, levels: levels) }
         if bought {
             let level = state.powerUpLevel(powerUp)
-            notePurchase(powerUp.name, effect: powerUp.effect(atLevel: level),
+            notePurchase(powerUp.name, count: level - levelBefore, effect: powerUp.effect(atLevel: level),
                          measure: .init(label: powerUp.valueName.lowercased(),
                                         before: powerUp.amount(atLevel: levelBefore), now: powerUp.amount(atLevel: level)),
                          before: before)
@@ -181,15 +192,18 @@ extension GameStore {
 
     // MARK: Tokens
 
+    /// Buys tokens at the price on screen.
     @discardableResult
     func buyTokens(_ token: TokenID, quantity: Int) -> Bool {
-        perform { game, now in game.buyTokens(token, quantity: quantity, at: now) }
+        let shown = market.date
+        return perform { game, now in game.buyTokens(token, quantity: quantity, at: now, shown: shown) }
     }
 
-    /// Sells tokens at the market price. Returns the coins received.
+    /// Sells tokens at the price on screen. Returns the coins received.
     @discardableResult
     func sellTokens(_ token: TokenID, quantity: Int) -> Double? {
-        let paid = perform { game, now in game.sellTokens(token, quantity: quantity, at: now) }
+        let shown = market.date
+        let paid = perform { game, now in game.sellTokens(token, quantity: quantity, at: now, shown: shown) }
         if let paid {
             // Says how the sale did against its share of what the tokens cost, when they cost anything.
             let profit = state.recentTrades.last?.profit

@@ -30,6 +30,44 @@ struct SaveTransferTests {
         #expect(!text.contains("2026-11-01"))
     }
 
+    /// A game in its second week with 4,321 steps counted, paid and part of today's walking quest:
+    /// none of those counts is anywhere in a copy.
+    @Test func aCopyHoldsNoStepCountsAnywhere() throws {
+        var game = walker()
+        game.miners = [.server: 10] // A step pays more than a coin, so coins aren't step counts.
+        game.creditSteps([StepDay(key: "2026-11-01", steps: 4_000), StepDay(key: "2026-11-02", steps: 4_321)], today: "2026-11-02", at: at(86_400))
+        #expect(game.stats.stepsPaid == 8_321 && game.stats.lifetimeSteps == 8_321)
+        game.daily.quests = [Quest(kind: .walkSteps, target: 6_000, baseline: 7_123, reward: .coins(seconds: 600)),
+                             Quest(kind: .tapCoin, target: 200, baseline: 55, reward: .coins(seconds: 600))]
+        let copy = try SaveTransfer.game(from: SaveTransfer.data(of: game))
+        #expect(copy.stats.stepsPaid == 0 && copy.stats.lifetimeSteps == 0 && copy.stats.bestWeekSteps == 0)
+        #expect(copy.daily.quests.map(\.baseline) == [0, 55])
+        let text = String(decoding: try SaveTransfer.data(of: game), as: UTF8.self)
+        for count in ["8321", "4321", "7123"] { #expect(!text.contains(count), "\(count)") }
+    }
+
+    @Test func aWalkingQuestCanBeFinishedOnANewPhone() throws {
+        var old = walker()
+        old.daily.quests = [Quest(kind: .walkSteps, target: 2_000, baseline: 3_000, reward: .coins(seconds: 600))]
+        #expect(old.progress(of: old.daily.quests[0]) == 1_000)
+        let copy = try SaveTransfer.game(from: SaveTransfer.data(of: old))
+        // A new phone has counted nothing yet; one with a game of its own keeps its counts.
+        for here in [GameState.make(), walker()] {
+            var game = here.continuing(with: copy, at: at(100))
+            #expect(game.stats.stepsPaid == here.stats.stepsPaid && game.stats.lifetimeSteps == here.stats.lifetimeSteps)
+            #expect(game.progress(of: game.daily.quests[0]) == 0) // It starts again from here...
+            game.stats.lifetimeSteps += 2_000
+            #expect(game.isComplete(game.daily.quests[0])) // ...and can be finished today.
+        }
+        // One that was finished and not claimed stays finished; one claimed stays claimed.
+        old.daily.quests[0].completedIncome = 5
+        let done = GameState.make().continuing(with: try SaveTransfer.game(from: SaveTransfer.data(of: old)), at: at(100))
+        #expect(done.isComplete(done.daily.quests[0]) && done.claimableQuestCount == 1)
+        old.daily.quests[0].isClaimed = true
+        let claimed = GameState.make().continuing(with: try SaveTransfer.game(from: SaveTransfer.data(of: old)), at: at(100))
+        #expect(claimed.daily.quests[0].isClaimed && claimed.claimableQuestCount == 0)
+    }
+
     @Test func anImportKeepsThisDevicesHealthLedgerAndStartsTheClockNow() throws {
         let here = walker()
         var other = GameState.make(coins: 1e9, miners: [.server: 3])

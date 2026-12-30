@@ -36,9 +36,9 @@ struct BalanceSnapshotTests {
         #expect(snapshot.anchor == game.lastUpdate && snapshot.finish == .emerald)
         // The same rule as the watch's.
         #expect(snapshot.coins(at: at(40)) == game.watchSnapshot(at: t0).projectedCoins(at: at(40)))
-        for seconds: TimeInterval in [40, 5 * 3_600] {
+        for seconds: TimeInterval in [1, 40, 5 * 3_600] {
             var played = game
-            played.advance(to: at(seconds))
+            played.advance(to: at(seconds), wasAway: true)
             #expect(approx(snapshot.coins(at: at(seconds)), played.coins), "\(seconds) s")
         }
         for level in [3, 111] {
@@ -48,7 +48,7 @@ struct BalanceSnapshotTests {
                 mining.powerUps[.offlineEfficiency] = efficiency
                 let snapshot = mining.balanceSnapshot()
                 #expect(snapshot.offlineCap == mining.offlineCap)
-                #expect(approx(snapshot.offlineEfficiency, (5 + Double(efficiency) / 2) / 100))
+                #expect(approx(snapshot.offlineEfficiency, (5 + Double(efficiency) / 2) / 100 * mining.offlineBonus))
                 mining.advance(to: at(30 * 3_600))
                 #expect(approx(snapshot.coinsWhenMiningEnds, mining.coins), "level \(level), efficiency \(efficiency)")
             }
@@ -58,7 +58,7 @@ struct BalanceSnapshotTests {
     @Test func paidIncomeIsTheIncomeAtTheAwayShare() {
         let snapshot = BalanceSnapshot(coins: 0, income: 1_000, offlineCap: 3_600, offlineEfficiency: 0.25, anchor: t0)
         #expect(snapshot.paidIncome == 250)
-        #expect(snapshot.paidIncome(at: t0.addingTimeInterval(30)) == 1_000) // The first minute is play.
+        #expect(snapshot.paidIncome(at: t0.addingTimeInterval(1)) == 250) // From the first second.
         #expect(snapshot.paidIncome(at: t0.addingTimeInterval(600)) == 250)
         #expect(snapshot.paidIncome(at: t0.addingTimeInterval(7_200)) == 0) // The miners have stopped.
         // It's what the balance grows by.
@@ -77,7 +77,7 @@ struct BalanceSnapshotTests {
         #expect(percent(0.125) == "12.5%")
         #expect(percent(0.8) == "80%")
         #expect(percent(1) == "100%")
-        #expect(percent(7) == "100%")
+        #expect(percent(3) == "300%") // The offline milestones take it past 100%.
         #expect(percent(-1) == "0%")
         // A snapshot from before time away paid a share is all of it.
         #expect(BalanceSnapshot(coins: 0, income: 1, offlineCap: 0, anchor: t0).offlineEfficiencyText == "100%")
@@ -85,8 +85,8 @@ struct BalanceSnapshotTests {
 
     @Test func theBalanceGrowsAtTheEfficiencyShareOnceTheTimeIsAway() {
         let tenth = BalanceSnapshot(coins: 100, income: 10, offlineCap: 7_200, offlineEfficiency: 0.1, anchor: t0)
-        #expect(tenth.coins(at: at(30)) == 400) // Under a minute is live play: paid in full.
-        #expect(approx(tenth.coins(at: at(60)), 100 + 10 * 60 * 0.1)) // From a minute it is time away.
+        #expect(approx(tenth.coins(at: at(30)), 100 + 10 * 30 * 0.1)) // From the first second.
+        #expect(approx(tenth.coins(at: at(60)), 100 + 10 * 60 * 0.1))
         #expect(approx(tenth.coins(at: at(660)), 100 + 10 * 660 * 0.1))
         #expect(approx(tenth.coinsWhenMiningEnds, 100 + 10 * 7_200 * 0.1))
         // A Bull Run's extra is paid the same way.

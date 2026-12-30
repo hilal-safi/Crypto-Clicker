@@ -12,7 +12,7 @@ extension MineBackdrop {
     var keepsPageDark: Bool {
         switch self {
         case .bitcoin, .clean, .candlesticks, .goldRush: false
-        case .codeRain, .synthwave, .neonCity, .lunarSurface, .deepSpace, .blackHole, .multiverse: true
+        case .codeRain, .synthwave, .neonCity, .nightShift, .lunarSurface, .deepSpace, .blackHole, .multiverse: true
         }
     }
 }
@@ -75,6 +75,7 @@ struct MineScene: View {
         case .codeRain: CodeRainScene(stage: stage)
         case .synthwave: SynthwaveScene(stage: stage)
         case .neonCity: NeonCityScene(stage: stage)
+        case .nightShift: NightShiftScene(stage: stage)
         case .lunarSurface: LunarScene(stage: stage)
         case .deepSpace: DeepSpaceScene(stage: stage)
         case .blackHole: BlackHoleScene(stage: stage)
@@ -560,6 +561,95 @@ private struct NeonCityScene: View {
                          with: .color(sign.color.opacity(0.22 * strength)))
             context.fill(Path(roundedRect: sign.rect, cornerRadius: 2.5), with: .color(sign.color.opacity(strength)))
         }
+    }
+}
+
+/// A server farm working through the night: a big moon over dark hills, and two rows of racks with
+/// their lights blinking.
+private struct NightShiftScene: View {
+    let stage: SceneStage
+
+    var body: some View {
+        ZStack {
+            SceneCanvas(stage: stage, fps: 3) { context, size, time in draw(in: &context, size: size, time: time) }
+            SceneWash(base: Color(red: 0.01, green: 0.02, blue: 0.07), top: 0.55, bottom: 0.45)
+        }
+    }
+
+    private func draw(in context: inout GraphicsContext, size: CGSize, time: Double) {
+        let width = size.width, height = size.height
+        context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(Gradient(stops: [
+            .init(color: Color(red: 0.01, green: 0.02, blue: 0.08), location: 0),
+            .init(color: Color(red: 0.05, green: 0.09, blue: 0.24), location: 0.5),
+            .init(color: Color(red: 0.12, green: 0.18, blue: 0.38), location: 0.72),
+            .init(color: Color(red: 0.02, green: 0.03, blue: 0.1), location: 1),
+        ]), startPoint: .zero, endPoint: CGPoint(x: 0, y: height)))
+        SceneArt.stars(70, seed: 808, in: &context, area: CGRect(x: 0, y: 0, width: width, height: height * 0.6), time: time)
+        // The moon, a soft glow around it and a few pale seas on it.
+        let moon = width * 0.09
+        let moonCenter = CGPoint(x: width * 0.83, y: height * 0.23)
+        context.fill(SceneArt.circle(moonCenter, moon * 3),
+                     with: .radialGradient(Gradient(colors: [Color(red: 0.8, green: 0.87, blue: 1).opacity(0.28), .clear]),
+                                           center: moonCenter, startRadius: moon * 0.9, endRadius: moon * 3))
+        context.fill(SceneArt.circle(moonCenter, moon), with: .color(Color(red: 0.93, green: 0.95, blue: 1)))
+        let seas: [(x: CGFloat, y: CGFloat, r: CGFloat)] = [(-0.35, -0.2, 0.26), (0.25, 0.3, 0.2), (0.1, -0.45, 0.13)]
+        for sea in seas {
+            context.fill(SceneArt.circle(CGPoint(x: moonCenter.x + moon * sea.x, y: moonCenter.y + moon * sea.y), moon * sea.r),
+                         with: .color(Color(red: 0.76, green: 0.8, blue: 0.9).opacity(0.7)))
+        }
+        // Hills behind the farm.
+        var hills = Path()
+        hills.move(to: CGPoint(x: 0, y: height))
+        hills.addLine(to: CGPoint(x: 0, y: height * 0.6))
+        hills.addQuadCurve(to: CGPoint(x: width * 0.5, y: height * 0.61), control: CGPoint(x: width * 0.24, y: height * 0.52))
+        hills.addQuadCurve(to: CGPoint(x: width, y: height * 0.58), control: CGPoint(x: width * 0.78, y: height * 0.68))
+        hills.addLine(to: CGPoint(x: width, y: height))
+        hills.closeSubpath()
+        context.fill(hills, with: .color(Color(red: 0.03, green: 0.05, blue: 0.14)))
+        racks(top: 0.64, count: 9, tall: 0.12, color: Color(red: 0.09, green: 0.12, blue: 0.24), lights: 0.55, seed: 21,
+              in: &context, size: size, time: time)
+        racks(top: 0.74, count: 6, tall: 0.3, color: Color(red: 0.05, green: 0.07, blue: 0.15), lights: 1, seed: 34,
+              in: &context, size: size, time: time)
+    }
+
+    /// A row of racks across the scene from `top` of the height down, `tall` of it high, each with
+    /// shelves of lights: green for working, a few blue, and now and then an amber one.
+    private func racks(top: CGFloat, count: Int, tall: CGFloat, color: Color, lights brightness: Double, seed: UInt64,
+                       in context: inout GraphicsContext, size: CGSize, time: Double) {
+        let slot = size.width / CGFloat(count)
+        let rackWidth = slot * 0.84
+        let height = size.height * tall
+        var green = Path(), blue = Path(), amber = Path(), cases = Path(), shelves = Path()
+        for rack in 0..<count {
+            let frame = CGRect(x: slot * CGFloat(rack) + (slot - rackWidth) / 2, y: size.height * top, width: rackWidth, height: height)
+            cases.addRoundedRect(in: frame, cornerSize: CGSize(width: 4, height: 4))
+            let step = max(9, rackWidth * 0.2)
+            var shelf = 0
+            while CGFloat(shelf + 1) * step < height - 4 {
+                let y = frame.minY + CGFloat(shelf + 1) * step
+                shelves.addRect(CGRect(x: frame.minX + 4, y: y + step * 0.42, width: rackWidth - 8, height: 1))
+                for light in 0..<4 {
+                    let id = seed &+ UInt64(rack) &* 7_919 &+ UInt64(shelf) &* 104_729 &+ UInt64(light) &* 1_299_709
+                    // Each light changes at its own moments, a few times a second at most.
+                    let beat = UInt64(max(0, time * 1.5 + Double(id % 89) / 89 * 3))
+                    var flip = SeededGenerator(seed: id &+ beat &* 2_654_435_761)
+                    guard Double.random(in: 0...1, using: &flip) < 0.7 else { continue }
+                    let dot = CGRect(x: frame.minX + 6 + CGFloat(light) * rackWidth * 0.15, y: y, width: max(2, rackWidth * 0.055),
+                                     height: max(2, rackWidth * 0.055))
+                    switch id % 11 {
+                    case 0: amber.addEllipse(in: dot)
+                    case 1, 2, 3: blue.addEllipse(in: dot)
+                    default: green.addEllipse(in: dot)
+                    }
+                }
+                shelf += 1
+            }
+        }
+        context.fill(cases, with: .color(color))
+        context.fill(shelves, with: .color(.white.opacity(0.07)))
+        context.fill(green, with: .color(Color(red: 0.3, green: 1, blue: 0.5).opacity(brightness)))
+        context.fill(blue, with: .color(Color(red: 0.35, green: 0.75, blue: 1).opacity(brightness)))
+        context.fill(amber, with: .color(Color(red: 1, green: 0.7, blue: 0.2).opacity(brightness)))
     }
 }
 

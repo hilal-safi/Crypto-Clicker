@@ -96,9 +96,9 @@ struct MineView: View {
                     let rain = game.shown(tapRain)
                     CoinButton(tapValue: game.tapValue(at: now), exactNumbers: exactNumbers,
                                finish: game.shown(finish), rim: game.shown(rim), tapEffect: game.shown(tapEffect),
-                               numberStyle: game.shown(tapNumbers), maxSize: CoinButton.size(in: proxy.size, cap: cap)) {
+                               numberStyle: game.shown(tapNumbers), maxSize: CoinButton.size(in: proxy.size, cap: cap)) { isHeld in
                         effects.rainCoins(rain: rain)
-                        return store.tap()
+                        return store.tap(isHeld: isHeld)
                     }
                     .frame(width: proxy.size.width, height: proxy.size.height)
                 }
@@ -131,7 +131,7 @@ struct MineView: View {
             GuideTipCard(openShop: openShop, openPowerUps: openPowerUps, openTokens: openTokens, openDaily: openDaily,
                          openHowToPlay: openHowToPlay, openGoal: openGoal, openGoalsPage: openGoalsPage)
             InventoryStrip(game: game, market: store.market, openShop: openShop, openTokens: openTokens,
-                           openGoals: { showingGoals = true })
+                           openGoal: openGoal, openGoals: { showingGoals = true })
             StepsCard(learnMore: { showingStepsIntro = true })
             // Without today's steps to sit beside, the prestige points get a row of their own.
             if game.stats.prestiges > 0 && !StepsCard.showsCounter(game, canTrackSteps: store.canTrackSteps) {
@@ -318,13 +318,16 @@ struct CoinButton: View {
     var tapEffect = CoinTapEffect.none
     var numberStyle = TapNumberStyle.classic
     var maxSize = CoinButton.maximumSize
-    /// Taps the coin and returns what that tap earned, and whether it was a golden one.
-    let onTap: () -> (coins: Double, isGolden: Bool)
+    /// Taps the coin, or counts a tap of a finger held on it (`isHeld`), and returns what that tap
+    /// earned and whether it was a golden one.
+    let onTap: (_ isHeld: Bool) -> (coins: Double, isGolden: Bool)
     @AppStorage(Preferences.hapticsKey) private var haptics = true
     @AppStorage(Preferences.tapHapticStrengthKey) private var hapticStrength = TapHapticStrength.strong
     @AppStorage(Preferences.soundsKey) private var sounds = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var taps = 0
+    /// Those of the taps that are felt: not a held finger's, which would buzz without end.
+    @State private var feltTaps = 0
     /// A finger is on the coin.
     @State private var isPressed = false
     /// Fingers that landed while another was still down, each with a bounce of its own.
@@ -368,6 +371,9 @@ struct CoinButton: View {
                     isPressed = false
                 } onTap: {
                     tap()
+                } onHold: {
+                    bounces += 1
+                    tap(isHeld: true)
                 }
             }
             .overlay {
@@ -389,7 +395,7 @@ struct CoinButton: View {
                 }
                 .allowsHitTesting(false)
             }
-            .sensoryFeedback(hapticStrength.feedback, trigger: taps) { _, _ in haptics }
+            .sensoryFeedback(hapticStrength.feedback, trigger: feltTaps) { _, _ in haptics }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Mine coin")
             .accessibilityHint("Earns \(tapText) coins per tap")
@@ -397,9 +403,10 @@ struct CoinButton: View {
             .accessibilityAction { tap() }
     }
 
-    private func tap() {
+    private func tap(isHeld: Bool = false) {
         taps += 1
-        let earned = onTap()
+        if !isHeld { feltTaps += 1 }
+        let earned = onTap(isHeld)
         if sounds { TapSound.play() }
         if !reduceMotion {
             spawnFloater(earned.coins, isGolden: earned.isGolden)
@@ -442,12 +449,15 @@ struct CoinButton: View {
 /// however many are down at once: a SwiftUI button follows one finger, and one landing before the
 /// last had lifted cancelled the press, so quick taps with two fingers squeezed the coin but
 /// earned nothing. A finger dragged well off the coin before lifting doesn't tap, as with a button.
+/// One held still taps by itself, slowly, until it lifts, for whoever can't or won't tap fast.
 private struct CoinTouchArea: UIViewRepresentable {
     /// A finger landed: whether another was already down.
     let onLand: (_ othersDown: Bool) -> Void
     /// No finger is on the coin any more.
     let onRelease: () -> Void
     let onTap: () -> Void
+    /// Another tap of a finger that's staying down.
+    let onHold: () -> Void
 
     func makeUIView(context: Context) -> TouchView {
         let view = TouchView()
@@ -460,14 +470,21 @@ private struct CoinTouchArea: UIViewRepresentable {
         view.onLand = onLand
         view.onRelease = onRelease
         view.onTap = onTap
+        view.onHold = onHold
     }
 
     final class TouchView: UIView {
         var onLand: (Bool) -> Void = { _ in }
         var onRelease: () -> Void = {}
         var onTap: () -> Void = {}
+        var onHold: () -> Void = {}
         /// The fingers on the coin.
         private var down: Set<ObjectIdentifier> = []
+        /// Counts taps for a finger that stays down. Every finger that lands starts it again, so
+        /// quick taps with several fingers never set it off.
+        private var holding: Task<Void, Never>?
+        /// The fingers down now have been held, so lifting them isn't another tap.
+        private var hasHeld = false
         /// How far off the coin a finger can lift and still tap.
         private static let slop: CGFloat = 60
 
@@ -480,26 +497,48 @@ private struct CoinTouchArea: UIViewRepresentable {
                 onLand(!down.isEmpty)
                 down.insert(ObjectIdentifier(touch))
             }
+            startHolding()
+        }
+
+        private func startHolding() {
+            hasHeld = false
+            holding?.cancel()
+            holding = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(Tuning.holdDelay))
+                while !Task.isCancelled {
+                    guard let self, !self.down.isEmpty else { return }
+                    self.hasHeld = true
+                    self.onHold()
+                    try? await Task.sleep(for: .seconds(1 / Tuning.heldTapsPerSecond))
+                }
+            }
+        }
+
+        private func stopHoldingIfLifted() {
+            guard down.isEmpty else { return }
+            holding?.cancel()
+            holding = nil
+            onRelease()
         }
 
         override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
             for touch in touches where down.remove(ObjectIdentifier(touch)) != nil {
-                if distance(from: touch.location(in: self)) <= radius + Self.slop { onTap() }
+                if !hasHeld, distance(from: touch.location(in: self)) <= radius + Self.slop { onTap() }
             }
-            if down.isEmpty { onRelease() }
+            stopHoldingIfLifted()
         }
 
         /// A scroll took the touch, or the app left the screen: no tap.
         override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
             for touch in touches { down.remove(ObjectIdentifier(touch)) }
-            if down.isEmpty { onRelease() }
+            stopHoldingIfLifted()
         }
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if window == nil, !down.isEmpty {
                 down.removeAll()
-                onRelease()
+                stopHoldingIfLifted()
             }
         }
 

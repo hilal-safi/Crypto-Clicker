@@ -75,7 +75,7 @@ struct RootView: View {
         .overlay(alignment: .top) {
             NotificationStack()
         }
-        .sheet(item: $store.welcomeBack) { welcome in
+        .sheet(item: $store.welcomeBack, onDismiss: { store.startReturnBullRun() }) { welcome in
             WelcomeBackView(welcome: welcome, openPowerUps: openPowerUps)
         }
         .onChange(of: store.game.stats.prestiges) { before, after in
@@ -126,6 +126,7 @@ struct RootView: View {
         switch goal {
         case .miner, .milestone: openShop(.miners)
         case .upgrade: openShop(.upgrades)
+        case .offline: openPowerUps()
         case .prestige: openShop(.prestige)
         case .game, .arcadeRank, .tokenSwap:
             arcadeRequest.ask(for: goal == .tokenSwap ? .tokenSwap : nil)

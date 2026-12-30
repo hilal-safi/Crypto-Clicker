@@ -4,7 +4,7 @@ import Foundation
 /// what it's worth.
 public struct Goal: Equatable, Sendable, Identifiable {
     public enum Kind: String, CaseIterable, Sendable {
-        case miner, milestone, upgrade, game, achievement, arcadeRank, tokenSwap, prestige
+        case miner, milestone, upgrade, offline, game, achievement, arcadeRank, tokenSwap, prestige
     }
 
     public let kind: Kind
@@ -30,10 +30,11 @@ public struct Goal: Equatable, Sendable, Identifiable {
 
 extension GameState {
     /// The next few meaningful goals, one of each kind that applies, in the order they matter for
-    /// this run: the next miner, a milestone, the cheapest upgrade or game to unlock, the closest
-    /// achievement star, the next Arcade Rank, the next Token Swap level and the next prestige.
+    /// this run: the next miner, a milestone, the cheapest upgrade, the next offline milestone, the
+    /// cheapest game to unlock, the closest achievement star, the next Arcade Rank, the next Token
+    /// Swap level and the next prestige.
     public var nextGoals: [Goal] {
-        [minerGoal, milestoneGoal, upgradeGoal, gameGoal, achievementGoal, arcadeRankGoal, tokenSwapGoal, prestigeGoal]
+        [minerGoal, milestoneGoal, upgradeGoal, offlineGoal, gameGoal, achievementGoal, arcadeRankGoal, tokenSwapGoal, prestigeGoal]
             .compactMap(\.self)
     }
 
@@ -87,6 +88,16 @@ extension GameState {
         let price = upgradePrice(upgrade)
         return Goal(.upgrade, localized("Buy \(upgrade.name)"), localized("\(CoinFormat.short(price)) coins in the Shop"),
                     progress: coins / price, reward: goalReward(.upgrade))
+    }
+
+    /// The next offline milestone, once there's a miner to work while the player is away: how far
+    /// Offline Mining's levels have come toward it from the one before.
+    private var offlineGoal: Goal? {
+        guard totalMiners > 0 || offlineMiningLevel > 0, let next = nextOfflineMilestone else { return nil }
+        let start = offlineMilestone.map(Self.offlineLevel) ?? 0, end = Self.offlineLevel(of: next)
+        return Goal(.offline, localized("Mine for \(CoinFormat.timeLimit(next.limit)) offline"),
+                    localized("Then time away pays \(CoinFormat.multiplier(next.bonus))"),
+                    progress: Double(offlineMiningLevel - start) / Double(max(1, end - start)))
     }
 
     /// The cheapest game still locked.

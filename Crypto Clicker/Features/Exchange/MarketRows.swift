@@ -122,7 +122,7 @@ struct TokenMarketRow: View {
                 .accessibilityLabel(sellCount > 0 ? "Sell \(sellCount) \(token.name) for \(CoinFormat.short(sale(sellCount))) coins" : "Sell")
             }
             if sellCount > 0 {
-                SalePreviewLine(count: sellCount, preview: store.game.salePreview(of: token, quantity: sellCount, at: .now))
+                SalePreviewLine(count: sellCount, preview: store.game.salePreview(of: token, quantity: sellCount, at: store.market.date))
             }
         }
         .rowCard()
@@ -326,6 +326,7 @@ private struct VolatilityBubble: View {
     let token: TokenID
     let arrowX: CGFloat
     let close: () -> Void
+    @Environment(GameStore.self) private var store
 
     var body: some View {
         let level = token.volatilityLevel
@@ -345,7 +346,7 @@ private struct VolatilityBubble: View {
             Text(level.explanation)
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("\(token.name) stays between \(CoinFormat.percent(range.lowerBound)) and \(CoinFormat.percent(range.upperBound)) of its usual price, \(CoinFormat.cost(token.price)) coins.")
+            Text("\(token.name) stays between \(CoinFormat.percent(range.lowerBound)) and \(CoinFormat.percent(range.upperBound)) of its usual price, \(CoinFormat.cost(store.game.tokenPrice(token))) coins.")
                 .font(.footnote)
                 .foregroundStyle(.subtext)
                 .fixedSize(horizontal: false, vertical: true)

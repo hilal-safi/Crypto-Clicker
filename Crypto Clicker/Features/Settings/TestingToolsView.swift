@@ -127,6 +127,8 @@ struct TestingToolsView: View {
         Section {
             LabeledContent("Level \(game.offlineMiningLevel)",
                            value: game.offlineCap > 0 ? CoinFormat.timeLimit(game.offlineCap) : "Off")
+            Button("Reach the Next Milestone") { store.debugReachNextMilestone() }
+                .disabled(game.nextOfflineMilestone == nil)
             Button("Add 4 Hours") { store.debugAddOfflineMining(hours: 4) }
                 .disabled(game.offlineMiningLevel >= Tuning.offlineMiningMaxLevel)
             Button("Max It Out (\(CoinFormat.duration(GameState.offlineCap(level: Tuning.offlineMiningMaxLevel))))") {

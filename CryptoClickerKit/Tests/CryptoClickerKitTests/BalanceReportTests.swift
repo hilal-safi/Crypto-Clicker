@@ -11,7 +11,7 @@ struct BalanceReportTests {
     private let environment = ProcessInfo.processInfo.environment
 
     /// The times away and shares of the income worth timing.
-    private static let awayMinutes = [10.0, 20, 30, 60, 120, 180, 360, 720, 1_440, 2_880, 4_320]
+    private static let awayMinutes = [10.0, 20, 30, 60, 120, 240, 480, 720, 1_440, 2_880, 4_320]
     private static let shares = [10, 20, 30, 50, 75, 100]
 
     @Test func report() throws {
@@ -57,6 +57,9 @@ struct BalanceReportTests {
         print("- Perks:", timed(PerkID.allCases.sorted { $0.cost < $1.cost }, \.name) { player.perksBoughtAt[$0] })
         print("- Time away:", timed(Self.awayMinutes, { CoinFormat.duration($0 * 60) }, { awayAt[$0].map { $0 * 86_400 } }))
         print("- Efficiency:", timed(Self.shares, { "\($0)%" }, { shareAt[$0].map { $0 * 86_400 } }))
+        print("- Offline milestones:", timed(OfflineMilestone.allCases, {
+            "\($0.name) (\(CoinFormat.timeLimit($0.limit))\(player.milestonesGiven.contains($0) ? ", free" : ""))"
+        }) { player.milestonesAt[$0] })
         print("\nRewards (each one's coins, as a share of everything mined):\n")
         for kind in RewardKind.allCases where game.rewardCount(kind) > 0 {
             print("- \(kind.name): \(game.rewardCount(kind)),", CoinFormat.short(stats.rewardCoins[kind, default: 0]),

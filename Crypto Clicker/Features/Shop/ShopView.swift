@@ -17,6 +17,15 @@ enum BuyQuantity: Int, CaseIterable, Identifiable {
         self == .max ? Swift.max(1, affordable) : rawValue
     }
 
+    /// The batches power-up levels come in.
+    static let levels: [BuyQuantity] = [.one, .ten, .max]
+
+    /// Levels of a power-up to buy: a fixed batch, or as many as `affordable` (at least one, for the
+    /// price label), but never more than are `left`.
+    func levels(left: Int, affordable: Int) -> Int {
+        Swift.min(left, self == .max ? Swift.max(1, affordable) : rawValue)
+    }
+
     /// Tokens to sell: up to a fixed batch, or all of them.
     func sellCount(owned: Int) -> Int {
         self == .max ? owned : Swift.min(rawValue, owned)
@@ -61,6 +70,8 @@ struct ShopView: View {
     @Environment(GameStore.self) private var store
     @State private var page = ShopPage.powerUps
     @State private var quantity = BuyQuantity.one
+    /// How many levels each power-up's button buys.
+    @State private var levels = BuyQuantity.one
     @State private var showsPurchased = false
     @State private var handledRequest = 0
 
@@ -134,7 +145,6 @@ struct ShopView: View {
         let available = notOwned.filter(game.isRevealed).sorted { $0.cost < $1.cost }
         let undiscovered = notOwned.count - available.count
         let purchased = UpgradeID.allCases.filter(game.upgrades.contains)
-        let offlineMiningPrice = game.offlineMiningPrice
         if game.isPrestigeRecommended {
             PrestigeCard()
                 .id(ShopSection.prestige)
@@ -158,13 +168,17 @@ struct ShopView: View {
 
         SectionHeader(title: "Power-ups", detail: game.hasPerk(.hodl) ? "Kept when you prestige" : "Drop back when you prestige")
             .id(ShopSection.powerUps)
-        OfflineMiningRow(level: game.offlineMiningLevel, price: offlineMiningPrice,
-                         canAfford: offlineMiningPrice.map { $0 <= game.coins } ?? false)
+        // Once a few levels are bought, they can be bought ten or more at a time.
+        if game.offlineMiningLevel + PowerUpID.allCases.reduce(0, { $0 + game.powerUpLevel($1) }) >= 5 {
+            Picker("Levels to buy", selection: $levels) {
+                ForEach(BuyQuantity.levels) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+        }
+        OfflineMiningRow(level: game.offlineMiningLevel, offer: offlineMiningOffer(game))
         ForEach(PowerUpID.allCases) { powerUp in
             if game.isRevealed(powerUp) {
-                let price = game.powerUpPrice(powerUp)
-                PowerUpRow(powerUp: powerUp, level: game.powerUpLevel(powerUp), price: price,
-                           canAfford: price.map { $0 <= game.coins } ?? false)
+                PowerUpRow(powerUp: powerUp, level: game.powerUpLevel(powerUp), offer: offer(of: powerUp, in: game))
             }
         }
 
@@ -230,6 +244,20 @@ struct ShopView: View {
                         legacyBoosts: game.legacyBeneficiaries(of: miner),
                         upgradeLevel: upgrade?.level, upgradePrice: upgrade?.price,
                         canAffordUpgrade: upgrade.map { $0.price <= game.coins } ?? false)
+    }
+
+    /// The levels Offline Mining's button buys now, or nil at the last.
+    private func offlineMiningOffer(_ game: GameState) -> LevelOffer? {
+        let count = levels.levels(left: Tuning.offlineMiningMaxLevel - game.offlineMiningLevel,
+                                  affordable: levels == .max ? game.affordableOfflineMiningLevels : 1)
+        return game.offlineMiningPrice(levels: count).map { LevelOffer(count: count, price: $0, canAfford: $0 <= game.coins) }
+    }
+
+    /// The levels a power-up's button buys now, or nil at the last.
+    private func offer(of powerUp: PowerUpID, in game: GameState) -> LevelOffer? {
+        let count = levels.levels(left: powerUp.maxLevel - game.powerUpLevel(powerUp),
+                                  affordable: levels == .max ? game.affordableLevels(of: powerUp) : 1)
+        return game.powerUpPrice(powerUp, levels: count).map { LevelOffer(count: count, price: $0, canAfford: $0 <= game.coins) }
     }
 
     /// What an upgrade adds in this game: a share of income and how soon it repays its price, or a

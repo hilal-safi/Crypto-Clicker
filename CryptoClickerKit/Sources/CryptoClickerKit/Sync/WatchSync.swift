@@ -14,6 +14,9 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
     public var offlineCap: TimeInterval
     /// The share of the income the phone pays for time away. `nil` from phones that paid all of it.
     public var offlineEfficiency: Double?
+    /// Whether the game was open on the phone when it sent this, earning in full. `nil` from older
+    /// phones.
+    public var isPhoneOpen: Bool?
     public var stepsConnected: Bool
     /// Steps counted on `stepsDay` (a `StepDay` key), as of the phone's last sync.
     public var stepsToday: Int
@@ -36,7 +39,7 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
     public var anchor: Date
 
     public init(coins: Double, income: Double, boostIncome: Double, boostEndsAt: Date?, tapValue: Double,
-                offlineCap: TimeInterval, offlineEfficiency: Double? = nil, stepsConnected: Bool, stepsToday: Int,
+                offlineCap: TimeInterval, offlineEfficiency: Double? = nil, isPhoneOpen: Bool? = nil, stepsConnected: Bool, stepsToday: Int,
                 stepsDay: String?, stepValue: Double, stepsPaidNextDay: Bool? = nil, appliedBatches: [UUID], appliedSequences: [String: Int]? = nil,
                 date: Date, anchor: Date) {
         self.coins = coins
@@ -46,6 +49,7 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
         self.tapValue = tapValue
         self.offlineCap = offlineCap
         self.offlineEfficiency = offlineEfficiency
+        self.isPhoneOpen = isPhoneOpen
         self.stepsConnected = stepsConnected
         self.stepsToday = stepsToday
         self.stepsDay = stepsDay
@@ -63,12 +67,12 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
         return income + boostIncome
     }
 
-    /// The phone's balance at `now`: while it is closed it keeps earning for its first minute and
-    /// then up to its Offline Mining limit (a gap under a minute in full, a longer one at the share
-    /// Offline Efficiency sets), as it will credit the time when it next opens.
+    /// The phone's balance at `now`: it earns in full while the game is open there, and at the share
+    /// time away pays, up to its Offline Mining limit, once it's closed, as it will credit the time
+    /// when it next opens.
     public func projectedCoins(at now: Date) -> Double {
         BalanceSnapshot.projected(coins: coins, income: income, boostIncome: boostIncome, boostEndsAt: boostEndsAt,
-                                  offlineCap: offlineCap, offlineEfficiency: offlineEfficiency ?? 1,
+                                  offlineCap: offlineCap, offlineEfficiency: offlineEfficiency ?? 1, isOpen: isPhoneOpen ?? false,
                                   anchor: anchor, at: now)
     }
 }
@@ -178,8 +182,9 @@ public enum WatchPayload {
 }
 
 extension GameState {
-    /// The snapshot to send at `now`. Its balance is anchored at `lastUpdate`, the game clock.
-    public func watchSnapshot(at now: Date) -> WatchSnapshot {
+    /// The snapshot to send at `now`, with the game open on the phone or not. Its balance is
+    /// anchored at `lastUpdate`, the game clock.
+    public func watchSnapshot(at now: Date, isOpen: Bool = false) -> WatchSnapshot {
         let rates = incomeRates
         let boost = activeBoost(at: lastUpdate)
         return WatchSnapshot(
@@ -189,7 +194,8 @@ extension GameState {
             boostEndsAt: boost?.endsAt,
             tapValue: tapValue(at: lastUpdate),
             offlineCap: offlineCap,
-            offlineEfficiency: offlineEfficiency,
+            offlineEfficiency: awayShare,
+            isPhoneOpen: isOpen,
             stepsConnected: steps.isConnected,
             stepsToday: steps.todaySteps,
             stepsDay: steps.todayKey,

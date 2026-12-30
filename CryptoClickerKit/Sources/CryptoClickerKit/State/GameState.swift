@@ -234,8 +234,8 @@ public struct GameState: Codable, Equatable, Sendable {
     /// 16: Offline Mining from five minutes, in 5-minute levels up to 6 hours (238 levels). 17: its
     /// first levels add a minute, then 2 minutes from 10 minutes (245 levels). 18: a minute a level to
     /// an hour, then steps that grow to an hour (282 levels), and Offline Efficiency in 190 levels of
-    /// half a percent.
-    public static let saveVersion = 18
+    /// half a percent. 19: 10 billion for the first prestige point, and the offline milestones.
+    public static let saveVersion = 19
 
     public internal(set) var coins: Double = 0
     public internal(set) var miners: [MinerID: Int] = [:]
@@ -257,8 +257,8 @@ public struct GameState: Codable, Equatable, Sendable {
     public internal(set) var runPrestigeMultiplier = Difficulty.normal.prestigeMultiplier
 
     public internal(set) var boost: Boost?
-    /// Levels of the Offline Mining power-up. A prestige takes it back to 20 minutes, unless HODL
-    /// keeps it (`keepPartOfPowerUps`).
+    /// Levels of the Offline Mining power-up. A prestige takes it back to the last offline milestone
+    /// reached, or 20 minutes before the first, unless HODL keeps it all (`keepPartOfPowerUps`).
     public internal(set) var offlineMiningLevel = 0
     /// Levels of each power-up besides Offline Mining. A prestige halves them (Offline Efficiency
     /// goes back to 20%), unless HODL keeps them.

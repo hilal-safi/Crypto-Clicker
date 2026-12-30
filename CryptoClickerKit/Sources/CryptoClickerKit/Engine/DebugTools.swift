@@ -41,6 +41,12 @@ extension GameState {
         offlineMiningLevel = Self.offlineMiningLevel(reaching: max(0, offlineCap + hours * 3_600))
     }
 
+    /// Takes Offline Mining to its next milestone for free.
+    public mutating func debugReachNextMilestone() {
+        guard let next = nextOfflineMilestone else { return }
+        reachOfflineMining(level: Self.offlineMiningLevel(reaching: next.limit), at: lastUpdate)
+    }
+
     /// Puts every power-up at its last level.
     public mutating func debugMaxPowerUps() {
         for powerUp in PowerUpID.allCases { powerUps[powerUp] = powerUp.maxLevel }

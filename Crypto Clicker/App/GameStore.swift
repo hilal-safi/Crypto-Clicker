@@ -153,6 +153,11 @@ struct WelcomeBack: Identifiable {
     let newPrestigePoints: Int
     /// The affordable purchase that adds income fastest for its price, when there is one.
     let suggestion: PurchaseSuggestion?
+    /// The Bull Run for coming back, which starts when this screen closes, so none of it runs out
+    /// behind it.
+    var bullRun: TimeInterval? = nil
+    /// An offline milestone that came for free while the player was away.
+    var gift: OfflineMilestone? = nil
     /// Steps walked while away and the coins they paid: added when the step sync finishes while
     /// this screen is up, so it shows them instead of a separate popup.
     var steps = 0
@@ -182,26 +187,32 @@ struct MarketBoard: Equatable {
     }
 
     let tick: Int64
+    /// The moment the prices are from, which trades are made at.
+    let date: Date
+    /// This run's token prices against the catalog's (`GameState.tokenPriceScale`).
+    let scale: Double
     let quotes: [TokenID: Quote]
     /// The last day's stories, newest first.
     let news: [MarketNews]
 
-    init(at date: Date) {
+    init(at date: Date, scale: Double) {
         tick = Market.tick(at: date)
+        self.date = date
+        self.scale = scale
         var quotes: [TokenID: Quote] = [:]
         for token in TokenID.allCases {
             let history = Market.history(token, endingAt: date, span: 86_400, points: 48)
             let first: Double = history.first ?? 1
             let last: Double = history.last ?? 1
             let change = last / max(first, Double.leastNonzeroMagnitude) - 1
-            quotes[token] = Quote(price: Market.price(token, at: date), change: change, history: history)
+            quotes[token] = Quote(price: Market.price(token, at: date, scale: scale), change: change, history: history)
         }
         self.quotes = quotes
         news = Market.news(before: date, span: 86_400)
     }
 
     func quote(_ token: TokenID) -> Quote {
-        quotes[token] ?? Quote(price: token.price, change: 0, history: [])
+        quotes[token] ?? Quote(price: token.price * scale, change: 0, history: [])
     }
 }
 
@@ -242,7 +253,7 @@ final class GameStore {
     /// The Shop's purchase popup, while it's up.
     private(set) var purchaseNote: PurchaseNote?
     private(set) var watchStatus = WatchBridge.Status.unsupported
-    private(set) var market = MarketBoard(at: .now)
+    private(set) var market = MarketBoard(at: .now, scale: 1)
     // Set by the store and its extensions in the GameStore+… files; screens only read them.
     /// The airdrop on screen (`airdrops.drop`, published).
     var airdrop: Airdrop?
@@ -301,6 +312,11 @@ final class GameStore {
     @ObservationIgnored var hasUnsavedChanges = false
     /// The achievement stars whose Mine looks have been announced (nil until the save is loaded).
     @ObservationIgnored var lookStarsSeen: Int?
+    /// The offline milestones that have been announced (nil until the save is loaded).
+    @ObservationIgnored var milestonesSeen: Set<OfflineMilestone>?
+    /// How long the player was away, until the welcome-back screen closes and the Bull Run for
+    /// coming back starts.
+    @ObservationIgnored var returnedAfter: TimeInterval?
     @ObservationIgnored private var hasReportedSaveError = false
 
     init() {
@@ -384,8 +400,9 @@ final class GameStore {
 
     func enterForeground() {
         loadIfLocked()
+        let wasAway = !isInForeground
         isInForeground = true
-        catchUp(to: .now)
+        catchUp(to: .now, wasAway: wasAway)
         applyWatchInbox()
         refreshMarket(at: .now)
         refreshDaily(at: .now, force: true)
@@ -417,8 +434,9 @@ final class GameStore {
     /// Settles anything a previous run left unfinished, once the real save is loaded.
     func finishLoading() {
         guard !isSaveLocked else { return }
-        // Looks the loaded game already has aren't news.
+        // Looks and milestones the loaded game already has aren't news.
         lookStarsSeen = state.earnedAchievementTiers
+        milestonesSeen = state.offlineMilestonesReached
         if let stake = state.refundBlackjackStake() {
             publish()
             show(Toast(icon: "🃏", title: "Bet returned",
@@ -462,6 +480,8 @@ final class GameStore {
     /// Puts a whole new game in place (a load, a restore, a reset).
     func replaceGame(with game: GameState) {
         state = game
+        milestonesSeen = game.offlineMilestonesReached
+        returnedAfter = nil
         publish()
     }
 
@@ -496,6 +516,7 @@ final class GameStore {
         refreshMarket(at: now)
         refreshDaily(at: now)
         recordIncomeIfDue(at: now)
+        refreshExtraQuest(at: now)
         announceAchievements()
         let sinceSave = now.timeIntervalSince(lastSave)
         if sinceSave >= 30 || (hasUnsavedChanges && sinceSave >= 5) { save() }
@@ -507,31 +528,48 @@ final class GameStore {
         }
     }
 
-    /// Credits income up to `now`; time away is reported once it is long enough to matter (see
-    /// `ReturnGreeting`). The welcome-back screen gathers what the time away unlocked, rather than
-    /// a pile of toasts.
-    func catchUp(to now: Date) {
+    /// Credits income up to `now`, at time away's share when the app `wasAway`; that is reported once
+    /// it was long enough to matter (see `ReturnGreeting`). The welcome-back screen gathers what the
+    /// time away unlocked, rather than a pile of toasts. After a longer break a Bull Run starts: at
+    /// once, or when that screen closes.
+    func catchUp(to now: Date, wasAway: Bool = false) {
         let claimableBefore = state.claimablePrestigePoints
-        let report = state.advance(to: now)
+        let report = state.advance(to: now, wasAway: wasAway)
         publish(at: now, ticking: true)
-        guard let report else { return }
+        guard let report else {
+            announceOfflineMilestone()
+            return
+        }
         let defaults = UserDefaults.standard
         let today = StepDay.key(for: now)
         switch ReturnGreeting.choose(for: report, lastWelcomeDay: defaults.string(forKey: Preferences.lastShortWelcomeDayKey), today: today) {
         case .none:
-            break
+            state.startReturnBullRun(after: report.elapsed, at: now)
+            announceOfflineMilestone()
         case .welcomeBack(let marksDay):
             if marksDay { defaults.set(today, forKey: Preferences.lastShortWelcomeDayKey) }
+            let gift = newOfflineMilestone()
+            let away = max(report.elapsed, returnedAfter ?? 0)
+            returnedAfter = away
             welcomeBack = WelcomeBack(report: report, achievements: state.refreshAchievements(),
                                       newPrestigePoints: max(0, state.claimablePrestigePoints - claimableBefore),
-                                      suggestion: state.bestPurchase)
-            publish()
+                                      suggestion: state.bestPurchase, bullRun: state.returnBullRun(after: away), gift: gift)
         case .toast:
-            let message = report.offlineCap == 0
-                ? "+\(CoinFormat.short(report.earned)) coins · miners stop after \(CoinFormat.duration(Tuning.baseAwayTime)) away"
-                : "+\(CoinFormat.short(report.earned)) coins while you were away"
-            show(Toast(icon: "⏱️", title: "Welcome back", message: message))
+            let bullRun = state.startReturnBullRun(after: report.elapsed, at: now)
+            let more = bullRun.map { " · Bull Run for \(CoinFormat.duration($0))" }
+                ?? (report.offlineCap == 0 ? " · miners stop after \(CoinFormat.duration(Tuning.baseAwayTime)) away" : "")
+            show(Toast(icon: "⏱️", title: "Welcome back", message: "+\(CoinFormat.short(report.earned)) coins\(more)"))
+            announceOfflineMilestone()
         }
+        publish()
+    }
+
+    /// Starts the Bull Run for coming back, once the welcome-back screen has closed.
+    func startReturnBullRun() {
+        guard let away = returnedAfter else { return }
+        returnedAfter = nil
+        guard isInForeground else { return }
+        perform { game, now in game.startReturnBullRun(after: away, at: now) }
     }
 
     /// Runs one game action (after crediting income up to now, when on screen) and announces
@@ -553,6 +591,7 @@ final class GameStore {
         publish(at: now, ticking: quiet)
         hasUnsavedChanges = true
         if !challengeWasComplete, game.daily.challenge?.isComplete == true { announceChallenge() }
+        announceOfflineMilestone(isGift: false)
         let achievementRanks = announceAchievements()
         announceArcade(award, rankBefore: rankBefore, reward: (award?.rankReward ?? 0) + achievementRanks)
         refreshDailyStatus(at: now)
@@ -562,9 +601,11 @@ final class GameStore {
 
     // MARK: Market
 
+    /// New prices once the market moves, or a prestige has changed the run's token prices.
     func refreshMarket(at now: Date) {
-        guard Market.tick(at: now) != market.tick else { return }
-        market = MarketBoard(at: now)
+        let scale = state.tokenPriceScale
+        guard Market.tick(at: now) != market.tick || market.scale != scale else { return }
+        market = MarketBoard(at: now, scale: scale)
     }
 
     // MARK: Toasts

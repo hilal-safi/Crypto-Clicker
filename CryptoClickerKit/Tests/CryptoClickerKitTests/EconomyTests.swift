@@ -475,29 +475,29 @@ struct ProductionTests {
         #expect((1...last).allSatisfy { shop($0) == shop($0).rounded() })
         #expect(shop(last) == 3e23)
         #expect(shop(0) == shop(1) && shop(999) == shop(last))
-        // No jumps within a stage: past the second level, no level costs more than 41% over the one
-        // before, but for the first of each stage, which starts to add more time.
+        // The first 15 levels, to 20 minutes, climb gently. From there no level costs more than 60%
+        // over the one before, so the climb to a milestone is steep but never a wall.
         let stageStarts: Set<Int> = [2, 56, 80, 128, 164, 212, 260, 282]
         for level in 2...last {
             let step = shop(level) / shop(level - 1)
-            #expect(step < (stageStarts.contains(level) ? 6.5 : 1.41), "level \(level)")
+            #expect(step < (level == 2 ? 6.5 : level <= 15 ? 1.41 : 1.6), "level \(level)")
         }
         // The price a minute hardly moves where a stage starts, so neither do the stages show.
         func aMinute(_ level: Int) -> Double {
             shop(level) * 60 / (GameState.offlineCap(level: level) - max(GameState.offlineCap(level: level - 1), Tuning.baseAwayTime))
         }
         for level in stageStarts where level > 2 {
-            #expect((0.6...1.4).contains(aMinute(level) / aMinute(level - 1)), "level \(level)")
+            #expect((0.5...1.4).contains(aMinute(level) / aMinute(level - 1)), "level \(level)")
         }
-        // What reaching each limit costs in all: the first hour is what lifts a new game most.
+        // What reaching each limit costs in all: 20 minutes as before, then each milestone thousands of
+        // times the one before.
         let toReach: (Double) -> Double = { minutes in (1...GameState.offlineMiningLevel(reaching: minutes * 60)).map(shop).reduce(0, +) }
         let totals: [(minutes: Double, coins: Double)] = [
-            (10, 88_500), (20, 500_000), (30, 2e6), (60, 1.2e7), (180, 1.21e8), (360, 3.6e9), (720, 7.7e12),
-            (1_440, 1.95e16), (2_880, 3.6e20), (4_200, 5.5e23), (4_320, 8.5e23),
+            (10, 88_500), (20, 500_000), (30, 5e6), (60, 1e9), (120, 6e11), (240, 1.25e15), (480, 5e19),
+            (720, 1e22), (1_440, 1e24), (2_880, 6.6e24), (4_320, 1.2e25),
         ]
         for (minutes, coins) in totals {
-            let isExact = minutes <= 60
-            #expect(isExact ? toReach(minutes) == coins : (0.95...1.05).contains(toReach(minutes) / coins), "\(minutes) minutes")
+            #expect(abs(toReach(minutes) / coins - 1) < 1e-9, "\(minutes) minutes: \(toReach(minutes))")
         }
         // The game charges the Shop's price for the next level, and nothing after the last.
         state.offlineMiningLevel = 105
@@ -516,11 +516,17 @@ struct ProductionTests {
         state.stats.lifetimeCoins = 1e11
         var hodl = state
         #expect(state.prestige(at: at(10)) > 0)
-        // Offline Mining back to 20 minutes, Offline Efficiency to 20%, the others to half their
-        // levels, rounded up.
-        #expect(state.offlineCap == 20 * 60)
+        // Offline Mining back to the last milestone, 30 minutes, Offline Efficiency to 20%, the
+        // others to half their levels, rounded up.
+        #expect(state.offlineCap == 30 * 60)
         #expect(approx(state.offlineEfficiency, 0.2))
         #expect(state.powerUps == [.offlineEfficiency: 30, .comboBooster: 4, .quickCombos: 1, .comboKeeper: 2, .airdropMagnet: 3])
+        // Before the first milestone, back to 20 minutes.
+        var early = GameState.make()
+        early.offlineMiningLevel = 24 // 29 minutes.
+        early.stats.lifetimeCoins = 1e11
+        #expect(early.prestige(at: at(10)) > 0)
+        #expect(early.offlineCap == 20 * 60)
         // Less than that stays as it was.
         var low = GameState.make()
         low.offlineMiningLevel = 2
@@ -627,7 +633,7 @@ struct ProductionTests {
         #expect(game.isRevealed(.dysonSwarm) && game.isRevealed(.blackHoleEngine))
         game.stats.runCoins = 1.9e17 // Under a tenth of its price.
         #expect(game.isRevealed(.dysonSwarm) && !game.isRevealed(.blackHoleEngine))
-        #expect(UpgradeID.allCases.filter { $0.prestigesNeeded > 0 } == [.satoshisTouch, .geothermalPlant, .dysonSwarm, .blackHoleEngine, .proofOfStride, .bonusReward4])
+        #expect(UpgradeID.allCases.filter { $0.prestigesNeeded > 0 } == [.satoshisTouch, .geothermalPlant, .dysonSwarm, .blackHoleEngine, .proofOfStride, .bonusReward4, .bonusReward5])
         // Bonus Reward IV is the late game's: about 10 quintillion, after the fifth prestige.
         game.stats.runCoins = 1e19
         game.unlockedGames = [.tetris] // Its upgrades wait for a game to play.
@@ -635,6 +641,12 @@ struct ProductionTests {
         game.stats.prestiges = 5
         #expect(game.isRevealed(.bonusReward4))
         #expect((0.95e19...1.05e19).contains(UpgradeID.bonusReward4.cost))
+        // Bonus Reward V comes weeks later: about 10 octillion, after the eleventh.
+        game.stats.runCoins = 1e28
+        #expect(!game.isRevealed(.bonusReward5))
+        game.stats.prestiges = 11
+        #expect(game.isRevealed(.bonusReward5))
+        #expect((0.95e28...1.05e28).contains(UpgradeID.bonusReward5.cost))
     }
 
     @Test func offlineEfficiencyIsTheFirstPowerUpSoTheShopListsItUnderOfflineMining() {
@@ -661,12 +673,13 @@ struct ProductionTests {
         // Every level reads as a whole or a half percent.
         #expect((0...190).allSatisfy { PowerUpID.offlineEfficiency.value(atLevel: $0).count <= 5 })
         #expect(PowerUpID.offlineEfficiency.effect(atLevel: 10) == "Time away pays 10% of your income")
-        // A gap under a minute is live play, paid in full; time away pays the share.
-        #expect(Tuning.awayPaidSeconds(30, efficiency: 0.1) == 30)
-        #expect(Tuning.awayPaidSeconds(59, efficiency: 0.1) == 59)
-        #expect(approx(Tuning.awayPaidSeconds(60, efficiency: 0.1), 6))
-        #expect(approx(Tuning.awayPaidSeconds(3_600, efficiency: 0.1), 360))
-        #expect(approx(Tuning.awayPaidSeconds(3_600, efficiency: 1), 3_600))
+        // Time away pays its share from the first second, and more than all of it past 100%.
+        #expect(approx(Tuning.awayPaidSeconds(1, share: 0.1), 0.1))
+        #expect(approx(Tuning.awayPaidSeconds(59, share: 0.1), 5.9))
+        #expect(approx(Tuning.awayPaidSeconds(60, share: 0.1), 6))
+        #expect(approx(Tuning.awayPaidSeconds(3_600, share: 0.1), 360))
+        #expect(approx(Tuning.awayPaidSeconds(3_600, share: 3), 10_800))
+        #expect(Tuning.awayPaidSeconds(-5, share: 1) == 0 && Tuning.awayPaidSeconds(5, share: -1) == 0)
         #expect(approx(state.paidAwaySeconds(7_200), 7_200))
     }
 
@@ -799,14 +812,17 @@ struct ShopTests {
     }
 
     @Test func miniGamesUnlockOnce() {
+        // Hash Chain is the first: an arcade game, which pays coins with nothing to bet.
         var state = GameState.make(coins: 5_000)
-        #expect(state.unlock(.blackjack) == true)
-        #expect(state.isUnlocked(.blackjack))
-        #expect(state.unlock(.blackjack) == false)
+        #expect(state.unlock(.snake) == true)
+        #expect(state.isUnlocked(.snake))
+        #expect(state.unlock(.snake) == false)
         #expect(state.unlock(.tetris) == false)
         // An unlock pays 20 on day one.
         #expect(state.coins == 5_000 - 1_898 + 30) // A list price of 1,000, about 1.9 times that for the opening's pace.
         #expect(MiniGame.tetris.unlockCost == 7_590)
+        // 21 Million is the third.
+        #expect(MiniGame.allCases.sorted { $0.unlockCost < $1.unlockCost }.prefix(3) == [.snake, .tetris, .blackjack])
     }
 
     @Test func tappingPaysAndRecords() {

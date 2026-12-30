@@ -60,9 +60,9 @@ struct SuggestionTests {
 @Suite("Game records")
 struct GameRecordTests {
     @Test func theArcadeListsCasinoThenArcadeGamesCheapestFirst() {
-        // Merge Mining comes before Pump and Dump, and Bubble Market before Hash Smash (and To the
-        // Moon last of the casino).
-        #expect(MiniGame.byPrice == [.blackjack, .videoPoker, .slots, .moon, .tetris, .snake, .tokenSwap, .merge2048, .pumpDump,
+        // Hash Chain comes first of the arcade, Merge Mining before Pump and Dump, and Bubble Market
+        // before Hash Smash (and To the Moon last of the casino).
+        #expect(MiniGame.byPrice == [.blackjack, .videoPoker, .slots, .moon, .snake, .tetris, .tokenSwap, .merge2048, .pumpDump,
                                      .bubbleBlaster, .brickBreaker, .invaders])
         for game in MiniGame.allCases {
             #expect(game.isCasino == (game.secondsPerPoint == 0))
