@@ -57,13 +57,13 @@ struct PacingTests {
         print("Active 3h games:", games.joined(separator: ", "))
         // A first session should feel rewarding but leave most of the game ahead: a Data Center after
         // more than an hour, six or seven tiers in three hours, and a prestige point near the end of
-        // them at the soonest (most of that time earns the active bonus, 20% more).
+        // them at the soonest (most of that time earns the active bonus, 35% more).
         #expect(player.firstBought[.dataCenter].map { $0 > 3_600 } == true)
         #expect((6...8).contains(player.firstBought.count))
         #expect(player.firstPointAt.map { $0 >= 1.5 * 3_600 } ?? true)
         #expect(player.prestigeTimes.isEmpty)
         // New games keep coming: most of them in three hours without a break, the dearest later.
-        #expect((6...9).contains(player.gamesUnlockedAt.count))
+        #expect((6...10).contains(player.gamesUnlockedAt.count))
         // Nobody who stays in the app needs Offline Mining.
         #expect(player.game.offlineMiningLevel == 0)
     }

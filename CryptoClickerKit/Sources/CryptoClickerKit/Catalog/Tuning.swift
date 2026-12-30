@@ -290,9 +290,9 @@ public enum Tuning {
     public static let offlineMilestoneFreeDays = [5, 10, 20]
 
     // MARK: Staying
-    /// Staying in the app makes production this much bigger, for miners and taps alike: 5% from ten
-    /// minutes in and 20% from twenty...
-    public static let activeBonuses: [(after: TimeInterval, bonus: Double)] = [(10 * 60, 0.05), (20 * 60, 0.2)]
+    /// Staying in the app makes production this much bigger, for miners and taps alike: 5% from five
+    /// minutes in, 15% from ten and 35% from twenty...
+    public static let activeBonuses: [(after: TimeInterval, bonus: Double)] = [(5 * 60, 0.05), (10 * 60, 0.15), (20 * 60, 0.35)]
     /// ...and leaving for up to this long only stops its clock, so answering a message doesn't start
     /// it over; a longer break does.
     public static let activePause: TimeInterval = 2 * 60

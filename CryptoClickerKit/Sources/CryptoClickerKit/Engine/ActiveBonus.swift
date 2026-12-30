@@ -1,8 +1,8 @@
 import Foundation
 
 /// The active bonus: staying in the app makes production bigger, for miners and taps alike
-/// (`Tuning.activeBonuses`: 5% after ten minutes, 20% after twenty). Time away never gets it. A
-/// short break only stops its clock; a longer one starts it over.
+/// (`Tuning.activeBonuses`: 5% after five minutes, 15% after ten, 35% after twenty). Time away never
+/// gets it. A short break only stops its clock; a longer one starts it over.
 extension GameState {
     /// How long the player has been in the app, as of `now`. Nothing once the game clock has
     /// stopped, so what arrives while the app is closed (a tap from the watch) gets no bonus.

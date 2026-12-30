@@ -22,8 +22,8 @@ cryptocurrency, ads or purchases.
   buy permanent perks and reveal later miners.
 - **Follow the goals.** Small milestones pay 30 seconds of income and large ones a minute. Daily
   rewards and quests pay more, and every achievement star adds 1% to production.
-- **Stay, and come back.** Ten minutes in the app raise income by 5%, and twenty by 20%. After half a
-  day or more away, opening the game starts a Bull Run.
+- **Stay, and come back.** Income grows by 5% after five minutes in the app, 15% after ten and 35%
+  after twenty. After half a day or more away, opening the game starts a Bull Run.
 
 Settings › How to Play in the app has the full rules.
 
