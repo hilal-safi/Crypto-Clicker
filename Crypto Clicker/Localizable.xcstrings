@@ -16,25 +16,15 @@
     "%@ for staying" : {
 
     },
-    "%@ from Offline Mining: %@ paid" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ from Offline Mining: %2$@ paid"
-          }
-        }
-      }
-    },
     "%@ played" : {
 
     },
-    "%@, %@: time away pays %@" : {
+    "%@, %@: Bull Run for %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@, %2$@: time away pays %3$@"
+            "value" : "%1$@, %2$@: Bull Run for %3$@"
           }
         }
       }
@@ -848,6 +838,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "At %1$@: +%2$@ coins"
+          }
+        }
+      }
+    },
+    "At %@: Bull Run for %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "At %1$@: Bull Run for %2$@"
           }
         }
       }

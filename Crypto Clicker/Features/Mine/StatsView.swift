@@ -53,7 +53,7 @@ struct StatsPage: View {
             row("Per tap", amount(game.tapValue(at: now)))
             row("Production multiplier", CoinFormat.multiplier(game.globalMultiplier))
             row("Offline Mining", game.offlineCap > 0
-                ? "Level \(game.offlineMiningLevel) · \(CoinFormat.timeLimit(game.offlineCap)) at \(CoinFormat.percent(game.awayShare))" : "Off")
+                ? "Level \(game.offlineMiningLevel) · \(CoinFormat.timeLimit(game.offlineCap)) at \(CoinFormat.percent(game.offlineEfficiency))" : "Off")
             row("Difficulty", game.difficulty.name)
             if let boost = game.activeBoost(at: now) {
                 row("Bull Run", "\(CoinFormat.multiplier(boost.multiplier)) · \(CoinFormat.duration(boost.endsAt.timeIntervalSince(now))) left")

@@ -242,7 +242,7 @@ struct WelcomeBackView: View {
             lines.append(.init(icon: "🐂", text: "Bull Run \(multiplier) for \(CoinFormat.duration(bullRun))"))
         }
         if let gift = welcome.gift {
-            lines.append(.init(icon: "🎁", text: "Free: \(CoinFormat.timeLimit(gift.limit)) offline, paying \(CoinFormat.multiplier(gift.bonus))"))
+            lines.append(.init(icon: "🎁", text: "Free: \(CoinFormat.timeLimit(gift.limit)) offline"))
         }
         if welcome.steps > 0 {
             let steps = CoinFormat.grouped(welcome.steps)
@@ -317,9 +317,6 @@ private struct OfflineBreakdown: View {
                 row("Paid for", paidFor)
                 if report.offlineCap > 0 {
                     row("Income paid", CoinFormat.percent(report.share))
-                }
-                if report.milestoneBonus > 1 {
-                    row("Milestone bonus", CoinFormat.multiplier(report.milestoneBonus))
                 }
                 if report.boostedSeconds > 0 {
                     row("Bull Run \(CoinFormat.multiplier(report.boostMultiplier))", CoinFormat.duration(report.boostedSeconds))

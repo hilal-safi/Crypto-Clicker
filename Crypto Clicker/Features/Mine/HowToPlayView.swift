@@ -70,9 +70,6 @@ private struct HowToChapter: Identifiable {
 
     static let all = [mining, rewards, games, progress, beyondTheApp]
 
-    /// The days after which offline milestones come for free: "5, 10 and 20".
-    private static let freeDays = Tuning.offlineMilestoneFreeDays.map { "\($0)" }.formatted(.list(type: .and))
-
     private static let mining = HowToChapter(title: "Mining", topics: [
         HowToTopic("hand.tap.fill", "Tap to mine", "Tap the coin to earn coins.", [
             "Or hold it to mine slowly, without a combo.",
@@ -97,7 +94,7 @@ private struct HowToChapter: Identifiable {
         HowToTopic("moon.zzz.fill", "Offline Mining", "Your miners earn while the app is closed.", [
             "You start with \(CoinFormat.duration(Tuning.baseAwayTime)) at 5% of your income.",
             "Offline Mining adds time, up to three days. Offline Efficiency adds income.",
-            "30 minutes, 2 hours and 8 hours each raise what it pays for good. They come free after \(freeDays) days.",
+            "Reaching 30 minutes, 2 hours, 8 hours, a day or three days starts a Bull Run.",
         ]),
     ])
 

@@ -194,7 +194,7 @@ extension GameState {
             boostEndsAt: boost?.endsAt,
             tapValue: tapValue(at: lastUpdate),
             offlineCap: offlineCap,
-            offlineEfficiency: awayShare,
+            offlineEfficiency: offlineEfficiency,
             isPhoneOpen: isOpen,
             stepsConnected: steps.isConnected,
             stepsToday: steps.todaySteps,

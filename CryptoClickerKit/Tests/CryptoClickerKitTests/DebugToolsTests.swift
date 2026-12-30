@@ -81,9 +81,8 @@ struct DebugToolsTests {
         let result = game.advance(to: t0)
         let report = try #require(result)
         #expect(report.elapsed == 3_600)
-        // 5% of the income, without Offline Efficiency, times the 30-minute milestone's bonus.
-        #expect(approx(game.coins, 20 * 3_600 * 0.05 * OfflineMilestone.backgroundMiner.bonus))
-        #expect(approx(report.efficiency, 0.05) && report.milestoneBonus == OfflineMilestone.backgroundMiner.bonus)
+        // 5% of the income, without Offline Efficiency.
+        #expect(approx(game.coins, 20 * 3_600 * 0.05) && approx(report.share, 0.05))
     }
 
     @Test func rewindingKeepsABullRunToTheTimeItHadLeft() throws {
@@ -97,7 +96,7 @@ struct DebugToolsTests {
         // The boost covers only its own duration at the start of the hour, then ends.
         let boosted = Tuning.bullRunDuration
         let expected = 20 * (3_600 - boosted) + 20 * Tuning.bullRunMultiplier * boosted
-        #expect(approx(report.earned, expected * report.milestoneBonus))
+        #expect(approx(report.earned, expected))
         #expect(game.activeBoost(at: t0) == nil)
     }
 }

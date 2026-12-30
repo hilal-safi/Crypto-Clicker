@@ -154,14 +154,14 @@ extension GameStore {
         return OfflineMilestone.allCases.last { reached.contains($0) && !seen.contains($0) }
     }
 
-    /// Celebrates a new offline milestone, bought or come for free: the time it covers, what it
-    /// multiplies from now on and the look it unlocks.
+    /// Celebrates a new offline milestone, bought or come for free: the time it covers, the Bull Run it
+    /// starts and the look it unlocks.
     func announceOfflineMilestone(isGift: Bool = true) {
         guard let milestone = newOfflineMilestone() else { return }
         let look = MineLooks.unlocked(by: milestone).first.map { " · new \($0.title)" } ?? ""
         show(Toast(icon: isGift ? "🎁" : milestone.icon,
                    title: "\(milestone.name): \(CoinFormat.timeLimit(milestone.limit)) offline",
-                   message: "Time away pays \(CoinFormat.multiplier(milestone.bonus))\(look)", lifetime: Toast.achievementLifetime))
+                   message: "Bull Run for \(CoinFormat.duration(state.bullRun(for: milestone)))\(look)", lifetime: Toast.achievementLifetime))
     }
 
     /// Announces the Mine looks new achievement stars unlocked, once each.

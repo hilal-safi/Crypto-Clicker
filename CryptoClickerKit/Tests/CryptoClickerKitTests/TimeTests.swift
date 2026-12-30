@@ -57,9 +57,8 @@ struct TimeTests {
         #expect(report.credited == 2 * 3_600)
         #expect(report.wasCapped)
         #expect(report.offlineCap == 2 * 3_600)
-        // Two hours is a milestone, which multiplies what time away pays.
-        #expect(report.milestoneBonus == OfflineMilestone.autonomousOperation.bonus && report.share == report.milestoneBonus)
-        #expect(approx(state.coins, 7_200 * 20 * report.milestoneBonus))
+        #expect(report.share == 1 && report.gift == nil)
+        #expect(approx(state.coins, 7_200 * 20))
 
         var long = earner(offlineHours: 72)
         let longResult = long.advance(to: at(30 * 3_600))
@@ -74,7 +73,7 @@ struct TimeTests {
             let result = state.advance(to: at(1_200))
             let report = try #require(result)
             let share = (5 + Double(level) / 2) / 100
-            #expect(approx(report.efficiency, share) && report.milestoneBonus == 1, "level \(level)")
+            #expect(approx(report.share, share), "level \(level)")
             // 20 coins a second for twenty minutes, at the share.
             #expect(approx(report.earned, 20 * 1_200 * share), "level \(level)")
             #expect(approx(state.coins, report.earned), "level \(level)")

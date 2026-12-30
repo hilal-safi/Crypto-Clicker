@@ -319,6 +319,8 @@ final class GameStore {
     /// How long the player was away, until the welcome-back screen closes and the Bull Run for
     /// coming back starts.
     @ObservationIgnored var returnedAfter: TimeInterval?
+    /// The offline milestone that came for free during it, whose Bull Run starts then too.
+    @ObservationIgnored var returnGift: OfflineMilestone?
     @ObservationIgnored private var hasReportedSaveError = false
 
     init() {
@@ -484,6 +486,7 @@ final class GameStore {
         state = game
         milestonesSeen = game.offlineMilestonesReached
         returnedAfter = nil
+        returnGift = nil
         publish()
     }
 
@@ -546,18 +549,20 @@ final class GameStore {
         let today = StepDay.key(for: now)
         switch ReturnGreeting.choose(for: report, lastWelcomeDay: defaults.string(forKey: Preferences.lastShortWelcomeDayKey), today: today) {
         case .none:
-            state.startReturnBullRun(after: report.elapsed, at: now)
+            state.startReturnBullRun(after: report.elapsed, gift: report.gift, at: now)
             announceOfflineMilestone()
         case .welcomeBack(let marksDay):
             if marksDay { defaults.set(today, forKey: Preferences.lastShortWelcomeDayKey) }
-            let gift = newOfflineMilestone()
+            _ = newOfflineMilestone() // This screen shows it instead of a banner.
+            let gift = report.gift ?? returnGift
+            returnGift = gift
             let away = max(report.elapsed, returnedAfter ?? 0)
             returnedAfter = away
             welcomeBack = WelcomeBack(report: report, achievements: state.refreshAchievements(),
                                       newPrestigePoints: max(0, state.claimablePrestigePoints - claimableBefore),
-                                      suggestion: state.bestPurchase, bullRun: state.returnBullRun(after: away), gift: gift)
+                                      suggestion: state.bestPurchase, bullRun: state.returnBullRun(after: away, gift: gift), gift: gift)
         case .toast:
-            let bullRun = state.startReturnBullRun(after: report.elapsed, at: now)
+            let bullRun = state.startReturnBullRun(after: report.elapsed, gift: report.gift, at: now)
             let more = bullRun.map { " · Bull Run for \(CoinFormat.duration($0))" }
                 ?? (report.offlineCap == 0 ? " · miners stop after \(CoinFormat.duration(Tuning.baseAwayTime)) away" : "")
             show(Toast(icon: "⏱️", title: "Welcome back", message: "+\(CoinFormat.short(report.earned)) coins\(more)"))
@@ -569,9 +574,11 @@ final class GameStore {
     /// Starts the Bull Run for coming back, once the welcome-back screen has closed.
     func startReturnBullRun() {
         guard let away = returnedAfter else { return }
+        let gift = returnGift
         returnedAfter = nil
+        returnGift = nil
         guard isInForeground else { return }
-        perform { game, now in game.startReturnBullRun(after: away, at: now) }
+        perform { game, now in game.startReturnBullRun(after: away, gift: gift, at: now) }
     }
 
     /// Runs one game action (after crediting income up to now, when on screen) and announces

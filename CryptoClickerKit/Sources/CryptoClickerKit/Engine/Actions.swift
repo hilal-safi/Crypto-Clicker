@@ -17,12 +17,11 @@ public struct OfflineReport: Equatable, Sendable, Identifiable {
     public let multipliers: Multipliers
     /// The Offline Mining limit at the time (0 without the power-up).
     public let offlineCap: TimeInterval
-    /// The share of the income that Offline Efficiency paid...
-    public let efficiency: Double
-    /// ...and what the offline milestone reached multiplied it by (1 before the first).
-    public let milestoneBonus: Double
-    /// The share of the income time away paid, from both.
-    public var share: Double { efficiency * milestoneBonus }
+    /// The share of the income time away paid: Offline Efficiency's.
+    public let share: Double
+    /// The offline milestone that came for free during it. Its Bull Run hasn't started yet (see
+    /// `GameState.startReturnBullRun`).
+    public internal(set) var gift: OfflineMilestone? = nil
 
     public var id: Double { elapsed }
     public var wasCapped: Bool { credited < elapsed }
@@ -103,7 +102,7 @@ extension GameState {
     /// from the background share this one path, so time is never paid twice or lost. Time in the
     /// app is paid in full, with the active bonus. Time away (`wasAway`: the app was closed or in
     /// the background, or the gap is a minute or more) is paid up to the Offline Mining limit, at
-    /// `awayShare` from its first second, with a report for the welcome-back screen when it lasted
+    /// `offlineEfficiency` from its first second, with a report for the welcome-back screen when it lasted
     /// a minute or more.
     @discardableResult
     public mutating func advance(to now: Date, wasAway: Bool = false) -> OfflineReport? {
@@ -119,12 +118,13 @@ extension GameState {
         let isAway = wasAway || isLong
         let credited = min(elapsed, timeAwayLimit)
         let full = income(from: lastUpdate, seconds: credited, active: isAway ? 0 : activeBonus(at: lastUpdate))
-        let earned = isAway ? full * awayShare : full
-        let report = isLong ? offlineReport(elapsed: elapsed, credited: credited, earned: earned) : nil
+        let earned = isAway ? full * offlineEfficiency : full
+        var report = isLong ? offlineReport(elapsed: elapsed, credited: credited, earned: earned) : nil
         credit(earned, source: isAway ? .offline : .idle)
         noteActiveTime(to: now, wasAway: isAway)
         lastUpdate = now
-        giveDueOfflineMilestones(at: now)
+        let gift = giveDueOfflineMilestones(at: now, startsBullRun: report == nil)
+        report?.gift = gift
         journey.noteCoins(stats.lifetimeCoins, at: now)
         noteQuestCompletions()
         expireBoost(at: now)
@@ -163,7 +163,7 @@ extension GameState {
             boostedSeconds: boostedSeconds, boostMultiplier: multiplier,
             multipliers: .init(upgrades: upgradeProductionMultiplier, prestige: prestigeBonus,
                                achievements: achievementBonus, difficulty: difficulty.productionMultiplier),
-            offlineCap: offlineCap, efficiency: offlineEfficiency, milestoneBonus: offlineBonus)
+            offlineCap: offlineCap, share: offlineEfficiency)
     }
 
     /// Idle income over `seconds` starting at `start`, honouring a boost that ends part-way, with

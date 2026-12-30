@@ -8,11 +8,11 @@ import Foundation
 /// - Casual play (four ten-minute visits a day, catching most airdrops, claiming the dailies and
 ///   playing some arcade with its reward bonuses) reaches the Data Center in under two days and the
 ///   first prestige point in under four; the Shop suggests the first prestige after about five, the
-///   fifth on about the 11th, the tenth on the 19th, the fourteenth by the end of the fourth week
+///   fifth on about the 11th, the tenth on the 18th, the fourteenth by the end of the fourth week
 ///   and the seventeenth after five, when the Infinity Engine arrives (`lateMinerPrestiges`).
 ///   Perks keep arriving until then too. Time away covers 30 minutes on about the 2nd day, 2 hours
-///   on the 6th and 8 hours on the 12th; it pays a seventh of the first five days' coins and a fifth
-///   from then on.
+///   on the 5th and 8 hours on the 12th; it pays a sixth of the first five days' coins and about a
+///   tenth from then on.
 /// - Someone who stays half an hour at a time earns the active bonus for most of it, and gets
 ///   through the game about an eighth sooner than without it.
 /// - A light player (two five-minute looks a day, no arcade) still moves: the first four tiers in
@@ -177,7 +177,7 @@ public enum Tuning {
     public static let bullRunBoosterPrices: [Double] = [25e12, 400e12, 6e15, 80e15, 1e18]
 
     // MARK: Time
-    /// Time away pays a share of the income from its first second (`GameState.awayShare`), so a
+    /// Time away pays a share of the income from its first second (`GameState.offlineEfficiency`), so a
     /// longer absence never pays less than a shorter one. One this long also gets a report when the
     /// player comes back, and a gap this long counts as time away even if the app never noticed it
     /// was closed. Shorter gaps while it's open (ticks, a stall) are paid in full.
@@ -200,50 +200,50 @@ public enum Tuning {
     /// The Shop's price for each level of Offline Mining, in coins, from 3,000 for the first to 300
     /// sextillion for the last. Reaching 10 minutes takes 88,500 coins in all and 20 minutes
     /// 500,000. From there the price climbs fast to each milestone (`OfflineMilestone`), so that
-    /// reaching one is an event and players stay in the app until then: 30 minutes take 5 million in
-    /// all, an hour a billion, 2 hours 600 billion and 8 hours 50 quintillion. Someone who plays 40
-    /// minutes a day gets there on about the 2nd, the 6th and the 12th day. Half a day then takes 10
+    /// reaching one is an event and players stay in the app until then: 30 minutes take 4 million in
+    /// all, an hour 500 million, 2 hours 150 billion and 8 hours 15 quintillion. Someone who plays 40
+    /// minutes a day gets there on about the 2nd, the 5th and the 12th day. Half a day then takes 10
     /// sextillion, a day a septillion and three days 12. Each level costs more than the one before.
     /// These are the Shop's prices: the pace and the Shop's premium don't apply.
     public static let offlineMiningPrices: [Double] = [
         // 6 minutes to an hour, a minute a level:
         3_000, 19_000, 21_500, 22_000, 23_000, 24_400, 26_200, 28_500, 31_400, 35_100, 39_600,
-        45_100, 51_800, 59_900, 69_500, 96_600, 132_000, 179_000, 238_000, 314_000, 409_000,
-        528_000, 675_000, 855_400, 1.073e6, 1.34e6, 1.67e6, 2.06e6, 2.53e6, 3.08e6, 3.74e6, 4.5e6,
-        5.4e6, 6.45e6, 7.67e6, 9.08e6, 1.07e7, 1.26e7, 1.47e7, 1.72e7, 1.99e7, 2.31e7, 2.67e7,
-        3.07e7, 3.52e7, 4.03e7, 4.61e7, 5.24e7, 5.96e7, 6.76e7, 7.64e7, 8.62e7, 9.708e7, 1.09e8,
-        1.22e8,
+        45_100, 51_800, 59_900, 69_500, 92_900, 122_000, 159_000, 205_000, 262_000, 330_000,
+        413_000, 513_000, 631_000, 772_100, 946_000, 1.15e6, 1.39e6, 1.68e6, 2.01e6, 2.39e6, 2.83e6,
+        3.34e6, 3.92e6, 4.58e6, 5.34e6, 6.2e6, 7.17e6, 8.27e6, 9.514e6, 1.09e7, 1.24e7, 1.42e7,
+        1.61e7, 1.83e7, 2.06e7, 2.33e7, 2.62e7, 2.94e7, 3.29e7, 3.68e7, 4.11e7, 4.57e7, 5.09e7,
+        5.647e7,
         // To 2 hours, 2.5 minutes a level:
-        1.84e8, 2.72e8, 3.96e8, 5.69e8, 8.07e8, 1.13e9, 1.57e9, 2.15e9, 2.93e9, 3.94e9, 5.26e9,
-        6.96e9, 9.152e9, 1.19e10, 1.55e10, 1.99e10, 2.55e10, 3.24e10, 4.09e10, 5.15e10, 6.44e10,
-        8.02e10, 9.928e10, 1.222e11,
+        8.13e7, 1.16e8, 1.62e8, 2.24e8, 3.07e8, 4.16e8, 5.59e8, 7.42e8, 9.777e8, 1.28e9, 1.66e9,
+        2.13e9, 2.73e9, 3.46e9, 4.37e9, 5.48e9, 6.83e9, 8.485e9, 1.05e10, 1.29e10, 1.57e10, 1.92e10,
+        2.32e10, 2.799e10,
         // To 6 hours, 5 minutes a level:
-        1.93e11, 2.99e11, 4.56e11, 6.84e11, 1.01e12, 1.48e12, 2.13e12, 3.03e12, 4.28e12, 5.97e12,
-        8.248e12, 1.13e13, 1.53e13, 2.06e13, 2.76e13, 3.66e13, 4.82e13, 6.31e13, 8.202e13, 1.06e14,
-        1.36e14, 1.74e14, 2.21e14, 2.799e14, 3.86e14, 5.3e14, 7.23e14, 9.8e14, 1.32e15, 1.77e15,
-        2.36e15, 3.13e15, 4.13e15, 5.42e15, 7.09e15, 9.221e15, 1.2e16, 1.54e16, 1.98e16, 2.54e16,
-        3.23e16, 4.11e16, 5.2e16, 6.55e16, 8.239e16, 1.03e17, 1.29e17, 1.61e17,
+        4.44e10, 6.89e10, 1.05e11, 1.58e11, 2.35e11, 3.44e11, 4.97e11, 7.097e11, 1e12, 1.4e12,
+        1.94e12, 2.67e12, 3.63e12, 4.89e12, 6.55e12, 8.708e12, 1.15e13, 1.51e13, 1.96e13, 2.54e13,
+        3.27e13, 4.18e13, 5.33e13, 6.75e13, 9.39e13, 1.3e14, 1.78e14, 2.43e14, 3.3e14, 4.45e14,
+        5.97e14, 7.961e14, 1.06e15, 1.4e15, 1.84e15, 2.4e15, 3.13e15, 4.06e15, 5.25e15, 6.75e15,
+        8.647e15, 1.1e16, 1.41e16, 1.78e16, 2.25e16, 2.83e16, 3.56e16, 4.45e16,
         // To 12 hours, 10 minutes a level:
-        2.47e17, 3.74e17, 5.62e17, 8.358e17, 1.23e18, 1.8e18, 2.6e18, 3.72e18, 5.29e18, 7.474e18,
-        1.05e19, 1.459e19, 1.85e19, 2.34e19, 2.94e19, 3.68e19, 4.59e19, 5.71e19, 7.06e19, 8.7e19,
-        1.07e20, 1.31e20, 1.59e20, 1.94e20, 2.35e20, 2.83e20, 3.41e20, 4.1e20, 4.9e20, 5.85e20,
-        6.97e20, 8.28e20, 9.813e20, 1.16e21, 1.37e21, 1.61e21,
+        6.905e16, 1.06e17, 1.6e17, 2.4e17, 3.57e17, 5.25e17, 7.645e17, 1.1e18, 1.58e18, 2.25e18,
+        3.18e18, 4.457e18, 6.07e18, 8.23e18, 1.11e19, 1.49e19, 1.98e19, 2.62e19, 3.46e19, 4.54e19,
+        5.93e19, 7.7e19, 9.97e19, 1.28e20, 1.65e20, 2.1e20, 2.68e20, 3.4e20, 4.29e20, 5.4e20,
+        6.77e20, 8.457e20, 1.05e21, 1.31e21, 1.62e21, 2e21,
         // To a day, 15 minutes a level:
-        1.79e21, 2e21, 2.22e21, 2.46e21, 2.72e21, 3e21, 3.31e21, 3.64e21, 4e21, 4.39e21, 4.81e21,
-        5.26e21, 5.74e21, 6.26e21, 6.81e21, 7.41e21, 8.04e21, 8.72e21, 9.45e21, 1.02e22, 1.1e22,
-        1.19e22, 1.29e22, 1.38e22, 1.49e22, 1.6e22, 1.72e22, 1.85e22, 1.98e22, 2.12e22, 2.27e22,
-        2.42e22, 2.59e22, 2.76e22, 2.95e22, 3.14e22, 3.34e22, 3.56e22, 3.78e22, 4.02e22, 4.27e22,
-        4.53e22, 4.81e22, 5.09e22, 5.39e22, 5.71e22, 6.04e22, 6.387e22,
+        2.22e21, 2.45e21, 2.7e21, 2.97e21, 3.26e21, 3.57e21, 3.91e21, 4.27e21, 4.65e21, 5.07e21,
+        5.51e21, 5.99e21, 6.49e21, 7.03e21, 7.61e21, 8.22e21, 8.87e21, 9.56e21, 1.03e22, 1.11e22,
+        1.19e22, 1.28e22, 1.37e22, 1.46e22, 1.57e22, 1.68e22, 1.79e22, 1.91e22, 2.04e22, 2.17e22,
+        2.31e22, 2.46e22, 2.61e22, 2.77e22, 2.94e22, 3.12e22, 3.31e22, 3.5e22, 3.71e22, 3.92e22,
+        4.15e22, 4.38e22, 4.62e22, 4.88e22, 5.14e22, 5.42e22, 5.71e22, 6.015e22,
         // To 2 days, half an hour a level:
-        6.65e22, 6.84e22, 7.03e22, 7.23e22, 7.43e22, 7.63e22, 7.82e22, 8.02e22, 8.22e22, 8.44e22,
-        8.64e22, 8.84e22, 9.05e22, 9.27e22, 9.47e22, 9.68e22, 9.9e22, 1.01e23, 1.03e23, 1.05e23,
-        1.07e23, 1.1e23, 1.12e23, 1.14e23, 1.16e23, 1.18e23, 1.21e23, 1.23e23, 1.25e23, 1.28e23,
-        1.31e23, 1.33e23, 1.35e23, 1.38e23, 1.4e23, 1.42e23, 1.45e23, 1.47e23, 1.5e23, 1.52e23,
-        1.54e23, 1.57e23, 1.59e23, 1.62e23, 1.64e23, 1.67e23, 1.69e23, 1.704e23,
+        6.5e22, 6.69e22, 6.89e22, 7.09e22, 7.29e22, 7.48e22, 7.69e22, 7.89e22, 8.1e22, 8.31e22,
+        8.52e22, 8.73e22, 8.95e22, 9.16e22, 9.38e22, 9.6e22, 9.82e22, 1e23, 1.03e23, 1.05e23,
+        1.07e23, 1.09e23, 1.12e23, 1.14e23, 1.16e23, 1.18e23, 1.22e23, 1.24e23, 1.26e23, 1.28e23,
+        1.31e23, 1.33e23, 1.35e23, 1.38e23, 1.4e23, 1.43e23, 1.46e23, 1.48e23, 1.51e23, 1.53e23,
+        1.55e23, 1.58e23, 1.6e23, 1.64e23, 1.66e23, 1.69e23, 1.718e23, 1.733e23,
         // To 70 hours, an hour a level, and the last level adds two, to 3 days:
-        1.75e23, 1.81e23, 1.86e23, 1.91e23, 1.96e23, 2.01e23, 2.06e23, 2.13e23, 2.18e23, 2.23e23,
-        2.29e23, 2.34e23, 2.4e23, 2.45e23, 2.51e23, 2.56e23, 2.62e23, 2.67e23, 2.73e23, 2.79e23,
-        2.85e23, 2.89e23, 3e23,
+        1.74e23, 1.79e23, 1.84e23, 1.89e23, 1.95e23, 2e23, 2.06e23, 2.12e23, 2.17e23, 2.23e23,
+        2.28e23, 2.34e23, 2.39e23, 2.45e23, 2.51e23, 2.57e23, 2.62e23, 2.69e23, 2.75e23, 2.81e23,
+        2.87e23, 2.93e23, 3e23,
     ]
 
     // MARK: Offline Efficiency
@@ -281,12 +281,12 @@ public enum Tuning {
     ]
 
     // MARK: Offline milestones
-    /// What each offline milestone (30 minutes, 2 hours, 8 hours, a day, three days) multiplies the
-    /// pay for time away by once it's reached, in place of the one before. (Up to five times as much
-    /// brought the late prestiges forward by two days in five weeks, and used up the game sooner.)
-    public static let offlineMilestoneBonuses = [1.25, 1.5, 2, 2.5, 3]
+    /// How long the Bull Run lasts that starts when each offline milestone is reached (30 minutes, 2
+    /// hours, 8 hours, a day, three days).
+    public static let offlineMilestoneBullRuns: [TimeInterval] = [2 * 60, 3 * 60, 5 * 60, 7 * 60, 10 * 60]
     /// How many days after the game began the first three come for free, for whoever hasn't bought
-    /// their way there by then: ten minutes a day would otherwise take months.
+    /// their way there by then: ten minutes a day would otherwise take months. The app doesn't say so
+    /// beforehand.
     public static let offlineMilestoneFreeDays = [5, 10, 20]
 
     // MARK: Staying
@@ -313,7 +313,7 @@ public enum Tuning {
     }
 
     /// The seconds of income at the full rate that `away` seconds of time away pay at `share` of the
-    /// income (more than all of it once the milestones multiply it past 1).
+    /// income.
     public static func awayPaidSeconds(_ away: TimeInterval, share: Double) -> TimeInterval {
         max(0, away) * max(0, share)
     }

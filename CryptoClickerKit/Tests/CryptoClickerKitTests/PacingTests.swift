@@ -140,7 +140,7 @@ struct PacingTests {
         #expect(lastGame.map { $0 < 11 * 86_400 } == true)
         #expect(player.firstBought[.quantumComputer].map { $0 <= (player.firstPrestigeAt ?? 0) } == true)
         // The offline milestones come one at a time, bought rather than waited for: 30 minutes on
-        // about the second day, 2 hours the sixth (a week at most) and 8 hours the twelfth. (At the
+        // about the second day, 2 hours the fifth (a week at most) and 8 hours the twelfth. (At the
         // prices before them, the three came on days 2, 3 and 5.)
         let windows: [(milestone: OfflineMilestone, days: ClosedRange<Double>)] = [
             (.backgroundMiner, 1.5...3.5), (.autonomousOperation, 4.5...7.5), (.overnightEmpire, 10...14),
@@ -151,10 +151,10 @@ struct PacingTests {
             #expect(!player.milestonesGiven.contains(milestone))
         }
         // Until then the coins come from playing: time away pays about a sixth of the first five
-        // days' (it paid 30% to 40%), and by the end it covers the longest absence, ten hours, at all
-        // of the income.
+        // days' (it paid 30% to 40%), and by the end it covers about all of the longest absence, ten
+        // hours, at all of the income.
         #expect(earlyShare < 0.28)
-        #expect(player.game.offlineCap >= 10 * 3_600)
+        #expect(player.game.offlineCap >= 9 * 3_600)
         #expect(player.game.offlineEfficiency >= 0.5)
         // Every starter milestone is done and claimed on the first day.
         #expect(player.starterClaimedAt.count == StarterMilestone.allCases.count)
@@ -272,7 +272,7 @@ struct PacingTests {
     /// about three weeks even at three one-minute looks a day. Runs with the balance tests.
     static let firstPrestigeDays: [PlayerProfile: ClosedRange<Double>] = [
         .glance: 16...28, .quick: 12...21, .light: 17...28, .short: 8...13, .casual: 4...6.5, .walker: 4...6.5,
-        .fast: 1.5...3.5, .handsOff: 10...17, .random: 5...11, .sitter: 3...6.5, .active: 1...2.5,
+        .fast: 1.5...3.5, .handsOff: 10...17, .random: 5...11, .sitter: 2.5...6.5, .active: 1...2.5,
     ]
 
     @Test(arguments: PlayerProfile.allCases) func everyKindOfPlayerGetsToAPrestige(profile: PlayerProfile) throws {

@@ -12,8 +12,8 @@ cryptocurrency, ads or purchases.
 - **Buy upgrades and power-ups** to boost production, taps, combos, steps and mini-game rewards.
 - **Leave** and the miners keep earning: five minutes at 5% of your income to begin with. Offline
   Mining and Offline Efficiency take that to three days and all of it. Reaching 30 minutes, 2 hours,
-  8 hours, a day and three days also raises what time away pays for good, and the first three come
-  by themselves after a while.
+  8 hours, a day and three days starts a Bull Run, and the first three come by themselves after a
+  while.
 - **Catch airdrops** as they fall. They hold coins, or a Bull Run that makes production ×7 for a
   minute.
 - **Walk**, and your steps earn coins through Apple Health.

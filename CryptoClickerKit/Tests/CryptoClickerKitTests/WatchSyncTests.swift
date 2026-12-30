@@ -144,7 +144,7 @@ struct WatchSyncTests {
         #expect(snapshot.date == at(3 * 3_600))
         #expect(snapshot.anchor == t0)
         // Projected from the anchor, so the 2-hour cap covers the whole absence...
-        let paid = 7_200 * 0.5 * OfflineMilestone.autonomousOperation.bonus
+        let paid = 7_200 * 0.5
         #expect(approx(snapshot.projectedCoins(at: at(4 * 3_600)), 1_000 + paid * 20))
         // ...which is what the phone credits when it opens.
         game.advance(to: at(4 * 3_600))

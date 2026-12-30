@@ -544,13 +544,9 @@ extension GameState {
         Tuning.offlineEfficiencyPercent(level: powerUpLevel(.offlineEfficiency)) / 100
     }
 
-    /// The share of the income time away pays: Offline Efficiency's, times what the offline
-    /// milestone reached multiplies it by (`offlineBonus`), so it can pass 1 late in the game.
-    public var awayShare: Double { offlineEfficiency * offlineBonus }
-
     /// The seconds of full-rate income that `away` seconds of time away pay now.
     public func paidAwaySeconds(_ away: TimeInterval) -> TimeInterval {
-        Tuning.awayPaidSeconds(away, share: awayShare)
+        Tuning.awayPaidSeconds(away, share: offlineEfficiency)
     }
 
     /// Price of the next Offline Mining level, or `nil` once it is at the maximum.

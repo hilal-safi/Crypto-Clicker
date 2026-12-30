@@ -128,8 +128,8 @@ struct SimulatedPlayer {
 
     mutating func leave(for seconds: TimeInterval) {
         now += seconds
-        game.advance(to: now, wasAway: true)
-        game.startReturnBullRun(after: seconds, at: now)
+        let report = game.advance(to: now, wasAway: true)
+        game.startReturnBullRun(after: seconds, gift: report?.gift, at: now)
         noteMilestones(given: true)
         game.refreshAchievements()
         claimStarterMilestones()
@@ -257,7 +257,7 @@ struct SimulatedPlayer {
     }
 
     /// What `levels` more of Offline Mining add, as income per second of play: the extra time they
-    /// pay between visits (and a milestone's bonus, if they reach one), spread over a visit.
+    /// pay between visits, spread over a visit.
     private func offlineMiningGain(levels: Int = 1) -> Double {
         var more = game
         more.offlineMiningLevel += levels
@@ -348,7 +348,7 @@ struct SimulatedPlayer {
             if let price = game.offlineMiningPrice {
                 consider(cost: price, gain: offlineMiningGain()) { $0.buyOfflineMining() }
             }
-            // All the way to the next milestone, for what it multiplies.
+            // All the way to the next milestone, which players aim for.
             if let milestone = game.nextOfflineMilestone, let price = game.price(of: milestone) {
                 let levels = GameState.offlineMiningLevel(reaching: milestone.limit) - game.offlineMiningLevel
                 if levels > 1 { consider(cost: price, gain: offlineMiningGain(levels: levels)) { $0.buyOfflineMining(levels: levels) } }

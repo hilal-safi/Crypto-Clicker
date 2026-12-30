@@ -634,8 +634,7 @@ struct OfflineMiningRow: View {
 }
 
 /// The offline milestones as stops on a line that fills as levels are bought, each with the time it
-/// covers and what it multiplies, then a line on the next one: what it brings, and when it comes for
-/// free.
+/// covers, then the next one's reward.
 private struct OfflineMilestoneTrack: View {
     let level: Int
     @Environment(GameStore.self) private var store
@@ -649,7 +648,7 @@ private struct OfflineMilestoneTrack: View {
                 }
             }
             if let next = game.nextOfflineMilestone {
-                Text(caption(next, in: game))
+                Text("At \(CoinFormat.timeLimit(next.limit)): Bull Run for \(CoinFormat.duration(game.bullRun(for: next)))")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.indigo)
                     .fixedSize(horizontal: false, vertical: true)
@@ -680,17 +679,12 @@ private struct OfflineMilestoneTrack: View {
                     .overlay { Circle().strokeBorder(.indigo, lineWidth: 1.5) }
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            VStack(spacing: 0) {
-                Text(CoinFormat.timeLimit(milestone.limit))
-                    .font(.footnote.weight(.bold).monospacedDigit())
-                Text(CoinFormat.multiplier(milestone.bonus))
-                    .font(.caption.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(.subtext)
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            Text(CoinFormat.timeLimit(milestone.limit))
+                .font(.footnote.weight(.bold).monospacedDigit())
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(milestone.name), \(CoinFormat.timeLimit(milestone.limit)): time away pays \(CoinFormat.multiplier(milestone.bonus))")
+        .accessibilityLabel("\(milestone.name), \(CoinFormat.timeLimit(milestone.limit)): Bull Run for \(CoinFormat.duration(game.bullRun(for: milestone)))")
         .accessibilityValue(isReached ? "Reached" : "Not reached yet")
     }
 
@@ -699,14 +693,6 @@ private struct OfflineMilestoneTrack: View {
         let end = GameState.offlineLevel(of: milestone)
         let start = milestone.index > 0 ? GameState.offlineLevel(of: OfflineMilestone.allCases[milestone.index - 1]) : 0
         return CGFloat(min(max(Double(level - start) / Double(max(1, end - start)), 0), 1))
-    }
-
-    /// "2h: time away pays ×2, free in 4 days".
-    private func caption(_ next: OfflineMilestone, in game: GameState) -> String {
-        let bonus = "\(CoinFormat.timeLimit(next.limit)): time away pays \(CoinFormat.multiplier(next.bonus))"
-        guard let date = game.freeDate(of: next) else { return bonus }
-        let days = Int((date.timeIntervalSince(game.lastUpdate) / 86_400).rounded(.up))
-        return days <= 1 ? "\(bonus), free within a day" : "\(bonus), free in \(days) days"
     }
 }
 
@@ -749,12 +735,6 @@ struct PowerUpRow: View {
                      format: powerUp.valueText, color: powerUp.color)
             NowAndNext(title: powerUp.valueName, now: powerUp.value(atLevel: level),
                        next: offer.map { powerUp.value(atLevel: level + $0.count) }, color: powerUp.color)
-            // What the offline milestone reached makes of it.
-            if powerUp == .offlineEfficiency, store.game.offlineBonus > 1 {
-                Text("\(CoinFormat.multiplier(store.game.offlineBonus)) from Offline Mining: \(CoinFormat.percent(store.game.awayShare)) paid")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(powerUp.color)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .rowCard()

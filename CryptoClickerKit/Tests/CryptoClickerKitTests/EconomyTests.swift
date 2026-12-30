@@ -493,7 +493,7 @@ struct ProductionTests {
         // times the one before.
         let toReach: (Double) -> Double = { minutes in (1...GameState.offlineMiningLevel(reaching: minutes * 60)).map(shop).reduce(0, +) }
         let totals: [(minutes: Double, coins: Double)] = [
-            (10, 88_500), (20, 500_000), (30, 5e6), (60, 1e9), (120, 6e11), (240, 1.25e15), (480, 5e19),
+            (10, 88_500), (20, 500_000), (30, 4e6), (60, 5e8), (120, 1.5e11), (240, 3e14), (480, 1.5e19),
             (720, 1e22), (1_440, 1e24), (2_880, 6.6e24), (4_320, 1.2e25),
         ]
         for (minutes, coins) in totals {

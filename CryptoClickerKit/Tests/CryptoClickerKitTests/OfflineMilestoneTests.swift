@@ -6,10 +6,8 @@ import Testing
 struct OfflineMilestoneTests {
     @Test func theyMarkABreakAStretchANightADayAndThree() {
         #expect(OfflineMilestone.allCases.map(\.limit) == [1_800, 7_200, 28_800, 86_400, 259_200])
-        // Each multiplies what time away pays by more than the one before.
-        let bonuses = OfflineMilestone.allCases.map(\.bonus)
-        #expect(bonuses.count == Tuning.offlineMilestoneBonuses.count && bonuses.first.map { $0 > 1 } == true)
-        #expect(zip(bonuses, bonuses.dropFirst()).allSatisfy { $0 < $1 })
+        // Each starts a longer Bull Run than the one before.
+        #expect(OfflineMilestone.allCases.map(\.bullRun) == [120, 180, 300, 420, 600])
         // A level stops exactly at each, the last at the last.
         for milestone in OfflineMilestone.allCases {
             #expect(GameState.offlineCap(level: GameState.offlineLevel(of: milestone)) == milestone.limit)
@@ -21,19 +19,19 @@ struct OfflineMilestoneTests {
         #expect(zip(Tuning.offlineMilestoneFreeDays, Tuning.offlineMilestoneFreeDays.dropFirst()).allSatisfy { $0 < $1 })
     }
 
-    @Test func buyingTheWayToOneRaisesWhatTimeAwayPays() {
+    @Test func buyingTheWayToOneReachesItAndPaysTheSameShare() {
         var game = GameState.make(miners: [.desktop: 10])
         game.powerUps[.offlineEfficiency] = 30 // 20%.
-        #expect(game.offlineMilestone == nil && game.nextOfflineMilestone == .backgroundMiner && game.offlineBonus == 1)
-        #expect(approx(game.awayShare, 0.2))
+        #expect(game.offlineMilestone == nil && game.nextOfflineMilestone == .backgroundMiner)
+        #expect(approx(game.offlineEfficiency, 0.2))
         game.offlineMiningLevel = GameState.offlineLevel(of: .backgroundMiner) - 1
         #expect(game.price(of: .backgroundMiner) == game.offlineMiningPrice)
         game.coins = 1e30
         #expect(game.buyOfflineMining() == true)
         #expect(game.offlineMilestone == .backgroundMiner && game.nextOfflineMilestone == .autonomousOperation)
         #expect(game.price(of: .backgroundMiner) == nil)
-        #expect(approx(game.awayShare, 0.2 * OfflineMilestone.backgroundMiner.bonus))
-        #expect(approx(game.paidAwaySeconds(1_800), 1_800 * game.awayShare))
+        // It covers more time, at the share Offline Efficiency sets.
+        #expect(approx(game.offlineEfficiency, 0.2) && approx(game.paidAwaySeconds(1_800), 360))
         #expect(game.journey.offlineMilestones == [.backgroundMiner: t0])
         #expect(game.offlineMilestonesReached == [.backgroundMiner])
         // Several at once, in one purchase.
@@ -54,7 +52,6 @@ struct OfflineMilestoneTests {
             #expect(game.prestige(at: at(10)) > 0)
             #expect(game.offlineCap == milestone.limit && game.offlineMilestone == milestone, "\(milestone)")
             #expect(approx(game.offlineEfficiency, 0.2)) // Offline Efficiency still goes back.
-            #expect(approx(game.awayShare, 0.2 * milestone.bonus))
         }
     }
 
@@ -73,7 +70,7 @@ struct OfflineMilestoneTests {
         #expect(game.offlineMilestone == .autonomousOperation)
         // The time away before it is paid at the limit it was spent under.
         let before = game.stats.earnedOffline
-        let share = game.awayShare, income = game.baseIdleIncome
+        let share = game.offlineEfficiency, income = game.baseIdleIncome
         game.advance(to: at(days[2] + 20 * 3_600), wasAway: true)
         #expect(approx(game.stats.earnedOffline - before, 7_200 * income * share))
         #expect(game.offlineMilestone == .overnightEmpire && game.offlineCap == 8 * 3_600)
@@ -119,7 +116,7 @@ struct OfflineMilestoneTests {
         game.miners = [.chromebook: 1]
         let first = try #require(game.nextGoals.first { $0.kind == .offline })
         #expect(first.title == "Mine for 30m offline" && first.progress == 0 && first.reward == game.goalReward(.offline))
-        #expect(first.detail == "Then time away pays \(CoinFormat.multiplier(OfflineMilestone.backgroundMiner.bonus))")
+        #expect(first.detail == "Then a Bull Run for 2m")
         game.offlineMiningLevel = GameState.offlineLevel(of: .backgroundMiner)
         let second = try #require(game.nextGoals.first { $0.kind == .offline })
         #expect(second.title == "Mine for 2h offline" && second.progress == 0)
@@ -150,6 +147,61 @@ struct OfflineMilestoneTests {
         var free = GameState.make(miners: minersEarning(10))
         free.advance(to: at(Double(Tuning.offlineMilestoneFreeDays[0]) * 86_400 + 1), wasAway: true)
         #expect(free.offlineMilestone == .backgroundMiner && free.rewardCount(.offlineMilestone) == 1)
+    }
+
+    // MARK: Bull Runs
+
+    @Test func reachingOneStartsItsBullRunOnce() {
+        var game = GameState.make(coins: 1e40, miners: [.desktop: 1])
+        game.buyOfflineMining(levels: GameState.offlineLevel(of: .backgroundMiner) - 1)
+        #expect(game.boost == nil)
+        game.buyOfflineMining()
+        #expect(game.activeBoost(at: t0)?.multiplier == Tuning.bullRunMultiplier && game.boost?.endsAt == at(120))
+        // Past it nothing more starts, and several at once start the last one's.
+        game.advance(to: at(121))
+        game.buyOfflineMining()
+        #expect(game.boost == nil)
+        game.buyOfflineMining(levels: GameState.offlineLevel(of: .overnightEmpire) - game.offlineMiningLevel)
+        #expect(game.boost?.endsAt == at(121 + 300))
+        // A longer one that is already running is kept.
+        game.boost = Boost(multiplier: 7, endsAt: at(9_000))
+        game.buyOfflineMining(levels: GameState.offlineLevel(of: .globalNetwork) - game.offlineMiningLevel)
+        #expect(game.boost?.endsAt == at(9_000))
+        // A prestige keeps the milestones, so buying past them again starts none.
+        game.stats.lifetimeCoins = 1e14
+        #expect(game.prestige(at: at(9_001)) > 0)
+        game.coins = 1e40
+        game.miners = [.desktop: 1]
+        game.buyOfflineMining(levels: 5)
+        #expect(game.activeBoost(at: at(9_001)) == nil)
+        // Bull Market makes it longer, and nothing runs without a miner.
+        game.perks = [.bullMarket]
+        #expect(game.bullRun(for: .backgroundMiner) == 120 * Tuning.bullMarketDuration / Tuning.bullRunDuration)
+        var empty = GameState.make(coins: 1e40)
+        empty.buyOfflineMining(levels: GameState.offlineLevel(of: .backgroundMiner))
+        #expect(empty.offlineMilestone == .backgroundMiner && empty.boost == nil)
+    }
+
+    @Test func aFreeOneStartsItsBullRunWhenThePlayerIsThereForIt() throws {
+        let day = Double(Tuning.offlineMilestoneFreeDays[0]) * 86_400
+        // With the game open, at once.
+        var open = GameState.make(miners: [.desktop: 1])
+        open.lastUpdate = at(day - 1)
+        open.advance(to: at(day))
+        #expect(open.offlineMilestone == .backgroundMiner && open.boost?.endsAt == at(day + 120))
+        // While away, when the player is back and has seen what it brought.
+        var away = GameState.make(miners: [.desktop: 1])
+        let result = away.advance(to: at(day + 10), wasAway: true)
+        let report = try #require(result)
+        #expect(report.gift == .backgroundMiner && away.boost == nil)
+        // The longer of that and the one for the break.
+        #expect(away.returnBullRun(after: 60, gift: report.gift) == 120 && away.returnBullRun(after: 60) == nil)
+        #expect(away.returnBullRun(after: 90 * 86_400, gift: .autonomousOperation) == 180)
+        #expect(away.startReturnBullRun(after: report.elapsed, gift: report.gift, at: at(day + 20)) == 120)
+        #expect(away.boost?.endsAt == at(day + 140))
+        // Later absences bring no more of it.
+        let later = away.advance(to: at(day + 10_000), wasAway: true)
+        #expect(later != nil && later?.gift == nil)
     }
 
     // MARK: Coming back

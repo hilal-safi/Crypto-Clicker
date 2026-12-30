@@ -2,8 +2,8 @@ import Foundation
 
 /// The limits on time away that change a day: a short break, a busy stretch (a class, a drive, a
 /// meeting), a night's sleep, then a whole day and three. Offline Mining's price climbs fast to
-/// each. Reaching one multiplies what time away pays from then on, unlocks a look, and a prestige
-/// never takes the limit back below it. The first three also come for free with time.
+/// each. Reaching one starts a Bull Run and unlocks a look, and a prestige never takes the limit back
+/// below it. The first three also come for free with time.
 public enum OfflineMilestone: String, CaseIterable, Codable, Sendable, Identifiable {
     case backgroundMiner, autonomousOperation, overnightEmpire, globalNetwork, perpetualMining
 
@@ -44,8 +44,8 @@ public enum OfflineMilestone: String, CaseIterable, Codable, Sendable, Identifia
         }
     }
 
-    /// What time away pays is multiplied by this once it's reached (and until the next is).
-    public var bonus: Double { Tuning.offlineMilestoneBonuses[index] }
+    /// How long the Bull Run for reaching it lasts (see `GameState.bullRun(for:)`).
+    public var bullRun: TimeInterval { Tuning.offlineMilestoneBullRuns[index] }
 
     /// The days after which it comes for free, or nil for the last two.
     public var freeAfterDays: Int? {

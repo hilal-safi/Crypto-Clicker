@@ -14,10 +14,9 @@ public struct BalanceSnapshot: Codable, Hashable, Sendable {
     public var boostEndsAt: Date?
     /// The Offline Mining limit (0 until the power-up is bought).
     public var offlineCap: TimeInterval
-    /// The share of the income paid for time away: Offline Efficiency's, times what the offline
-    /// milestones multiply it by (`GameState.awayShare`), so it can pass 1.
+    /// The share of the income paid for time away (Offline Efficiency), 0 to 1.
     public var offlineEfficiency: Double
-    /// That share as a percent: "5%", "12.5%", "300%".
+    /// That share as a percent: "5%", "12.5%", "100%".
     public var offlineEfficiencyText: String { CoinFormat.percent(awayShare) }
     /// The coin's finish, picked in Settings.
     public var finish: CoinFinish
@@ -154,6 +153,6 @@ extension GameState {
         return BalanceSnapshot(coins: coins, income: rates.normal,
                                boostIncome: boost == nil ? 0 : rates.boosted - rates.normal,
                                boostEndsAt: boost?.endsAt, offlineCap: offlineCap,
-                               offlineEfficiency: awayShare, finish: finish, anchor: lastUpdate)
+                               offlineEfficiency: offlineEfficiency, finish: finish, anchor: lastUpdate)
     }
 }

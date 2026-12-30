@@ -124,7 +124,7 @@ extension GameState {
         guard totalMiners > 0 || offlineMiningLevel > 0, let next = nextOfflineMilestone else { return nil }
         let start = offlineMilestone.map(Self.offlineLevel) ?? 0, end = Self.offlineLevel(of: next)
         return Goal(.offline, localized("Mine for \(CoinFormat.timeLimit(next.limit)) offline"),
-                    localized("Then time away pays \(CoinFormat.multiplier(next.bonus))"),
+                    localized("Then a Bull Run for \(CoinFormat.duration(bullRun(for: next)))"),
                     progress: Double(offlineMiningLevel - start) / Double(max(1, end - start)), reward: goalReward(.offline))
     }
 

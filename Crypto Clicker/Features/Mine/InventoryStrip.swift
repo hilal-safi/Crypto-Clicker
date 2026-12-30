@@ -78,7 +78,7 @@ struct InventoryStrip: View {
                         }
                     }
                     if efficiencyLevel > 0 {
-                        InventoryChip(count: CoinFormat.percent(game.awayShare)) {
+                        InventoryChip(count: CoinFormat.percent(game.offlineEfficiency)) {
                             symbol("gauge.with.dots.needle.67percent", color: .indigo)
                         }
                     }
@@ -164,7 +164,7 @@ struct InventoryStrip: View {
     private func minersLabel(_ miners: [MinerID]) -> String {
         var parts = miners.map { "\(game.owned($0)) \($0.name)" }
         if game.offlineMiningLevel > 0 {
-            parts.append("Offline Mining \(CoinFormat.timeLimit(game.offlineCap)) at \(CoinFormat.percent(game.awayShare))")
+            parts.append("Offline Mining \(CoinFormat.timeLimit(game.offlineCap)) at \(CoinFormat.percent(game.offlineEfficiency))")
         }
         if PowerUpID.allCases.contains(where: { $0.isCombo && game.powerUpLevel($0) > 0 }) {
             parts.append("combos up to \(CoinFormat.multiplier(game.comboMaxMultiplier))")

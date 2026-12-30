@@ -116,7 +116,7 @@ struct IncomeBreakdownView: View {
                 }
 
                 Section("Other ways coins arrive") {
-                    row("While away", "Up to \(CoinFormat.timeLimit(game.timeAwayLimit)) at \(CoinFormat.percent(game.awayShare)) · \(amount(game.baseIdleIncome * game.paidAwaySeconds(game.timeAwayLimit)))")
+                    row("While away", "Up to \(CoinFormat.timeLimit(game.timeAwayLimit)) at \(CoinFormat.percent(game.offlineEfficiency)) · \(amount(game.baseIdleIncome * game.paidAwaySeconds(game.timeAwayLimit)))")
                     if game.steps.isConnected {
                         row("Each step", game.stepsPaidNextDay(today: StepDay.key(for: now))
                             ? "\(amount(game.stepValue)), paid tomorrow" : "\(amount(game.stepValue)), paid as you walk")
