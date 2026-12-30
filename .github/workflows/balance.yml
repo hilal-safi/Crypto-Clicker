@@ -1,6 +1,6 @@
-# Checks the balance whenever a price, a reward or the simulations change, every Monday, and by hand: the long
-# simulations (pacing, casino and arcade), then a report on how each kind of player gets on, shown
-# on the run's page.
+# Checks the balance whenever a rule, a price, a reward or the simulations change, every Monday, and by
+# hand: the long simulations (pacing, casino and arcade), then a report on how each kind of player
+# gets on, shown on the run's page.
 name: Balance
 
 on:
@@ -8,6 +8,9 @@ on:
     branches: [main, "feature/**"]
     paths:
       - "CryptoClickerKit/Sources/CryptoClickerKit/Catalog/**"
+      - "CryptoClickerKit/Sources/CryptoClickerKit/Engine/**"
+      - "CryptoClickerKit/Sources/CryptoClickerKit/MiniGames/**"
+      - "CryptoClickerKit/Sources/CryptoClickerKit/State/**"
       - "CryptoClickerKit/Tests/CryptoClickerKitTests/PacingTests.swift"
       - "CryptoClickerKit/Tests/CryptoClickerKitTests/SimulatedPlayer.swift"
       - "scripts/test.sh"
@@ -37,9 +40,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { player: light, days: 28 }
+          - { player: glance, days: 60 }
+          - { player: quick, days: 45 }
+          - { player: light, days: 60 }
+          - { player: short, days: 45 }
           - { player: casual, days: 60 }
           - { player: walker, days: 28 }
+          - { player: fast, days: 28 }
+          - { player: handsOff, days: 45 }
+          - { player: random, days: 28 }
           - { player: active, days: 28 }
     steps:
       - uses: actions/checkout@v4

@@ -1,6 +1,7 @@
 # Builds the app, its widgets and the watch app with Xcode, then opens every tab in a simulator with
-# a sample game. The job fails if the app doesn't build or stops running; the screenshots are kept
-# with the run for a week.
+# a sample game, and builds the version for release too, which leaves the testing tools out (in the
+# same job, as Macs are often scarce). It fails if either doesn't build or the app stops running; the
+# screenshots are kept with the run for a week.
 name: App check
 
 on:
@@ -36,3 +37,11 @@ jobs:
           name: screenshots
           path: screenshots
           retention-days: 7
+      - name: Build for release
+        if: always()
+        run: |
+          set -o pipefail
+          xcodebuild build -project "Crypto Clicker.xcodeproj" -scheme "Crypto Clicker" \
+            -configuration Release -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee release.log | grep -E "error:|warning: .*\.swift|BUILD" || true
+          grep -q "BUILD SUCCEEDED" release.log
