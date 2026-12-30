@@ -13,6 +13,9 @@
     "%@ earned" : {
 
     },
+    "%@ for staying" : {
+
+    },
     "%@ from Offline Mining: %@ paid" : {
       "localizations" : {
         "en" : {
@@ -22,9 +25,6 @@
           }
         }
       }
-    },
-    "%@ more for staying" : {
-
     },
     "%@ played" : {
 
@@ -580,9 +580,6 @@
       }
     },
     "•" : {
-
-    },
-    "+%@" : {
 
     },
     "+%@ %@" : {

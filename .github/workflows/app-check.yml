@@ -2,7 +2,7 @@
 # a sample game, and builds the version for release too, which leaves the testing tools out (in the
 # same job, as Macs are often scarce, and for one kind of processor, which takes half as long). It
 # fails if either doesn't build or the app stops running; the screenshots are kept with the run for a
-# week. It runs on the Intel Macs: they are slower, but often free when none of the others are.
+# week.
 name: App check
 
 on:
@@ -17,8 +17,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26-intel
-    timeout-minutes: 90
+    runs-on: macos-26
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Versions

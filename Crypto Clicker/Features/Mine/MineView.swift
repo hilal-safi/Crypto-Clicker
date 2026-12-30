@@ -248,12 +248,13 @@ private struct RatesLine: View {
     var body: some View {
         let rate = showsExact ? CoinFormat.exactRate(income) : CoinFormat.rate(income)
         let tap = showsExact ? CoinFormat.exact(tapValue) : CoinFormat.short(tapValue)
+        let bonus = activeBonus > 0 ? "+\(CoinFormat.percent(activeBonus))" : nil
         Button(action: open) {
             HStack(spacing: 14) {
                 HStack(spacing: 5) {
                     Label("\(rate)/s", systemImage: "bolt.fill")
-                    if activeBonus > 0 {
-                        Text("+\(CoinFormat.percent(activeBonus))")
+                    if let bonus {
+                        Text(bonus)
                             .foregroundStyle(Theme.gain)
                             .transition(.scale.combined(with: .opacity))
                     }
@@ -272,7 +273,7 @@ private struct RatesLine: View {
             .glassEffect(.regular.interactive(), in: .capsule)
             .overlay {
                 Capsule()
-                    .trim(from: 0, to: min(max(activeProgress, 0), 1))
+                    .trim(from: 0, to: activeProgress)
                     .stroke(Theme.gain, style: StrokeStyle(lineWidth: 2, lineCap: .round))
             }
             .contentShape(.capsule)
@@ -281,7 +282,7 @@ private struct RatesLine: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(rate) coins per second, \(tap) per tap")
-        .accessibilityValue(activeBonus > 0 ? "\(CoinFormat.percent(activeBonus)) more for staying" : "")
+        .accessibilityValue(bonus.map { String(localized: "\($0) for staying") } ?? "")
         .accessibilityHint("Shows where your coins come from")
         .accessibilityAddTraits(.isButton)
     }
