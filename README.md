@@ -5,20 +5,24 @@ cryptocurrency, ads or purchases.
 
 ## How to play
 
-- **Tap** the coin to earn coins. Quick taps build a combo, worth up to ×15.
+- **Tap** the coin to earn coins. Quick taps build a combo, worth up to ×15. Holding it taps slowly
+  for you.
 - **Buy miners** to earn coins every second. There are 20, from a Chromebook to the Infinity Engine.
   Owning 25, 50, 75 and so on of one doubles its output each time, and Mk upgrades triple it.
 - **Buy upgrades and power-ups** to boost production, taps, combos, steps and mini-game rewards.
-- **Leave** and the miners keep earning: five minutes at 5% of your income to begin with, and up to
-  three days at full income with Offline Mining and Offline Efficiency.
+- **Leave** and the miners keep earning: five minutes at 5% of your income to begin with. Offline
+  Mining and Offline Efficiency take that to three days and all of it. Reaching 30 minutes, 2 hours,
+  8 hours, a day and three days also raises what time away pays for good, and the first three come
+  by themselves after a while.
 - **Catch airdrops** as they fall. They hold coins, or a Bull Run that makes production ×7 for a
   minute.
 - **Walk**, and your steps earn coins through Apple Health.
 - **Trade tokens** on a simulated market, or bet them in the casino.
-- **Prestige** after mining 15 billion coins. You start a new run with points that add production,
+- **Prestige** after mining 10 billion coins. You start a new run with points that add production,
   buy permanent perks and reveal later miners.
-- **Follow the goals.** Milestones, daily rewards, quests and Arcade Rank all pay coins, and every
-  achievement star adds 1% to production.
+- **Follow the goals.** Milestones, daily rewards, quests and Arcade Rank all pay coins, small quests
+  keep coming once the day's three are done, and every achievement star adds 1% to production.
+- **Come back.** After half a day or more away, opening the game starts a Bull Run.
 
 Settings › How to Play in the app has the full rules.
 
@@ -122,25 +126,27 @@ scripts/test.sh                 the tests, the balance simulations and the balan
 ```sh
 scripts/test.sh                     # every quick test
 scripts/test.sh balance             # plus the long simulations: pacing, casino, arcade
-scripts/test.sh report casual 60    # a player's 60 days as a table: light, casual, walker or active
+scripts/test.sh report casual 60    # a player's 60 days as a table (`PlayerProfile` lists the players)
 ```
 
 - **The rules** are tested one by one, and older saves are opened and brought forward.
 - **Random play** presses everything in any order, with senseless amounts too, and checks after every
   action that the books balance: each coin came from a source Statistics lists, each reward was
   counted once, a refused action changed nothing, and the save opens as the same game.
-- **Simulated players** play for weeks the way people do. The pacing tests fail if a miner or a
-  prestige comes too early or too late.
+- **Simulated players** play for weeks the way people do, from three one-minute looks a day to two
+  hours. The pacing tests fail if a miner, a prestige or an offline milestone comes too early or too
+  late.
 - **The report** shows, day by day, what a player mined, where it came from, and when each miner,
-  upgrade, perk and prestige arrived. `REPORT_DIFFICULTY` and `REPORT_SEED` change the game.
+  upgrade, perk, prestige and offline milestone arrived. `REPORT_DIFFICULTY` and `REPORT_SEED`
+  change the game.
 
 The kit uses no Apple frameworks, so all of this runs on Linux too. On GitHub:
 
 | Workflow | Runs | Does |
 |---|---|---|
 | `kit-tests.yml` | every push | the quick tests |
-| `balance.yml` | when a price or reward changes, and on Mondays | the simulations, and a report for each kind of player |
-| `app-check.yml` | every push | builds the app with Xcode, opens every tab in a simulator and keeps the screenshots |
+| `balance.yml` | when a rule, price or reward changes, and on Mondays | the simulations, and a report for each kind of player |
+| `app-check.yml` | every push | builds the app with Xcode, for testing and for release, opens every tab in a simulator and keeps the screenshots |
 
 Debug builds add Testing Tools at the bottom of Settings (coins, tokens, miners, prestiges, a new
 day, every look); it's compiled out of Release builds.
