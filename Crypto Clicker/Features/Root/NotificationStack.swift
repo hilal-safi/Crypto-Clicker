@@ -345,8 +345,8 @@ private struct GainTile: View {
     }
 }
 
-/// A falling airdrop: catch it before it goes for coins or a Bull Run. A rare whale is bigger,
-/// bluer and worth up to an hour of income.
+/// A falling airdrop, as a card like the other pop-ups: catch it before the seconds run out, for
+/// coins or a Bull Run. A rare whale is bluer and worth up to an hour of income.
 struct AirdropButton: View {
     let airdrop: Airdrop
     let action: () -> Void
@@ -357,10 +357,17 @@ struct AirdropButton: View {
         let isWhale = airdrop.kind == .whale
         Button(action: action) {
             HStack(spacing: 12) {
-                Text(isWhale ? "🐋" : "🪂")
-                    .font(isWhale ? .largeTitle : .title)
-                    .rotationEffect(.degrees(appeared ? 8 : -8))
-                    .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: appeared)
+                Group {
+                    if isWhale {
+                        Text(verbatim: "🐋")
+                            .font(.largeTitle)
+                    } else {
+                        CoinParachute()
+                    }
+                }
+                .frame(width: 46, height: 46)
+                .rotationEffect(.degrees(appeared ? 8 : -8))
+                .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: appeared)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(isWhale ? "Whale airdrop!" : "Airdrop incoming!")
                         .font(.headline)
@@ -368,18 +375,21 @@ struct AirdropButton: View {
                         .font(.subheadline)
                         .foregroundStyle(.subtext)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 TimelineView(.periodic(from: .now, by: 0.25)) { context in
                     let remaining = max(0, airdrop.expiresAt.timeIntervalSince(context.date))
-                    CountdownRing(fraction: remaining / max(1, airdrop.lifetime), color: isWhale ? .cyan : Theme.bitcoin)
+                    CountdownRing(fraction: remaining / max(1, airdrop.lifetime), seconds: Int(remaining.rounded(.up)),
+                                  color: isWhale ? .cyan : Theme.bitcoin)
                 }
-                .padding(.leading, 6)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, isWhale ? 14 : 10)
-            .contentShape(.capsule)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .contentShape(.rect(cornerRadius: 22))
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.tint((isWhale ? Color.cyan : Theme.bitcoin).opacity(0.35)).interactive(), in: .capsule)
+        .frame(maxWidth: 440)
+        .fixedSize(horizontal: false, vertical: true)
+        .glassEffect(.regular.tint((isWhale ? Color.cyan : Theme.bitcoin).opacity(0.35)).interactive(), in: .rect(cornerRadius: 22))
         .sensoryFeedback(isWhale ? .impact(weight: .heavy) : .impact(weight: .medium), trigger: appeared) { _, new in
             haptics && new
         }
@@ -389,8 +399,48 @@ struct AirdropButton: View {
     }
 }
 
+/// A coin coming down under a striped parachute, drawn on a 46-point square.
+struct CoinParachute: View {
+    var body: some View {
+        Canvas { context, size in
+            let unit = size.width / 46
+            func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * unit, y: y * unit) }
+
+            // The cords, from the canopy's edge to the coin.
+            var cords = Path()
+            for x in stride(from: 4, through: 42, by: 9.5) {
+                cords.move(to: point(x, 18))
+                cords.addLine(to: point(23, 31))
+            }
+            context.stroke(cords, with: .color(Theme.subtext), lineWidth: unit)
+
+            // The canopy, scalloped along its edge, with a lighter middle.
+            var canopy = Path()
+            canopy.move(to: point(4, 18))
+            canopy.addCurve(to: point(42, 18), control1: point(4, -2), control2: point(42, -2))
+            canopy.addQuadCurve(to: point(32.5, 18), control: point(37.25, 14))
+            canopy.addQuadCurve(to: point(23, 18), control: point(27.75, 14))
+            canopy.addQuadCurve(to: point(13.5, 18), control: point(18.25, 14))
+            canopy.addQuadCurve(to: point(4, 18), control: point(8.75, 14))
+            context.fill(canopy, with: .color(Theme.bitcoin))
+            var middle = Path()
+            middle.move(to: point(13.5, 18))
+            middle.addCurve(to: point(23, 3), control1: point(14, 8), control2: point(19, 3))
+            middle.addCurve(to: point(32.5, 18), control1: point(27, 3), control2: point(32, 8))
+            middle.addQuadCurve(to: point(23, 18), control: point(27.75, 14))
+            middle.addQuadCurve(to: point(13.5, 18), control: point(18.25, 14))
+            context.fill(middle, with: .color(Color(red: 1, green: 0.96, blue: 0.89)))
+
+            context.draw(context.resolve(Image("CoinSmall")),
+                         in: CGRect(origin: point(12.5, 25), size: CGSize(width: 21 * unit, height: 21 * unit)))
+        }
+    }
+}
+
+/// A ring that empties as time runs out, around the seconds left.
 struct CountdownRing: View {
     let fraction: Double
+    let seconds: Int
     var color = Theme.bitcoin
 
     var body: some View {
@@ -402,7 +452,9 @@ struct CountdownRing: View {
                 .stroke(color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.linear(duration: 0.25), value: fraction)
+            Text(verbatim: "\(seconds)")
+                .font(.system(size: 14, weight: .bold).monospacedDigit())
         }
-        .frame(width: 26, height: 26)
+        .frame(width: 34, height: 34)
     }
 }

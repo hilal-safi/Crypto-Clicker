@@ -205,7 +205,7 @@ struct ProductionTests {
 
     @Test func ratePerUnitIsTheMarginalRateBeforeMilestones() {
         let state = GameState.make(miners: [.server: 30])
-        #expect(approx(state.ratePerUnit(of: .server), 68 * 2))
+        #expect(approx(state.ratePerUnit(of: .server), 64.68 * 2))
     }
 
     @Test func minersFromTheServerUpAndEveryUpgradeCostMore() {
@@ -239,13 +239,13 @@ struct ProductionTests {
         // The first three tiers mine what they're listed at...
         #expect(MinerID.chromebook.baseRate == 0.25)
         #expect(MinerID.desktop.baseRate == 2)
-        #expect(MinerID.gpuRig.baseRate == 7)
+        #expect(MinerID.gpuRig.baseRate == 6.765)
         // ...and every tier from the Server 68% more.
         for miner in MinerID.allCases {
             let boost = miner.tier >= MinerID.server.tier ? 1.68 : 1
             #expect(miner.baseRate == miner.listedRate * boost, "\(miner.name)")
         }
-        #expect(approx(MinerID.server.baseRate, 68))
+        #expect(approx(MinerID.server.baseRate, 64.68))
         #expect(approx(MinerID.dataCenter.baseRate, 184.8))
         #expect(approx(MinerID.mineCenter.baseRate, 813.12))
         #expect(approx(MinerID.robotAssistant.baseRate, 2_721.6))

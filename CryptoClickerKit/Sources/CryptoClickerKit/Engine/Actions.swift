@@ -408,7 +408,7 @@ extension GameState {
     }
 
     /// What a whale pays: an hour of income, but never more than the coins mined so far this run
-    /// (and never less than an ordinary airdrop's 30 seconds), so a whale in the first minutes can't skip
+    /// (and never less than an ordinary airdrop's minute), so a whale in the first minutes can't skip
     /// the opening; then Airdrop Magnet's multiple.
     public var whaleAmount: Double {
         let income = rewardIncome
@@ -417,8 +417,8 @@ extension GameState {
                                minimum: 1)
     }
 
-    /// What an ordinary coin airdrop pays: a share of the balance, up to 15 minutes of income and
-    /// at least 30 seconds of it, then Airdrop Magnet's multiple.
+    /// What an ordinary coin airdrop pays: a fifth of the balance, up to 20 minutes of income and
+    /// at least a minute of it, then Airdrop Magnet's multiple.
     public var coinAirdropAmount: Double {
         let income = rewardIncome
         return Self.wholeCoins(max(min(coins * Tuning.airdropBankShare, income * Tuning.airdropIncomeSeconds),

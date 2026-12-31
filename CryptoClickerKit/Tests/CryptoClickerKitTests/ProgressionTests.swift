@@ -786,15 +786,15 @@ struct AirdropTests {
 
     @Test func coinDropsPayAShareOfTheBankWithinIncomeLimits() {
         var rich = GameState.make(coins: 1e6, miners: minersEarning(10)) // 10 coins per second.
-        #expect(rich.claimAirdrop(.coins, at: t0) == .coins(9_000)) // Capped at 15 minutes of income.
-        #expect(rich.coins == 1e6 + 9_000)
-        #expect(rich.stats.earnedFromAirdrops == 9_000)
+        #expect(rich.claimAirdrop(.coins, at: t0) == .coins(12_000)) // Capped at 20 minutes of income.
+        #expect(rich.coins == 1e6 + 12_000)
+        #expect(rich.stats.earnedFromAirdrops == 12_000)
 
         var saver = GameState.make(coins: 20_000, miners: minersEarning(10))
-        #expect(saver.claimAirdrop(.coins, at: t0) == .coins(3_000)) // 15% of the bank.
+        #expect(saver.claimAirdrop(.coins, at: t0) == .coins(4_000)) // A fifth of the bank.
 
         var broke = GameState.make(coins: 100, miners: minersEarning(10))
-        #expect(broke.claimAirdrop(.coins, at: t0) == .coins(300)) // At least 30 seconds of income.
+        #expect(broke.claimAirdrop(.coins, at: t0) == .coins(600)) // At least a minute of income.
     }
 
     @Test func whalesPayAnHourOfIncome() {
@@ -812,8 +812,8 @@ struct AirdropTests {
         // Not an hour (36,000): at most what the run has mined so far, so it can't skip the opening.
         #expect(early.whaleAmount == 5_000)
         #expect(early.claimAirdrop(.whale, at: t0) == .whale(5_000))
-        // Never less than an ordinary airdrop's 30 seconds of income.
-        #expect(GameState.make(miners: minersEarning(10)).whaleAmount == 300)
+        // Never less than an ordinary airdrop's minute of income.
+        #expect(GameState.make(miners: minersEarning(10)).whaleAmount == 600)
     }
 
     @Test func airdropsAreLoggedCaughtOrMissed() throws {
@@ -824,7 +824,7 @@ struct AirdropTests {
         game.claimAirdrop(.bullRun, at: at(3))
         game.missAirdrop(.whale, at: at(4))
         #expect(game.recentAirdrops == [
-            AirdropLog(kind: .coins, date: at(1), caught: true, coins: 9_000),
+            AirdropLog(kind: .coins, date: at(1), caught: true, coins: 12_000),
             AirdropLog(kind: .whale, date: at(2), caught: true, coins: 36_000),
             AirdropLog(kind: .bullRun, date: at(3), caught: true),
             AirdropLog(kind: .whale, date: at(4), caught: false),

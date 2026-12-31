@@ -505,9 +505,9 @@ public enum Tuning {
     public static let bullMarketDuration: TimeInterval = 120
     /// An ordinary coin airdrop pays this share of the balance, up to this many seconds of income
     /// (and at least `airdropMinimumSeconds`).
-    public static let airdropBankShare = 0.15
-    public static let airdropIncomeSeconds = 900.0
-    public static let airdropMinimumSeconds = 30.0
+    public static let airdropBankShare = 0.2
+    public static let airdropIncomeSeconds = 1_200.0
+    public static let airdropMinimumSeconds = 60.0
     /// A rare whale airdrop pays this many seconds of income, but never more than the coins mined
     /// so far in the run (see `GameState.whaleAmount`).
     public static let whaleChance = 0.05

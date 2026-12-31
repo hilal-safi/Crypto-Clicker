@@ -638,6 +638,8 @@ struct OfflineMiningRow: View {
 private struct OfflineMilestoneTrack: View {
     let level: Int
     @Environment(GameStore.self) private var store
+    /// The width of a stop's marker, which its label is centred under.
+    private static let marker: CGFloat = 24
 
     var body: some View {
         let game = store.game
@@ -674,13 +676,15 @@ private struct OfflineMilestoneTrack: View {
                 Image(systemName: isReached ? "checkmark" : "moon.fill")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(isReached ? Color.white : Color.indigo)
-                    .frame(width: 24, height: 24)
+                    .frame(width: Self.marker, height: Self.marker)
                     .background(isReached ? AnyShapeStyle(Color.indigo.gradient) : AnyShapeStyle(.background), in: .circle)
                     .overlay { Circle().strokeBorder(.indigo, lineWidth: 1.5) }
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             Text(CoinFormat.timeLimit(milestone.limit))
                 .font(.footnote.weight(.bold).monospacedDigit())
+                .fixedSize()
+                .frame(width: Self.marker)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
