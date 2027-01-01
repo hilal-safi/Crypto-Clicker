@@ -22,7 +22,10 @@ struct Toast: Identifiable, Equatable {
     let id = UUID()
     let icon: String
     let title: String
-    let message: String
+    /// What it was for, under the title. The payout has its own place.
+    var message = ""
+    /// What the player got, large on the right.
+    var payout: Payout?
     /// The numbers the player watches (per second, per tap, per step) as they are now, when the
     /// toast changed them.
     var gains: [Gain] = []
@@ -31,6 +34,24 @@ struct Toast: Identifiable, Equatable {
 
     static let shortLifetime: TimeInterval = 2.5
     static let achievementLifetime: TimeInterval = 5
+
+    /// "+12.7K" over "coins", or "×7" over "for 1m".
+    struct Payout: Equatable {
+        let amount: String
+        let unit: String
+
+        static func coins(_ amount: Double) -> Payout {
+            Payout(amount: "+\(CoinFormat.short(amount))", unit: "coins")
+        }
+
+        static func count(_ count: Int, _ unit: String) -> Payout {
+            Payout(amount: "+\(CoinFormat.grouped(count))", unit: unit)
+        }
+
+        static func bullRun(_ multiplier: Double, for duration: TimeInterval) -> Payout {
+            Payout(amount: CoinFormat.multiplier(multiplier), unit: "for \(CoinFormat.duration(duration))")
+        }
+    }
 
     struct Gain: Identifiable, Equatable {
         let title: String
@@ -444,28 +465,27 @@ final class GameStore {
         if let stake = state.refundBlackjackStake() {
             publish()
             show(Toast(icon: "🃏", title: "Bet returned",
-                       message: "\(CoinFormat.grouped(stake.amount)) \(stake.token.ticker) from an unfinished \(MiniGame.blackjack.name) hand"))
+                       message: "Unfinished \(MiniGame.blackjack.name) hand", payout: .count(stake.amount, stake.token.ticker)))
             save()
         }
         if let round = state.refundMoonRound() {
             publish()
             show(Toast(icon: MiniGame.moon.icon, title: "Bet returned",
-                       message: "\(CoinFormat.grouped(round.bet)) \(round.token.ticker) from an unfinished flight"))
+                       message: "Unfinished flight", payout: .count(round.bet, round.token.ticker)))
             save()
         }
         if let hand = state.finishPokerRound() {
             publish()
             show(Toast(icon: MiniGame.videoPoker.icon, title: "\(MiniGame.videoPoker.name) hand played out",
-                       message: hand.isWin
-                        ? "\(hand.hand.name): \(CoinFormat.grouped(hand.tokensWon)) \(hand.token.ticker) back"
-                        : "\(hand.hand.name) on the hand you left"))
+                       message: hand.isWin ? hand.hand.name : "\(hand.hand.name) on the hand you left",
+                       payout: hand.isWin ? .count(hand.tokensWon, hand.token.ticker) : nil))
             save()
         }
         // Through `perform`, like a game that ended normally, so the run also earns its Arcade XP
         // and counts toward the week's variety goal.
         if let paid = perform({ game, _ in game.payUnfinishedRun() }) {
             show(Toast(icon: paid.run.game.icon, title: "\(paid.run.game.name) paid out",
-                       message: "+\(CoinFormat.short(paid.payout.coins)) coins for \(CoinFormat.grouped(paid.run.score)) points"))
+                       message: "\(CoinFormat.grouped(paid.run.score)) points", payout: .coins(paid.payout.coins)))
             save()
         }
         applyWatchInbox()
@@ -563,9 +583,9 @@ final class GameStore {
                                       suggestion: state.bestPurchase, bullRun: state.returnBullRun(after: away, gift: gift), gift: gift)
         case .toast:
             let bullRun = state.startReturnBullRun(after: report.elapsed, gift: report.gift, at: now)
-            let more = bullRun.map { " · Bull Run for \(CoinFormat.duration($0))" }
-                ?? (report.offlineCap == 0 ? " · miners stop after \(CoinFormat.duration(Tuning.baseAwayTime)) away" : "")
-            show(Toast(icon: "⏱️", title: "Welcome back", message: "+\(CoinFormat.short(report.earned)) coins\(more)"))
+            let detail = bullRun.map { "Bull Run for \(CoinFormat.duration($0))" }
+                ?? (report.offlineCap == 0 ? "Miners stop after \(CoinFormat.duration(Tuning.baseAwayTime)) away" : "Mined while away")
+            show(Toast(icon: "⏱️", title: "Welcome back", message: detail, payout: .coins(report.earned)))
             announceOfflineMilestone()
         }
         publish()

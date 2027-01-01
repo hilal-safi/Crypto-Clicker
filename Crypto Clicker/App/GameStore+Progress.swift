@@ -34,10 +34,9 @@ extension GameStore {
         guard let payout = perform({ game, now in game.claim(milestone, at: now) }) else { return }
         switch payout {
         case .coins(let amount):
-            show(Toast(icon: "🎁", title: milestone.title, message: "+\(CoinFormat.short(amount)) coins"))
+            show(Toast(icon: "🎁", title: milestone.title, payout: .coins(amount)))
         case .bullRun(let seconds):
-            show(Toast(icon: "🐂", title: milestone.title,
-                       message: "Bull Run: production \(CoinFormat.multiplier(game.bullRunMultiplier)) for \(CoinFormat.duration(seconds))"))
+            show(Toast(icon: "🐂", title: milestone.title, message: "Bull Run", payout: .bullRun(game.bullRunMultiplier, for: seconds)))
         }
         save()
     }
@@ -53,12 +52,11 @@ extension GameStore {
     func toast(for payout: RewardPayout, title: String) -> Toast {
         switch payout {
         case .coins(let amount):
-            Toast(icon: "🎁", title: title, message: "+\(CoinFormat.short(amount)) coins")
+            Toast(icon: "🎁", title: title, payout: .coins(amount))
         case .tokens(let token, let count):
-            Toast(icon: "🎁", title: title, message: "+\(CoinFormat.grouped(count)) \(token.name)")
+            Toast(icon: "🎁", title: title, payout: .count(count, token.name))
         case .bullRun(let multiplier, let duration):
-            Toast(icon: "🐂", title: title,
-                  message: "Bull Run: production \(CoinFormat.multiplier(multiplier)) for \(CoinFormat.duration(duration))")
+            Toast(icon: "🐂", title: title, message: "Bull Run", payout: .bullRun(multiplier, for: duration))
         }
     }
 
@@ -93,9 +91,8 @@ extension GameStore {
     func announceChallenge() {
         let week = game.daily.challengesThisWeek
         let bonus = week == Tuning.weeklyChallengeGoal
-            ? " · weekly bonus +\(CoinFormat.short(game.weeklyChallengeBonus))" : ""
-        show(Toast(icon: "🎯", title: "Daily challenge complete!",
-                   message: "+\(CoinFormat.short(game.challengeReward)) coins\(bonus)"))
+            ? "Weekly bonus +\(CoinFormat.short(game.weeklyChallengeBonus))" : ""
+        show(Toast(icon: "🎯", title: "Daily challenge done!", message: bonus, payout: .coins(game.challengeReward)))
     }
 
     // MARK: Announcements
@@ -105,15 +102,15 @@ extension GameStore {
     func announceArcade(_ award: ArcadeAward?, rankBefore: Int, reward rankReward: Double) {
         if let reward = award?.weeklyReward, reward > 0 {
             show(Toast(icon: "🎲", title: "Weekly variety goal!",
-                       message: "\(Tuning.weeklyVarietyGames) different games this week · +\(CoinFormat.short(reward)) coins"))
+                       message: "\(Tuning.weeklyVarietyGames) different games", payout: .coins(reward)))
         }
         let rank = game.arcadeRank
         guard rank > rankBefore else { return }
         let unlocked = game.cosmeticsUnlocked(sinceRank: rankBefore)
-        var message = rankReward > 0 ? ["+\(CoinFormat.short(rankReward)) coins"] : []
+        var message = [game.arcadeTitle]
         if !unlocked.isEmpty { message.append("New look: " + unlocked.map(\.name).joined(separator: ", ")) }
-        show(Toast(icon: "🕹️", title: "Arcade Rank \(rank) · \(game.arcadeTitle)",
-                   message: message.joined(separator: " · ")))
+        show(Toast(icon: "🕹️", title: "Arcade Rank \(rank)", message: message.joined(separator: " · "),
+                   payout: rankReward > 0 ? .coins(rankReward) : nil))
     }
 
     /// Records new achievement stars and celebrates each. Returns the coins paid for any Arcade
@@ -137,7 +134,7 @@ extension GameStore {
                 ? " · +\(Tuning.arcadeXPPerAchievementTier) Arcade XP" : ""
             show(Toast(icon: earned.achievement.emoji ?? "🏆",
                        title: "\(earned.achievement.name) · \(earned.tierName)",
-                       message: "+\(CoinFormat.short(starReward)) coins · +\(CoinFormat.percent(game.productionPerAchievementTier)) production\(xp)",
+                       message: "+\(CoinFormat.percent(game.productionPerAchievementTier)) production\(xp)", payout: .coins(starReward),
                        gains: index == tiers.count - 1 ? gains : [], lifetime: Toast.achievementLifetime))
         }
         return max(0, state.stats.earnedFromGoals - goalsBefore - starReward * Double(tiers.count))
@@ -160,8 +157,8 @@ extension GameStore {
         guard let milestone = newOfflineMilestone() else { return }
         let look = MineLooks.unlocked(by: milestone).first.map { " · new \($0.title)" } ?? ""
         show(Toast(icon: isGift ? "🎁" : milestone.icon,
-                   title: "\(milestone.name): \(CoinFormat.timeLimit(milestone.limit)) offline",
-                   message: "Bull Run for \(CoinFormat.duration(state.bullRun(for: milestone)))\(look)", lifetime: Toast.achievementLifetime))
+                   title: milestone.name, message: "\(CoinFormat.timeLimit(milestone.limit)) offline\(look)",
+                   payout: .bullRun(game.bullRunMultiplier, for: state.bullRun(for: milestone)), lifetime: Toast.achievementLifetime))
     }
 
     /// Announces the Mine looks new achievement stars unlocked, once each.

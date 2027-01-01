@@ -246,7 +246,7 @@ struct WelcomeBackView: View {
         }
         if welcome.steps > 0 {
             let steps = CoinFormat.grouped(welcome.steps)
-            lines.append(.init(icon: "👣", text: welcome.stepCoins > 0
+            lines.append(.init(icon: "👟", text: welcome.stepCoins > 0
                                ? "\(steps) steps · +\(CoinFormat.short(welcome.stepCoins)) coins"
                                : "\(steps) steps · paid tomorrow"))
         }

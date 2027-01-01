@@ -153,7 +153,7 @@ extension GameStore {
     func unlock(_ miniGame: MiniGame) -> Bool {
         let (unlocked, goalCoins) = purchase { $0.unlock(miniGame) }
         if unlocked && goalCoins > 0 {
-            show(Toast(icon: "🎮", title: "\(miniGame.name) unlocked", message: "+\(CoinFormat.short(goalCoins)) coins"))
+            show(Toast(icon: "🎮", title: "\(miniGame.name) unlocked", message: "Goal reached", payout: .coins(goalCoins)))
         }
         return unlocked
     }
@@ -173,7 +173,8 @@ extension GameStore {
         endCombo()
         // What the points did to the prestige bonus: ×1.85 reads "production ×1.85".
         show(Toast(icon: "🌟", title: "Prestige complete",
-                   message: "+\(CoinFormat.grouped(gained)) points · production \(CoinFormat.multiplier(game.prestigeBonus / max(bonusBefore, 1)))"))
+                   message: "Production \(CoinFormat.multiplier(game.prestigeBonus / max(bonusBefore, 1)))",
+                   payout: .count(gained, gained == 1 ? "point" : "points")))
         announceLooks(MineLooks.unlocked(atPrestige: game.stats.prestiges))
         save()
         pushToWatch(force: true)
@@ -207,9 +208,9 @@ extension GameStore {
         if let paid {
             // Says how the sale did against its share of what the tokens cost, when they cost anything.
             let profit = state.recentTrades.last?.profit
-            let result = profit.map { " · \($0 >= 0 ? "▲" : "▼") \(CoinFormat.short(abs($0))) vs what you paid" } ?? ""
+            let result = profit.map { $0 >= 0 ? "▲ \(CoinFormat.short($0)) profit" : "▼ \(CoinFormat.short(-$0)) loss" } ?? ""
             show(Toast(icon: profit.map { $0 >= 0 ? "📈" : "📉" } ?? "📈", title: "Sold \(CoinFormat.grouped(quantity)) \(token.ticker)",
-                       message: "+\(CoinFormat.short(paid)) coins\(result)"))
+                       message: result, payout: .coins(paid)))
         }
         return paid
     }
@@ -223,12 +224,11 @@ extension GameStore {
         let reward = perform { game, now in game.claimAirdrop(caught.kind, at: now) }
         switch reward {
         case .coins(let amount):
-            show(Toast(icon: "🪂", title: "Airdrop caught!", message: "+\(CoinFormat.short(amount)) coins"))
+            show(Toast(icon: "🪂", title: "Airdrop caught!", payout: .coins(amount)))
         case .bullRun(let multiplier, let duration):
-            show(Toast(icon: "🐂", title: "Bull Run!",
-                       message: "Production \(CoinFormat.multiplier(multiplier)) for \(CoinFormat.duration(duration))"))
+            show(Toast(icon: "🐂", title: "Bull Run!", message: "Production boost", payout: .bullRun(multiplier, for: duration)))
         case .whale(let amount):
-            show(Toast(icon: "🐋", title: "Whale airdrop!", message: "+\(CoinFormat.short(amount)) coins: an hour of mining"))
+            show(Toast(icon: "🐋", title: "Whale airdrop!", message: "An hour of mining", payout: .coins(amount)))
         }
     }
 

@@ -81,8 +81,8 @@ extension GameStore {
             welcomeBack = welcome
         } else if credit.steps > 0 && (!onlyToday || credit.steps >= Tuning.stepsToastMinimum) {
             let isYesterday = credit.days.first == StepDay.previousKey(before: now)
-            show(Toast(icon: "👣", title: isYesterday ? "Yesterday's steps paid" : "Steps paid",
-                       message: "\(CoinFormat.grouped(credit.steps)) steps · +\(CoinFormat.short(credit.coins)) coins"))
+            show(Toast(icon: "👟", title: isYesterday ? "Yesterday's steps paid" : "Steps paid",
+                       message: "\(CoinFormat.grouped(credit.steps)) steps", payout: .coins(credit.coins)))
         }
         pushToWatch(force: true)
     }

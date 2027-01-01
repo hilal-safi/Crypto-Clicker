@@ -51,6 +51,7 @@ struct NotificationStack: View {
     }
 }
 
+/// What just happened on the left, and what it paid large on the right.
 struct ToastView: View {
     let toast: Toast
 
@@ -58,13 +59,34 @@ struct ToastView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Text(toast.icon)
-                    .font(.title2)
-                VStack(alignment: .leading, spacing: 2) {
+                    .font(.system(size: 22))
+                    .frame(width: 36, height: 36)
+                    .background(Color.primary.opacity(0.12), in: .circle)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
                     Text(toast.title)
                         .font(.headline)
-                    Text(toast.message)
-                        .font(.subheadline)
-                        .foregroundStyle(.subtext)
+                        .lineLimit(toast.payout == nil ? nil : 1)
+                    if !toast.message.isEmpty {
+                        Text(toast.message)
+                            .font(.subheadline)
+                            .foregroundStyle(.subtext)
+                            .lineLimit(toast.payout == nil ? nil : 2)
+                    }
+                }
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let payout = toast.payout {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(payout.amount)
+                            .font(.title3.weight(.heavy).monospacedDigit())
+                            .foregroundStyle(Theme.gain)
+                        Text(payout.unit)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.subtext)
+                    }
+                    .lineLimit(1)
+                    .fixedSize()
                 }
             }
             if !toast.gains.isEmpty {
@@ -75,13 +97,29 @@ struct ToastView: View {
                 }
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
+        .padding(.leading, 12)
+        .padding(.trailing, 16)
+        .padding(.vertical, 10)
         .frame(maxWidth: 440)
         .fixedSize(horizontal: false, vertical: true)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .popupBackground()
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isStaticText)
+    }
+}
+
+private extension View {
+    /// A nearly solid card, so the balance and the income line under a pop-up don't show through
+    /// its words the way they do through glass.
+    func popupBackground(tint: Color? = nil) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 22)
+        return background {
+            shape
+                .fill(.ultraThickMaterial)
+                .overlay { shape.fill((tint ?? .clear).opacity(0.3)) }
+                .overlay { shape.strokeBorder((tint ?? .primary).opacity(tint == nil ? 0.15 : 0.6), lineWidth: 1) }
+                .shadow(color: .black.opacity(0.3), radius: 12, y: 4)
+        }
     }
 }
 
@@ -389,7 +427,7 @@ struct AirdropButton: View {
         .buttonStyle(.plain)
         .frame(maxWidth: 440)
         .fixedSize(horizontal: false, vertical: true)
-        .glassEffect(.regular.tint((isWhale ? Color.cyan : Theme.bitcoin).opacity(0.35)).interactive(), in: .rect(cornerRadius: 22))
+        .popupBackground(tint: isWhale ? .cyan : Theme.bitcoin)
         .sensoryFeedback(isWhale ? .impact(weight: .heavy) : .impact(weight: .medium), trigger: appeared) { _, new in
             haptics && new
         }
