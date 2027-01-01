@@ -298,12 +298,13 @@ public enum Tuning {
     public static let activePause: TimeInterval = 2 * 60
 
     // MARK: Coming back
-    /// Opening the game after half a day away starts a Bull Run, longer after a whole day: `lasts` for
-    /// a break of at least `away`, the last that applies. It pays most while the player plays, so it
-    /// brings back the people who play least. (After every break of 30 minutes or more it was worth
-    /// the most to those who play most, and made the tenth prestige five days early.)
+    /// Opening the game after ten hours away starts a short Bull Run, a longer one after sixteen and
+    /// longer still after a whole day: `lasts` for a break of at least `away`, the last that applies.
+    /// It pays most while the player plays, so it brings back the people who play least. (After every
+    /// break of 30 minutes or more it was worth the most to those who play most, and made the tenth
+    /// prestige five days early.)
     public static let returnBullRuns: [(away: TimeInterval, lasts: TimeInterval)] = [
-        (12 * 3_600, 60), (24 * 3_600, 120),
+        (10 * 3_600, 20), (16 * 3_600, 60), (24 * 3_600, 120),
     ]
 
     /// What share of the income time away pays at `level` of Offline Efficiency, in percent: 5,

@@ -209,6 +209,8 @@ struct OfflineMilestoneTests {
     @Test func aLongBreakStartsABullRun() {
         var game = GameState.make(miners: [.desktop: 1])
         let runs = Tuning.returnBullRuns
+        let hours: [Double] = [10, 16, 24], lasts: [Double] = [20, 60, 120]
+        #expect(runs.map { $0.away / 3_600 } == hours && runs.map { $0.lasts } == lasts)
         #expect(zip(runs, runs.dropFirst()).allSatisfy { $0.away < $1.away && $0.lasts < $1.lasts })
         #expect(game.returnBullRun(after: runs[0].away - 1) == nil)
         for run in runs { #expect(game.returnBullRun(after: run.away) == run.lasts) }
